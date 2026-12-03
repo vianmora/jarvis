@@ -1,0 +1,77 @@
+name: whisper.cpp for macOS
+
+# whisper.cpp publishes no macOS program, so Jarvis builds whisper-server itself and attaches it to the
+# "whisper-<version>" release, which stt.js downloads on a Mac. Run it by hand when WHISPER.version changes in stt.js,
+# then paste the SHA-256 shown in the job summary into the darwin builds of stt.js.
+# It is separate from release.yml: the SHA-256 must be in stt.js before the app release that ships it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "whisper.cpp tag (same as WHISPER.version in stt.js)"
+        required: true
+        default: "v1.9.2"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    strategy:
+      matrix:
+        include:
+          - arch: arm64
+            cmake: -DCMAKE_OSX_ARCHITECTURES=arm64 -DGGML_METAL=ON -DGGML_METAL_EMBED_LIBRARY=ON
+          # Built on the Apple silicon runner for Intel Macs; Metal is left out there.
+          - arch: x64
+            cmake: -DCMAKE_OSX_ARCHITECTURES=x86_64 -DGGML_METAL=OFF
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: ggml-org/whisper.cpp
+          ref: ${{ inputs.version }}
+      # One self-contained program (static libraries), so nothing has to be found next to it at run time.
+      - name: Build whisper-server
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=13.3 -DWHISPER_BUILD_TESTS=OFF ${{ matrix.cmake }}
+          cmake --build build --config Release -j "$(sysctl -n hw.ncpu)" --target whisper-server
+      - name: Check and pack
+        run: |
+          file build/bin/whisper-server
+          otool -L build/bin/whisper-server
+          if [ "${{ matrix.arch }}" = arm64 ]; then build/bin/whisper-server --help > /dev/null; fi
+          mkdir -p "whisper-bin-macos-${{ matrix.arch }}"
+          cp build/bin/whisper-server LICENSE "whisper-bin-macos-${{ matrix.arch }}/"
+          tar -czf "whisper-bin-macos-${{ matrix.arch }}.tar.gz" "whisper-bin-macos-${{ matrix.arch }}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: whisper-macos-${{ matrix.arch }}
+          path: whisper-bin-macos-${{ matrix.arch }}.tar.gz
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      # Never "latest": the README's download links must keep pointing at the app release.
+      - name: Publish the whisper release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: whisper-${{ inputs.version }}
+        run: |
+          cd dist
+          sha256sum whisper-bin-macos-*.tar.gz | tee SHA256SUMS.txt
+          if gh release view "$TAG" --repo "${{ github.repository }}" > /dev/null 2>&1; then
+            gh release upload "$TAG" whisper-bin-macos-*.tar.gz SHA256SUMS.txt --clobber --repo "${{ github.repository }}"
+          else
+            gh release create "$TAG" whisper-bin-macos-*.tar.gz SHA256SUMS.txt --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+              --prerelease --latest=false --title "whisper.cpp ${{ inputs.version }} for macOS" \
+              --notes "whisper-server built from whisper.cpp ${{ inputs.version }} for the local transcription engine of Jarvis on macOS."
+          fi
+          { echo '### SHA-256 to paste into stt.js'; echo '```'; cat SHA256SUMS.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

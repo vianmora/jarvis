@@ -1,4 +1,4 @@
-// Meeting transcription stays on Gemini: it is the only free tier that understands audio.
+// Chat and summary providers. Speech-to-text (meetings, dictation) has its own engines in stt.js.
 
 const PROVIDERS = {
   gemini: { name: "Gemini (Google, gratuit)", keyName: "GEMINI_API_KEY" },
