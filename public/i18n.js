@@ -133,6 +133,11 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Micro refusé : clique sur l'icône à gauche de l'adresse, autorise le micro, puis recharge (F5).": "Microphone blocked: click the icon left of the address, allow the microphone, then reload (F5).",
     "Aucun micro détecté. Branches-en un, puis réessaie.": "No microphone found. Plug one in, then try again.",
     "La reconnaissance vocale a besoin d'Internet.": "Speech recognition needs the Internet.",
+    "Le micro ne répond pas. Réessaie dans un instant.": "The microphone isn't responding. Try again in a moment.",
+    "Je transcris…": "Transcribing…",
+    "La reconnaissance vocale n'a pas répondu.": "Speech recognition didn't respond.",
+    "Le serveur de Jarvis ne répond pas.": "The Jarvis server isn't responding.",
+    "Ouvrir les réglages de l'IA": "Open AI settings",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "Dictation… (release: I'll type in your window)",
     "Je t'écoute… (relâche pour envoyer)": "Listening… (release to send)",
     "Mode mains libres désactivé.": "Hands-free mode off.", "Mode mains libres : je t'écoute… (Ctrl + Windows pour arrêter)": "Hands-free mode: listening… (Ctrl + Windows to stop)",
@@ -440,6 +445,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     [/^Le dossier choisi est introuvable \((.+)\) : tes notes vont dans le dossier par défaut en attendant\.$/, "The chosen folder can't be found ($1): your notes go to the default folder in the meantime."],
     [/^✓ Dossier enregistré · (\d+) note\(s\) déplacée\(s\)(?:, (\d+) laissée\(s\) à l'ancien endroit)?$/, (m, a, b) => "✓ Folder saved · " + a + " note(s) moved" + (b ? ", " + b + " left in the old place" : "")],
     [/^Modèles (.+)$/, "$1 models"], [/^Automatique \((.+)\)$/, "Automatic ($1)"],
+    [/^✓ Écrit dans ta fenêtre : « (.+) »$/, "✓ Typed in your window: “$1”"],
   ];
   // French month/day names in dates built by the page are already localised through LOCALE.
   function tr(s) {

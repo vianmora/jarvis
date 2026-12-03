@@ -1021,13 +1021,13 @@ async function copyNote(kind) {
     refill();
   }
   const mode = () => (document.querySelector('input[name="np-mode"]:checked') || {}).value || "new";
-  function setMode(v) {
+  function setExportMode(v) {
     const r = document.querySelector(`input[name="np-mode"][value="${v}"]`);
     if (r) r.checked = true;
     $("np-existing").hidden = v !== "existing";
     $("np-send").textContent = v === "existing" ? "Compléter la réunion" : "Envoyer";
   }
-  document.querySelectorAll('input[name="np-mode"]').forEach((r) => r.addEventListener("change", () => setMode(mode())));
+  document.querySelectorAll('input[name="np-mode"]').forEach((r) => r.addEventListener("change", () => setExportMode(mode())));
   function guess(n) {
     const prev = (n.exported && n.exported.values) || {};
     const hay = ((n.title || "") + " " + (n.attendees || []).map((a) => a.name || a.email || "").join(" ")).toLowerCase();
@@ -1062,7 +1062,7 @@ async function copyNote(kind) {
     const match = (opts.meetings || []).find((x) => day(x.date) === when && [...words(x.name)].some((w) => tw.has(w)));
     $("np-url").value = "";
     $("np-meeting").value = match ? match.id : "";
-    setMode((n.exported && n.exported.updated) || match ? "existing" : "new");
+    setExportMode((n.exported && n.exported.updated) || match ? "existing" : "new");
   }
   function showExported(n) {
     msg.innerHTML = "";

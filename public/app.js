@@ -12,6 +12,7 @@ let rec = null;
 let pttBuffer = "";
 let pttInterim = "";
 let pttDictate = false;
+let pttClip = false;
 
 function newId() {
   const d = new Date();
@@ -44,6 +45,7 @@ function addMsg(role, text, container = logEl) {
   div.textContent = text;
   container.appendChild(div);
   container.scrollTop = container.scrollHeight;
+  return div;
 }
 
 function renderSession() {
@@ -218,10 +220,181 @@ function handleRecError(e, r, retry) {
   return false;
 }
 
+// Dictation engine for push-to-talk. Hands-free and the "Jarvis" wake word stay on Chrome's recognition:
+// they need continuous listening with live results, which a clip sent on release cannot give.
+let sttEngine = "chrome";
+async function refreshSttEngine() {
+  try {
+    const r = await fetch("/api/engines");
+    if (r.ok) sttEngine = ((await r.json()).dictation || {}).engine || "chrome";
+  } catch (_) {}
+  if (sttEngine === "chrome") clipRec.release();
+  else whenVisible(() => clipRec.warm().then(() => clipRec.idleSoon(), () => {}));
+}
+
+// Records the mic as 16 kHz mono WAV, which every engine reads without conversion on the server.
+// The stream stays open between presses, since opening the mic takes several hundred ms on some PCs,
+// but closes after a minute without use so Chrome's recording indicator does not stay on.
+const CLIP_RATE = 16000;
+const CLIP_IDLE_MS = 60000;
+const clipRec = {
+  ctx: null, stream: null, node: null, chunks: [], warming: null, idleTimer: 0,
+  idleSoon() {
+    clearTimeout(this.idleTimer);
+    this.idleTimer = setTimeout(() => { if (listenMode !== "ptt") this.release(); }, CLIP_IDLE_MS);
+  },
+  async warm() {
+    if (this.stream && this.stream.active && this.node) return;
+    if (this.warming) return this.warming;
+    this.warming = (async () => {
+      this.release();
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+      let ctx;
+      try { ctx = new AudioContext({ sampleRate: CLIP_RATE }); } catch (_) { ctx = new AudioContext(); }
+      // The worklet keeps the last 300 ms so the first syllable, spoken before the hotkey event arrives, is not lost.
+      const code = `class C extends AudioWorkletProcessor {
+        constructor() { super(); this.on = false; this.ring = new Float32Array(Math.round(sampleRate * 0.3)); this.pos = 0; this.full = false;
+          this.port.onmessage = (e) => { if (e.data === "start") { const r = this.full ? [this.ring.slice(this.pos), this.ring.slice(0, this.pos)] : [this.ring.slice(0, this.pos)]; for (const b of r) if (b.length) this.port.postMessage(b); this.on = true; } else this.on = false; }; }
+        process(inputs) { const ch = inputs[0] && inputs[0][0]; if (!ch) return true;
+          if (this.on) this.port.postMessage(ch.slice(0));
+          else for (let i = 0; i < ch.length; i++) { this.ring[this.pos++] = ch[i]; if (this.pos === this.ring.length) { this.pos = 0; this.full = true; } }
+          return true; } }
+        registerProcessor("jarvis-clip", C);`;
+      const url = URL.createObjectURL(new Blob([code], { type: "application/javascript" }));
+      try { await ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
+      const node = new AudioWorkletNode(ctx, "jarvis-clip");
+      node.port.onmessage = (e) => this.chunks.push(e.data);
+      ctx.createMediaStreamSource(stream).connect(node);
+      stream.getAudioTracks().forEach((t) => { t.onended = () => { if (this.stream === stream) this.release(); }; });
+      Object.assign(this, { ctx, stream, node });
+    })();
+    try { await this.warming; } finally { this.warming = null; }
+  },
+  async start() {
+    clearTimeout(this.idleTimer);
+    try { await this.warm(); } catch (e) {
+      // Chrome may refuse to open the mic for a hidden window; it is shown during dictation shortly after.
+      if (!document.hidden) throw e;
+      await new Promise((r) => whenVisible(r));
+      await this.warm();
+    }
+    if (this.ctx.state !== "running") await this.ctx.resume().catch(() => {});
+    this.chunks = [];
+    this.node.port.postMessage("start");
+  },
+  async stop() {
+    if (!this.node) return null;
+    this.node.port.postMessage("stop");
+    // Let the last audio frames already in flight reach the page.
+    await new Promise((r) => setTimeout(r, 60));
+    const chunks = this.chunks;
+    this.chunks = [];
+    this.idleSoon();
+    return encodeWav(chunks, this.ctx.sampleRate);
+  },
+  release() {
+    clearTimeout(this.idleTimer);
+    if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
+    if (this.ctx) this.ctx.close().catch(() => {});
+    this.ctx = this.stream = this.node = null;
+    this.chunks = [];
+  },
+};
+
+// Returns null for a clip too short or too quiet to hold words: Whisper-type models invent sentences from silence.
+function encodeWav(chunks, rate) {
+  let len = 0;
+  for (const c of chunks) len += c.length;
+  const step = rate / CLIP_RATE;
+  const out = new Float32Array(Math.floor(len / step));
+  let peak = 0, i = 0, acc = 0, n = 0, next = step;
+  let k = 0;
+  for (const c of chunks) for (let j = 0; j < c.length; j++, k++) {
+    acc += c[j]; n++;
+    if (k + 1 >= next && i < out.length) { const v = acc / n; out[i++] = v; peak = Math.max(peak, Math.abs(v)); acc = n = 0; next += step; }
+  }
+  if (out.length < CLIP_RATE * 0.4 || peak < 0.02) return null;
+  const buf = new ArrayBuffer(44 + out.length * 2);
+  const v = new DataView(buf);
+  const str = (o, t) => { for (let x = 0; x < t.length; x++) v.setUint8(o + x, t.charCodeAt(x)); };
+  str(0, "RIFF"); v.setUint32(4, 36 + out.length * 2, true); str(8, "WAVE"); str(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, CLIP_RATE, true); v.setUint32(28, CLIP_RATE * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  str(36, "data"); v.setUint32(40, out.length * 2, true);
+  for (let x = 0; x < out.length; x++) v.setInt16(44 + x * 2, Math.max(-1, Math.min(1, out[x])) * 0x7fff, true);
+  return new Blob([buf], { type: "audio/wav" });
+}
+
+function micError(e) {
+  listenMode = null;
+  pttDictate = false;
+  const name = e && e.name;
+  if (name === "NotAllowedError" || name === "SecurityError") setMode("off", "Micro refusé : clique sur l'icône à gauche de l'adresse, autorise le micro, puis recharge (F5).");
+  else if (name === "NotFoundError" || name === "OverconstrainedError") setMode("off", "Aucun micro détecté. Branches-en un, puis réessaie.");
+  else setMode("off", "Le micro ne répond pas. Réessaie dans un instant.");
+}
+
+let clipSeq = 0;
+let clipStarting = null;
+function startClipPTT(dictate) {
+  const seq = ++clipSeq;
+  setMode("listening", dictate ? "Dictée… (relâche : j'écris dans ta fenêtre)" : "Je t'écoute… (relâche pour envoyer)");
+  clipStarting = clipRec.start().then(() => true, (e) => {
+    if (seq !== clipSeq) return false;
+    clipSeq++;
+    if (dictate) fetch("/api/dictation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: "" }) }).catch(() => {});
+    micError(e);
+    return false;
+  });
+}
+
+async function stopClipPTT() {
+  const seq = clipSeq;
+  const released = performance.now();
+  if (!(await clipStarting) || seq !== clipSeq) return;
+  let clip = null;
+  try { clip = await clipRec.stop(); } catch (_) {}
+  if (seq !== clipSeq) return;
+  if (!clip) return finishPTT("");
+  setMode("thinking", "Je transcris…");
+  let text = "", error = "";
+  try {
+    const r = await fetch("/api/stt/clip", { method: "POST", headers: { "Content-Type": clip.type }, body: clip });
+    const j = await r.json().catch(() => ({}));
+    text = String(j.text || "").trim();
+    if (!r.ok || j.error) error = j.error || "La reconnaissance vocale n'a pas répondu.";
+  } catch (_) {
+    error = "Le serveur de Jarvis ne répond pas.";
+  }
+  if (seq !== clipSeq) return;
+  // Kept for the latency figures: release of the hotkey to text ready, in ms.
+  console.info("[stt] clip", Math.round(clip.size / 1024), "KB,", Math.round(performance.now() - released), "ms");
+  if (error) {
+    const msg = addMsg("error", error);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "link-btn";
+    b.style.cssText = "color: inherit; text-decoration: underline; font-size: inherit";
+    b.textContent = "Ouvrir les réglages de l'IA";
+    b.addEventListener("click", () => openSetup("", "ia"));
+    msg.append(" ", b);
+  }
+  finishPTT(text);
+}
+
 function startPTT(dictate = false) {
-  if (!SR) return unsupported();
   if (!dictate && busy && !isSpeaking()) return;
+  if (sttEngine !== "chrome") {
+    stopSpeaking();
+    stopRecognition();
+    pttDictate = dictate;
+    listenMode = "ptt";
+    pttClip = true;
+    return startClipPTT(dictate);
+  }
+  if (!SR) return unsupported();
   stopSpeaking();
+  pttClip = false;
   pttDictate = dictate;
   listenMode = "ptt";
   stopRecognition();
@@ -264,13 +437,14 @@ function startPTT(dictate = false) {
 function stopPTT() {
   if (listenMode !== "ptt") return;
   listenMode = null;
+  if (pttClip) return void stopClipPTT();
   if (rec && rec._started) {
     try { rec.stop(); } catch (_) { finishPTT(); }
   } else { stopRecognition(); finishPTT(); }
 }
 
-function finishPTT() {
-  const text = (pttBuffer.trim() || pttInterim.trim());
+function finishPTT(clipText) {
+  const text = clipText !== undefined ? clipText : (pttBuffer.trim() || pttInterim.trim());
   pttBuffer = pttInterim = "";
   interimEl.textContent = "";
   if (pttDictate) {
@@ -1391,6 +1565,8 @@ $("key-form").addEventListener("submit", async (e) => {
 
 loadCurrentSession();
 connectHotkeys();
+refreshSttEngine();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshSttEngine(); });
 // a fresh install gets the guided first launch (welcome.js) instead of the bare settings
 refreshKeyState().then((has) => { if (!has && localStorage.getItem("jarvis.welcome") === "done") openSetup(); });
 if (!SR) unsupported(); else idle();

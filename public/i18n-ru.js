@@ -128,6 +128,11 @@ I18N_PACKS.ru = {
     "Micro refusé : clique sur l'icône à gauche de l'adresse, autorise le micro, puis recharge (F5).": "Микрофон заблокирован: нажмите на значок слева от адреса, разрешите микрофон и перезагрузите страницу (F5).",
     "Aucun micro détecté. Branches-en un, puis réessaie.": "Микрофон не найден. Подключите его и попробуйте снова.",
     "La reconnaissance vocale a besoin d'Internet.": "Для распознавания речи нужен Интернет.",
+    "Le micro ne répond pas. Réessaie dans un instant.": "Микрофон не отвечает. Попробуйте ещё раз через минуту.",
+    "Je transcris…": "Расшифровываю…",
+    "La reconnaissance vocale n'a pas répondu.": "Распознавание речи не ответило.",
+    "Le serveur de Jarvis ne répond pas.": "Сервер Jarvis не отвечает.",
+    "Ouvrir les réglages de l'IA": "Открыть настройки ИИ",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "Диктовка… (отпустите: я напечатаю в вашем окне)",
     "Je t'écoute… (relâche pour envoyer)": "Слушаю… (отпустите, чтобы отправить)",
     "Mode mains libres désactivé.": "Режим «свободные руки» выключен.",
@@ -748,5 +753,6 @@ I18N_PACKS.ru = {
     "^✓ Dossier enregistré · (\\d+) note\\(s\\) déplacée\\(s\\)(?:, (\\d+) laissée\\(s\\) à l'ancien endroit)?$": (m, a, b) => "✓ Папка сохранена · перенесено заметок: " + a + (b ? ", оставлено на старом месте: " + b : ""),
     "^Modèles (.+)$": "Модели $1",
     "^Automatique \\((.+)\\)$": "Автоматически ($1)",
+    "^✓ Écrit dans ta fenêtre : « (.+) »$": "✓ Напечатано в вашем окне: «$1»",
   },
 };
