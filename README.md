@@ -168,3 +168,7 @@ No. If you are curious about how Jarvis works inside, or want to help, read [CON
 ## License
 
 Free and open source under the [MIT license](LICENSE). Icons from [Lucide](https://lucide.dev) (ISC license).
+
+## Code signing
+
+Free code signing for the Windows installer provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/) (being set up). See the [code signing policy](docs/code-signing-policy.md).

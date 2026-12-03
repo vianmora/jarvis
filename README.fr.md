@@ -168,3 +168,7 @@ Non. Si tu es curieux de savoir comment Jarvis fonctionne, ou si tu veux aider, 
 ## Licence
 
 Libre et gratuit, sous [licence MIT](LICENSE). Icônes : [Lucide](https://lucide.dev) (licence ISC).
+
+## Signature du code
+
+Signature gratuite de l'installateur Windows fournie par [SignPath.io](https://about.signpath.io/), certificat de la [SignPath Foundation](https://signpath.org/) (en cours de mise en place). Voir la [politique de signature](docs/code-signing-policy.md) (en anglais).
