@@ -100,9 +100,8 @@ To understand your voice, transcribe a meeting or write a summary, Jarvis needs 
 
 | When you… | What is sent | Where it goes | What you can choose |
 |---|---|---|---|
-| **Talk to Jarvis or dictate** | The sound of your voice | The browser's speech recognition: Google with Chrome, Microsoft with Edge | Type instead. With "Call Jarvis by name", the microphone listens while the window is open |
-| **Hear Jarvis answer** | The text of the answer | Nothing with a voice installed on your computer; "Google", "Online" or "Natural" voices go through Google or Microsoft | The voice, in the settings |
-| **Chat with Jarvis, improve your notes, ask about a meeting** | Your question, with your profile, memories, upcoming appointments and parts of your notes; for a summary, your notes and the transcript | The AI you chose: **Gemini (Google)** by default | **Ollama**, an AI running on your computer (nothing leaves it), Mistral, OpenAI, Claude, OpenRouter, or an OpenAI-compatible service (Scaleway, for example, hosts its models in France) |
+| **Talk to Jarvis or dictate** | The sound of your voice | Chrome's speech recognition, at Google | Type instead. With "Call Jarvis by name", the microphone listens while the window is open |
+| **Chat with Jarvis, improve your notes, ask about a meeting** | Your question, with your profile, memories, upcoming appointments and parts of your notes; for a summary, your notes and the transcript | The AI you chose: **Gemini (Google)** by default | **Ollama**, an AI running on your computer (nothing leaves it), Mistral, OpenAI, Claude, OpenRouter, or an OpenAI-compatible service (for example Scaleway for hosting in France, or Infomaniak for hosting in Switzerland) |
 | **Record a meeting** | The audio, one minute at a time | **Gemini (Google)**, whatever AI you chose. The audio is deleted as soon as it is transcribed | A paid Gemini key, so Google doesn't use your data. Or don't record and write your notes yourself |
 | **Connect your calendar** | None of your notes: Jarvis reads your calendar | Google Calendar, through your secret iCal link | Don't connect a calendar |
 | **Share a note or confirm an action** | What you chose to send, after your click | The service you connected: Notion, Slack, Teams, Discord, Google Chat, your mailbox, Brevo or your webhook | Nothing is sent until you click **Send** or **Confirm** |
@@ -179,7 +178,7 @@ Your voice goes through Chrome's speech recognition (Google), and chat and summa
 The details are in [Where your data goes](#where-your-data-goes).
 
 **Can I use another AI?**
-Yes, in the settings: OpenAI, Claude, Mistral, OpenRouter, another OpenAI-compatible service, or an AI running on your own computer with Ollama.
+Yes, in the settings: OpenAI, Claude, Mistral, OpenRouter, a service hosted in France or Switzerland (Scaleway, Infomaniak), or an AI running on your own computer with Ollama.
 It handles chat and summaries. Meeting transcription stays on Gemini for now.
 
 ![Choosing the AI in the settings](docs/screenshots/settings.png)

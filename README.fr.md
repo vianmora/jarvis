@@ -100,9 +100,8 @@ Pour comprendre ta voix, transcrire une réunion ou rédiger une synthèse, Jarv
 
 | Quand tu… | Ce qui part | Où ça part | Ce que tu peux choisir |
 |---|---|---|---|
-| **Parles à Jarvis ou dictes** | Le son de ta voix | La reconnaissance vocale du navigateur : Google avec Chrome, Microsoft avec Edge | Écrire au clavier à la place. Avec « Appeler Jarvis par son nom », le micro écoute tant que la fenêtre est ouverte |
-| **Écoutes Jarvis répondre** | Le texte de la réponse | Rien ne part avec une voix installée sur ton ordinateur ; les voix « Google », « Online » ou « Natural » passent par Google ou Microsoft | La voix, dans les réglages |
-| **Discutes avec Jarvis, améliores tes notes, poses une question sur une réunion** | Ta question, avec ton profil, tes souvenirs, tes rendez-vous à venir et des extraits de tes notes ; pour une synthèse, tes notes et la transcription | L'IA choisie : **Gemini (Google)** par défaut | **Ollama**, une IA qui tourne sur ton ordinateur (rien ne sort), Mistral, OpenAI, Claude, OpenRouter, ou un service compatible OpenAI (Scaleway, par exemple, héberge ses modèles en France) |
+| **Parles à Jarvis ou dictes** | Le son de ta voix | La reconnaissance vocale de Chrome, chez Google | Écrire au clavier à la place. Avec « Appeler Jarvis par son nom », le micro écoute tant que la fenêtre est ouverte |
+| **Discutes avec Jarvis, améliores tes notes, poses une question sur une réunion** | Ta question, avec ton profil, tes souvenirs, tes rendez-vous à venir et des extraits de tes notes ; pour une synthèse, tes notes et la transcription | L'IA choisie : **Gemini (Google)** par défaut | **Ollama**, une IA qui tourne sur ton ordinateur (rien ne sort), Mistral, OpenAI, Claude, OpenRouter, ou un service compatible OpenAI (par exemple Scaleway pour un hébergement en France, ou Infomaniak pour un hébergement en Suisse) |
 | **Enregistres une réunion** | L'audio, une minute à la fois | **Gemini (Google)**, quelle que soit l'IA choisie. L'audio est effacé dès qu'il est transcrit | Une clé Gemini payante, pour que Google n'utilise pas tes données. Ou ne pas enregistrer et écrire tes notes toi-même |
 | **Relies ton agenda** | Rien de tes notes : Jarvis lit ton agenda | Google Agenda, par ton lien secret iCal | Ne pas relier d'agenda |
 | **Partages une note ou confirmes une action** | Ce que tu as choisi d'envoyer, après ton clic | Le service que tu as branché : Notion, Slack, Teams, Discord, Google Chat, ta messagerie, Brevo ou ton webhook | Rien ne part tant que tu n'as pas cliqué sur **Envoyer** ou **Confirmer** |
@@ -179,7 +178,7 @@ Ta voix passe par la reconnaissance vocale de Chrome (Google), et la conversatio
 Le détail est dans [Où vont tes données](#où-vont-tes-données).
 
 **Je peux utiliser une autre IA ?**
-Oui, dans les réglages : OpenAI, Claude, Mistral, OpenRouter, un autre service compatible OpenAI, ou une IA qui tourne sur ton ordinateur avec Ollama.
+Oui, dans les réglages : OpenAI, Claude, Mistral, OpenRouter, un service hébergé en France ou en Suisse (Scaleway, Infomaniak), ou une IA qui tourne sur ton ordinateur avec Ollama.
 Elle sert à la conversation et aux synthèses. La transcription des réunions, elle, reste faite par Gemini pour l'instant.
 
 ![Choisir l'IA dans les réglages](docs/screenshots/settings.png)

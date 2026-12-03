@@ -7,41 +7,41 @@ Tes notes et tes réglages sont enregistrés sur ton ordinateur ; ce qui part en
 
 ## Installer Jarvis
 Jarvis apporte tout ce dont il a besoin, Node.js compris : il n'y a rien d'autre à installer à la main.
-Pour la voix, il utilise **Google Chrome** (ou Microsoft Edge, déjà présent sur tous les PC Windows) ; si votre ordinateur n'a ni l'un ni l'autre, Jarvis vous le dit et vous donne le lien.
+Pour la voix, il utilise **Google Chrome** (ou Microsoft Edge, déjà présent sur tous les PC Windows) ; si ton ordinateur n'a ni l'un ni l'autre, Jarvis te le dit et te donne le lien.
 
 **Windows**
-1. Téléchargez **[`Jarvis-Setup.exe`](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe)**, puis double-cliquez dessus.
+1. Télécharge **[`Jarvis-Setup.exe`](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe)**, puis double-clique dessus.
    - Si Windows affiche « Windows a protégé votre ordinateur » : **Informations complémentaires** > **Exécuter quand même**.
-   - Si votre antivirus (Avast…) réagit : c'est parce que le programme est fait maison et non signé. Autorisez-le.
-2. Cliquez sur **Installer**. Jarvis s'installe pour vous seul, sans droits administrateur.
+   - Si ton antivirus (Avast…) réagit : c'est parce que le programme est fait maison et non signé. Autorise-le.
+2. Clique sur **Installer**. Jarvis s'installe pour toi seul, sans droits administrateur.
 3. Jarvis apparaît sur le **Bureau** et dans le **menu Démarrer**.
 
 **Mac** (macOS 12 ou plus récent, Apple silicon ou Intel) : voir [macOS et Linux](#macos-et-linux).
 **Linux** : voir [macOS et Linux](#macos-et-linux).
 
 ## Première utilisation
-Lancez **Jarvis** : une fenêtre Jarvis s'ouvre avec un petit guide en quatre étapes.
-1. **Ta langue** : Jarvis prend la langue de votre ordinateur ; changez-la ici si besoin. Ses écrans, sa voix, ses réponses et vos notes suivent.
-2. **Ta clé gratuite** : ouvrez la page des clés de Google AI Studio (lien dans le guide, https://aistudio.google.com/apikey), connectez-vous avec votre compte Google,
-   cliquez sur **Create API key**, copiez la clé, collez-la dans Jarvis et cliquez sur **Vérifier**. Jarvis demande à Google si la clé marche avant de l'enregistrer.
+Lance **Jarvis** : une fenêtre Jarvis s'ouvre avec un petit guide en quatre étapes.
+1. **Ta langue** : Jarvis prend la langue de ton ordinateur ; change-la ici si besoin. Ses écrans, sa voix, ses réponses et tes notes suivent.
+2. **Ta clé gratuite** : ouvre la page des clés de Google AI Studio (lien dans le guide, https://aistudio.google.com/apikey), connecte-toi avec ton compte Google,
+   clique sur **Create API key**, copie la clé, colle-la dans Jarvis et clique sur **Vérifier**. Jarvis demande à Google si la clé marche avant de l'enregistrer.
    **Plus tard** passe l'étape : Jarvis la redemande dans Réglages > Intelligence artificielle.
-3. **Ton micro** : cliquez sur **Autoriser le micro**, puis sur **Autoriser** dans le navigateur. Parlez : la barre bouge quand Jarvis vous entend.
+3. **Ton micro** : clique sur **Autoriser le micro**, puis sur **Autoriser** dans le navigateur. Parle : la barre bouge quand Jarvis t'entend.
    Sinon, le guide dit quoi vérifier (micro bloqué, utilisé par une autre application, aucun micro trouvé).
-4. **Essai de la voix** : **Écouter Jarvis** fait entendre sa voix ; **Parler** vérifie que Jarvis vous comprend.
+4. **Essai de la voix** : **Écouter Jarvis** fait entendre sa voix ; **Parler** vérifie que Jarvis te comprend.
 
-Cliquez enfin sur **C'est parti !**. Vous pouvez revoir le guide depuis **Réglages > Général > Revoir le guide de démarrage**.
-Sous Windows, Jarvis autorise lui-même son micro ; si Chrome pose quand même la question, choisissez **Autoriser à chaque visite** (pas « Autoriser cette fois », sinon la question revient).
+Clique enfin sur **C'est parti !**. Tu peux revoir le guide depuis **Réglages > Général > Revoir le guide de démarrage**.
+Sous Windows, Jarvis autorise lui-même son micro ; si Chrome pose quand même la question, choisis **Autoriser à chaque visite** (pas « Autoriser cette fois », sinon la question revient).
 
 ## Utilisation
 Jarvis démarre avec Windows et attend discrètement (icône près de l'horloge).
 
 | Pour… | Faites… |
 |---|---|
-| Parler une fois | **Maintenez Ctrl + Windows**, parlez, puis relâchez : Jarvis s'ouvre, écoute, et répond quand vous relâchez. |
-| Activer le mode mains libres | **Maintenez Ctrl et appuyez deux fois sur Windows** : Jarvis écoute en continu. |
+| Parler une fois | **Maintiens Ctrl + Windows**, parle, puis relâche : Jarvis s'ouvre, écoute, et répond quand tu relâches. |
+| Activer le mode mains libres | **Maintiens Ctrl et appuie deux fois sur Windows** : Jarvis écoute en continu. |
 | Arrêter le mode mains libres | **Ctrl + Windows** (un simple appui). |
 | Repartir de zéro | Dites **« nouvelle session »** (ou bouton « + Nouvelle session »). |
-| Interrompre Jarvis | Cliquez sur la sphère pendant qu'il parle (ou maintenez Ctrl + Windows pour lui répondre). |
+| Interrompre Jarvis | Clique sur la sphère pendant qu'il parle (ou maintiens Ctrl + Windows pour lui répondre). |
 | Revoir une conversation | Bouton **☰** en haut à gauche : historique, avec « Reprendre » ou « Supprimer ». |
 | Changer de clé ou de voix | Bouton **réglages** en haut à droite. |
 | Dicter dans une autre appli (Notion, mail…) | Clique dans l'appli, **maintiens Ctrl + Windows**, parle, relâche : le texte s'écrit là où est ton curseur. Si la fenêtre de Jarvis est active, la phrase part à Jarvis. |
@@ -68,8 +68,8 @@ Jarvis démarre avec Windows et attend discrètement (icône près de l'horloge)
 
 Ces informations sont enregistrées sur ton PC (`%APPDATA%\Jarvis`), mais elles sont envoyées à l'IA choisie (Gemini par défaut) avec chaque question pour qu'il puisse s'en servir (voir [Où vont tes données](#où-vont-tes-données)).
 
-**La petite sphère** : quand vous fermez la fenêtre, une petite sphère apparaît en bas à droite de l'écran, toujours visible par-dessus vos fenêtres (sauf devant une vidéo, un jeu ou une présentation en plein écran).
-- Cliquez dessus pour rouvrir Jarvis, glissez-la pour la déplacer (sa position est retenue).
+**La petite sphère** : quand tu fermes la fenêtre, une petite sphère apparaît en bas à droite de l'écran, toujours visible par-dessus tes fenêtres (sauf devant une vidéo, un jeu ou une présentation en plein écran).
+- Clique dessus pour rouvrir Jarvis, glisse-la pour la déplacer (sa position est retenue).
 - Clic droit : la masquer, ou quitter Jarvis. Pour la réafficher : clic droit sur l'icône Jarvis près de l'horloge > « Afficher la petite sphère ».
 
 **Agenda** (bouton calendrier en haut à droite) :
@@ -135,71 +135,71 @@ Les raccourcis Windows habituels (Ctrl + Windows + flèche, Ctrl + Windows + D�
 
 ## Mises à jour
 Quand une nouvelle version de Jarvis sort, une petite carte apparaît en haut à gauche avec le numéro de version. « Voir les nouveautés » affiche ce qui a changé.
-- **Windows** (application installée) : « Mettre à jour » télécharge le nouvel installeur et l'ouvre ; suivez ses étapes, Jarvis redémarre tout seul et garde votre clé, vos réglages et vos notes.
-- **macOS et Linux** : « Ouvrir la page de téléchargement », téléchargez « Source code (zip) », décompressez-le et relancez `sh install.sh` dans ce dossier (voir [macOS et Linux](#macos-et-linux)).
+- **Windows** (application installée) : « Mettre à jour » télécharge le nouvel installeur et l'ouvre ; suis ses étapes, Jarvis redémarre tout seul et garde ta clé, tes réglages et tes notes.
+- **macOS et Linux** : « Ouvrir la page de téléchargement », télécharge « Source code (zip) », décompresse-le et relance `sh install.sh` dans ce dossier (voir [macOS et Linux](#macos-et-linux)).
 
 La croix **×** masque la carte jusqu'à la prochaine ouverture de Jarvis ; « Ignorer cette version » la masque jusqu'à la version suivante.
-Pour couper la vérification, ou vérifier tout de suite : **Réglages > Général > Mises à jour**. Jarvis demande à GitHub la dernière version au démarrage, puis toutes les 12 heures au plus ; rien sur vous n'est envoyé, et sans internet il ne dit rien.
+Pour couper la vérification, ou vérifier tout de suite : **Réglages > Général > Mises à jour**. Jarvis demande à GitHub la dernière version au démarrage, puis toutes les 12 heures au plus ; rien sur toi n'est envoyé, et sans internet il ne dit rien.
 
 ## Désinstaller
 **Paramètres Windows > Applications > Applications installées > Jarvis > Désinstaller.**
-Jarvis vous demande si vous voulez aussi effacer votre clé et vos conversations.
+Jarvis te demande si tu veux aussi effacer ta clé et tes conversations.
 
 ## Où sont les choses ?
 | Quoi | Où |
 |---|---|
 | L'application | `%LOCALAPPDATA%\Programs\Jarvis` |
-| Votre clé et vos conversations archivées | `%APPDATA%\Jarvis` (fichier `MES_CLES.txt`, dossier `sessions`, journal `jarvis.log`) |
-| Vos notes de réunion | `%APPDATA%\Jarvis\reunions` par défaut (un dossier par note). Pour le voir ou le changer : **Réglages > Général > Dossier de tes notes** (**Ouvrir le dossier**, **Parcourir…**). Si le dossier choisi disparaît (disque débranché…), les notes vont dans le dossier par défaut en attendant. |
-| Vos sessions de focus | `%APPDATA%\Jarvis\focus.json` |
-| Vos modèles de synthèse, vos outils et vos réglages Notion | `%APPDATA%\Jarvis\modeles-synthese.json`, `%APPDATA%\Jarvis\outils.json`, `%APPDATA%\Jarvis\notion.json` (la clé Notion, les adresses des webhooks et la clé Brevo sont dans `MES_CLES.txt`) |
+| Ta clé et tes conversations archivées | `%APPDATA%\Jarvis` (fichier `MES_CLES.txt`, dossier `sessions`, journal `jarvis.log`) |
+| Tes notes de réunion | `%APPDATA%\Jarvis\reunions` par défaut (un dossier par note). Pour le voir ou le changer : **Réglages > Général > Dossier de tes notes** (**Ouvrir le dossier**, **Parcourir…**). Si le dossier choisi disparaît (disque débranché…), les notes vont dans le dossier par défaut en attendant. |
+| Tes sessions de focus | `%APPDATA%\Jarvis\focus.json` |
+| Tes modèles de synthèse, tes outils et tes réglages Notion | `%APPDATA%\Jarvis\modeles-synthese.json`, `%APPDATA%\Jarvis\outils.json`, `%APPDATA%\Jarvis\notion.json` (la clé Notion, les adresses des webhooks et la clé Brevo sont dans `MES_CLES.txt`) |
 
 ## En cas de souci
 | Message | Solution |
 |---|---|
-| « Ma clé Gemini est refusée » | Bouton réglages en haut à droite, recollez une clé depuis https://aistudio.google.com/apikey |
-| Le clavier devient lent | Clic droit sur l'icône Jarvis près de l'horloge > « Quitter Jarvis », puis signalez-le dans une [issue GitHub](https://github.com/vianmora/jarvis/issues). |
-| « Limite gratuite atteinte » | Le quota gratuit est limité par minute et par jour : attendez un peu. Jarvis essaie déjà d'autres modèles automatiquement. |
-| « Micro refusé » | Quittez Jarvis (clic droit sur l'icône près de l'horloge > Quitter) puis relancez-le : il réautorise son micro au démarrage. Sinon : icône à gauche de l'adresse en haut de la fenêtre > Micro > Autoriser, puis F5. |
-| Un raccourci ne répond plus | Attendez une minute (Jarvis relance sa surveillance du clavier toutes les minutes) ou appuyez une fois sur Ctrl puis sur Windows. Si ça persiste : Quitter Jarvis puis relancez-le. |
-| Jarvis a besoin de Chrome | Le message s'accompagne du lien de téléchargement. Installez Chrome, puis relancez Jarvis. |
-| « Il manque un fichier de Jarvis (node.exe) » | Retéléchargez `Jarvis-Setup.exe` et lancez-le : votre clé et vos notes sont conservées. |
+| « Ma clé Gemini est refusée » | Bouton réglages en haut à droite, recolle une clé depuis https://aistudio.google.com/apikey |
+| Le clavier devient lent | Clic droit sur l'icône Jarvis près de l'horloge > « Quitter Jarvis », puis signale-le dans une [issue GitHub](https://github.com/vianmora/jarvis/issues). |
+| « Limite gratuite atteinte » | Le quota gratuit est limité par minute et par jour : attends un peu. Jarvis essaie déjà d'autres modèles automatiquement. |
+| « Micro refusé » | Quitte Jarvis (clic droit sur l'icône près de l'horloge > Quitter) puis relance-le : il réautorise son micro au démarrage. Sinon : icône à gauche de l'adresse en haut de la fenêtre > Micro > Autoriser, puis F5. |
+| Un raccourci ne répond plus | Attends une minute (Jarvis relance sa surveillance du clavier toutes les minutes) ou appuie une fois sur Ctrl puis sur Windows. Si ça persiste : Quitter Jarvis puis relance-le. |
+| Jarvis a besoin de Chrome | Le message s'accompagne du lien de téléchargement. Installe Chrome, puis relance Jarvis. |
+| « Il manque un fichier de Jarvis (node.exe) » | Retélécharge `Jarvis-Setup.exe` et lance-le : ta clé et tes notes sont conservées. |
 
 ## macOS et Linux
 Jarvis marche aussi sur macOS et Linux, avec la même page que sous Windows. Il manque seulement, pour l'instant, ce que fait le lanceur Windows (`Jarvis.exe`).
 
-**Installer sur Mac** : téléchargez **[`Jarvis-macOS.dmg`](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-macOS.dmg)**, ouvrez-le et faites glisser **Jarvis** dans **Applications**.
-À la première ouverture, macOS dit qu'il ne peut pas vérifier Jarvis, parce que Jarvis n'est pas signé par Apple : cliquez sur **OK**, ouvrez **Réglages Système > Confidentialité et sécurité**,
-descendez et cliquez sur **Ouvrir quand même** à côté de Jarvis (sur macOS 14 ou plus ancien : clic droit sur Jarvis dans Applications > **Ouvrir**). Ensuite, Jarvis s'ouvre normalement.
-Si macOS demande si Chrome peut utiliser le micro, cliquez sur **OK**.
+**Installer sur Mac** : télécharge **[`Jarvis-macOS.dmg`](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-macOS.dmg)**, ouvre-le et fais glisser **Jarvis** dans **Applications**.
+À la première ouverture, macOS dit qu'il ne peut pas vérifier Jarvis, parce que Jarvis n'est pas signé par Apple : clique sur **OK**, ouvre **Réglages Système > Confidentialité et sécurité**,
+descends et clique sur **Ouvrir quand même** à côté de Jarvis (sur macOS 14 ou plus ancien : clic droit sur Jarvis dans Applications > **Ouvrir**). Ensuite, Jarvis s'ouvre normalement.
+Si macOS demande si Chrome peut utiliser le micro, clique sur **OK**.
 
-**Installer sur Ubuntu, Debian, Mint…** : téléchargez **[`Jarvis-Linux-x64.deb`](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-x64.deb)**
-([arm64](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-arm64.deb) pour un Raspberry Pi ou un portable ARM), double-cliquez dessus et cliquez sur **Installer**
-(ou tapez `sudo apt install ./Jarvis-Linux-x64.deb`). Jarvis apparaît dans le menu des applications.
+**Installer sur Ubuntu, Debian, Mint…** : télécharge **[`Jarvis-Linux-x64.deb`](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-x64.deb)**
+([arm64](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-arm64.deb) pour un Raspberry Pi ou un portable ARM), double-clique dessus et clique sur **Installer**
+(ou tape `sudo apt install ./Jarvis-Linux-x64.deb`). Jarvis apparaît dans le menu des applications.
 
-**Autres distributions Linux** : [téléchargez le zip](https://github.com/vianmora/jarvis/archive/refs/heads/main.zip), dézippez-le, ouvrez un terminal dans le dossier et tapez `sh install.sh`.
-Si votre ordinateur n'a pas Node.js 18 ou plus récent, l'installeur télécharge sa propre copie depuis nodejs.org et la vérifie.
+**Autres distributions Linux** : [télécharge le zip](https://github.com/vianmora/jarvis/archive/refs/heads/main.zip), dézippe-le, ouvre un terminal dans le dossier et tape `sh install.sh`.
+Si ton ordinateur n'a pas Node.js 18 ou plus récent, l'installeur télécharge sa propre copie depuis nodejs.org et la vérifie.
 
-Pour mettre à jour, installez la nouvelle version de la même façon : votre clé et vos notes sont conservées. Ouvrez ensuite **Jarvis** depuis le Launchpad / Spotlight (Mac) ou le menu des applications (Linux). Jarvis vous prévient quand une nouvelle version sort (voir [Mises à jour](#mises-à-jour)).
+Pour mettre à jour, installe la nouvelle version de la même façon : ta clé et tes notes sont conservées. Ouvre ensuite **Jarvis** depuis le Launchpad / Spotlight (Mac) ou le menu des applications (Linux). Jarvis te prévient quand une nouvelle version sort (voir [Mises à jour](#mises-à-jour)).
 
 | Quoi | Comment |
 |---|---|
-| Lancer Jarvis à l'ouverture de session | Mac : Réglages Système > Général > Ouverture > **+** > Jarvis. Paquet Ubuntu/Debian : ajoutez `jarvis --background` aux applications au démarrage. Installation par le zip : `sh install.sh --autostart`. |
-| Parler | Cliquez sur la sphère, ou activez le mode mains libres et dites « Jarvis ». |
-| Mode mains libres depuis n'importe où | Dans les réglages clavier de votre système, créez un raccourci qui lance la commande ci-dessous avec `--toggle`. |
+| Lancer Jarvis à l'ouverture de session | Mac : Réglages Système > Général > Ouverture > **+** > Jarvis. Paquet Ubuntu/Debian : ajoute `jarvis --background` aux applications au démarrage. Installation par le zip : `sh install.sh --autostart`. |
+| Parler | Clique sur la sphère, ou active le mode mains libres et dis « Jarvis ». |
+| Mode mains libres depuis n'importe où | Dans les réglages clavier de ton système, crée un raccourci qui lance la commande ci-dessous avec `--toggle`. |
 | Quitter Jarvis | La commande ci-dessous avec `--stop` (sous Linux, aussi dans le menu clic droit de l'icône Jarvis) |
-| Désinstaller | Mac : glissez Jarvis d'Applications à la Corbeille. Ubuntu/Debian : `sudo apt remove jarvis`. Installation par le zip : `sh install.sh --uninstall`. Votre clé et vos notes sont gardées : supprimez le dossier de données ci-dessous pour les effacer. |
-| Essayer sans installer | `sh start.sh` dans le dossier (sur Mac, double-cliquez sur `start.command`) : clés et notes restent alors dans ce dossier. |
+| Désinstaller | Mac : glisse Jarvis d'Applications à la Corbeille. Ubuntu/Debian : `sudo apt remove jarvis`. Installation par le zip : `sh install.sh --uninstall`. Ta clé et tes notes sont gardées : supprime le dossier de données ci-dessous pour les effacer. |
+| Essayer sans installer | `sh start.sh` dans le dossier (sur Mac, double-clique sur `start.command`) : clés et notes restent alors dans ce dossier. |
 
-**Pas encore disponible** sur macOS et Linux : le raccourci Ctrl + Windows, la dictée dans une autre appli, l'enregistrement des réunions (vous pouvez quand même écrire vos notes et en tirer une synthèse), le partage d'écran, la petite sphère flottante et le blocage des sites qui distraient en mode focus.
+**Pas encore disponible** sur macOS et Linux : le raccourci Ctrl + Windows, la dictée dans une autre appli, l'enregistrement des réunions (tu peux quand même écrire tes notes et en tirer une synthèse), le partage d'écran, la petite sphère flottante et le blocage des sites qui distraient en mode focus.
 
-**La voix a besoin de Google Chrome** (ou Microsoft Edge). Chromium, Brave et Firefox ne savent pas faire de reconnaissance vocale : Jarvis propose alors de télécharger Chrome, s'ouvre dans votre navigateur par défaut, et vous pouvez toujours écrire.
-Sous Linux, si vous n'entendez pas Jarvis, installez le paquet `speech-dispatcher` (Chrome s'en sert pour les voix).
+**La voix a besoin de Google Chrome** (ou Microsoft Edge). Chromium, Brave et Firefox ne savent pas faire de reconnaissance vocale : Jarvis propose alors de télécharger Chrome, s'ouvre dans ton navigateur par défaut, et tu peux toujours écrire.
+Sous Linux, si tu n'entends pas Jarvis, installe le paquet `speech-dispatcher` (Chrome s'en sert pour les voix).
 
 | Quoi | macOS | Linux |
 |---|---|---|
 | L'application | `/Applications/Jarvis.app` (installation par le zip : `~/Library/Application Support/Jarvis/app` et `~/Applications/Jarvis.app`) | `/opt/jarvis` (installation par le zip : `~/.local/share/jarvis/app`) |
-| Votre clé, conversations, notes, journal | `~/Library/Application Support/Jarvis/data` | `~/.local/share/jarvis/data` |
+| Ta clé, conversations, notes, journal | `~/Library/Application Support/Jarvis/data` | `~/.local/share/jarvis/data` |
 | La commande | `/Applications/Jarvis.app/Contents/MacOS/Jarvis` (installation par le zip : `~/.local/bin/jarvis`) | `jarvis` (installation par le zip : `~/.local/bin/jarvis`) |
 
 ## Pour faire évoluer Jarvis (partie « développeur »)
@@ -211,10 +211,9 @@ sont enregistrés **sur ton ordinateur** (voir [Où sont les choses ?](#où-sont
 
 | Usage | Ce qui part | Où ça part | Ce que tu peux choisir |
 |---|---|---|---|
-| Parler à Jarvis, dicter dans une autre appli | Le son de ta voix, pendant que tu parles | La reconnaissance vocale du navigateur : serveurs de Google avec Chrome, de Microsoft avec Edge | Écrire au clavier à la place |
-| « Appeler Jarvis par son nom » | Le son du micro, tant que la fenêtre est ouverte (pause pendant l'enregistrement d'une réunion) | Google (ou Microsoft avec Edge), pour repérer le mot « Jarvis » | Laisser l'option décochée (Réglages > Voix) |
-| La voix de Jarvis | Le texte des réponses | Rien ne part avec une voix installée sur ton ordinateur (Windows : Paramètres > Heure et langue > Voix) ; les voix « Google », « Online » ou « Natural » passent par Google ou Microsoft | La voix, dans les réglages |
-| Conversation, notes améliorées, questions sur une note, tâches proposées | Ta question avec ton profil, tes préférences, tes souvenirs, tes rendez-vous des 7 prochains jours et des extraits de tes notes ; pour une synthèse, tes notes et la transcription | L'IA choisie dans Réglages > Intelligence artificielle : **Gemini (Google)** par défaut | **Ollama** (une IA sur ton ordinateur : rien ne sort), Mistral, OpenAI, Claude, OpenRouter, ou un service compatible OpenAI (Scaleway, par exemple, héberge ses modèles en France) |
+| Parler à Jarvis, dicter dans une autre appli | Le son de ta voix, pendant que tu parles | La reconnaissance vocale de Chrome, sur les serveurs de Google | Écrire au clavier à la place |
+| « Appeler Jarvis par son nom » | Le son du micro, tant que la fenêtre est ouverte (pause pendant l'enregistrement d'une réunion) | Google, pour repérer le mot « Jarvis » | Laisser l'option décochée (Réglages > Voix) |
+| Conversation, notes améliorées, questions sur une note, tâches proposées | Ta question avec ton profil, tes préférences, tes souvenirs, tes rendez-vous des 7 prochains jours et des extraits de tes notes ; pour une synthèse, tes notes et la transcription | L'IA choisie dans Réglages > Intelligence artificielle : **Gemini (Google)** par défaut | **Ollama** (une IA sur ton ordinateur : rien ne sort), Mistral, OpenAI, Claude, OpenRouter, ou un service compatible OpenAI (par exemple Scaleway pour un hébergement en France, ou Infomaniak pour un hébergement en Suisse) |
 | « Lire l'écran » | Une capture de la dernière fenêtre utilisée | L'IA choisie | Ne pas le demander sur une fenêtre qui montre des mots de passe ou des données sensibles |
 | Transcription des réunions | L'audio, par tranches d'une minute | **Gemini (Google)**, quelle que soit l'IA choisie. Chaque minute est effacée de ton ordinateur dès qu'elle est transcrite | Une clé Gemini payante, pour que Google n'utilise pas tes données. Ou écrire tes notes sans enregistrer |
 | Agenda | Rien : Jarvis lit ton agenda depuis ton ordinateur | Google Agenda, par ton adresse secrète iCal | Ne pas relier d'agenda |
@@ -226,4 +225,4 @@ D'autres moteurs, qui tournent sur ton ordinateur ou sont hébergés en France, 
 À retenir :
 - Ta clé est privée : ne partage pas `MES_CLES.txt`.
 - Avec la clé gratuite, Google peut utiliser tes échanges avec Gemini, audio des réunions compris, pour améliorer ses produits. Pour des sujets très sensibles, prends une clé payante, choisis une autre IA pour la conversation et les synthèses, ou n'enregistre pas.
-- La reconnaissance vocale passe toujours par Google (Chrome) ou Microsoft (Edge) : évite d'y dire des informations très sensibles.
+- La reconnaissance vocale de Chrome passe toujours par Google : évite d'y dire des informations très sensibles.

@@ -207,10 +207,9 @@ are saved **on your computer** (see [Where things are](#where-things-are)). For 
 
 | Use | What is sent | Where it goes | What you can choose |
 |---|---|---|---|
-| Talking to Jarvis, dictating into another app | The sound of your voice, while you speak | The browser's speech recognition: Google's servers with Chrome, Microsoft's with Edge | Type instead |
-| Call Jarvis by name | The microphone's sound, while the window is open (paused while a meeting is recorded) | Google (or Microsoft with Edge), to spot the word "Jarvis" | Leave the option unticked (Settings > Voice) |
-| Jarvis's voice | The text of the answers | Nothing with a voice installed on your computer (Windows: Settings > Time & language > Speech); "Google", "Online" or "Natural" voices go through Google or Microsoft | The voice, in the settings |
-| Chat, improved notes, questions about a note, suggested tasks | Your question with your profile, preferences, memories, appointments for the next 7 days and parts of your notes; for a summary, your notes and the transcript | The AI chosen in Settings > AI: **Gemini (Google)** by default | **Ollama** (an AI on your computer: nothing leaves it), Mistral, OpenAI, Claude, OpenRouter, or an OpenAI-compatible service (Scaleway, for example, hosts its models in France) |
+| Talking to Jarvis, dictating into another app | The sound of your voice, while you speak | Chrome's speech recognition, on Google's servers | Type instead |
+| Call Jarvis by name | The microphone's sound, while the window is open (paused while a meeting is recorded) | Google, to spot the word "Jarvis" | Leave the option unticked (Settings > Voice) |
+| Chat, improved notes, questions about a note, suggested tasks | Your question with your profile, preferences, memories, appointments for the next 7 days and parts of your notes; for a summary, your notes and the transcript | The AI chosen in Settings > AI: **Gemini (Google)** by default | **Ollama** (an AI on your computer: nothing leaves it), Mistral, OpenAI, Claude, OpenRouter, or an OpenAI-compatible service (for example Scaleway for hosting in France, or Infomaniak for hosting in Switzerland) |
 | Read the screen | A capture of the last window you used | The chosen AI | Don't ask on a window showing passwords or sensitive data |
 | Meeting transcription | The audio, one minute at a time | **Gemini (Google)**, whatever AI you chose. Each minute is deleted from your computer as soon as it is transcribed | A paid Gemini key, so Google doesn't use your data. Or write your notes without recording |
 | Calendar | Nothing: Jarvis reads your calendar from your computer | Google Calendar, through your secret iCal address | Don't connect a calendar |
@@ -222,4 +221,4 @@ Other engines, running on your computer or hosted in France, are being explored 
 Keep in mind:
 - Your key is private: do not share `MES_CLES.txt`.
 - With the free key, Google may use your exchanges with Gemini, meeting audio included, to improve its products. For very sensitive topics, use a paid key, pick another AI for chat and summaries, or don't record.
-- Speech recognition always goes through Google (Chrome) or Microsoft (Edge): avoid saying very sensitive information.
+- Chrome's speech recognition always goes through Google: avoid saying very sensitive information.
