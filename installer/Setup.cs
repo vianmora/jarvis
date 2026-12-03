@@ -1,23 +1,28 @@
 using System;
 using System.Diagnostics;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
+using System.IO.Compression;
 using System.Management;
 using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("Installation de Jarvis")]
+[assembly: AssemblyTitle("Jarvis Setup")]
 [assembly: AssemblyProduct("Jarvis")]
-[assembly: AssemblyVersion("1.16.0.0")]
+[assembly: AssemblyVersion("1.17.0.0")]
 
 static class JarvisSetup
 {
-    public const string Version = "1.16.0";
+    public const string Version = "1.17.0";
     static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     public static readonly string Dest = Path.Combine(Local, "Programs", "Jarvis");
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Jarvis";
+    // The installer speaks the language of Windows: French, or English for every other language.
+    static readonly bool French = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr";
+    public static string L(string fr, string en) { return French ? fr : en; }
 
     static readonly string[,] Files =
     {
@@ -41,6 +46,7 @@ static class JarvisSetup
         { "templates-ui.js", @"public\templates-ui.js" },
         { "tools-ui.js", @"public\tools-ui.js" },
         { "mail-ui.js", @"public\mail-ui.js" },
+        { "welcome.js", @"public\welcome.js" },
         { "i18n.js", @"public\i18n.js" },
         { "i18n-es.js", @"public\i18n-es.js" },
         { "i18n-pt.js", @"public\i18n-pt.js" },
@@ -74,28 +80,12 @@ static class JarvisSetup
     {
         StopRunningJarvis();
         Directory.CreateDirectory(Path.Combine(Dest, "public"));
-        var asm = Assembly.GetExecutingAssembly();
+        Directory.CreateDirectory(Path.Combine(Dest, "node"));
         for (int i = 0; i < Files.GetLength(0); i++)
-        {
-            using (var res = asm.GetManifestResourceStream(Files[i, 0]))
-            {
-                if (res == null) throw new Exception("Fichier manquant dans l'installeur : " + Files[i, 0]);
-                string target = Path.Combine(Dest, Files[i, 1]);
-                for (int attempt = 0; ; attempt++)
-                {
-                    try
-                    {
-                        using (var f = File.Create(target)) res.CopyTo(f);
-                        break;
-                    }
-                    catch (IOException)
-                    {
-                        if (attempt >= 10) throw;
-                        Thread.Sleep(300);
-                    }
-                }
-            }
-        }
+            Extract(Files[i, 0], Path.Combine(Dest, Files[i, 1]), false);
+        // Jarvis's own Node.js: nothing to install by hand, and always the version Jarvis is tested with.
+        Extract("node.exe.gz", Path.Combine(Dest, @"node\node.exe"), true);
+        Extract("node-LICENSE.gz", Path.Combine(Dest, @"node\LICENSE"), true);
 
         string exe = Path.Combine(Dest, "Jarvis.exe");
         CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Jarvis.lnk"), exe);
@@ -113,12 +103,38 @@ static class JarvisSetup
             k.SetValue("UninstallString", "\"" + exe + "\" --uninstall");
             k.SetValue("NoModify", 1, RegistryValueKind.DWord);
             k.SetValue("NoRepair", 1, RegistryValueKind.DWord);
-            k.SetValue("EstimatedSize", 100, RegistryValueKind.DWord);
+            k.SetValue("EstimatedSize", 130000, RegistryValueKind.DWord);
         }
 
         // Start with Windows so the shortcuts always work.
         using (var run = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run"))
             run.SetValue("Jarvis", "\"" + exe + "\" --tray");
+    }
+
+    static void Extract(string resource, string target, bool gzip)
+    {
+        using (var res = Assembly.GetExecutingAssembly().GetManifestResourceStream(resource))
+        {
+            if (res == null) throw new Exception(L("Fichier manquant dans l'installeur : ", "File missing from the installer: ") + resource);
+            for (int attempt = 0; ; attempt++)
+            {
+                try
+                {
+                    res.Position = 0;
+                    using (var f = File.Create(target))
+                    {
+                        if (gzip) { using (var z = new GZipStream(res, CompressionMode.Decompress, true)) z.CopyTo(f); }
+                        else res.CopyTo(f);
+                    }
+                    break;
+                }
+                catch (IOException)
+                {
+                    if (attempt >= 10) throw;
+                    Thread.Sleep(300);
+                }
+            }
+        }
     }
 
     static void CreateShortcut(string lnkPath, string exe)
@@ -129,7 +145,7 @@ static class JarvisSetup
         lnk.TargetPath = exe;
         lnk.WorkingDirectory = Path.GetDirectoryName(exe);
         lnk.IconLocation = exe + ",0";
-        lnk.Description = "Jarvis, votre assistant vocal";
+        lnk.Description = L("Jarvis, votre assistant vocal", "Jarvis, your voice assistant");
         lnk.Save();
     }
 
@@ -163,7 +179,7 @@ class SetupForm : Form
 
     public SetupForm()
     {
-        Text = "Installation de Jarvis";
+        Text = JarvisSetup.L("Installation de Jarvis", "Install Jarvis");
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
@@ -186,17 +202,17 @@ class SetupForm : Form
             ForeColor = Color.FromArgb(56, 217, 255),
             Bounds = new Rectangle(108, 20, 330, 40)
         };
-        info.Text = "Votre assistant vocal personnel.\nInstallé pour vous seul, il démarrera avec Windows.";
-        info.Bounds = new Rectangle(110, 62, 330, 50);
+        info.Text = JarvisSetup.L("Votre assistant vocal personnel.\nInstallé pour vous seul, il démarrera avec Windows.\nRien d'autre à installer.", "Your personal voice assistant.\nInstalled for you only, it will start with Windows.\nNothing else to install.");
+        info.Bounds = new Rectangle(110, 62, 330, 60);
 
-        desktop.Text = "Créer un raccourci sur le Bureau";
+        desktop.Text = JarvisSetup.L("Créer un raccourci sur le Bureau", "Create a desktop shortcut");
         desktop.Checked = true;
         desktop.Bounds = new Rectangle(110, 122, 330, 26);
-        launch.Text = "Lancer Jarvis à la fin";
+        launch.Text = JarvisSetup.L("Lancer Jarvis à la fin", "Start Jarvis when done");
         launch.Checked = true;
         launch.Bounds = new Rectangle(110, 150, 330, 26);
 
-        action.Text = "Installer";
+        action.Text = JarvisSetup.L("Installer", "Install");
         action.Bounds = new Rectangle(330, 198, 110, 34);
         action.FlatStyle = FlatStyle.Flat;
         action.BackColor = Color.FromArgb(19, 98, 122);
@@ -210,23 +226,25 @@ class SetupForm : Form
     {
         if (done) { Close(); return; }
         action.Enabled = desktop.Enabled = launch.Enabled = false;
-        info.Text = "Installation en cours…";
+        info.Text = JarvisSetup.L("Installation en cours…", "Installing…");
         Refresh();
         try
         {
             JarvisSetup.Install(desktop.Checked);
             done = true;
-            info.Text = "Jarvis est installé !\nVous le trouverez dans le menu Démarrer" + (desktop.Checked ? " et sur le Bureau." : ".");
-            action.Text = "Terminer";
+            info.Text = desktop.Checked
+                ? JarvisSetup.L("Jarvis est installé !\nVous le trouverez dans le menu Démarrer et sur le Bureau.", "Jarvis is installed!\nYou'll find it in the Start menu and on the desktop.")
+                : JarvisSetup.L("Jarvis est installé !\nVous le trouverez dans le menu Démarrer.", "Jarvis is installed!\nYou'll find it in the Start menu.");
+            action.Text = JarvisSetup.L("Terminer", "Finish");
             action.Enabled = true;
             if (launch.Checked)
                 Process.Start(Path.Combine(JarvisSetup.Dest, "Jarvis.exe"));
         }
         catch (Exception ex)
         {
-            info.Text = "L'installation a échoué.";
+            info.Text = JarvisSetup.L("L'installation a échoué.", "The installation failed.");
             MessageBox.Show(this, ex.Message, "Jarvis", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            action.Text = "Fermer";
+            action.Text = JarvisSetup.L("Fermer", "Close");
             action.Enabled = true;
             done = true;
         }

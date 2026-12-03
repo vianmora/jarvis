@@ -95,6 +95,22 @@
       <span><kbd>Ctrl</kbd> + <kbd>⊞ Win</kbd> <kbd>⊞ Win</kbd> : mains libres · <kbd>Ctrl</kbd> + <kbd>⊞ Win</kbd> : arrêter</span>
       <span>« nouvelle session » : repartir de zéro</span>
     </footer>
+    <!-- a new version is out (issue #20) -->
+    <aside id="update-card" class="update-card" hidden aria-live="polite">
+      <div class="update-head">
+        <strong>Nouvelle version de Jarvis</strong>
+        <span id="update-version" class="update-version" data-noi18n></span>
+        <button type="button" id="update-close" class="update-x" title="Plus tard" aria-label="Plus tard">×</button>
+      </div>
+      <button type="button" id="update-notes-toggle" class="link-btn">Voir les nouveautés</button>
+      <div id="update-notes" class="update-notes" dir="auto" data-noi18n hidden></div>
+      <p id="update-howto" class="muted small" hidden>Télécharge la nouvelle version (« Source code (zip) » en bas de la page), décompresse-la, ouvre un terminal dans le dossier et tape sh install.sh. Ta clé et tes notes sont conservées.</p>
+      <p id="update-msg" class="muted small"></p>
+      <div class="update-actions">
+        <button type="button" id="update-go" class="pill-btn primary">Mettre à jour</button>
+        <button type="button" id="update-skip" class="link-btn">Ignorer cette version</button>
+      </div>
+    </aside>
   </main>
 
   <section id="notes" class="notes" hidden>
@@ -329,6 +345,73 @@
 
       <h3 class="f-hist-title" id="focus-hist-title" hidden>Mes sessions</h3>
       <ul class="f-history" id="focus-history"></ul>
+    </div>
+  </div>
+
+  <div id="welcome" class="modal" hidden>
+    <div class="modal-box wel-box">
+      <button type="button" id="wel-x" class="icon-btn modal-x" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      <ol class="wel-dots" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+
+      <section class="wel-step" data-step="lang" hidden>
+        <h2>Bienvenue !</h2>
+        <p class="muted">Quatre petites étapes et Jarvis est prêt à te répondre.</p>
+        <p id="wel-browser" class="wel-alert" hidden></p>
+        <a id="wel-chrome" class="pill-btn" href="https://www.google.com/chrome/" target="_blank" rel="noopener" hidden>Télécharger Google Chrome</a>
+        <h3>Ta langue</h3>
+        <div class="row"><select id="wel-lang" data-noi18n aria-label="Langue"></select></div>
+        <div class="modal-foot"><button type="button" class="pill-btn primary" data-go="key">Continuer</button></div>
+      </section>
+
+      <section class="wel-step" data-step="key" hidden>
+        <h2>Ta clé gratuite</h2>
+        <p class="muted">Jarvis réfléchit avec Gemini, l'intelligence artificielle de Google. Il lui faut une clé gratuite, liée à ton compte Google : ça prend une minute.</p>
+        <ol>
+          <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Ouvre la page des clés de Google AI Studio</a> et connecte-toi avec ton compte Google.</li>
+          <li>Clique sur <strong>Create API key</strong>, puis copie la clé.</li>
+          <li>Colle-la ici :</li>
+        </ol>
+        <form id="wel-key-form" class="row" autocomplete="off">
+          <input id="wel-key" type="password" placeholder="Colle ta clé ici" />
+          <button type="submit" class="pill-btn primary">Vérifier</button>
+        </form>
+        <p id="wel-key-msg" class="warn"></p>
+        <div class="modal-foot wel-foot">
+          <button type="button" class="link-btn" data-go="lang">← Retour</button>
+          <button type="button" class="link-btn" data-go="mic">Plus tard</button>
+          <button type="button" id="wel-key-next" class="pill-btn primary" data-go="mic" disabled>Continuer</button>
+        </div>
+      </section>
+
+      <section class="wel-step" data-step="mic" hidden>
+        <h2>Ton micro</h2>
+        <p class="muted">Pour t'entendre, Jarvis a besoin de ton micro. Ton navigateur va te demander la permission : clique sur « Autoriser ».</p>
+        <div class="row"><button type="button" id="wel-mic-btn" class="pill-btn primary">Autoriser le micro</button></div>
+        <div class="wel-meter" aria-hidden="true"><span id="wel-meter-bar"></span></div>
+        <p id="wel-mic-msg" class="muted"></p>
+        <div class="modal-foot wel-foot">
+          <button type="button" class="link-btn" data-go="key">← Retour</button>
+          <button type="button" class="link-btn" data-go="voice">Passer</button>
+          <button type="button" id="wel-mic-next" class="pill-btn primary" data-go="voice" disabled>Continuer</button>
+        </div>
+      </section>
+
+      <section class="wel-step" data-step="voice" hidden>
+        <h2>Essai de la voix</h2>
+        <p class="muted">1. Écoute Jarvis. Tu ne l'entends pas ? Monte le son de ton ordinateur.</p>
+        <div class="row"><button type="button" id="wel-hear" class="pill-btn">Écouter Jarvis</button></div>
+        <p id="wel-voices" class="warn" hidden></p>
+        <p class="muted">2. Parle-lui : clique, puis dis une phrase.</p>
+        <div class="row"><button type="button" id="wel-talk" class="pill-btn">Parler</button></div>
+        <p id="wel-talk-msg" class="muted"></p>
+        <p id="wel-said" class="wel-said" data-noi18n></p>
+        <p class="muted">C'est prêt ! Pour parler à Jarvis, clique sur la sphère.</p>
+        <p id="wel-hotkey" class="muted" hidden>Tu peux aussi maintenir Ctrl + Windows, depuis n'importe quelle fenêtre.</p>
+        <div class="modal-foot wel-foot">
+          <button type="button" class="link-btn" data-go="mic">← Retour</button>
+          <button type="button" id="wel-finish" class="pill-btn primary">C'est parti !</button>
+        </div>
+      </section>
     </div>
   </div>
 
@@ -586,6 +669,7 @@
           <option value="ar">العربية</option>
         </select>
       </div>
+      <button type="button" id="welcome-again" class="link-btn">Revoir le guide de démarrage</button>
 
       <h3>Dossier de tes notes</h3>
       <p class="muted">Tes notes de réunion (texte, transcription et audio) sont enregistrées sur ton ordinateur, dans ce dossier. Un sous-dossier par note.</p>
@@ -604,6 +688,14 @@
       <h3>Démarrage</h3>
       <p id="startup-na" class="muted small" hidden>Disponible dans l'application installée.</p>
       <label id="startup-row" class="check-row" hidden><input type="checkbox" id="startup-check" /> <span>Lancer Jarvis au démarrage de Windows (discret, dans la barre des tâches)</span></label>
+
+      <h3>Mises à jour</h3>
+      <label class="check-row"><input type="checkbox" id="update-check" /> <span>Me prévenir quand une nouvelle version de Jarvis sort</span></label>
+      <p class="muted small">Jarvis demande à GitHub quelle est la dernière version, au démarrage puis toutes les 12 heures. Rien d'autre n'est envoyé.</p>
+      <div class="row">
+        <button type="button" id="update-now" class="pill-btn">Vérifier maintenant</button>
+        <span id="update-state" class="ok-msg"></span>
+      </div>
 
       <p class="muted small">Ton profil, tes préférences, les souvenirs de Jarvis, tes rendez-vous des 7 prochains jours et tes notes de réunion restent sur ton PC, mais ils sont envoyés à l'IA choisie (Gemini par défaut) à chaque question pour qu'il puisse s'en servir. N'y mets rien de très sensible.</p>
 
@@ -627,5 +719,6 @@
   <script src="/templates-ui.js"></script>
   <script src="/tools-ui.js"></script>
   <script src="/mail-ui.js"></script>
+  <script src="/welcome.js"></script>
 </body>
 </html>

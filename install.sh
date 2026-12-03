@@ -28,7 +28,7 @@ BIN="$HOME/.local/bin/jarvis"
 
 uninstall() {
   [ -x "$BIN" ] && "$BIN" --stop >/dev/null 2>&1 || true
-  rm -rf "$APP_DIR" "$STATE_DIR/browser"
+  rm -rf "$APP_DIR" "$BASE/node" "$STATE_DIR/browser"
   rm -f "$BIN" "$STATE_DIR/server.pid"
   if [ "$OS" = mac ]; then
     launchctl unload "$AGENT" >/dev/null 2>&1 || true
@@ -51,14 +51,21 @@ case "${1:-}" in
 esac
 
 # A launcher started from the desktop doesn't see the PATH of your shell (nvm, Homebrew), so remember where node is.
+# No Node.js 18 or later on this computer: Jarvis gets its own copy (checked against node-runtime.txt), nothing to install by hand.
 NODE=$(command -v node || true)
-if [ -z "$NODE" ]; then
-  echo "Jarvis needs Node.js 18 or later. Install the LTS version from https://nodejs.org, then run this installer again."
-  exit 1
+if [ -n "$NODE" ] && ! "$NODE" -e "process.exit(+process.versions.node.split('.')[0] >= 18 ? 0 : 1)" 2>/dev/null; then
+  echo "Your Node.js ($("$NODE" --version)) is too old for Jarvis: Jarvis will use its own copy."
+  NODE=
 fi
-if ! "$NODE" -e "process.exit(+process.versions.node.split('.')[0] >= 18 ? 0 : 1)"; then
-  echo "Jarvis needs Node.js 18 or later (you have $("$NODE" --version)). Update it from https://nodejs.org."
-  exit 1
+if [ -z "$NODE" ]; then
+  PINNED=$(grep -v '^#' "$SRC/installer/node-runtime.txt" | head -n 1 | tr -d '\r ')
+  if [ "$("$BASE/node/node" --version 2>/dev/null)" != "$PINNED" ]; then
+    sh "$SRC/installer/fetch-node.sh" auto "$BASE/node" || {
+      echo "Jarvis couldn't download Node.js. Check your Internet connection, then run this installer again."
+      exit 1
+    }
+  fi
+  NODE="$BASE/node/node"
 fi
 
 echo "Installing Jarvis in $APP_DIR"

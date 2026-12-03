@@ -910,3 +910,39 @@ ol.steps a { color: #6c3fe8; }
 [dir="rtl"] .msg, [dir="rtl"] .tseg-text, [dir="rtl"] .md-editor, [dir="rtl"] .summary-body, [dir="rtl"] textarea, [dir="rtl"] input[type="text"] { unicode-bidi: plaintext; }
 @media (max-width: 720px) { [dir="rtl"] .md-editor { margin-right: 0; } }
 @media (max-width: 680px) { [dir="rtl"] .set-nav { border-left: none; } }
+
+/* Guided first launch (welcome.js) */
+.wel-box { max-width: 480px; }
+.wel-dots { display: flex; gap: 6px; list-style: none; padding: 0; margin: 2px 0 14px; }
+.wel-dots li { width: 28px; height: 4px; margin: 0; border-radius: 2px; background: var(--line); }
+.wel-dots li.on { background: var(--accent); }
+.wel-step .row { margin: 6px 0; }
+.wel-step select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); font: inherit; background: #fff; }
+.wel-alert { margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: #fff4e5; color: #7a4a00; font-size: 0.9rem; }
+.wel-step > a.pill-btn { display: inline-block; text-decoration: none; }
+.wel-meter { height: 8px; margin: 10px 0 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.wel-meter span { display: block; height: 100%; width: 0; background: var(--grad); transition: width .08s; }
+.wel-said { margin: 4px 0 8px; font-style: italic; color: var(--ink); min-height: 1.2em; }
+.wel-foot { gap: 16px; align-items: center; }
+.wel-foot .link-btn:first-child { margin-right: auto; }
+.wel-foot .pill-btn:disabled { opacity: .5; cursor: default; }
+
+/* a new version is out (issue #20): small card in the top corner, under the drawer and dialogs, away from the text bar */
+.update-card { position: fixed; left: 16px; top: 64px; z-index: 8; width: min(340px, calc(100vw - 32px)); padding: 12px 14px; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 34px rgba(40, 20, 90, .16); font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px; }
+.update-card[hidden] { display: none; }
+.update-head { display: flex; align-items: baseline; gap: 8px; }
+.update-version { color: var(--deep); font-weight: 600; }
+.update-x { margin-left: auto; background: none; border: none; color: var(--muted); font-size: 1.2rem; line-height: 1; cursor: pointer; padding: 0 2px; }
+.update-x:hover { color: var(--ink); }
+.update-card .link-btn { align-self: flex-start; }
+.update-notes { max-height: 180px; overflow: auto; white-space: pre-wrap; font-size: 0.84rem; color: var(--ink); background: var(--bg1); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.update-notes[hidden] { display: none; }
+.update-card p { margin: 0; }
+.update-card #update-msg:empty { display: none; }
+.update-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 2px; }
+.update-actions .pill-btn:disabled { opacity: .6; cursor: default; }
+[dir="rtl"] .update-card { left: auto; right: 16px; }
+[dir="rtl"] .update-x { margin-left: 0; margin-right: auto; }
+
+/* the guided first launch comes first: the update card shows once it is closed */
+html.welcoming .update-card { display: none; }

@@ -2,26 +2,36 @@
 
 A free personal voice assistant: Google Chrome handles the voice, Gemini does the thinking (free Google AI Studio key).
 
-> Jarvis speaks English, French, Spanish, Portuguese, Russian, Mandarin Chinese, Japanese, Hindi, Bengali and Arabic: choose in Settings > General (« Langue » on a fresh install). The installer is in French; this guide gives its buttons with a translation in parentheses.
+> Jarvis speaks English, French, Spanish, Portuguese, Russian, Mandarin Chinese, Japanese, Hindi, Bengali and Arabic: choose in Settings > General (« Langue » on a fresh install). The Windows installer speaks French on a French Windows and English everywhere else.
 
 [Lire en français](user-guide-fr.md)
 
 ## Install Jarvis
-1. Download **`Jarvis-Setup.exe`** from the [Releases](https://github.com/vianmora/jarvis/releases/latest) page, then double-click it.
+Jarvis brings everything it needs, Node.js included: there is nothing else to install by hand.
+For voice it uses **Google Chrome** (or Microsoft Edge, already on every Windows PC); if your computer has neither, Jarvis tells you and gives you the link.
+
+**Windows**
+1. Download **[`Jarvis-Setup.exe`](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe)**, then double-click it.
    - If Windows says "Windows protected your PC": **More info** > **Run anyway**.
    - If your antivirus (Avast…) complains: the program is home-made and not signed. Allow it.
-2. Click **Installer** (Install). Jarvis installs for you only, without administrator rights.
+2. Click **Install**. Jarvis installs for you only, without administrator rights.
 3. Jarvis appears on the **desktop** and in the **Start menu**.
 
-**Google Chrome** (or Microsoft Edge) and **Node.js** must be installed on the PC.
+**Mac** (macOS 12 or later, Apple silicon or Intel): see [macOS and Linux](#macos-and-linux).
+**Linux**: see [macOS and Linux](#macos-and-linux).
 
 ## First launch
-1. Open **Jarvis** from the desktop or the Start menu: a Jarvis window opens.
-2. If it has no key yet, a window asks for one:
-   - open https://aistudio.google.com/apikey and sign in with your Google account;
-   - click **Create API key** and copy the key (it starts with `AIza` or `AQ.`);
-   - paste it into Jarvis and click **Enregistrer** (Save).
-3. Talk to it once (see below). Jarvis grants its own microphone access; if Chrome still asks, choose **Allow on every visit** (not "Allow this time", or the question comes back).
+Open **Jarvis**: a Jarvis window opens with a short guide in four steps.
+1. **Your language**: Jarvis picks your computer's language; change it here if needed. Its screens, voice, answers and notes follow.
+2. **Your free key**: open the Google AI Studio keys page (link in the guide, https://aistudio.google.com/apikey), sign in with your Google account,
+   click **Create API key**, copy the key and paste it into Jarvis, then click **Check**. Jarvis asks Google whether the key works before saving it.
+   **Later** skips this step: Jarvis asks again in Settings > Artificial intelligence.
+3. **Your microphone**: click **Allow the microphone**, then **Allow** in the browser. Speak: the bar moves when Jarvis hears you.
+   If it doesn't, the guide says what to check (a blocked microphone, another app using it, no microphone found).
+4. **Voice test**: **Listen to Jarvis** plays its voice; **Talk** checks that Jarvis understands you.
+
+Then click **Let's go!**. You can replay the guide from **Settings > General > Replay the getting-started guide**.
+On Windows, Jarvis grants its own microphone access; if Chrome still asks, choose **Allow on every visit** (not "Allow this time", or the question comes back).
 
 ## Everyday use
 Jarvis starts with Windows and waits quietly (icon next to the clock).
@@ -118,6 +128,14 @@ When you ask, Jarvis **proposes** the action in the chat with what it will send:
 
 The usual Windows shortcuts (Ctrl + Windows + arrow, Ctrl + Windows + D…) keep working: Jarvis ignores them.
 
+## Updates
+When a new version of Jarvis is out, a small card appears in the top-left corner with the version number. **See what's new** shows the release notes.
+- **Windows** (installed app): **Mettre à jour** (Update) downloads the new installer and opens it; follow its steps and Jarvis restarts on its own, with your key, settings and notes kept.
+- **macOS and Linux**: **Open the download page**, download "Source code (zip)", unzip it and run `sh install.sh` again in that folder (see [macOS and Linux](#macos-and-linux)).
+
+The **×** hides the card until you next open Jarvis; **Skip this version** hides it until an even newer version comes out.
+To turn the check off, or check right away: **Settings > General > Updates**. Jarvis asks GitHub for the latest version at startup, then every 12 hours at most; nothing about you is sent, and without internet it just says nothing.
+
 ## Uninstall
 **Windows Settings > Apps > Installed apps > Jarvis > Uninstall.**
 Jarvis asks whether you also want to erase your key and your conversations.
@@ -139,38 +157,52 @@ Jarvis asks whether you also want to erase your key and your conversations.
 | "Limite gratuite atteinte" (free limit reached) | The free quota is limited per minute and per day: wait a little. Jarvis already tries other models automatically. |
 | "Micro refusé" (microphone refused) | Quit Jarvis (right-click the icon next to the clock > Quitter) and start it again: it grants its microphone again at startup. Otherwise: icon to the left of the address at the top of the window > Microphone > Allow, then F5. |
 | A shortcut stops responding | Wait a minute (Jarvis restarts its keyboard watch every minute) or press Ctrl once, then Windows. If it persists: quit Jarvis and start it again. |
-| Jarvis needs Chrome / Node.js | The message comes with the download link. |
+| Jarvis needs Chrome | The message comes with the download link. Install Chrome, then open Jarvis again. |
+| "A Jarvis file is missing (node.exe)" | Download `Jarvis-Setup.exe` again and run it: your key and notes are kept. |
 
 ## macOS and Linux
 Jarvis runs on macOS and Linux too, with the same page as on Windows. Only what the Windows launcher (`Jarvis.exe`) does is missing for now.
 
-**Install**: get [Google Chrome](https://www.google.com/chrome/) and [Node.js](https://nodejs.org) 18 or later, [download Jarvis](https://github.com/vianmora/jarvis/archive/refs/heads/main.zip), unzip it, open a terminal in the folder and type `sh install.sh`.
-Then open **Jarvis** from Launchpad / Spotlight (Mac) or your applications menu (Linux). To update, download it again and run `sh install.sh` again: your key and notes are kept.
+**Install on a Mac**: download **[`Jarvis-macOS.dmg`](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-macOS.dmg)**, open it and drag **Jarvis** into **Applications**.
+The first time you open it, macOS says it can't check Jarvis, because Jarvis is not signed by Apple: click **Done**, open **System Settings > Privacy & Security**,
+scroll down and click **Open Anyway** next to Jarvis (on macOS 14 or older: right-click Jarvis in Applications > **Open**). After that, Jarvis opens normally.
+If macOS asks whether Chrome may use the microphone, click **OK**.
+
+**Install on Ubuntu, Debian, Mint…**: download **[`Jarvis-Linux-x64.deb`](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-x64.deb)**
+([arm64](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-arm64.deb) for a Raspberry Pi or an ARM laptop), double-click it and click **Install**
+(or type `sudo apt install ./Jarvis-Linux-x64.deb`). Jarvis appears in your applications menu.
+
+**Other Linux distributions**: [download the zip](https://github.com/vianmora/jarvis/archive/refs/heads/main.zip), unzip it, open a terminal in the folder and type `sh install.sh`.
+If your computer has no Node.js 18 or later, the installer downloads its own copy from nodejs.org and checks it.
+
+To update, install the new version the same way: your key and notes are kept. Then open **Jarvis** from Launchpad / Spotlight (Mac) or your applications menu (Linux). Jarvis tells you when a new version is out (see [Updates](#updates)).
 
 | What | How |
 |---|---|
-| Start Jarvis when you log in | `sh install.sh --autostart` |
+| Start Jarvis when you log in | Mac: System Settings > General > Login Items > **+** > Jarvis. Ubuntu/Debian package: add `jarvis --background` to Startup Applications. Zip install: `sh install.sh --autostart`. |
 | Talk | Click the sphere, or turn on hands-free mode and say "Jarvis". |
-| Hands-free mode on/off from anywhere | In your system's keyboard settings, create a shortcut that runs `~/.local/bin/jarvis --toggle`. |
-| Quit Jarvis | `~/.local/bin/jarvis --stop` (on Linux, also in the right-click menu of the Jarvis icon) |
-| Uninstall | `sh install.sh --uninstall` (your key and notes are kept: delete the data folder below to erase them) |
+| Hands-free mode on/off from anywhere | In your system's keyboard settings, create a shortcut that runs the command below with `--toggle`. |
+| Quit Jarvis | The command below with `--stop` (on Linux, also in the right-click menu of the Jarvis icon) |
+| Uninstall | Mac: drag Jarvis from Applications to the Bin. Ubuntu/Debian: `sudo apt remove jarvis`. Zip install: `sh install.sh --uninstall`. Your key and notes are kept: delete the data folder below to erase them. |
 | Try it without installing | `sh start.sh` in the folder (on a Mac, double-click `start.command`): keys and notes then stay in that folder. |
 
 **Not available yet** on macOS and Linux: the Ctrl + Windows shortcut, dictating into another app, recording a meeting (you can still write notes and generate a summary from them), showing your screen, the small floating sphere, and blocking distracting sites in focus mode.
 
-**Voice needs Google Chrome** (or Microsoft Edge). Chromium, Brave and Firefox can't do speech recognition: Jarvis then opens in your default browser and you can still type.
+**Voice needs Google Chrome** (or Microsoft Edge). Chromium, Brave and Firefox can't do speech recognition: Jarvis then offers to download Chrome, opens in your default browser, and you can still type.
+On Linux, if you can't hear Jarvis, install the `speech-dispatcher` package (Chrome uses it for voices).
 
 | What | macOS | Linux |
 |---|---|---|
-| The app | `~/Library/Application Support/Jarvis/app` and `~/Applications/Jarvis.app` | `~/.local/share/jarvis/app` |
+| The app | `/Applications/Jarvis.app` (zip install: `~/Library/Application Support/Jarvis/app` and `~/Applications/Jarvis.app`) | `/opt/jarvis` (zip install: `~/.local/share/jarvis/app`) |
 | Your key, conversations, notes, log | `~/Library/Application Support/Jarvis/data` | `~/.local/share/jarvis/data` |
-| The command | `~/.local/bin/jarvis` | `~/.local/bin/jarvis` |
+| The command | `/Applications/Jarvis.app/Contents/MacOS/Jarvis` (zip install: `~/.local/bin/jarvis`) | `jarvis` (zip install: `~/.local/bin/jarvis`) |
 
 ## For developers
 See [CONTRIBUTING.md](../CONTRIBUTING.md): how Jarvis works inside, how to run it from source and how to build the installer.
 
 ## Privacy
 - Your key is private: do not share `MES_CLES.txt`.
+- The update check is an anonymous request to GitHub (no key, no notes, no identifier). You can turn it off in Settings > General > Updates.
 - With the free key, Google may use your Gemini conversations to improve its products. Chrome's voice recognition goes through Google's servers. Avoid saying very sensitive information.
 - With **Appeler Jarvis par son nom** (Call Jarvis by name), the microphone stays open while the window is open, and the sound goes to Google to spot the word "Jarvis".
 - **Read the screen** sends a capture of the window to the chosen AI: avoid it on a window showing passwords or sensitive data.

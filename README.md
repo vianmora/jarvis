@@ -7,9 +7,9 @@
 **A free voice assistant for your computer.**
 Hold two keys, talk, let go: Jarvis answers out loud.
 
-<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Windows-6c3fe8?style=for-the-badge" alt="Download for Windows" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/archive/refs/heads/main.zip"><img src="https://img.shields.io/badge/%E2%AC%87%20macOS%20%2F%20Linux-6c3fe8?style=for-the-badge" alt="Download for macOS or Linux" height="44"></a>
+<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Windows-6c3fe8?style=for-the-badge" alt="Download for Windows" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-macOS.dmg"><img src="https://img.shields.io/badge/%E2%AC%87%20macOS-6c3fe8?style=for-the-badge" alt="Download for macOS" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-x64.deb"><img src="https://img.shields.io/badge/%E2%AC%87%20Linux-6c3fe8?style=for-the-badge" alt="Download for Linux (Ubuntu, Debian, Mint)" height="44"></a>
 
-Windows 10 or 11, macOS, Linux ([install steps](#on-macos-or-linux)) · free · your data stays on your computer
+Windows 10 or 11 · macOS 12 or later · Ubuntu, Debian, Mint ([other Linux](#on-macos-or-linux)) · free · nothing else to install · your data stays on your computer
 
 [Lire en français](README.fr.md)
 
@@ -62,30 +62,30 @@ and gently brings you back if YouTube or social media show up.
 
 ## Get started in three steps
 
-1. **Install what Jarvis needs**: [Google Chrome](https://www.google.com/chrome/) and [Node.js](https://nodejs.org) (take the "LTS" button). Both are free.
-2. **[Download Jarvis](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe)** and open the file.
-   Windows may say it protected your PC, because Jarvis is not signed by a big company: click **More info**, then **Run anyway**.
-3. **Open Jarvis** from your desktop. It asks for a free key: get it in one minute at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) with your Google account, and paste it.
+1. **Download Jarvis** with the button for your computer above, and open the file.
+   - **Windows**: click **Install**. Windows may say it protected your PC, because Jarvis is not signed by a big company: click **More info**, then **Run anyway**.
+   - **Mac**: drag **Jarvis** into **Applications**, then open it. The first time, macOS says it can't check Jarvis, because Jarvis is not signed by Apple:
+     click **Done**, open **System Settings > Privacy & Security**, scroll down and click **Open Anyway** next to Jarvis (on macOS 14 or older: right-click Jarvis > **Open**).
+   - **Linux** (Ubuntu, Debian, Mint…): double-click the file and click **Install** (or type `sudo apt install ./Jarvis-Linux-x64.deb`).
+     For a Raspberry Pi or an ARM laptop, take the [arm64 package](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-arm64.deb).
+2. **Open Jarvis**. A short guide takes you through everything: your language, a free key you get in one minute with your Google account,
+   your microphone, and a voice test.
+3. **Talk**: click the sphere, or hold **Ctrl + Windows** on Windows.
 
-That's it. Jarvis now starts with Windows and waits quietly next to the clock.
+That's it: Jarvis brings everything it needs (Node.js included). For voice, it uses **Google Chrome** (or Microsoft Edge, already on every Windows PC):
+if your computer has neither, Jarvis tells you and gives you the link. On Windows, Jarvis then starts with your PC and waits quietly next to the clock.
 Everything Jarvis can do, step by step, is in the [user guide](docs/user-guide.md).
 
 ## On macOS or Linux
 
-Jarvis also runs on a Mac or a Linux PC, without the Windows extras for now (see below).
-
-1. **Install** [Google Chrome](https://www.google.com/chrome/) and [Node.js](https://nodejs.org) 18 or later.
-2. **[Download Jarvis](https://github.com/vianmora/jarvis/archive/refs/heads/main.zip)**, unzip it, open a terminal in the folder and type:
-   ```sh
-   sh install.sh
-   ```
-3. **Open Jarvis** from Launchpad / Spotlight (Mac) or your applications menu (Linux), and paste your free key.
-
-Add `--autostart` to start Jarvis quietly when you log in, and `sh install.sh --uninstall` removes it (your notes are kept).
+Jarvis also runs on a Mac or a Linux PC, without the Windows extras for now.
 Talk by clicking the sphere or saying "Jarvis". Notes, calendar, focus mode, summaries and chat all work.
 Not there yet: the **Ctrl + Windows** shortcut, dictating into other apps, recording meetings and showing your screen,
-which rely on the Windows launcher. To turn hands-free mode on or off from anywhere,
-give a keyboard shortcut of your system the command `~/.local/bin/jarvis --toggle`. Details in the [user guide](docs/user-guide.md#macos-and-linux).
+which rely on the Windows launcher. Details in the [user guide](docs/user-guide.md#macos-and-linux).
+
+**Other Linux distributions** (Fedora, Arch…): [download the zip](https://github.com/vianmora/jarvis/archive/refs/heads/main.zip), unzip it, open a terminal in the folder and type `sh install.sh`.
+It downloads its own copy of Node.js if your computer has none, and checks it. Add `--autostart` to start Jarvis when you log in;
+`sh install.sh --uninstall` removes it (your notes are kept).
 
 ## Questions
 
