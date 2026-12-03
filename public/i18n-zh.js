@@ -2,6 +2,8 @@
 I18N_PACKS.zh = {
   strings: {
     // AI choice (ai-setup.js)
+    "Utiliser ce modèle": "使用此模型",
+    "Téléchargement du programme… tu peux continuer pendant ce temps.": "正在下载程序……你可以同时继续。",
     "Ton IA": "你的 AI",
     "Jarvis se sert d'une intelligence artificielle pour trois choses : comprendre ta voix, te répondre et transcrire tes réunions. Choisis où elle travaille.": "Jarvis 用人工智能做三件事：听懂你的声音、回答你、转写你的会议。选择它在哪里运行。",
     "Où travaille ton IA": "你的 AI 在哪里运行",
@@ -85,6 +87,24 @@ I18N_PACKS.zh = {
     "Autre service compatible OpenAI": "其他兼容 OpenAI 的服务",
     "OpenRouter (des centaines de modèles)": "OpenRouter（数百个模型）",
     "Ollama ne répond pas. Installe-le, ouvre-le, puis réessaie.": "Ollama 没有响应。请安装并打开它，然后重试。",
+    // meeting transcription engines (stt.js)
+    "Transcription des réunions": "会议转写",
+    "Choisis qui transforme l'audio de tes réunions en texte.": "选择由谁把会议音频转成文字。",
+    "Gemini (gratuit, chez Google)": "Gemini（免费，来自 Google）",
+    "Un service en ligne de ton choix (OpenAI, Mistral, Scaleway…)": "你选择的在线服务（OpenAI、Mistral、Scaleway…）",
+    "Sur ce PC (rien ne sort de ton ordinateur)": "在这台电脑上（数据不会离开你的电脑）",
+    "Adresse du service, par exemple https://api.openai.com/v1": "服务地址，例如 https://api.openai.com/v1",
+    "Modèle, par exemple whisper-1": "模型，例如 whisper-1",
+    "Clé d'API du service": "该服务的 API 密钥",
+    "Rapide : léger, pour les petits PC (82 Mo)": "快速：轻量，适合配置较低的电脑（82 MB）",
+    "Équilibré : un bon compromis (265 Mo)": "均衡：兼顾速度与质量（265 MB）",
+    "Précis : pour les PC puissants (574 Mo)": "精准：适合性能强的电脑（574 MB）",
+    "Le modèle se télécharge une seule fois. Ensuite, tout se passe sur ton ordinateur, même sans Internet.": "模型只需下载一次。之后一切都在你的电脑上完成，即使没有网络。",
+    "Téléchargement du programme…": "正在下载程序…",
+    "Téléchargement du modèle…": "正在下载模型…",
+    "✓ Prêt : tes réunions sont transcrites sur ce PC.": "✓ 已就绪：你的会议在这台电脑上转写。",
+    "Indique l'adresse du service de transcription (par exemple https://api.openai.com/v1).": "请填写转写服务的地址（例如 https://api.openai.com/v1）。",
+    "La transcription sur ce PC n'est pas encore installée : ouvre les réglages pour l'installer.": "这台电脑上的转写尚未安装：请打开设置进行安装。",
     // guided first launch (welcome.js)
     "Bienvenue !": "欢迎！",
     "Quatre petites étapes et Jarvis est prêt à te répondre.": "只需四个简单步骤，Jarvis 就能回答你了。",
@@ -391,7 +411,7 @@ I18N_PACKS.zh = {
     "Choisis une durée entre 5 et 240 minutes.": "请选择 5 到 240 分钟之间的时长。",
     "Ce qui te distrait": "让你分心的东西",
     "Sites et applis repérés dans le titre de la fenêtre au premier plan, séparés par des virgules.": "在前台窗口标题中识别的网站和应用，用逗号分隔。",
-    "Par défaut, Jarvis utilise Gemini (gratuit). Tu peux brancher une autre IA avec ta propre clé d'API : elle répondra dans la discussion, aux questions sur tes notes et rédigera les synthèses. La transcription des réunions passe toujours par Gemini.": "Jarvis 默认使用 Gemini（免费）。你也可以用自己的 API 密钥接入其他 AI：它将在对话中回答、回答关于笔记的问题，并撰写摘要。会议转录始终通过 Gemini 进行。",
+    "Par défaut, Jarvis utilise Gemini (gratuit). Tu peux brancher une autre IA avec ta propre clé d'API : elle répondra dans la discussion, aux questions sur tes notes et rédigera les synthèses.": "Jarvis 默认使用 Gemini（免费）。你也可以用自己的 API 密钥接入其他 AI：它将在对话中回答、回答关于笔记的问题，并撰写摘要。",
     "Fournisseur d'IA": "AI 提供商",
     "Déjà paramétré": "已设置",
     "Clé Gemini": "Gemini 密钥",

@@ -27,6 +27,8 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
 (function () {
   const EN = {
     // AI choice (ai-setup.js)
+    "Utiliser ce modèle": "Use this model",
+    "Téléchargement du programme… tu peux continuer pendant ce temps.": "Downloading the program… you can carry on meanwhile.",
     "Ton IA": "Your AI",
     "Jarvis se sert d'une intelligence artificielle pour trois choses : comprendre ta voix, te répondre et transcrire tes réunions. Choisis où elle travaille.": "Jarvis uses artificial intelligence for three things: understanding your voice, answering you and transcribing your meetings. Choose where it runs.",
     "Où travaille ton IA": "Where your AI runs",
@@ -110,6 +112,24 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Autre service compatible OpenAI": "Other OpenAI-compatible service",
     "OpenRouter (des centaines de modèles)": "OpenRouter (hundreds of models)",
     "Ollama ne répond pas. Installe-le, ouvre-le, puis réessaie.": "Ollama isn't responding. Install it, open it, then try again.",
+    // meeting transcription engines (stt.js)
+    "Transcription des réunions": "Meeting transcription",
+    "Choisis qui transforme l'audio de tes réunions en texte.": "Choose who turns the audio of your meetings into text.",
+    "Gemini (gratuit, chez Google)": "Gemini (free, by Google)",
+    "Un service en ligne de ton choix (OpenAI, Mistral, Scaleway…)": "An online service of your choice (OpenAI, Mistral, Scaleway…)",
+    "Sur ce PC (rien ne sort de ton ordinateur)": "On this PC (nothing leaves your computer)",
+    "Adresse du service, par exemple https://api.openai.com/v1": "Service address, for example https://api.openai.com/v1",
+    "Modèle, par exemple whisper-1": "Model, for example whisper-1",
+    "Clé d'API du service": "The service's API key",
+    "Rapide : léger, pour les petits PC (82 Mo)": "Fast: light, for small PCs (82 MB)",
+    "Équilibré : un bon compromis (265 Mo)": "Balanced: a good compromise (265 MB)",
+    "Précis : pour les PC puissants (574 Mo)": "Accurate: for powerful PCs (574 MB)",
+    "Le modèle se télécharge une seule fois. Ensuite, tout se passe sur ton ordinateur, même sans Internet.": "The model is downloaded only once. After that, everything happens on your computer, even without Internet.",
+    "Téléchargement du programme…": "Downloading the program…",
+    "Téléchargement du modèle…": "Downloading the model…",
+    "✓ Prêt : tes réunions sont transcrites sur ce PC.": "✓ Ready: your meetings are transcribed on this PC.",
+    "Indique l'adresse du service de transcription (par exemple https://api.openai.com/v1).": "Enter the address of the transcription service (for example https://api.openai.com/v1).",
+    "La transcription sur ce PC n'est pas encore installée : ouvre les réglages pour l'installer.": "Transcription on this PC isn't installed yet: open the settings to install it.",
     // guided first launch (welcome.js)
     "Bienvenue !": "Welcome!",
     "Quatre petites étapes et Jarvis est prêt à te répondre.": "Four quick steps and Jarvis is ready to answer you.",
@@ -254,7 +274,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "minutes": "minutes", "Ajouter": "Add", "Durée à ajouter, en minutes": "Duration to add, in minutes", "Durée par défaut": "Default duration", "En faire la durée par défaut": "Make it the default duration",
     "Retirer": "Remove", "Garde au moins une durée.": "Keep at least one duration.", "Choisis une durée entre 5 et 240 minutes.": "Choose a duration between 5 and 240 minutes.",
     "Ce qui te distrait": "What distracts you", "Sites et applis repérés dans le titre de la fenêtre au premier plan, séparés par des virgules.": "Sites and apps spotted in the title of the front window, separated by commas.",
-    "Par défaut, Jarvis utilise Gemini (gratuit). Tu peux brancher une autre IA avec ta propre clé d'API : elle répondra dans la discussion, aux questions sur tes notes et rédigera les synthèses. La transcription des réunions passe toujours par Gemini.": "By default Jarvis uses Gemini (free). You can plug in another AI with your own API key: it will answer in the chat and questions about your notes, and write the summaries. Meeting transcription always goes through Gemini.",
+    "Par défaut, Jarvis utilise Gemini (gratuit). Tu peux brancher une autre IA avec ta propre clé d'API : elle répondra dans la discussion, aux questions sur tes notes et rédigera les synthèses.": "By default Jarvis uses Gemini (free). You can plug in another AI with your own API key: it will answer in the chat and questions about your notes, and write the summaries.",
     "Fournisseur d'IA": "AI provider", "Déjà paramétré": "Already set up", "Clé Gemini": "Gemini key", "Ouvre": "Open", "et connecte-toi.": "and sign in.", "Clique sur": "Click",
     ", puis copie la clé (elle commence par": ", then copy the key (it starts with", "ou": "or", "Colle-la ci-dessous.": "Paste it below.", "Colle ta clé ici": "Paste your key here",
     "Utiliser cette IA": "Use this AI", "Adresse du service, par exemple https://…/v1": "Service address, for example https://…/v1", "Colle ta clé d'API": "Paste your API key",

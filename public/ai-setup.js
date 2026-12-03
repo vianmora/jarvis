@@ -93,7 +93,7 @@
     const timers = {};
 
     const say = (panel, text, kind) => { const m = q(`[data-panel="${panel}"] .ai-msg`); m.className = "ai-msg " + (kind || "warn"); m.textContent = text; };
-    const localAvailable = () => !!(st.engines && st.engines.local && ((st.engines.local.models || []).length || st.engines.local.installed));
+    const localAvailable = () => !!(st.engines && st.engines.local && st.engines.local.supported !== false && ((st.engines.local.models || []).length || st.engines.local.installed));
     const hasKey = (id) => !!(st.prov && st.prov.hasKey && st.prov.hasKey[id]);
     const providerMeta = (id) => (st.prov ? st.prov.providers.find((p) => p.id === id) : null) || {};
 
@@ -228,10 +228,12 @@
           if (x.sizeMb) o.textContent += " · " + gb(x.sizeMb);
           sel.add(o);
           if (m && x.minRamGb && x.minRamGb <= m.ramGb && (!best.minRamGb || x.minRamGb >= best.minRamGb)) best = x;
-          if (x.recommended && !(m && x.minRamGb)) best = x;
         }
+        if (models.some((x) => x.id === local.recommended)) best = models.find((x) => x.id === local.recommended);
         if (best) sel.value = local.model || best.id;
       }
+      const picked = models.find((x) => x.id === sel.value);
+      q(".ai-local-install").textContent = picked && picked.installed && local.installed ? "Utiliser ce modèle" : "Télécharger";
       const installing = local.progress != null && !local.installed && !local.error;
       const meter = q(".ai-local-meter");
       meter.hidden = !installing;
@@ -239,8 +241,8 @@
       q(".ai-local-install").disabled = installing;
       const msg = q(".ai-local-msg");
       if (local.error) { msg.className = "ai-local-msg warn"; msg.textContent = local.error; }
-      else if (installing) { msg.className = "ai-local-msg muted"; msg.textContent = "Téléchargement en cours… tu peux continuer pendant ce temps."; }
-      else if (local.installed) { msg.className = "ai-local-msg ok-msg"; msg.textContent = "✓ Installé. Ta voix et tes réunions restent sur ton ordinateur."; }
+      else if (installing) { msg.className = "ai-local-msg muted"; msg.textContent = local.progress.step === "program" ? "Téléchargement du programme… tu peux continuer pendant ce temps." : "Téléchargement en cours… tu peux continuer pendant ce temps."; }
+      else if (local.installed && st.engines.transcription.engine === "local") { msg.className = "ai-local-msg ok-msg"; msg.textContent = "✓ Installé. Ta voix et tes réunions restent sur ton ordinateur."; }
       else { msg.className = "ai-local-msg muted"; msg.textContent = "Le modèle conseillé pour ton ordinateur est déjà choisi."; }
 
       const o = (m && m.ollama) || { running: false, models: [], pull: {} };
@@ -279,15 +281,16 @@
         const e = await api("GET", "/api/engines");
         if (!e.local) return true;
         st.engines = e;
-        if (e.local.installed) {
+        renderLocal();
+        if (e.local.progress) return true;
+        if (e.local.installed && !e.local.error) {
           await api("PUT", "/api/engines", { transcription: { engine: "local" }, dictation: { engine: "local" }, localModel: model });
           refresh();
-          return false;
         }
-        renderLocal();
-        return !e.local.error;
+        return false;
       }, 1000);
     });
+    q(".ai-local-model").addEventListener("change", renderLocal);
     q(".ai-ollama-recheck").addEventListener("click", loadMachine);
     q(".ai-ollama-use").addEventListener("click", () => {
       const o = st.machine.ollama;

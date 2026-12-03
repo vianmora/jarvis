@@ -2,6 +2,8 @@
 I18N_PACKS.ja = {
   strings: {
     // AI choice (ai-setup.js)
+    "Utiliser ce modèle": "このモデルを使う",
+    "Téléchargement du programme… tu peux continuer pendant ce temps.": "プログラムをダウンロード中… その間に先へ進めます。",
     "Ton IA": "あなたの AI",
     "Jarvis se sert d'une intelligence artificielle pour trois choses : comprendre ta voix, te répondre et transcrire tes réunions. Choisis où elle travaille.": "Jarvis は AI を 3 つのことに使います：あなたの声を理解する、答える、会議を文字起こしする。AI がどこで動くかを選んでください。",
     "Où travaille ton IA": "AI が動く場所",
@@ -85,6 +87,24 @@ I18N_PACKS.ja = {
     "Autre service compatible OpenAI": "その他の OpenAI 互換サービス",
     "OpenRouter (des centaines de modèles)": "OpenRouter（数百のモデル）",
     "Ollama ne répond pas. Installe-le, ouvre-le, puis réessaie.": "Ollama が応答しません。インストールして開き、もう一度お試しください。",
+    // meeting transcription engines (stt.js)
+    "Transcription des réunions": "会議の文字起こし",
+    "Choisis qui transforme l'audio de tes réunions en texte.": "会議の音声を誰がテキストにするかを選びます。",
+    "Gemini (gratuit, chez Google)": "Gemini（無料、Google）",
+    "Un service en ligne de ton choix (OpenAI, Mistral, Scaleway…)": "お好みのオンラインサービス（OpenAI、Mistral、Scaleway…）",
+    "Sur ce PC (rien ne sort de ton ordinateur)": "このPCで（データはパソコンの外に出ません）",
+    "Adresse du service, par exemple https://api.openai.com/v1": "サービスのアドレス（例：https://api.openai.com/v1）",
+    "Modèle, par exemple whisper-1": "モデル（例：whisper-1）",
+    "Clé d'API du service": "サービスのAPIキー",
+    "Rapide : léger, pour les petits PC (82 Mo)": "高速：軽量、性能控えめのPC向け（82 MB）",
+    "Équilibré : un bon compromis (265 Mo)": "バランス：ほどよい中間（265 MB）",
+    "Précis : pour les PC puissants (574 Mo)": "高精度：高性能なPC向け（574 MB）",
+    "Le modèle se télécharge une seule fois. Ensuite, tout se passe sur ton ordinateur, même sans Internet.": "モデルのダウンロードは一度だけです。その後はすべてパソコン上で行われ、インターネットがなくても使えます。",
+    "Téléchargement du programme…": "プログラムをダウンロード中…",
+    "Téléchargement du modèle…": "モデルをダウンロード中…",
+    "✓ Prêt : tes réunions sont transcrites sur ce PC.": "✓ 準備完了：会議はこのPCで文字起こしされます。",
+    "Indique l'adresse du service de transcription (par exemple https://api.openai.com/v1).": "文字起こしサービスのアドレスを入力してください（例：https://api.openai.com/v1）。",
+    "La transcription sur ce PC n'est pas encore installée : ouvre les réglages pour l'installer.": "このPCでの文字起こしはまだインストールされていません。設定を開いてインストールしてください。",
     // guided first launch (welcome.js)
     "Bienvenue !": "ようこそ！",
     "Quatre petites étapes et Jarvis est prêt à te répondre.": "4つの簡単なステップで、Jarvis があなたに答えられるようになります。",
@@ -391,7 +411,7 @@ I18N_PACKS.ja = {
     "Choisis une durée entre 5 et 240 minutes.": "5〜240 分の間で時間を選んでください。",
     "Ce qui te distrait": "気が散るもの",
     "Sites et applis repérés dans le titre de la fenêtre au premier plan, séparés par des virgules.": "前面のウィンドウのタイトルで検出するサイトやアプリ（カンマ区切り）。",
-    "Par défaut, Jarvis utilise Gemini (gratuit). Tu peux brancher une autre IA avec ta propre clé d'API : elle répondra dans la discussion, aux questions sur tes notes et rédigera les synthèses. La transcription des réunions passe toujours par Gemini.": "Jarvis は既定で Gemini（無料）を使います。自分の API キーで別の AI を接続することもできます：チャットやノートについての質問に答え、要約を作成します。会議の文字起こしは常に Gemini で行います。",
+    "Par défaut, Jarvis utilise Gemini (gratuit). Tu peux brancher une autre IA avec ta propre clé d'API : elle répondra dans la discussion, aux questions sur tes notes et rédigera les synthèses.": "Jarvis は既定で Gemini（無料）を使います。自分の API キーで別の AI を接続することもできます：チャットやノートについての質問に答え、要約を作成します。",
     "Fournisseur d'IA": "AI プロバイダー",
     "Déjà paramétré": "設定済み",
     "Clé Gemini": "Gemini キー",
