@@ -75,6 +75,12 @@ function cleanupAudio(m, c) {
   const dir = path.join(meetings.dirOf(m.id), "audio");
   for (const rel of [c.mic, c.sys]) if (rel) try { fs.unlinkSync(path.join(dir, rel)); } catch (_) {}
   c.audio = false; c.mic = null; c.sys = null;
+  // Jarvis.exe keeps writing chunks into audio/rN while recording: the folders go only once it has stopped.
+  if (m.status !== "enregistrement") pruneAudioDirs(m);
+}
+
+function pruneAudioDirs(m) {
+  const dir = path.join(meetings.dirOf(m.id), "audio");
   try {
     for (const sub of fs.readdirSync(dir)) {
       const p = path.join(dir, sub);
@@ -160,6 +166,7 @@ function onRecordingEnded(id) {
   const m = meetings.read(id);
   if (!m) return;
   m.transcriptFinal = false;
+  pruneAudioDirs(m);
   const final = finalPass(m);
   meetings.write(m);
   if (final) { notify(id, { segments: m.transcript, pending: 0, error: "" }); onFinal(id); }
