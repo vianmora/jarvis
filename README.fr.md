@@ -1,64 +1,100 @@
 <div align="center">
 
-<img src="docs/screenshots/sphere.png" alt="Jarvis attend que tu lui parles" width="260">
+<img src="docs/screenshots/sphere.png" alt="Jarvis" width="200">
 
 # Jarvis
 
-**Un assistant vocal gratuit pour ton ordinateur.**
-Maintiens deux touches, parle, relâche : Jarvis te répond à voix haute.
+**Tes notes de réunion s'écrivent toutes seules, sans robot dans l'appel.**
+
+Jarvis écoute la réunion depuis ton ordinateur, note qui a dit quoi,
+et te rend un compte rendu clair dès que tu raccroches. Gratuit.
 
 <a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Windows-6c3fe8?style=for-the-badge" alt="Télécharger pour Windows" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-macOS.dmg"><img src="https://img.shields.io/badge/%E2%AC%87%20macOS-6c3fe8?style=for-the-badge" alt="Télécharger pour macOS" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-x64.deb"><img src="https://img.shields.io/badge/%E2%AC%87%20Linux-6c3fe8?style=for-the-badge" alt="Télécharger pour Linux (Ubuntu, Debian, Mint)" height="44"></a>
 
-Windows 10 ou 11 · macOS 12 ou plus récent · Ubuntu, Debian, Mint ([autres Linux](#sur-macos-ou-linux)) · gratuit · rien d'autre à installer · tes données restent sur ton ordinateur
+Gratuit · aucun robot dans la réunion · marche avec Zoom, Meet, Teams… et en face à face · tes notes restent sur ton ordinateur
 
 [Read in English](README.md)
 
 </div>
 
-> Jarvis parle **10 langues** : français, anglais, espagnol, portugais, russe, chinois mandarin, japonais, hindi, bengali et arabe (écrans de droite à gauche).
-> Choisis-la dans Réglages > Général. Ses écrans, sa voix, ses réponses et tes notes de réunion suivent.
+![Des notes de réunion complétées par Jarvis à partir de la transcription](docs/screenshots/note.png)
 
-## Parle-lui comme à quelqu'un
+## Écouter ou prendre des notes : tu n'as plus à choisir
 
-Maintiens **Ctrl + Windows**, pose ta question, relâche. Jarvis répond à voix haute, et par écrit.
-Demande-lui ta journée, une explication, un rappel, ou réfléchis à voix haute avec lui.
+En réunion, tu fais deux choses à la fois. Tu écoutes, tu réponds, tu réfléchis… et tu essaies d'écrire.
+Résultat : soit tu notes et tu décroches, soit tu suis et tes notes ont des trous.
+Après, il faut encore une demi-heure pour remettre tout ça au propre, retrouver qui a promis quoi, et envoyer le compte rendu.
 
-![Une discussion avec Jarvis sur les rendez-vous du jour](docs/screenshots/dialog.png)
+Les outils qui font ça pour toi envoient souvent un **robot dans l'appel** : « Assistant de prise de notes a rejoint la réunion ».
+Ça refroidit tes interlocuteurs, certaines entreprises le bloquent, ça ne marche pas autour d'une table, et ça coûte vite 15 à 30 € par mois.
 
-- **Mains libres** : appuie deux fois sur Windows en gardant Ctrl, et Jarvis écoute en continu.
-- **Dicte partout** : maintiens Ctrl + Windows dans une autre appli (un e-mail, Notion, Word…) et tes mots s'écrivent là.
-- **« Qu'est-ce que tu vois ? »** : Jarvis regarde la fenêtre que tu utilisais et te l'explique.
-- **Il se souvient** : confie-lui quelque chose d'important, il le garde en tête pour la suite.
+**Jarvis fait autrement.** Il tourne sur ton ordinateur et écoute ce que tu entends déjà : ton micro et le son de ton PC.
+Personne de plus dans la réunion. Tu restes avec les gens, Jarvis s'occupe du reste.
 
-## Fini les notes de réunion à la main
+## Pour qui ?
 
-Lance une note quand ta visio commence. Jarvis enregistre ta voix et celle des autres sur deux pistes,
-écrit qui a dit quoi pendant la réunion, et transforme tes notes rapides en compte rendu propre à la fin.
+Pour toutes celles et ceux dont les journées sont faites de rendez-vous :
 
-![Notes améliorées : tes notes complétées par la transcription](docs/screenshots/note.png)
+- **Indépendants, consultants, coachs** : tu enchaînes les clients, tu veux être pleinement présent et retrouver ce qui s'est dit la dernière fois.
+- **Managers et chefs de projet** : réunions d'équipe, points individuels, comités. Les décisions et les tâches ne se perdent plus.
+- **Commerciaux et recruteurs** : chaque appel finit avec un compte rendu propre, prêt à coller dans ton CRM ou ton Notion.
+- **Associations, élus, étudiants** : un compte rendu de réunion sans désigner de secrétaire de séance.
+
+## Ce que ça change pour toi
+
+| Avant | Avec Jarvis |
+|---|---|
+| Tu écris pendant que l'autre parle, et tu perds le fil | Tu regardes la personne, tu notes juste trois mots-clés si tu veux |
+| Des notes à trous, que toi seul peux relire | Un compte rendu clair : décisions, prochaines étapes, qui fait quoi |
+| 30 minutes de mise au propre après chaque réunion | Un clic sur **Améliorer mes notes** quand tu raccroches |
+| « Qu'est-ce qu'on avait décidé, déjà ? » | Tu poses la question à Jarvis, il retrouve la réponse dans tes réunions |
+| Un robot inconnu dans la liste des participants | Personne de plus dans l'appel |
+| Un abonnement de plus | Gratuit |
+
+## Comment ça marche
+
+1. **Lance une note** au début de la réunion, en un clic depuis ton agenda ou avec **+ Nouvelle note**.
+   Jarvis enregistre deux pistes : ton micro (toi) et le son de ton ordinateur (les autres). Ça marche avec n'importe quelle application de visio, et en face à face avec le seul micro.
+2. **Reste dans la conversation.** La transcription s'écrit en direct, en distinguant les personnes qui parlent.
+   Si tu veux, tape quelques mots-clés : Jarvis s'en servira pour savoir ce qui compte pour toi.
+3. **À la fin, clique sur Améliorer mes notes.** Jarvis complète tes notes avec la transcription, selon le modèle de ton choix
+   (réunion, point client, séance de coaching, entretien découverte… ou le tien). Ce qui vient de toi reste en noir, ce qu'il ajoute est en gris.
+4. **Partage en un clic** : vers Notion, Slack, Teams, Discord, Google Chat, par e-mail ou vers ton CRM. Jarvis te propose aussi les tâches à créer.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/screenshots/notes-home.png" alt="Réunions à venir et notes passées"><br><b>Toutes tes réunions au même endroit</b> : les prochaines (depuis ton agenda) et les passées, avec leurs notes.</td>
-<td width="50%"><img src="docs/screenshots/transcript.png" alt="Transcription en direct d'une réunion"><br><b>Une transcription en direct</b>, où tu peux chercher, copier ou poser des questions.</td>
+<td width="50%"><img src="docs/screenshots/notes-home.png" alt="Les prochaines réunions et les notes passées"><br><b>Toutes tes réunions au même endroit</b> : les prochaines depuis ton agenda, les passées avec leurs notes.</td>
+<td width="50%"><img src="docs/screenshots/transcript.png" alt="Transcription en direct d'une réunion"><br><b>Une transcription en direct</b>, que tu peux chercher, copier ou interroger.</td>
 </tr>
 </table>
 
-Tu peux envoyer le compte rendu dans Notion en un clic. Pense à prévenir les participants que tu enregistres.
+## Sans robot, mais pas en cachette
 
-## Sache ce qui t'attend
+Jarvis n'apparaît pas dans la liste des participants. C'est plus confortable pour tout le monde, mais ça veut dire que c'est à toi de prévenir.
+**Dis simplement en début de réunion que tu prends des notes avec Jarvis**, et demande leur accord : dans beaucoup de pays, c'est obligatoire.
 
-Relie ton agenda Google une fois. Jarvis affiche tes deux prochaines semaines, te prévient quand un rendez-vous commence,
-et répond à « qu'est-ce que j'ai demain ? ».
+Ce qui se passe avec le son : chaque minute d'audio est transcrite puis **effacée aussitôt**. Il ne reste que le texte, enregistré sur ton ordinateur.
+Pour transcrire, l'audio passe par Gemini (Google) ; avec une clé gratuite, Google peut utiliser ces données pour améliorer ses produits.
+Pour des échanges très confidentiels, prends une clé payante ou ne lance pas l'enregistrement.
 
-![Le panneau Agenda avec les prochains rendez-vous](docs/screenshots/agenda.png)
+## Et en plus, un assistant vocal
 
-## Reste concentré
+Entre deux réunions, Jarvis reste à portée de voix :
 
-Dis sur quoi tu veux travailler et combien de temps. Jarvis découpe la tâche en petites étapes, affiche un chrono dans un coin de l'écran,
-et te ramène gentiment à ta tâche si YouTube ou les réseaux sociaux passent devant.
+- **Parle-lui comme à quelqu'un** : maintiens **Ctrl + Windows**, pose ta question, relâche. Il répond à voix haute.
+- **Prépare tes réunions** : connecte ton agenda Google, il te prévient quand un rendez-vous commence et ouvre la note au bon moment.
+- **Retrouve tout** : « qu'est-ce qu'on a décidé à ma dernière réunion avec Marc ? »
+- **Dicte n'importe où** : dans un e-mail, Notion, Word…
+- **Reste concentré** : le mode focus découpe ta tâche en petites étapes, avec un minuteur.
 
-![Mode focus : choisir une tâche et une durée](docs/screenshots/focus.png)
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/dialog.png" alt="Une discussion avec Jarvis sur les rendez-vous du jour"></td>
+<td width="50%"><img src="docs/screenshots/agenda.png" alt="L'agenda avec les prochains rendez-vous"></td>
+</tr>
+</table>
+
+Jarvis parle **10 langues** : français, anglais, espagnol, portugais, russe, chinois mandarin, japonais, hindi, bengali et arabe. Tes notes de réunion suivent la langue choisie.
 
 ## Démarrer en trois étapes
 
@@ -70,7 +106,7 @@ et te ramène gentiment à ta tâche si YouTube ou les réseaux sociaux passent 
      Pour un Raspberry Pi ou un portable ARM, prends le [paquet arm64](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-arm64.deb).
 2. **Ouvre Jarvis**. Un petit guide t'accompagne : ta langue, une clé gratuite que tu obtiens en une minute avec ton compte Google,
    ton micro et un essai de la voix.
-3. **Parle** : clique sur la sphère, ou maintiens **Ctrl + Windows** sous Windows.
+3. **Prends ta première note** : passe en mode **Notes** et clique sur **+ Nouvelle note** à ta prochaine réunion.
 
 C'est tout : Jarvis apporte tout ce dont il a besoin (Node.js compris). Pour la voix, il utilise **Google Chrome** (ou Microsoft Edge, déjà présent sur tous les PC Windows) :
 si ton ordinateur n'a ni l'un ni l'autre, Jarvis te le dit et te donne le lien. Sous Windows, Jarvis démarre ensuite avec ton PC et attend discrètement près de l'horloge.
@@ -78,10 +114,9 @@ Tout ce que Jarvis sait faire, pas à pas, est dans le [guide d'utilisation](doc
 
 ## Sur macOS ou Linux
 
-Jarvis marche aussi sur Mac ou sur un PC Linux, sans les extras Windows pour l'instant.
-Parle en cliquant sur la sphère ou en disant « Jarvis ». Notes, agenda, mode focus, synthèses et discussion marchent.
-Pas encore là : le raccourci **Ctrl + Windows**, la dictée dans les autres applis, l'enregistrement des réunions et le partage d'écran,
-qui passent par le lanceur Windows. Détails dans le [guide d'utilisation](docs/user-guide-fr.md#macos-et-linux).
+**L'enregistrement des réunions n'est disponible que sur Windows pour l'instant.** Sur Mac et Linux, tu peux déjà écrire tes notes,
+les faire mettre au propre par Jarvis, les partager, et utiliser l'assistant vocal (en cliquant sur la sphère ou en disant « Jarvis »), l'agenda et le mode focus.
+Pas encore là non plus : le raccourci **Ctrl + Windows**, la dictée dans les autres applis et le partage d'écran. Détails dans le [guide d'utilisation](docs/user-guide-fr.md#macos-et-linux).
 
 **Autres distributions Linux** (Fedora, Arch…) : [télécharge le zip](https://github.com/vianmora/jarvis/archive/refs/heads/main.zip), dézippe-le, ouvre un terminal dans le dossier et tape `sh install.sh`.
 Il télécharge sa propre copie de Node.js si ton ordinateur n'en a pas, et la vérifie. Ajoute `--autostart` pour que Jarvis démarre à l'ouverture de ta session ;
@@ -90,17 +125,25 @@ Il télécharge sa propre copie de Node.js si ton ordinateur n'en a pas, et la v
 ## Questions
 
 **C'est vraiment gratuit ?**
-Oui. Jarvis utilise la reconnaissance vocale de Chrome et une clé Gemini gratuite de Google. La clé gratuite a des limites par jour ; quand l'une est atteinte, Jarvis essaie un autre modèle gratuit.
+Oui. Jarvis utilise une clé Gemini gratuite de Google pour transcrire et résumer, et la reconnaissance vocale de Chrome. La clé gratuite a des limites par jour :
+si l'une est atteinte pendant une réunion, l'audio est gardé et la transcription reprend toute seule plus tard.
 
-**Je peux utiliser une autre IA ?**
-Oui, dans les réglages : OpenAI, Claude, Mistral, OpenRouter, ou une IA qui tourne sur ton PC avec Ollama.
+**Ça marche avec quelles visios ?**
+Toutes : Zoom, Google Meet, Microsoft Teams, Webex, WhatsApp, un appel téléphonique sur ton ordinateur… Jarvis écoute le son de ton PC, pas l'application.
+En face à face, il suffit du micro de ton ordinateur.
 
-![Choisir l'IA dans les réglages](docs/screenshots/settings.png)
+**Les autres participants le voient ?**
+Non, aucun robot ne rejoint l'appel. C'est pour ça qu'il faut les prévenir toi-même et demander leur accord.
 
 **Où vont mes données ?**
-Tes conversations, tes notes et tes clés sont enregistrées sur ton PC uniquement. Ce que tu demandes est envoyé à l'IA choisie pour obtenir la réponse,
-et la reconnaissance vocale de Chrome passe par Google. Avec une clé Gemini gratuite, Google peut utiliser tes demandes pour améliorer ses produits :
-évite d'y confier des informations très sensibles.
+Tes notes, tes transcriptions et tes clés sont enregistrées sur ton ordinateur uniquement. L'audio est effacé dès qu'il est transcrit.
+Ce qui doit être transcrit ou résumé est envoyé à l'IA choisie, et la reconnaissance vocale de Chrome passe par Google.
+Avec une clé Gemini gratuite, Google peut utiliser ces données pour améliorer ses produits : évite d'y confier des informations très sensibles.
+
+**Je peux utiliser une autre IA ?**
+Oui, dans les réglages : OpenAI, Claude, Mistral, OpenRouter, ou une IA qui tourne sur ton PC avec Ollama. La transcription des réunions reste faite par Gemini.
+
+![Choisir l'IA dans les réglages](docs/screenshots/settings.png)
 
 **Faut-il savoir coder ?**
 Non. Si tu es curieux de savoir comment Jarvis fonctionne, ou si tu veux aider, lis [CONTRIBUTING.md](CONTRIBUTING.md) (en anglais).

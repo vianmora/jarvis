@@ -1,41 +1,65 @@
 <div align="center">
 
-<img src="docs/screenshots/sphere.png" alt="Jarvis, waiting for you to speak" width="260">
+<img src="docs/screenshots/sphere.png" alt="Jarvis" width="200">
 
 # Jarvis
 
-**A free voice assistant for your computer.**
-Hold two keys, talk, let go: Jarvis answers out loud.
+**Your meeting notes write themselves, with no bot in the call.**
+
+Jarvis listens to the meeting from your computer, writes down who said what,
+and hands you a clear summary the moment you hang up. Free.
 
 <a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Windows-6c3fe8?style=for-the-badge" alt="Download for Windows" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-macOS.dmg"><img src="https://img.shields.io/badge/%E2%AC%87%20macOS-6c3fe8?style=for-the-badge" alt="Download for macOS" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-x64.deb"><img src="https://img.shields.io/badge/%E2%AC%87%20Linux-6c3fe8?style=for-the-badge" alt="Download for Linux (Ubuntu, Debian, Mint)" height="44"></a>
 
-Windows 10 or 11 · macOS 12 or later · Ubuntu, Debian, Mint ([other Linux](#on-macos-or-linux)) · free · nothing else to install · your data stays on your computer
+Free · no bot joins your meeting · works with Zoom, Meet, Teams… and in person · your notes stay on your computer
 
 [Lire en français](README.fr.md)
 
 </div>
 
-> Jarvis speaks **10 languages**: English, French, Spanish, Portuguese, Russian, Mandarin Chinese, Japanese, Hindi, Bengali and Arabic (right-to-left screens).
-> Pick one in Settings > General (« Langue » on a fresh install). Its screens, its voice, its answers and your meeting notes follow.
+![Meeting notes completed by Jarvis from the transcript](docs/screenshots/note.png)
 
-## Talk to it like a person
+## Stop choosing between listening and taking notes
 
-Hold **Ctrl + Windows**, ask your question, let go. Jarvis answers out loud, and in writing too.
-Ask about your day, have it explain something, set a reminder, or just think out loud.
+In a meeting you do two jobs at once. You listen, you answer, you think… and you try to write.
+So either you take notes and drift out of the conversation, or you stay in it and your notes have gaps.
+Then it takes another half hour to clean them up, work out who promised what, and send the recap.
 
-![A conversation with Jarvis about the day's appointments](docs/screenshots/dialog.png)
+Tools that do this for you usually send a **bot into the call**: "Notetaker has joined the meeting".
+It makes people guarded, some companies block it, it doesn't work around a table, and it quickly costs $15 to $30 a month.
 
-- **Hands-free mode**: press Windows twice while holding Ctrl, and Jarvis keeps listening.
-- **Dictate anywhere**: hold Ctrl + Windows in another app (an e-mail, Notion, Word…) and your words are typed there.
-- **"What do you see?"**: Jarvis looks at the window you were using and explains it.
-- **It remembers**: tell it something important and it keeps it in mind for next time.
+**Jarvis works differently.** It runs on your computer and listens to what you already hear: your microphone and your computer's sound.
+Nobody extra in the meeting. You stay with the people, Jarvis handles the rest.
 
-## Never take meeting notes by hand again
+## Who it's for
 
-Start a note when your video call begins. Jarvis records you and the other people on separate tracks,
-writes down who said what as the meeting goes, and turns your quick notes into a clean summary at the end.
+Anyone whose days are made of meetings:
 
-![Enhanced meeting notes: your notes completed with the transcript](docs/screenshots/note.png)
+- **Freelancers, consultants, coaches**: back-to-back clients, you want to be fully present and remember what was said last time.
+- **Managers and project leads**: team meetings, one-on-ones, steering committees. Decisions and tasks stop slipping through the cracks.
+- **Sales and recruiters**: every call ends with a clean recap, ready to paste into your CRM or Notion.
+- **Non-profits, local councils, students**: meeting minutes without appointing a note-taker.
+
+## What changes for you
+
+| Before | With Jarvis |
+|---|---|
+| You write while they talk, and lose the thread | You look at the person, and jot three keywords if you like |
+| Patchy notes only you can read | A clear recap: decisions, next steps, who does what |
+| 30 minutes of clean-up after every meeting | One click on **Improve my notes** when you hang up |
+| "What did we decide again?" | Ask Jarvis, it finds the answer in your meetings |
+| An unknown bot in the participant list | Nobody extra in the call |
+| One more subscription | Free |
+
+## How it works
+
+1. **Start a note** when the meeting begins, in one click from your calendar or with **+ New note**.
+   Jarvis records two tracks: your microphone (you) and your computer's sound (the others). It works with any video-call app, and in person with just the microphone.
+2. **Stay in the conversation.** The transcript is written live, telling the speakers apart.
+   If you like, type a few keywords: Jarvis uses them to know what matters to you.
+3. **At the end, click Improve my notes.** Jarvis completes your notes with the transcript, following the template you choose
+   (meeting, client check-in, coaching session, discovery call… or your own). What you wrote stays dark, what it adds is grey.
+4. **Share in one click**: to Notion, Slack, Teams, Discord, Google Chat, by e-mail or to your CRM. Jarvis also suggests the tasks to create.
 
 <table>
 <tr>
@@ -44,21 +68,33 @@ writes down who said what as the meeting goes, and turns your quick notes into a
 </tr>
 </table>
 
-You can send the summary to Notion in one click. Remember to tell the other participants that you are recording.
+## No bot, but no secrets
 
-## Know what's next
+Jarvis doesn't show up in the participant list. That's more comfortable for everyone, but it means telling people is up to you.
+**Just say at the start that you're taking notes with Jarvis**, and ask for their consent: in many countries it's the law.
 
-Connect your Google Calendar once. Jarvis shows your next two weeks, warns you when a meeting starts,
-and answers "what do I have tomorrow?".
+What happens to the sound: each minute of audio is transcribed, then **deleted right away**. Only the text remains, saved on your computer.
+To transcribe, the audio goes through Gemini (Google); with a free key, Google may use that data to improve its products.
+For very confidential conversations, use a paid key or don't start the recording.
 
-![The calendar panel with the coming appointments](docs/screenshots/agenda.png)
+## And a voice assistant too
 
-## Stay focused
+Between meetings, Jarvis stays within earshot:
 
-Say what you want to work on and for how long. Jarvis splits the task into small steps, keeps a timer in a corner of your screen,
-and gently brings you back if YouTube or social media show up.
+- **Talk to it like a person**: hold **Ctrl + Windows**, ask, let go. It answers out loud.
+- **Get ready for meetings**: connect your Google Calendar, it tells you when a meeting starts and opens the note at the right time.
+- **Find anything**: "what did we decide at my last meeting with Marc?"
+- **Dictate anywhere**: into an e-mail, Notion, Word…
+- **Stay focused**: focus mode splits your task into small steps, with a timer.
 
-![Focus mode: choose a task and a duration](docs/screenshots/focus.png)
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/dialog.png" alt="A conversation with Jarvis about the day's appointments"></td>
+<td width="50%"><img src="docs/screenshots/agenda.png" alt="The calendar panel with the coming appointments"></td>
+</tr>
+</table>
+
+Jarvis speaks **10 languages**: English, French, Spanish, Portuguese, Russian, Mandarin Chinese, Japanese, Hindi, Bengali and Arabic. Your meeting notes follow the language you pick.
 
 ## Get started in three steps
 
@@ -70,7 +106,7 @@ and gently brings you back if YouTube or social media show up.
      For a Raspberry Pi or an ARM laptop, take the [arm64 package](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-arm64.deb).
 2. **Open Jarvis**. A short guide takes you through everything: your language, a free key you get in one minute with your Google account,
    your microphone, and a voice test.
-3. **Talk**: click the sphere, or hold **Ctrl + Windows** on Windows.
+3. **Take your first note**: switch to **Notes** mode and click **+ New note** at your next meeting.
 
 That's it: Jarvis brings everything it needs (Node.js included). For voice, it uses **Google Chrome** (or Microsoft Edge, already on every Windows PC):
 if your computer has neither, Jarvis tells you and gives you the link. On Windows, Jarvis then starts with your PC and waits quietly next to the clock.
@@ -78,10 +114,9 @@ Everything Jarvis can do, step by step, is in the [user guide](docs/user-guide.m
 
 ## On macOS or Linux
 
-Jarvis also runs on a Mac or a Linux PC, without the Windows extras for now.
-Talk by clicking the sphere or saying "Jarvis". Notes, calendar, focus mode, summaries and chat all work.
-Not there yet: the **Ctrl + Windows** shortcut, dictating into other apps, recording meetings and showing your screen,
-which rely on the Windows launcher. Details in the [user guide](docs/user-guide.md#macos-and-linux).
+**Recording meetings is only available on Windows for now.** On a Mac or Linux you can already write your notes,
+have Jarvis clean them up, share them, and use the voice assistant (click the sphere or say "Jarvis"), the calendar and focus mode.
+Not there yet either: the **Ctrl + Windows** shortcut, dictating into other apps and showing your screen. Details in the [user guide](docs/user-guide.md#macos-and-linux).
 
 **Other Linux distributions** (Fedora, Arch…): [download the zip](https://github.com/vianmora/jarvis/archive/refs/heads/main.zip), unzip it, open a terminal in the folder and type `sh install.sh`.
 It downloads its own copy of Node.js if your computer has none, and checks it. Add `--autostart` to start Jarvis when you log in;
@@ -90,17 +125,25 @@ It downloads its own copy of Node.js if your computer has none, and checks it. A
 ## Questions
 
 **Is it really free?**
-Yes. Jarvis uses Chrome's voice recognition and a free Gemini key from Google. The free key has daily limits; when one is reached, Jarvis tries another free model.
+Yes. Jarvis uses a free Gemini key from Google to transcribe and summarise, and Chrome's voice recognition. The free key has daily limits:
+if one is reached during a meeting, the audio is kept and transcription resumes on its own later.
 
-**Can I use another AI?**
-Yes, in the settings: OpenAI, Claude, Mistral, OpenRouter, or an AI running on your own PC with Ollama.
+**Which video-call apps does it work with?**
+All of them: Zoom, Google Meet, Microsoft Teams, Webex, WhatsApp, a phone call on your computer… Jarvis listens to your computer's sound, not to the app.
+In person, your computer's microphone is enough.
 
-![Choosing the AI in the settings](docs/screenshots/settings.png)
+**Can the other participants see it?**
+No, no bot joins the call. That's why you need to tell them yourself and ask for their consent.
 
 **Where does my data go?**
-Your conversations, notes and keys are saved on your PC only. What you ask is sent to the AI you chose to get an answer,
-and Chrome's voice recognition goes through Google. With a free Gemini key, Google may use your requests to improve its products,
-so avoid sharing very sensitive information.
+Your notes, transcripts and keys are saved on your computer only. The audio is deleted as soon as it is transcribed.
+What needs transcribing or summarising is sent to the AI you chose, and Chrome's voice recognition goes through Google.
+With a free Gemini key, Google may use that data to improve its products, so avoid sharing very sensitive information.
+
+**Can I use another AI?**
+Yes, in the settings: OpenAI, Claude, Mistral, OpenRouter, or an AI running on your own PC with Ollama. Meeting transcription stays on Gemini.
+
+![Choosing the AI in the settings](docs/screenshots/settings.png)
 
 **Do I need to know how to code?**
 No. If you are curious about how Jarvis works inside, or want to help, read [CONTRIBUTING.md](CONTRIBUTING.md).
