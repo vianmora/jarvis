@@ -843,7 +843,7 @@ $("memory-clear").addEventListener("click", async () => {
   renderMemories([]);
 });
 
-$("settings-btn").addEventListener("click", () => { refreshKeyState(); loadProvider(); loadStartup(); loadConnector(); loadMail(); openSetup(); });
+$("settings-btn").addEventListener("click", () => { refreshKeyState(); loadProvider(); loadStartup(); loadNotesFolder(); loadConnector(); loadMail(); openSetup(); });
 
 async function nApi(method, url, body) {
   try { return await (await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined })).json(); }
@@ -1053,6 +1053,45 @@ async function loadStartup() {
     $("startup-check").checked = !!s.enabled;
   } catch (_) {}
 }
+// where the meeting notes are saved (issue #7)
+function showNotesFolder(f, text, warn) {
+  $("notes-dir").value = f.dir || "";
+  $("notes-dir").dataset.current = f.dir || "";
+  $("notes-dir-reset").hidden = !!f.isDefault;
+  const msg = $("notes-dir-msg");
+  msg.className = warn || f.missing ? "warn" : "ok-msg";
+  msg.textContent = text || (f.missing ? "Le dossier choisi est introuvable (" + f.custom + ") : tes notes vont dans le dossier par défaut en attendant." : "");
+}
+async function loadNotesFolder() {
+  try { showNotesFolder(await (await fetch("/api/notes-folder")).json()); } catch (_) {}
+}
+async function saveNotesFolder(dir) {
+  const msg = $("notes-dir-msg");
+  try {
+    const r = await (await fetch("/api/notes-folder", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dir, move: $("notes-dir-move").checked }) })).json();
+    if (r.error) { msg.className = "warn"; msg.textContent = r.error; return; }
+    showNotesFolder(r, r.moved || r.skipped ? "✓ Dossier enregistré · " + r.moved + " note(s) déplacée(s)" + (r.skipped ? ", " + r.skipped + " laissée(s) à l'ancien endroit" : "") : "✓ Dossier enregistré.");
+    if (window.showHome && !$("notes").hidden && $("note-view").hidden) window.showHome();   // the notes list may have moved
+  } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Jarvis."; }
+}
+$("notes-dir-save").addEventListener("click", () => {
+  const dir = $("notes-dir").value.trim();
+  if (!dir) return saveNotesFolder("");
+  if (dir === $("notes-dir").dataset.current) { $("notes-dir-msg").className = "ok-msg"; $("notes-dir-msg").textContent = "C'est déjà le dossier utilisé."; return; }
+  saveNotesFolder(dir);
+});
+$("notes-dir-reset").addEventListener("click", () => saveNotesFolder(""));
+$("notes-dir-open").addEventListener("click", () => { fetch("/api/notes-folder/open", { method: "POST" }).catch(() => {}); });
+$("notes-dir-pick").addEventListener("click", async () => {
+  const msg = $("notes-dir-msg");
+  msg.className = "ok-msg"; msg.textContent = "Choisis le dossier dans la fenêtre qui vient de s'ouvrir…";
+  try {
+    const r = await (await fetch("/api/notes-folder/pick", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: tr("Où Jarvis doit-il enregistrer tes notes ?") }) })).json();
+    if (r.unsupported) { msg.textContent = "Tape le chemin complet du dossier, puis clique sur « Utiliser ce dossier »."; $("notes-dir").focus(); return; }
+    msg.textContent = "";
+    if (r.dir) { $("notes-dir").value = r.dir; saveNotesFolder(r.dir); }
+  } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Jarvis."; }
+});
 // language: kept by the engine (for answers and notes) and in this browser (for the interface)
 async function loadLanguage() {
   try {

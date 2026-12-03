@@ -123,7 +123,7 @@ Jarvis vous demande si vous voulez aussi effacer votre clé et vos conversations
 |---|---|
 | L'application | `%LOCALAPPDATA%\Programs\Jarvis` |
 | Votre clé et vos conversations archivées | `%APPDATA%\Jarvis` (fichier `MES_CLES.txt`, dossier `sessions`, journal `jarvis.log`) |
-| Vos notes de réunion | `%APPDATA%\Jarvis\reunions` (un dossier par note) |
+| Vos notes de réunion | `%APPDATA%\Jarvis\reunions` par défaut (un dossier par note). Pour le voir ou le changer : **Réglages > Général > Dossier de tes notes** (**Ouvrir le dossier**, **Parcourir…**). Si le dossier choisi disparaît (disque débranché…), les notes vont dans le dossier par défaut en attendant. |
 | Vos sessions de focus | `%APPDATA%\Jarvis\focus.json` |
 | Vos modèles de synthèse, vos outils et vos réglages Notion | `%APPDATA%\Jarvis\modeles-synthese.json`, `%APPDATA%\Jarvis\outils.json`, `%APPDATA%\Jarvis\notion.json` (la clé Notion, les adresses des webhooks et la clé Brevo sont dans `MES_CLES.txt`) |
 

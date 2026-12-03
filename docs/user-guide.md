@@ -119,7 +119,7 @@ Jarvis asks whether you also want to erase your key and your conversations.
 |---|---|
 | The app | `%LOCALAPPDATA%\Programs\Jarvis` |
 | Your key and saved conversations | `%APPDATA%\Jarvis` (`MES_CLES.txt` file, `sessions` folder, `jarvis.log` log) |
-| Your meeting notes | `%APPDATA%\Jarvis\reunions` (one folder per note) |
+| Your meeting notes | `%APPDATA%\Jarvis\reunions` by default (one folder per note). To see or change it: **Settings > General > Your notes folder** (**Open folder**, **Browse…**). If the chosen folder goes missing (unplugged drive…), notes go to the default folder in the meantime. |
 | Your focus sessions | `%APPDATA%\Jarvis\focus.json` |
 | Your summary templates, tools and Notion settings | `%APPDATA%\Jarvis\modeles-synthese.json`, `%APPDATA%\Jarvis\outils.json`, `%APPDATA%\Jarvis\notion.json` (the Notion key, webhook addresses and Brevo key are in `MES_CLES.txt`) |
 

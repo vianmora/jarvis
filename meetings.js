@@ -2,7 +2,10 @@
 const fs = require("fs");
 const path = require("path");
 
-let MEETINGS_DIR = null;
+let MEETINGS_DIR = null;   // folder actually used for the notes (chosen folder, or the default one)
+let DEFAULT_DIR = null;    // <data>/reunions
+let CONF_FILE = null;      // <data>/dossier-notes.json : { "dir": "<chosen folder>" }
+let customDir = "";        // folder chosen by the user ("" = default)
 const recorderClients = new Set();
 let notifyPage = () => {};
 let onChunk = () => {};
@@ -11,7 +14,10 @@ let onEnded = () => {};
 let current = null;
 
 function init(dataDir, hooks = {}) {
-  MEETINGS_DIR = path.join(dataDir, "reunions");
+  DEFAULT_DIR = path.join(dataDir, "reunions");
+  CONF_FILE = path.join(dataDir, "dossier-notes.json");
+  try { customDir = String(JSON.parse(fs.readFileSync(CONF_FILE, "utf8")).dir || ""); } catch (_) { customDir = ""; }
+  resolveDir();
   if (hooks.notifyPage) notifyPage = hooks.notifyPage;
   if (hooks.onChunk) onChunk = hooks.onChunk;
   if (hooks.onEnded) onEnded = hooks.onEnded;
@@ -21,6 +27,59 @@ function init(dataDir, hooks = {}) {
       finish();
     }
   }, 2000).unref();
+}
+
+// ---- notes folder (chosen by the user, with the default folder as fallback) ----
+const isDir = (d) => { try { return fs.statSync(d).isDirectory(); } catch (_) { return false; } };
+// If the chosen folder is missing (unplugged drive, deleted folder…), notes go to the default folder until it comes back.
+function resolveDir() {
+  MEETINGS_DIR = customDir && path.isAbsolute(customDir) && isDir(customDir) ? customDir : DEFAULT_DIR;
+  return MEETINGS_DIR;
+}
+function folderInfo() {
+  resolveDir();
+  let count = 0;
+  try { count = fs.readdirSync(MEETINGS_DIR).filter((id) => ID_RE.test(id) && fs.existsSync(fileOf(id))).length; } catch (_) {}
+  return { dir: MEETINGS_DIR, defaultDir: DEFAULT_DIR, custom: customDir, isDefault: MEETINGS_DIR === DEFAULT_DIR, missing: !!customDir && MEETINGS_DIR !== customDir, count };
+}
+function busy() { return !!(current && (current.recording || current.stopping)); }
+function moveNote(from, to) {
+  try { fs.renameSync(from, to); }
+  catch (e) {   // another drive: copy, then delete
+    fs.cpSync(from, to, { recursive: true, errorOnExist: true, force: false });
+    fs.rmSync(from, { recursive: true, force: true });
+  }
+}
+// dir "" = back to the default folder. move: bring the existing notes along.
+function setFolder({ dir, move } = {}) {
+  if (busy()) return { error: "Arrête d'abord l'enregistrement." };
+  let target = String(dir || "").trim().replace(/^"(.*)"$/, "$1");
+  if (target && !path.isAbsolute(target)) return { error: "Indique le chemin complet du dossier." };
+  target = target ? path.resolve(target) : "";
+  const dest = target || DEFAULT_DIR;
+  try {
+    fs.mkdirSync(dest, { recursive: true });
+    const probe = path.join(dest, ".jarvis-test-" + process.pid);
+    fs.writeFileSync(probe, "ok");
+    fs.rmSync(probe, { force: true });
+  } catch (_) { return { error: "Jarvis ne peut pas écrire dans ce dossier. Choisis-en un autre." }; }
+  const from = resolveDir();
+  let moved = 0, skipped = 0;
+  if (move && path.resolve(from) !== path.resolve(dest)) {
+    let ids = [];
+    try { ids = fs.readdirSync(from).filter((id) => ID_RE.test(id) && fs.existsSync(path.join(from, id, "reunion.json"))); } catch (_) {}
+    for (const id of ids) {
+      const to = path.join(dest, id);
+      if (fs.existsSync(to)) { skipped++; continue; }
+      try { moveNote(path.join(from, id), to); moved++; } catch (_) { skipped++; }
+    }
+  }
+  customDir = target && path.resolve(target) !== path.resolve(DEFAULT_DIR) ? target : "";
+  try {
+    fs.mkdirSync(path.dirname(CONF_FILE), { recursive: true });
+    fs.writeFileSync(CONF_FILE, JSON.stringify({ dir: customDir }, null, 2), "utf8");
+  } catch (_) { return { error: "Impossible d'enregistrer ce réglage." }; }
+  return { ok: true, moved, skipped, ...folderInfo() };
 }
 
 const ID_RE = /^[0-9A-Za-z-]{5,60}$/;
@@ -55,6 +114,7 @@ function sendRecorder(cmd) {
 }
 
 function create({ title, eventId, attendees, eventStart, eventEnd, meetLink } = {}) {
+  resolveDir();
   const m = {
     id: newId(),
     title: String(title || "").slice(0, 200),
@@ -168,6 +228,7 @@ function chunk(c) {
 }
 
 function list() {
+  resolveDir();
   if (!MEETINGS_DIR || !fs.existsSync(MEETINGS_DIR)) return [];
   return fs.readdirSync(MEETINGS_DIR)
     .map((id) => read(id))
@@ -224,6 +285,6 @@ function addRecorderClient(res) { recorderClients.add(res); push(); }
 function removeRecorderClient(res) { recorderClients.delete(res); push(); }
 
 module.exports = {
-  init, create, start, stop, status, chunk, list, get, save, remove, removeSegment, read, write, dirOf, publicState,
+  init, folderInfo, setFolder, create, start, stop, status, chunk, list, get, save, remove, removeSegment, read, write, dirOf, publicState,
   addRecorderClient, removeRecorderClient, sendRecorder, ID_RE,
 };
