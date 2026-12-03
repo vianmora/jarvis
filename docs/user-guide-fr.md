@@ -21,8 +21,17 @@ Pour la voix, il utilise **Google Chrome** (ou Microsoft Edge, déjà présent s
 ## Première utilisation
 Lancez **Jarvis** : une fenêtre Jarvis s'ouvre avec un petit guide en quatre étapes.
 1. **Ta langue** : Jarvis prend la langue de votre ordinateur ; changez-la ici si besoin. Ses écrans, sa voix, ses réponses et vos notes suivent.
-2. **Ta clé gratuite** : ouvrez la page des clés de Google AI Studio (lien dans le guide, https://aistudio.google.com/apikey), connectez-vous avec votre compte Google,
-   cliquez sur **Create API key**, copiez la clé, collez-la dans Jarvis et cliquez sur **Vérifier**. Jarvis demande à Google si la clé marche avant de l'enregistrer.
+2. **Ton IA** : choisissez où travaille l'intelligence artificielle de Jarvis, qui sert à trois choses : comprendre votre voix, vous répondre et transcrire vos réunions.
+   - **Gratuit, avec Google** : ouvrez la page des clés de Google AI Studio (lien dans le guide, https://aistudio.google.com/apikey), connectez-vous avec votre compte Google,
+     cliquez sur **Create API key**, copiez la clé, collez-la dans Jarvis et cliquez sur **Vérifier**. Jarvis demande à Google si la clé marche avant de l'enregistrer.
+   - **Confidentiel, sur ton ordinateur** : votre voix et vos réunions restent chez vous. Jarvis regarde la mémoire et la place libre de votre ordinateur et choisit le modèle adapté ; cliquez sur **Télécharger** et suivez la barre de progression.
+     Pour vous répondre : si Ollama tourne déjà sur votre ordinateur, Jarvis s'y connecte tout seul. Sinon, choisissez Gemini, Scaleway (en France) ou **Connecter Ollama** (adresse modifiable, bouton **Tester la connexion**).
+   - **Confidentiel, hébergé en France** : une seule clé chez Scaleway (centres de données à Paris) ou Mistral (serveurs en Europe), pour les trois usages. Payant à l'usage.
+   - **J'ai déjà une clé** : OpenAI, Claude, Mistral, OpenRouter ou un autre service compatible OpenAI.
+   - **Personnaliser** : un choix différent pour la dictée, la conversation et la transcription des réunions.
+
+   Le cadre **Où vont tes données** dit, pour chaque usage, si vos données restent sur votre ordinateur, partent en France ou chez Google.
+   Un préréglage n'apparaît que si votre version de Jarvis sait déjà le faire fonctionner.
    **Plus tard** passe l'étape : Jarvis la redemande dans Réglages > Intelligence artificielle.
 3. **Ton micro** : cliquez sur **Autoriser le micro**, puis sur **Autoriser** dans le navigateur. Parlez : la barre bouge quand Jarvis vous entend.
    Sinon, le guide dit quoi vérifier (micro bloqué, utilisé par une autre application, aucun micro trouvé).
@@ -50,7 +59,7 @@ Jarvis démarre avec Windows et attend discrètement (icône près de l'horloge)
 **Personnaliser Jarvis** (bouton réglages en haut à droite) :
 - **Ton profil** : qui tu es (prénom, métier, projets, proches, habitudes…).
 - **Tes préférences** : comment il doit te répondre.
-- **Intelligence artificielle** : Gemini (gratuit) par défaut. Tu peux brancher OpenAI, Claude, Mistral, OpenRouter, Ollama (IA locale) ou un autre service compatible OpenAI avec ta propre clé. La transcription des réunions reste sur Gemini.
+- **Intelligence artificielle** : les mêmes choix que dans le guide de démarrage (gratuit avec Google, confidentiel sur ton ordinateur, confidentiel hébergé en France, ta propre clé, ou un choix par usage), avec le résumé « Où vont tes données ». Une coche ✓ montre le mode en service. Chaque note porte un badge qui dit où son audio a été transcrit : en local, en France, en Europe ou chez Google.
 - **Notion** (Réglages > Connecteurs et outils) :
   1. Sur notion.so/profile/integrations, crée une intégration interne « Jarvis » et copie son Secret (`ntn_…`).
   2. Colle-le dans Jarvis et clique « Brancher ».

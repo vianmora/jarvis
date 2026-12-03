@@ -331,6 +331,8 @@ function renderNotesList() {
       tag: rec ? "Enregistrement" : "",
       meta: [n.chunks ? "Enregistrée" : "Note", n.preview].filter(Boolean).join(" · "),
     });
+    const badge = rec ? null : aiBadge(n);
+    if (badge) row.querySelector(".home-title").appendChild(badge);
     row.classList.add("clickable");
     row.tabIndex = 0;
     row.addEventListener("click", () => openNoteById(n.id));
@@ -405,7 +407,26 @@ function showNote(note) {
   const chip = $("chip-people");
   chip.lastElementChild.textContent = who.length ? "Moi, " + who.slice(0, 2).join(", ") + (who.length > 2 ? ` +${who.length - 2}` : "") : "Moi";
   chip.title = who.length ? "Participants : Moi, " + who.join(", ") : "";
+  renderAiBadge(note);
   renderRecBar();
+}
+
+function aiBadge(note) {
+  const b = window.AiSetup && window.AiSetup.noteBadge(note);
+  if (!b) return null;
+  const el = document.createElement("span");
+  el.className = "ai-badge z-" + b.zone;
+  el.title = "Où l'audio de cette réunion a été transcrit";
+  el.textContent = b.label;
+  return el;
+}
+function renderAiBadge(note) {
+  const b = window.AiSetup && window.AiSetup.noteBadge(note);
+  const chip = $("chip-ai");
+  chip.hidden = !b;
+  if (!b) return;
+  chip.className = "chip ai-chip z-" + b.zone;
+  chip.lastElementChild.textContent = b.label;
 }
 
 $("note-back").addEventListener("click", showHome);

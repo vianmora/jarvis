@@ -266,6 +266,12 @@ function currentEngine(settings = cfg.getSettings()) {
   return TRANSCRIPTION_ENGINES.includes(settings.transcriptionEngine) ? settings.transcriptionEngine : "gemini";
 }
 
+// Where meeting audio goes when it leaves this PC, kept on each note for its privacy badge.
+function transcriptionHost(settings = cfg.getSettings()) {
+  if (currentEngine(settings) !== "openai") return "";
+  try { return new URL(settings.transcriptionBaseUrl).hostname; } catch (_) { return ""; }
+}
+
 function isReady(kind, settings = cfg.getSettings(), keys = cfg.getKeys()) {
   const engine = kind === "dictation" ? settings.dictationEngine : settings.transcriptionEngine;
   if (engine === "chrome") return true;
@@ -484,7 +490,7 @@ const local = (() => {
 })();
 
 module.exports = {
-  configure, transcribeChunk, transcribeClip, isReady, currentEngine, local,
+  configure, transcribeChunk, transcribeClip, isReady, currentEngine, transcriptionHost, local,
   TRANSCRIPTION_ENGINES, DICTATION_ENGINES,
   LOCAL_MODELS, MSG,
   _test: { geminiPrompt, segmentsFrom, dropEcho, isHallucination },
