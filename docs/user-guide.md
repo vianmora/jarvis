@@ -80,7 +80,7 @@ This information stays on your PC (`%APPDATA%\Jarvis`), but it is sent to the ch
 - At the top of the notes, **Mes notes** / **Améliorées** (My notes / Enhanced) switches between your notes (editable) and the enhanced version: lines that come from your notes are dark, what comes from the transcript is grey.
 - **Templates**: Réglages > **Modèles de synthèse** (Summary templates). Edit the outline of Jarvis's templates (**Rétablir l'original** restores the original) or create your own.
 - The icons to the right of the date and participants: **copy** (enhanced notes, transcript, your notes or everything: formatting is kept when pasting into Notion), **send to**, **delete** (with confirmation).
-- **Envoyer vers** (Send to): the list only shows what you connected in the settings: Notion, Notion tasks, your webhooks (Slack, Teams, HubSpot, Zapier, Make, n8n…) and Brevo e-mail (recipient and subject to fill in). Nothing is sent until you click **Envoyer** (Send).
+- **Envoyer vers** (Send to): the list only shows what you connected in the settings: Notion, Notion tasks, your Slack, Teams, Discord or Google Chat channels (the improved notes are posted there), your webhooks (HubSpot, Zapier, Make, n8n…) and Brevo e-mail (recipient and subject to fill in). Nothing is sent until you click **Envoyer** (Send).
 - **Notion tasks**: Jarvis rereads the meeting and suggests the action items; untick or correct them, then **Créer les tâches** (Create the tasks). They go into the tasks database chosen in the settings, linked to the same pages as the meeting when your tasks database has a suitable field (a topic, a project…).
 - **Notion**: **Nouvelle page** (New page) creates the meeting in your Meetings database; **Réunion déjà préparée** (Meeting already prepared) completes an existing meeting (pick it from the list or paste its Notion link): Jarvis adds the report at the end and fills in the chosen fields. The fields offered come from your meetings database; picking a client narrows the next lists (its projects, its topics…). Connect Notion in the settings first.
 - In Dialogue mode, Jarvis knows your notes: ask it "qu'est-ce qu'on a décidé à ma dernière réunion avec … ?" (what did we decide at my last meeting with …?).
@@ -90,7 +90,15 @@ This information stays on your PC (`%APPDATA%\Jarvis`), but it is sent to the ch
 
 **Read the screen**: ask "qu'est-ce que tu vois ?" (what do you see?), "regarde mon écran" (look at my screen), "résume cette page" (summarise this page)… or click the screen icon in the text bar (with or without a question). Jarvis looks at the last window you used before it (even hidden behind its own window) and answers.
 
-**Tools**: Réglages > Connecteurs et outils > **Outils** (Tools). Connect a webhook (n8n, Make, Zapier…) and explain when to use it and what information to send, or Brevo (send an e-mail, add a contact). When you ask, Jarvis **proposes** the action in the chat with what it will send: nothing goes out until you click **Confirmer** (Confirm), or say "oui, confirme" (yes, confirm).
+**Tools**: Réglages > Connecteurs et outils > **Outils** (Tools) > **+ Ajouter un outil** (Add a tool). Pick what Jarvis should be able to do; each type explains in a few steps how to set it up:
+
+- **Slack, Microsoft Teams, Discord, Google Chat**: post a message to a channel (paste the channel's webhook or workflow address).
+- **E-mail (your mailbox)**: send an e-mail from your own mailbox, using the E-mail settings above.
+- **Notion: create a task**: add a task (title, due date, details) to your Notion tasks database.
+- **Webhook (n8n, Make, Zapier…)**: run any scenario, explaining when to use it and what information to send.
+- **Brevo**: send an e-mail or add a contact.
+
+When you ask, Jarvis **proposes** the action in the chat with what it will send: nothing goes out until you click **Confirmer** (Confirm), or say "oui, confirme" (yes, confirm).
 
 **Small voice actions** (while the Jarvis window is open):
 - "Rappelle-moi dans 20 minutes d'appeler Paul" (remind me in 20 minutes to call Paul): a reminder at the right time (spoken aloud, with a small sound).

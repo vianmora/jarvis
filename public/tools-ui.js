@@ -8,8 +8,94 @@
     } catch (_) { return { error: "Impossible de joindre le moteur de Jarvis." }; }
   }
 
+  // The catalogue shown when adding a tool: what each one does and how to set it up.
+  // needs: url (an address to paste), smtp / notion (set up above in this page), brevo (account block below).
+  const GROUPS = [
+    ["Messages d'équipe", ["slack", "teams", "discord", "gchat"]],
+    ["E-mail et tâches", ["smtp-email", "notion-task"]],
+    ["Automatisation", ["webhook"]],
+    ["Brevo (marketing)", ["brevo-email", "brevo-contact"]],
+  ];
+  const CATALOG = {
+    slack: {
+      title: "Slack", desc: "Publier un message dans un canal Slack.", name: "Message Slack", needs: "url",
+      urlLabel: "Adresse du webhook Slack", placeholder: "https://hooks.slack.com/services/…", link: "https://api.slack.com/apps",
+      steps: [
+        "Sur api.slack.com/apps, clique « Create New App » > « From scratch » et choisis ton espace de travail.",
+        "Dans « Incoming Webhooks », active l'option, puis « Add New Webhook to Workspace » et choisis le canal.",
+        "Copie l'adresse (https://hooks.slack.com/services/…) et colle-la ci-dessous.",
+      ],
+    },
+    teams: {
+      title: "Microsoft Teams", desc: "Publier un message dans un canal Teams.", name: "Message Teams", needs: "url",
+      urlLabel: "Adresse du workflow Teams", placeholder: "https://…logic.azure.com/workflows/…",
+      steps: [
+        "Dans Teams, clique sur « ⋯ » à côté du canal > « Workflows ».",
+        "Choisis le modèle « Publier dans un canal lorsqu'une requête webhook est reçue » et suis les étapes.",
+        "Copie l'adresse donnée à la fin et colle-la ci-dessous.",
+      ],
+    },
+    discord: {
+      title: "Discord", desc: "Publier un message dans un salon Discord.", name: "Message Discord", needs: "url",
+      urlLabel: "Adresse du webhook Discord", placeholder: "https://discord.com/api/webhooks/…",
+      steps: [
+        "Dans Discord, ouvre les paramètres du salon (roue dentée) > « Intégrations » > « Webhooks ».",
+        "Clique « Nouveau webhook », puis « Copier l'URL du webhook ».",
+        "Colle l'adresse (https://discord.com/api/webhooks/…) ci-dessous.",
+      ],
+    },
+    gchat: {
+      title: "Google Chat", desc: "Publier un message dans un espace Google Chat (comptes Google Workspace).", name: "Message Google Chat", needs: "url",
+      urlLabel: "Adresse du webhook Google Chat", placeholder: "https://chat.googleapis.com/v1/spaces/…",
+      steps: [
+        "Dans Google Chat, ouvre l'espace, clique sur son nom > « Applications et intégrations ».",
+        "Clique « Ajouter des webhooks », donne-lui un nom puis « Enregistrer ».",
+        "Copie l'adresse (https://chat.googleapis.com/v1/spaces/…) et colle-la ci-dessous.",
+      ],
+    },
+    "smtp-email": {
+      title: "E-mail (ta messagerie)", desc: "Envoyer un e-mail depuis ta propre boîte (Gmail, Outlook, OVH…), sans service en plus.", name: "Envoyer un e-mail", needs: "smtp",
+      steps: [
+        "Configure ta messagerie dans la partie « E-mail » plus haut (pour Gmail ou Outlook : un mot de passe d'application).",
+        "Clique « Envoyer un test » pour vérifier que tout fonctionne, puis ajoute l'outil.",
+      ],
+    },
+    "notion-task": {
+      title: "Notion : créer une tâche", desc: "Ajouter une tâche (titre, échéance, détail) dans ta base de tâches Notion.", name: "Créer une tâche Notion", needs: "notion",
+      steps: [
+        "Branche Notion dans la partie « Notion » plus haut.",
+        "Choisis ta « Base des tâches » : Jarvis y remplit le titre, l'échéance et le détail.",
+      ],
+    },
+    webhook: {
+      title: "Webhook (n8n, Make, Zapier…)", desc: "Lancer n'importe quel scénario d'automatisation : Jarvis envoie les informations en JSON à l'adresse que tu donnes.", name: "", needs: "url",
+      urlLabel: "Adresse du webhook", placeholder: "https://…/webhook/…",
+      steps: [
+        "n8n : ajoute un nœud « Webhook » (méthode POST), copie la « Production URL » et active le workflow.",
+        "Make : module « Webhooks » > « Custom webhook », puis copie l'adresse.",
+        "Zapier : déclencheur « Webhooks by Zapier » > « Catch Hook », puis copie l'adresse.",
+        "Décris ci-dessous quand t'en servir et quels champs envoyer : Jarvis les remplira.",
+      ],
+    },
+    "brevo-email": {
+      title: "Brevo : envoyer un e-mail", desc: "Envoyer un e-mail avec ton compte Brevo (l'expéditeur doit être validé dans Brevo).", name: "Envoyer un e-mail", needs: "brevo",
+      steps: ["Renseigne ta clé API Brevo et ton adresse d'expéditeur ci-dessous."], link: "https://app.brevo.com/settings/keys/api",
+    },
+    "brevo-contact": {
+      title: "Brevo : ajouter un contact", desc: "Ajouter ou mettre à jour un contact dans tes listes Brevo.", name: "Ajouter un contact Brevo", needs: "brevo",
+      steps: ["Renseigne ta clé API Brevo ci-dessous.", "Pour ranger le contact dans une liste, dis à Jarvis son numéro (visible dans Brevo > Contacts > Listes)."], link: "https://app.brevo.com/settings/keys/api",
+    },
+  };
+  const MISSING = {
+    url: "adresse manquante", brevo: "clé Brevo manquante", smtp: "messagerie pas configurée", notion: "base de tâches Notion manquante", kind: "type inconnu",
+  };
+
+  const T = (s) => (window.tr ? window.tr(s) : s);
+  let lastData = null, kind = "";
+
   function render(d) {
     if (!d || !d.tools) return;
+    lastData = d;
     const ul = $("tools-list");
     ul.innerHTML = "";
     if (!d.tools.length) {
@@ -24,14 +110,33 @@
       const info = document.createElement("div");
       const name = document.createElement("strong");
       name.textContent = t.name;
+      // the list holds the user's own names, which the page translator skips: interface labels go through tr() here
       const meta = document.createElement("span");
       meta.className = "muted small";
-      const kind = (d.kinds.find((k) => k.id === t.kind) || {}).label || t.kind;
-      meta.textContent = " · " + kind + (t.ready ? "" : " · ⚠ " + (t.kind === "webhook" ? "adresse manquante" : "clé Brevo manquante"));
-      const desc = document.createElement("div");
-      desc.className = "muted small";
-      desc.textContent = t.description || "";
-      info.append(name, meta, desc);
+      const c = CATALOG[t.kind];
+      const kindName = document.createElement("span");
+      kindName.textContent = c ? T(c.title) : t.kind;
+      meta.append(" · ", kindName);
+      info.append(name, meta);
+      if (!t.ready) {
+        const warn = document.createElement("span");
+        warn.className = "warn small";
+        const why = document.createElement("span");
+        why.textContent = T(MISSING[t.missing] || MISSING.url);
+        warn.append(" · ⚠ ", why);
+        info.append(warn);
+      }
+      if (t.description) {
+        const desc = document.createElement("div");
+        desc.className = "muted small";
+        desc.textContent = t.description;
+        info.append(desc);
+      } else if (c) {
+        const desc = document.createElement("p");
+        desc.className = "muted small tool-default-desc";
+        desc.textContent = T(c.desc);
+        info.append(desc);
+      }
       const del = document.createElement("button");
       del.type = "button";
       del.className = "link-btn danger-link";
@@ -43,43 +148,120 @@
       li.append(info, del);
       ul.append(li);
     }
-    const sel = $("tool-kind");
-    if (!sel.options.length) for (const k of d.kinds) sel.add(new Option(k.label, k.id));
-    lastData = d;
+    if (!$("tool-kinds").children.length) buildKinds();
     $("brevo-state").textContent = d.brevo.hasKey ? "✓ Clé Brevo enregistrée (cachée)." : "Pas encore de clé Brevo.";
     if (document.activeElement !== $("brevo-sender")) $("brevo-sender").value = d.brevo.senderEmail || "";
     if (document.activeElement !== $("brevo-sender-name")) $("brevo-sender-name").value = d.brevo.senderName || "";
-    updateKind();
+    placeBrevo();
+    if (kind) showReady();
   }
 
-  let lastData = null;
-  function updateKind() {
-    const k = $("tool-kind").value;
-    $("tool-hook-fields").hidden = k !== "webhook";
+  function buildKinds() {
+    const box = $("tool-kinds");
+    for (const [label, ids] of GROUPS) {
+      const h = document.createElement("div");
+      h.className = "kind-group-title";
+      h.textContent = label;
+      const grid = document.createElement("div");
+      grid.className = "kind-grid";
+      for (const id of ids) {
+        const c = CATALOG[id];
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "kind-card";
+        const s1 = document.createElement("strong"); s1.textContent = c.title;
+        const s2 = document.createElement("span"); s2.textContent = c.desc;
+        b.append(s1, s2);
+        b.addEventListener("click", () => pickKind(id));
+        grid.append(b);
+      }
+      box.append(h, grid);
+    }
+  }
+
+  function pickKind(id) {
+    kind = id;
+    const c = CATALOG[id];
+    $("tool-pick").hidden = !!id;
+    $("tool-form").hidden = !id;
+    $("tool-msg").textContent = "";
+    if (!id) { placeBrevo(); return; }
+    $("tool-kind-title").textContent = c.title;
+    $("tool-kind-desc").textContent = c.desc;
+    const ol = $("tool-steps");
+    ol.innerHTML = "";
+    for (const s of c.steps) { const li = document.createElement("li"); li.textContent = s; ol.append(li); }
+    $("tool-link-row").hidden = !c.link;
+    if (c.link) $("tool-link").href = c.link;
+    const hook = c.needs === "url";
+    $("tool-hook-fields").hidden = !hook;
+    $("tool-method-field").hidden = id !== "webhook";
+    if (hook) { $("tool-url-label").textContent = c.urlLabel; $("tool-url").placeholder = c.placeholder; }
+    const free = id === "webhook";
+    $("tool-desc-label").textContent = free ? "Quand Jarvis doit-il s'en servir ?" : "Précision pour Jarvis";
+    $("tool-desc-hint").textContent = free ? "(et quelles informations envoyer)" : "(facultatif)";
+    $("tool-desc").placeholder = free
+      ? "Exemple : quand je demande d'ajouter une tâche. Champs : titre, échéance (AAAA-MM-JJ), projet."
+      : "Exemple : seulement quand je parle de l'équipe commerciale.";
+    $("tool-name").value = T(c.name);
+    $("tool-name").placeholder = free ? "Exemple : Ajouter une tâche" : c.name;
+    showReady();
+    placeBrevo();
+    setTimeout(() => (hook ? $("tool-url") : $("tool-name")).focus(), 0);
+  }
+
+  // smtp / notion tools rely on what is set up higher in this page
+  function showReady() {
+    const c = CATALOG[kind], el = $("tool-ready");
+    const s = (lastData && lastData.setup) || {};
+    if (!c || (c.needs !== "smtp" && c.needs !== "notion")) { el.hidden = true; return; }
+    el.hidden = false;
+    const ok = !!s[c.needs];
+    el.className = "small " + (ok ? "ok-msg" : "warn");
+    el.textContent = c.needs === "smtp"
+      ? (ok ? "✓ Ta messagerie est configurée." : "⚠ Ta messagerie n'est pas encore configurée : remplis la partie « E-mail » plus haut.")
+      : (ok ? "✓ Notion est branché, avec une base de tâches." : "⚠ Branche Notion et choisis ta base des tâches plus haut.");
+  }
+
+  // the Brevo account block sits in the form while adding a Brevo tool, and under the list once one exists
+  function placeBrevo() {
+    const adding = !$("tool-add").hidden && kind;
     const hasBrevoTool = !!(lastData && lastData.tools.some((x) => x.kind.startsWith("brevo")));
-    const adding = !$("tool-add").hidden;
-    $("brevo-block").hidden = !(adding ? k.startsWith("brevo") : hasBrevoTool);
-    if (!adding && hasBrevoTool) $("tool-add").parentNode.insertBefore($("brevo-block"), $("tool-add"));
-    else if (adding) $("tool-add").insertBefore($("brevo-block"), $("tool-add").querySelector(".save-row"));
-    if (k !== "webhook" && !$("tool-name").value) $("tool-name").value = k === "brevo-email" ? "Envoyer un e-mail" : "Ajouter un contact Brevo";
+    const block = $("brevo-block");
+    if (adding && kind.startsWith("brevo")) { $("tool-form").append(block); block.hidden = false; }
+    else if (hasBrevoTool) { $("tool-add").parentNode.insertBefore(block, $("tool-add")); block.hidden = false; }
+    else block.hidden = true;
+  }
+
+  function closeAdd() {
+    $("tool-add").hidden = true;
+    $("tool-add-open").hidden = false;
+    $("tool-name").value = $("tool-desc").value = $("tool-url").value = "";
+    pickKind("");
   }
 
   window.loadTools = async () => render(await api("GET", "/api/tools"));
-  $("tool-kind").addEventListener("change", updateKind);
-  $("tool-add-open").addEventListener("click", () => { $("tool-add").hidden = false; $("tool-add-open").hidden = true; updateKind(); $("tool-name").focus(); });
-  $("tool-cancel").addEventListener("click", () => { $("tool-add").hidden = true; $("tool-add-open").hidden = false; $("tool-msg").textContent = ""; updateKind(); });
+  $("tool-add-open").addEventListener("click", async () => {
+    $("tool-add").hidden = false; $("tool-add-open").hidden = true; pickKind("");
+    render(await api("GET", "/api/tools"));   // e-mail or Notion may have just been set up above
+  });
+  $("tool-kind-change").addEventListener("click", () => pickKind(""));
+  $("tool-cancel").addEventListener("click", () => { closeAdd(); $("tool-msg").textContent = ""; });
   $("tool-save").addEventListener("click", async () => {
-    let r = await api("PUT", "/api/tools", { kind: $("tool-kind").value, name: $("tool-name").value, description: $("tool-desc").value, url: $("tool-url").value, method: $("tool-method").value });
+    if (!kind) { $("tool-msg").textContent = "Choisis d'abord ce que Jarvis doit pouvoir faire."; return; }
+    let r = await api("PUT", "/api/tools", { kind, name: $("tool-name").value, description: $("tool-desc").value, url: $("tool-url").value, method: $("tool-method").value });
     if (r.error) { $("tool-msg").textContent = r.error; return; }
-    if ($("tool-kind").value.startsWith("brevo") && ($("brevo-key").value || $("brevo-sender").value)) {
+    $("tool-msg").textContent = "";
+    if (kind.startsWith("brevo") && ($("brevo-key").value || $("brevo-sender").value)) {
       const b = await api("PUT", "/api/tools/brevo", { key: $("brevo-key").value, senderEmail: $("brevo-sender").value, senderName: $("brevo-sender-name").value });
-      if (b.error) { $("tool-msg").textContent = "Outil ajouté, mais " + b.error.charAt(0).toLowerCase() + b.error.slice(1); }
-      else { $("brevo-key").value = ""; r = b; }
+      if (b.error) {   // the tool exists now: keep the form open so the Brevo account can be fixed
+        render(r);
+        $("tool-msg").textContent = "Outil ajouté, mais " + b.error.charAt(0).toLowerCase() + b.error.slice(1);
+        return;
+      }
+      $("brevo-key").value = ""; r = b;
     }
-    if (!$("tool-msg").textContent) $("tool-msg").textContent = "";
-    $("tool-name").value = $("tool-desc").value = $("tool-url").value = "";
-    $("tool-add").hidden = true;
-    $("tool-add-open").hidden = false;
+    closeAdd();
     render(r);
   });
   $("brevo-save").addEventListener("click", async () => {
@@ -90,7 +272,7 @@
   });
   window.loadTools();
 
-  const LABELS = { to: "À", subject: "Objet", text: "Message", email: "E-mail", firstName: "Prénom", lastName: "Nom", listId: "Liste" };
+  const LABELS = { to: "À", cc: "Cc", subject: "Objet", text: "Message", email: "E-mail", firstName: "Prénom", lastName: "Nom", listId: "Liste", title: "Tâche", due: "Échéance", description: "Détail" };
   window.pendingToolConfirm = null;
 
   window.showToolProposal = (p) => {

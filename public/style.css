@@ -762,6 +762,18 @@ body.focus-on .focus-dot { display: block; }
 .tool-add-bar { margin: 8px 0 4px; }
 .tool-add.card-form { border: 1px solid var(--line); border-style: solid; border-radius: 16px; padding: 16px 18px 6px; margin: 10px 0; background: #fff; box-shadow: 0 4px 18px rgba(40, 20, 90, 0.06); }
 .tool-add[hidden] { display: none; }
+#tool-pick[hidden], #tool-form[hidden], #tool-hook-fields[hidden], #tool-method-field[hidden], #tool-link-row[hidden], #tool-ready[hidden] { display: none; }
+.kind-group-title { font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted, #6b6b80); margin: 12px 0 6px; }
+.kind-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.kind-card { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; font: inherit; color: inherit; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.kind-card:hover, .kind-card:focus-visible { border-color: var(--accent); box-shadow: 0 2px 10px rgba(124, 92, 255, 0.12); outline: none; }
+.kind-card strong { font-size: .92rem; color: #2d2647; }
+.kind-card span { font-size: .8rem; line-height: 1.35; color: var(--muted, #6b6b80); }
+.kind-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.kind-head h4 { margin: 0; }
+.kind-help { margin-top: 4px; }
+.kind-help ol.steps { margin-bottom: 6px; }
+.tool-default-desc { margin: 2px 0 0; }
 .tool-item { border-color: var(--line); padding: 10px 14px; }
 
 .notion-pop [hidden] { display: none !important; }
