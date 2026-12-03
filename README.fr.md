@@ -11,7 +11,7 @@ et te rend un compte rendu clair dès que tu raccroches. Gratuit.
 
 <a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Windows-6c3fe8?style=for-the-badge" alt="Télécharger pour Windows" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-macOS.dmg"><img src="https://img.shields.io/badge/%E2%AC%87%20macOS-6c3fe8?style=for-the-badge" alt="Télécharger pour macOS" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-x64.deb"><img src="https://img.shields.io/badge/%E2%AC%87%20Linux-6c3fe8?style=for-the-badge" alt="Télécharger pour Linux (Ubuntu, Debian, Mint)" height="44"></a>
 
-Gratuit · aucun robot dans la réunion · marche avec Zoom, Meet, Teams… et en face à face · tes notes restent sur ton ordinateur
+Gratuit · aucun robot dans la réunion · marche avec Zoom, Meet, Teams… et en face à face · tes notes sont enregistrées sur ton ordinateur ([où vont tes données](#où-vont-tes-données))
 
 [Read in English](README.md)
 
@@ -87,9 +87,33 @@ Le même principe marche pour une page de vente, une newsletter ou un argumentai
 Jarvis n'apparaît pas dans la liste des participants. C'est plus confortable pour tout le monde, mais ça veut dire que c'est à toi de prévenir.
 **Dis simplement en début de réunion que tu prends des notes avec Jarvis**, et demande leur accord : dans beaucoup de pays, c'est obligatoire.
 
-Ce qui se passe avec le son : chaque minute d'audio est transcrite puis **effacée aussitôt**. Il ne reste que le texte, enregistré sur ton ordinateur.
-Pour transcrire, l'audio passe par Gemini (Google) ; avec une clé gratuite, Google peut utiliser ces données pour améliorer ses produits.
-Pour des échanges très confidentiels, prends une clé payante ou ne lance pas l'enregistrement.
+Ce qui se passe avec le son : chaque minute d'audio est envoyée à Gemini (Google) pour être transcrite, puis **effacée aussitôt** de ton ordinateur.
+Il ne reste que le texte, enregistré chez toi. Avec une clé gratuite, Google peut utiliser cet audio pour améliorer ses produits.
+Pour des échanges très confidentiels, prends une clé payante ou ne lance pas l'enregistrement. Le détail, usage par usage, est juste en dessous.
+
+## Où vont tes données
+
+Jarvis n'a pas de serveur à lui et tu n'as pas de compte à créer. Tes notes, tes transcriptions, tes conversations, ce que Jarvis a retenu sur toi et tes clés
+sont enregistrés **sur ton ordinateur**, et nulle part ailleurs.
+
+Pour comprendre ta voix, transcrire une réunion ou rédiger une synthèse, Jarvis a besoin de services en ligne. Voici ce qui part, et où, aujourd'hui :
+
+| Quand tu… | Ce qui part | Où ça part | Ce que tu peux choisir |
+|---|---|---|---|
+| **Parles à Jarvis ou dictes** | Le son de ta voix | La reconnaissance vocale du navigateur : Google avec Chrome, Microsoft avec Edge | Écrire au clavier à la place. Avec « Appeler Jarvis par son nom », le micro écoute tant que la fenêtre est ouverte |
+| **Écoutes Jarvis répondre** | Le texte de la réponse | Rien ne part avec une voix installée sur ton ordinateur ; les voix « Google », « Online » ou « Natural » passent par Google ou Microsoft | La voix, dans les réglages |
+| **Discutes avec Jarvis, améliores tes notes, poses une question sur une réunion** | Ta question, avec ton profil, tes souvenirs, tes rendez-vous à venir et des extraits de tes notes ; pour une synthèse, tes notes et la transcription | L'IA choisie : **Gemini (Google)** par défaut | **Ollama**, une IA qui tourne sur ton ordinateur (rien ne sort), Mistral, OpenAI, Claude, OpenRouter, ou un service compatible OpenAI (Scaleway, par exemple, héberge ses modèles en France) |
+| **Enregistres une réunion** | L'audio, une minute à la fois | **Gemini (Google)**, quelle que soit l'IA choisie. L'audio est effacé dès qu'il est transcrit | Une clé Gemini payante, pour que Google n'utilise pas tes données. Ou ne pas enregistrer et écrire tes notes toi-même |
+| **Relies ton agenda** | Rien de tes notes : Jarvis lit ton agenda | Google Agenda, par ton lien secret iCal | Ne pas relier d'agenda |
+| **Partages une note ou confirmes une action** | Ce que tu as choisi d'envoyer, après ton clic | Le service que tu as branché : Notion, Slack, Teams, Discord, Google Chat, ta messagerie, Brevo ou ton webhook | Rien ne part tant que tu n'as pas cliqué sur **Envoyer** ou **Confirmer** |
+
+Pour vérifier les mises à jour, Jarvis pose aussi une question anonyme à GitHub (ni clé, ni note). Tu peux la couper dans **Réglages > Général**.
+
+**Avec une clé Gemini gratuite, Google peut utiliser ce que tu lui envoies pour améliorer ses produits.** Pour des sujets sensibles, prends une clé payante,
+choisis une autre IA pour la conversation et les synthèses, ou n'enregistre pas.
+
+D'autres moteurs, qui tournent sur ton ordinateur ou sont hébergés en France, sont à l'étude pour la voix et la transcription.
+Ce tableau sera mis à jour quand ils seront vraiment disponibles.
 
 ## Et en plus, un assistant vocal
 
@@ -150,12 +174,13 @@ En face à face, il suffit du micro de ton ordinateur.
 Non, aucun robot ne rejoint l'appel. C'est pour ça qu'il faut les prévenir toi-même et demander leur accord.
 
 **Où vont mes données ?**
-Tes notes, tes transcriptions et tes clés sont enregistrées sur ton ordinateur uniquement. L'audio est effacé dès qu'il est transcrit.
-Ce qui doit être transcrit ou résumé est envoyé à l'IA choisie, et la reconnaissance vocale de Chrome passe par Google.
-Avec une clé Gemini gratuite, Google peut utiliser ces données pour améliorer ses produits : évite d'y confier des informations très sensibles.
+Tes notes, tes transcriptions et tes clés restent sur ton ordinateur. L'audio des réunions passe par Gemini (Google) pour être transcrit, puis il est effacé.
+Ta voix passe par la reconnaissance vocale de Chrome (Google), et la conversation et les synthèses par l'IA que tu as choisie.
+Le détail est dans [Où vont tes données](#où-vont-tes-données).
 
 **Je peux utiliser une autre IA ?**
-Oui, dans les réglages : OpenAI, Claude, Mistral, OpenRouter, ou une IA qui tourne sur ton PC avec Ollama. La transcription des réunions reste faite par Gemini.
+Oui, dans les réglages : OpenAI, Claude, Mistral, OpenRouter, un autre service compatible OpenAI, ou une IA qui tourne sur ton ordinateur avec Ollama.
+Elle sert à la conversation et aux synthèses. La transcription des réunions, elle, reste faite par Gemini pour l'instant.
 
 ![Choisir l'IA dans les réglages](docs/screenshots/settings.png)
 

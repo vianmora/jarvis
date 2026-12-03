@@ -11,7 +11,7 @@ and hands you a clear summary the moment you hang up. Free.
 
 <a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Windows-6c3fe8?style=for-the-badge" alt="Download for Windows" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-macOS.dmg"><img src="https://img.shields.io/badge/%E2%AC%87%20macOS-6c3fe8?style=for-the-badge" alt="Download for macOS" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-x64.deb"><img src="https://img.shields.io/badge/%E2%AC%87%20Linux-6c3fe8?style=for-the-badge" alt="Download for Linux (Ubuntu, Debian, Mint)" height="44"></a>
 
-Free · no bot joins your meeting · works with Zoom, Meet, Teams… and in person · your notes stay on your computer
+Free · no bot joins your meeting · works with Zoom, Meet, Teams… and in person · your notes are saved on your computer ([where your data goes](#where-your-data-goes))
 
 [Lire en français](README.fr.md)
 
@@ -87,9 +87,33 @@ The same idea works for a sales page, a newsletter or a sales pitch.
 Jarvis doesn't show up in the participant list. That's more comfortable for everyone, but it means telling people is up to you.
 **Just say at the start that you're taking notes with Jarvis**, and ask for their consent: in many countries it's the law.
 
-What happens to the sound: each minute of audio is transcribed, then **deleted right away**. Only the text remains, saved on your computer.
-To transcribe, the audio goes through Gemini (Google); with a free key, Google may use that data to improve its products.
-For very confidential conversations, use a paid key or don't start the recording.
+What happens to the sound: each minute of audio is sent to Gemini (Google) to be transcribed, then **deleted right away** from your computer.
+Only the text remains, saved on your machine. With a free key, Google may use that audio to improve its products.
+For very confidential conversations, use a paid key or don't start the recording. The details, use by use, are just below.
+
+## Where your data goes
+
+Jarvis has no server of its own and you don't create an account. Your notes, transcripts, conversations, what Jarvis remembers about you and your keys
+are saved **on your computer**, and nowhere else.
+
+To understand your voice, transcribe a meeting or write a summary, Jarvis needs online services. Here is what leaves your computer, and where it goes, today:
+
+| When you… | What is sent | Where it goes | What you can choose |
+|---|---|---|---|
+| **Talk to Jarvis or dictate** | The sound of your voice | The browser's speech recognition: Google with Chrome, Microsoft with Edge | Type instead. With "Call Jarvis by name", the microphone listens while the window is open |
+| **Hear Jarvis answer** | The text of the answer | Nothing with a voice installed on your computer; "Google", "Online" or "Natural" voices go through Google or Microsoft | The voice, in the settings |
+| **Chat with Jarvis, improve your notes, ask about a meeting** | Your question, with your profile, memories, upcoming appointments and parts of your notes; for a summary, your notes and the transcript | The AI you chose: **Gemini (Google)** by default | **Ollama**, an AI running on your computer (nothing leaves it), Mistral, OpenAI, Claude, OpenRouter, or an OpenAI-compatible service (Scaleway, for example, hosts its models in France) |
+| **Record a meeting** | The audio, one minute at a time | **Gemini (Google)**, whatever AI you chose. The audio is deleted as soon as it is transcribed | A paid Gemini key, so Google doesn't use your data. Or don't record and write your notes yourself |
+| **Connect your calendar** | None of your notes: Jarvis reads your calendar | Google Calendar, through your secret iCal link | Don't connect a calendar |
+| **Share a note or confirm an action** | What you chose to send, after your click | The service you connected: Notion, Slack, Teams, Discord, Google Chat, your mailbox, Brevo or your webhook | Nothing is sent until you click **Send** or **Confirm** |
+
+To check for updates, Jarvis also sends an anonymous request to GitHub (no key, no note). You can turn it off in **Settings > General**.
+
+**With a free Gemini key, Google may use what you send to improve its products.** For sensitive topics, use a paid key,
+pick another AI for chat and summaries, or don't record.
+
+Other engines, running on your computer or hosted in France, are being explored for voice and transcription.
+This table will be updated when they are actually available.
 
 ## And a voice assistant too
 
@@ -150,12 +174,13 @@ In person, your computer's microphone is enough.
 No, no bot joins the call. That's why you need to tell them yourself and ask for their consent.
 
 **Where does my data go?**
-Your notes, transcripts and keys are saved on your computer only. The audio is deleted as soon as it is transcribed.
-What needs transcribing or summarising is sent to the AI you chose, and Chrome's voice recognition goes through Google.
-With a free Gemini key, Google may use that data to improve its products, so avoid sharing very sensitive information.
+Your notes, transcripts and keys stay on your computer. Meeting audio goes through Gemini (Google) to be transcribed, then it is deleted.
+Your voice goes through Chrome's speech recognition (Google), and chat and summaries through the AI you chose.
+The details are in [Where your data goes](#where-your-data-goes).
 
 **Can I use another AI?**
-Yes, in the settings: OpenAI, Claude, Mistral, OpenRouter, or an AI running on your own PC with Ollama. Meeting transcription stays on Gemini.
+Yes, in the settings: OpenAI, Claude, Mistral, OpenRouter, another OpenAI-compatible service, or an AI running on your own computer with Ollama.
+It handles chat and summaries. Meeting transcription stays on Gemini for now.
 
 ![Choosing the AI in the settings](docs/screenshots/settings.png)
 
