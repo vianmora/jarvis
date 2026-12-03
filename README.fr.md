@@ -65,7 +65,7 @@ et te ramène gentiment à ta tâche si YouTube ou les réseaux sociaux passent 
 3. **Ouvre Jarvis** depuis ton Bureau. Il te demande une clé gratuite : obtiens-la en une minute sur [aistudio.google.com/apikey](https://aistudio.google.com/apikey) avec ton compte Google, puis colle-la.
 
 C'est tout. Jarvis démarre maintenant avec Windows et attend discrètement près de l'horloge.
-Le guide complet est dans [docs/user-guide-fr.md](docs/user-guide-fr.md).
+Tout ce que Jarvis sait faire, pas à pas, est dans le [guide d'utilisation](docs/user-guide-fr.md).
 
 ## Questions
 

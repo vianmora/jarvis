@@ -67,7 +67,7 @@ and gently brings you back if YouTube or social media show up.
 3. **Open Jarvis** from your desktop. It asks for a free key: get it in one minute at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) with your Google account, and paste it.
 
 That's it. Jarvis now starts with Windows and waits quietly next to the clock.
-The full guide (in French) is in [docs/user-guide-fr.md](docs/user-guide-fr.md).
+Everything Jarvis can do, step by step, is in the [user guide](docs/user-guide.md).
 
 ## Questions
 
