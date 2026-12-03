@@ -1,16 +1,85 @@
 # Contributing
 
-Thanks for helping. Jarvis has no dependencies: Node.js and Windows are all you need.
+Thanks for helping. This page explains how Jarvis works inside, how to run it from source, and the conventions the code follows.
 
-## Setup
+## How Jarvis works
+
+Jarvis has no dependencies to install: a small Windows program, a Node.js server, and a web page shown in Chrome.
+
+```mermaid
+flowchart LR
+  K["Keyboard<br>Ctrl + Windows"] --> L
+  subgraph PC["Your PC"]
+    L["Jarvis.exe<br>tray, shortcuts,<br>audio recording"] -- "starts and talks to" --> S["server.js<br>local server<br>127.0.0.1:47821"]
+    S -- "events" --> P["Jarvis page<br>in a Chrome app window"]
+    P -- "requests" --> S
+    S <--> D[("Data folder<br>keys, sessions, notes")]
+  end
+  P -- "voice recognition" --> G["Google, through Chrome"]
+  S -- "questions, audio to transcribe" --> A["AI provider<br>Gemini by default"]
+```
+
+1. **`Jarvis.exe`** ([installer/Launcher.cs](installer/Launcher.cs)) starts with Windows and sits in the tray.
+   It runs `node server.js`, opens the page in a Chrome window with its own profile, and watches the keyboard.
+   When you hold Ctrl + Windows, it tells the server, which tells the page.
+2. **The page** ([public/](public/)) listens with Chrome's built-in speech recognition, shows the answer, and reads it aloud with Chrome's voices.
+3. **The server** ([server.js](server.js)) builds the prompt (your profile, memories, calendar, recent notes),
+   calls the AI, and saves the conversation. It only accepts requests from its own page on `127.0.0.1`.
+4. **Meetings**: `Jarvis.exe` records the mic and the PC sound (WASAPI loopback) in 60-second WAV chunks.
+   [transcribe.js](transcribe.js) sends each chunk to Gemini, adds the text to the note, and deletes the audio.
+   [summary.js](summary.js) writes the enhanced notes once the transcript is complete.
+
+| File | Role |
+|---|---|
+| [server.js](server.js) | HTTP server and API, AI calls, sessions, settings, memory |
+| [agenda.js](agenda.js) | Reads Google Calendar through its secret iCal link (time zones and recurrences included) |
+| [meetings.js](meetings.js), [transcribe.js](transcribe.js), [summary.js](summary.js) | Meeting notes, live transcription, summaries and their templates |
+| [providers.js](providers.js) | Other AI providers: OpenAI, Claude, Mistral, OpenRouter, Ollama, any OpenAI-compatible service |
+| [connector.js](connector.js) | Notion connector, with the user's own integration key |
+| [tools.js](tools.js) | Webhooks and Brevo actions the AI may propose, sent only after the user confirms |
+| [focus.js](focus.js) | Focus mode: steps, timer, distraction detection |
+| [public/](public/) | The interface: `app.js` (dialog and voice), `notes.js` (meetings), `sphere.js` (the animated sphere) |
+| [installer/Launcher.cs](installer/Launcher.cs) | `Jarvis.exe`: tray icon, keyboard hook, recording, floating sphere, focus window |
+| [installer/Setup.cs](installer/Setup.cs) | `Jarvis-Setup.exe`: per-user installer that embeds every file above |
+
+### Where data lives
+
+The installed app keeps everything in `%APPDATA%\Jarvis`; in dev mode, next to `server.js` (git-ignored).
+
+| File | Content |
+|---|---|
+| `MES_CLES.txt` | API keys, webhook URLs (secret) |
+| `agenda.json` | Secret iCal link of the calendar |
+| `reglages.json`, `memoire.json` | Profile, preferences, memories |
+| `sessions/`, `reunions/` | Conversations, meeting notes and transcripts |
+| `focus.json`, `outils.json`, `notion.json`, `modeles-synthese.json` | Focus history, tools, Notion settings, summary templates |
+
+These names are in French because existing installs rely on them.
+
+## Run from source
+
+You need Windows 10 or 11, Chrome and [Node.js](https://nodejs.org) 18 or later.
 
 ```powershell
-npm start                 # runs the server, open http://localhost:47821 in Chrome
-npm run check             # syntax check of the server files
-npm run build:installer   # builds dist\Jarvis-Setup.exe
+git clone https://github.com/vianmora/jarvis.git
+cd jarvis
+npm start
+```
+
+Open <http://localhost:47821> in Chrome. If the installed Jarvis is running, quit it first (tray icon > Quitter Jarvis): both use the same port.
+Jarvis asks for a Gemini key on first launch, or copy `MES_CLES.example.txt` to `MES_CLES.txt` and fill it in.
+
+```powershell
+npm run check             # syntax check of every JavaScript file
+npm run build:installer   # builds dist\Jarvis-Setup.exe with the C# compiler that ships with Windows
 ```
 
 Never commit `MES_CLES.txt` or anything from your data folder.
+
+## Releases
+
+Push a tag such as `v1.16.0`: the Release workflow builds `Jarvis-Setup.exe` and attaches it to a GitHub release.
+The README's download button always points to the latest one. Bump the version in `package.json`, `server.js` and `installer/Setup.cs` first.
 
 ## Code style
 
@@ -30,3 +99,4 @@ Never commit `MES_CLES.txt` or anything from your data folder.
 ## Pull requests
 
 Describe the problem, its cause and the fix in one or two paragraphs, then tick the checks you actually ran.
+Screenshots in the README use fictional data only: never capture your own conversations, notes or calendar.

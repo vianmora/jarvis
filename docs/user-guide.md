@@ -1,0 +1,144 @@
+# Jarvis user guide
+
+A free personal voice assistant: Google Chrome handles the voice, Gemini does the thinking (free Google AI Studio key).
+
+> Jarvis's screens and voice are in French. This guide quotes the buttons exactly as they appear, with a translation in parentheses.
+> Speak to Jarvis in French: the examples below give the French phrase and what it means.
+
+[Lire en français](user-guide-fr.md)
+
+## Install Jarvis
+1. Download **`Jarvis-Setup.exe`** from the [Releases](https://github.com/vianmora/jarvis/releases/latest) page, then double-click it.
+   - If Windows says "Windows protected your PC": **More info** > **Run anyway**.
+   - If your antivirus (Avast…) complains: the program is home-made and not signed. Allow it.
+2. Click **Installer** (Install). Jarvis installs for you only, without administrator rights.
+3. Jarvis appears on the **desktop** and in the **Start menu**.
+
+**Google Chrome** (or Microsoft Edge) and **Node.js** must be installed on the PC.
+
+## First launch
+1. Open **Jarvis** from the desktop or the Start menu: a Jarvis window opens.
+2. If it has no key yet, a window asks for one:
+   - open https://aistudio.google.com/apikey and sign in with your Google account;
+   - click **Create API key** and copy the key (it starts with `AIza` or `AQ.`);
+   - paste it into Jarvis and click **Enregistrer** (Save).
+3. Talk to it once (see below). Jarvis grants its own microphone access; if Chrome still asks, choose **Allow on every visit** (not "Allow this time", or the question comes back).
+
+## Everyday use
+Jarvis starts with Windows and waits quietly (icon next to the clock).
+
+| To… | Do… |
+|---|---|
+| Talk once | **Hold Ctrl + Windows**, speak, then let go: Jarvis opens, listens, and answers when you let go. |
+| Turn on hands-free mode | **Hold Ctrl and press Windows twice**: Jarvis keeps listening. |
+| Turn off hands-free mode | **Ctrl + Windows** (a single press). |
+| Start over | Say **"nouvelle session"** (new session), or click **+ Nouvelle session**. |
+| Interrupt Jarvis | Click the sphere while it speaks (or hold Ctrl + Windows to answer it). |
+| See a past conversation | **☰** button at the top left: history, with **Reprendre** (Resume) or **Supprimer** (Delete). |
+| Change the key or the voice | **Settings** button (gear) at the top right. |
+| Dictate into another app (Notion, e-mail…) | Click in the app, **hold Ctrl + Windows**, speak, let go: the text is typed where your cursor is. If the Jarvis window is active, the sentence goes to Jarvis instead. |
+| Stop Jarvis talking or thinking | **Pause** button in the text bar (or click the sphere). |
+| Answer length, AI model | **Sliders** button in the text bar. |
+
+**Personalise Jarvis** (gear button at the top right, **Réglages**):
+- **Ton profil** (Your profile): who you are (first name, job, projects, family, habits…).
+- **Tes préférences** (Your preferences): how it should answer you.
+- **Intelligence artificielle** (AI): Gemini (free) by default. You can plug in OpenAI, Claude, Mistral, OpenRouter, Ollama (local AI) or any other OpenAI-compatible service with your own key. Meeting transcription stays on Gemini.
+- **Notion** (Réglages > Connecteurs et outils, Connectors and tools):
+  1. At notion.so/profile/integrations, create an internal integration called "Jarvis" and copy its Secret (`ntn_…`).
+  2. Paste it into Jarvis and click **Brancher** (Connect).
+  3. In Notion, on the page that holds your databases: ⋯ > Connections > add "Jarvis".
+  4. In Jarvis, pick your meetings database and your tasks database, then tick the fields to offer when sending (Jarvis reads them from your database: client, project, meeting type…).
+- **Démarrage** (Startup): start Jarvis with Windows.
+- **Answer length** (Court, Normal, Détaillé: short, normal, detailed) is set below the text bar (sliders button). You can also say "fais plus court" (shorter) or "développe" (go deeper).
+- **Ce que Jarvis a retenu** (What Jarvis remembers): when you tell it something important, it remembers on its own (a small "Retenu : …" message shows up). You can delete a memory from this list, or say "oublie que…" (forget that…).
+
+This information stays on your PC (`%APPDATA%\Jarvis`), but it is sent to the chosen AI (Gemini by default) with each question so it can use it.
+
+**The small sphere**: when you close the window, a small sphere appears at the bottom right of the screen, always on top of your windows (except over a full-screen video, game or presentation).
+- Click it to reopen Jarvis, drag it to move it (its position is remembered).
+- Right-click: hide it, or quit Jarvis. To show it again: right-click the Jarvis icon next to the clock > **Afficher la petite sphère** (Show the small sphere).
+
+**Calendar** (calendar button at the top right):
+- Connect your Google Calendar once: Réglages > **Agenda Google**, and paste the **secret address in iCal format** (Google Calendar > Settings > your calendar > "Integrate calendar"). This link is private: do not share it.
+- The calendar panel shows your appointments for the next 15 days; click one to see the guests, the place and the video-call link.
+- When an appointment starts, a notification appears next to the clock and a banner shows up in Jarvis.
+- You can ask Jarvis "qu'est-ce que j'ai demain ?" (what do I have tomorrow?): it knows your appointments for the next 7 days (they are sent to Gemini with your questions).
+
+**Notes mode** (**Dialogue / Notes** switch at the top): meeting notes.
+- **+ Nouvelle note** (New note): opens a note and starts recording. Jarvis records two separate tracks: your microphone (you) and your PC's sound (the other people in the call). Remember to tell them.
+- Today's and tomorrow's appointments appear at the top: **Démarrer** (Start, for an appointment in progress or starting within 15 minutes) opens the note and records; **Préparer** (Prepare) opens the note without recording. The "your appointment is starting" banner also offers **Prendre des notes** (Take notes).
+- **Calendar** (calendar button): click an appointment to see its details and the **Rejoindre la réunion** (Join the meeting) link. On the right: **Préparer** (opens the note), **Rejoindre** (Join: only if there is a video-call link and it starts within 15 minutes; opens the call, the note and the recording) or **Ouvrir la note** (Open the note).
+- In a note linked to an appointment with a video call, **Rejoindre la visio** (Join the call) appears above the text bar until the meeting is over.
+- Notes are written in markdown, formatted as you type: `# ` heading, `## ` subheading, `- ` list, `1. ` numbered list, `> ` quote, `**bold**`, `*italic*`, `` `code` ``. Tab / Shift+Tab to indent a list item. Everything is saved automatically.
+- At the bottom: the recording pill (the dots move with the sound; the arrow shows the levels of "Toi" (you) and "Les autres" (the others); the square stops; the microphone restarts), and **Pose une question sur cette réunion…** (Ask a question about this meeting: Gemini answers from your notes).
+- Recording is done by Jarvis.exe (icon next to the clock), even when the window is closed: the small sphere spins while it records.
+- **Live transcript**: each minute of audio is sent to Gemini, which transcribes it, telling apart "Moi" (your microphone) and the others ("Interlocuteur 1", "Interlocuteur 2"…). The text appears about a minute after it was said, in the pill's panel (click the arrow). The audio of each minute is deleted as soon as it is transcribed: only the text remains. If Gemini's free limit is reached, the audio is kept and transcription resumes on its own later.
+- Questions asked from a note use the transcript too.
+- Hover a transcript block: the small bin removes it (two clicks to confirm).
+- In the transcript panel: a **search** (Enter jumps to the next match, accents ignored), a button to **copy** the transcript and a cross to **close** the panel. The panel is closed by default when you open a note.
+- **Enhanced notes**: when the transcript is complete, the **Améliorer mes notes** (Enhance my notes) button appears above the text bar. Jarvis completes your notes with the transcript. Hover the button (towards the right) to change or edit the template.
+- At the top of the notes, **Mes notes** / **Améliorées** (My notes / Enhanced) switches between your notes (editable) and the enhanced version: lines that come from your notes are dark, what comes from the transcript is grey.
+- **Templates**: Réglages > **Modèles de synthèse** (Summary templates). Edit the outline of Jarvis's templates (**Rétablir l'original** restores the original) or create your own.
+- The icons to the right of the date and participants: **copy** (enhanced notes, transcript, your notes or everything: formatting is kept when pasting into Notion), **send to**, **delete** (with confirmation).
+- **Envoyer vers** (Send to): the list only shows what you connected in the settings: Notion, Notion tasks, your webhooks (Slack, Teams, HubSpot, Zapier, Make, n8n…) and Brevo e-mail (recipient and subject to fill in). Nothing is sent until you click **Envoyer** (Send).
+- **Notion tasks**: Jarvis rereads the meeting and suggests the action items; untick or correct them, then **Créer les tâches** (Create the tasks). They go into the tasks database chosen in the settings, linked to the same pages as the meeting when your tasks database has a suitable field (a topic, a project…).
+- **Notion**: **Nouvelle page** (New page) creates the meeting in your Meetings database; **Réunion déjà préparée** (Meeting already prepared) completes an existing meeting (pick it from the list or paste its Notion link): Jarvis adds the report at the end and fills in the chosen fields. The fields offered come from your meetings database; picking a client narrows the next lists (its projects, its topics…). Connect Notion in the settings first.
+- In Dialogue mode, Jarvis knows your notes: ask it "qu'est-ce qu'on a décidé à ma dernière réunion avec … ?" (what did we decide at my last meeting with …?).
+- In Notes mode, hands-free mode turns off (otherwise Jarvis would answer the meeting). Ctrl + Windows takes you back to Dialogue mode.
+
+**Call Jarvis by name**: Réglages > **Voix** (Voice) > tick **Appeler Jarvis par son nom** (Call Jarvis by name). With the window open, say "Jarvis, …" followed by your question (or "Jarvis", then your question). A small **Dis « Jarvis »** (Say "Jarvis") pill shows it is listening. It pauses automatically while a meeting is being recorded.
+
+**Read the screen**: ask "qu'est-ce que tu vois ?" (what do you see?), "regarde mon écran" (look at my screen), "résume cette page" (summarise this page)… or click the screen icon in the text bar (with or without a question). Jarvis looks at the last window you used before it (even hidden behind its own window) and answers.
+
+**Tools**: Réglages > Connecteurs et outils > **Outils** (Tools). Connect a webhook (n8n, Make, Zapier…) and explain when to use it and what information to send, or Brevo (send an e-mail, add a contact). When you ask, Jarvis **proposes** the action in the chat with what it will send: nothing goes out until you click **Confirmer** (Confirm), or say "oui, confirme" (yes, confirm).
+
+**Small voice actions** (while the Jarvis window is open):
+- "Rappelle-moi dans 20 minutes d'appeler Paul" (remind me in 20 minutes to call Paul): a reminder at the right time (spoken aloud, with a small sound).
+- "Lance un minuteur de 10 minutes pour les pâtes" (start a 10-minute timer for the pasta), "lance un Pomodoro" (start a Pomodoro: 4 × 25 min with 5-minute breaks, adjustable): a pill at the top right shows the time left; × cancels it.
+- "Combien font 18 % de 2 450 ?" (what is 18% of 2,450?), "5 miles en kilomètres ?" (5 miles in kilometres?): Jarvis works it out and tells you.
+- "Jarvis, note que je dois rappeler le garage" (Jarvis, note that I must call the garage back): the line is added to the open note, otherwise to the **Notes rapides** (Quick notes) note.
+- "Crée les tâches de ma réunion avec Marc" (create the tasks from my meeting with Marc): Jarvis shows the tasks to confirm before creating them in Notion.
+
+**Focus mode** (target button at the top right): say what you want to work on and for how long. Jarvis splits the task into 3 to 5 steps. The suggested durations (add or remove some, ★ = default) and the list of distracting sites are set in Réglages > **Mode focus**.
+- A small window stays on top of your windows (bottom right, movable) with the timer and the current step: ✓ checks it, ■ twice ends the session, a click on the text opens Jarvis.
+- If a distracting site or app comes to the front (YouTube, Instagram, X, TikTok… the list is editable), a large reminder shows your task: **Retourner à ma tâche** (Back to my task) minimises the distracting window (nothing is closed).
+- At the end (time is up, all steps checked, or stopped), Jarvis gives a short review: what you finished, how many times you drifted. Your session history is at the bottom of the panel.
+
+**Auto-minimise**: when another window comes over Jarvis, it minimises itself and the small sphere takes over. If it is listening, thinking or speaking, it waits until it is done (so in hands-free mode it stays open: turn hands-free off with Ctrl + Windows).
+
+**Quit completely**: right-click the Jarvis icon next to the clock > **Quitter Jarvis** (Quit Jarvis). The same menu stops Jarvis from starting with Windows.
+
+The usual Windows shortcuts (Ctrl + Windows + arrow, Ctrl + Windows + D…) keep working: Jarvis ignores them.
+
+## Uninstall
+**Windows Settings > Apps > Installed apps > Jarvis > Uninstall.**
+Jarvis asks whether you also want to erase your key and your conversations.
+
+## Where things are
+| What | Where |
+|---|---|
+| The app | `%LOCALAPPDATA%\Programs\Jarvis` |
+| Your key and saved conversations | `%APPDATA%\Jarvis` (`MES_CLES.txt` file, `sessions` folder, `jarvis.log` log) |
+| Your meeting notes | `%APPDATA%\Jarvis\reunions` (one folder per note) |
+| Your focus sessions | `%APPDATA%\Jarvis\focus.json` |
+| Your summary templates, tools and Notion settings | `%APPDATA%\Jarvis\modeles-synthese.json`, `%APPDATA%\Jarvis\outils.json`, `%APPDATA%\Jarvis\notion.json` (the Notion key, webhook addresses and Brevo key are in `MES_CLES.txt`) |
+
+## Troubleshooting
+| Message | Solution |
+|---|---|
+| "Ma clé Gemini est refusée" (my Gemini key is refused) | Gear button at the top right, paste a key again from https://aistudio.google.com/apikey |
+| The keyboard gets slow | Right-click the Jarvis icon next to the clock > **Quitter Jarvis**, then report it in a [GitHub issue](https://github.com/vianmora/jarvis/issues). |
+| "Limite gratuite atteinte" (free limit reached) | The free quota is limited per minute and per day: wait a little. Jarvis already tries other models automatically. |
+| "Micro refusé" (microphone refused) | Quit Jarvis (right-click the icon next to the clock > Quitter) and start it again: it grants its microphone again at startup. Otherwise: icon to the left of the address at the top of the window > Microphone > Allow, then F5. |
+| A shortcut stops responding | Wait a minute (Jarvis restarts its keyboard watch every minute) or press Ctrl once, then Windows. If it persists: quit Jarvis and start it again. |
+| Jarvis needs Chrome / Node.js | The message comes with the download link. |
+
+## For developers
+See [CONTRIBUTING.md](../CONTRIBUTING.md): how Jarvis works inside, how to run it from source and how to build the installer.
+
+## Privacy
+- Your key is private: do not share `MES_CLES.txt`.
+- With the free key, Google may use your Gemini conversations to improve its products. Chrome's voice recognition goes through Google's servers. Avoid saying very sensitive information.
+- With **Appeler Jarvis par son nom** (Call Jarvis by name), the microphone stays open while the window is open, and the sound goes to Google to spot the word "Jarvis".
+- **Read the screen** sends a capture of the window to the chosen AI: avoid it on a window showing passwords or sensitive data.
