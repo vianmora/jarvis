@@ -71,6 +71,7 @@ Their keys are `TRANSCRIPTION_API_KEY` and `DICTATION_API_KEY` in `MES_CLES.txt`
 `GET`/`PUT /api/engines` read and change these settings, `POST /api/local-engine/install` downloads the local engine, `POST /api/stt/clip` transcribes a short clip.
 
 Every engine returns the same segments (`speaker`, `start_time`, `end_time`, `text`), so notes and summaries never depend on it.
+Errors are `{ error, code }`: `error` is one of the fixed French sentences of `MSG` in `stt.js` (translated by the page like any interface text) and `code` its stable key; the technical detail goes to the server log only.
 Gemini hears both tracks of a minute at once and tells the voices apart. The other engines transcribe each track on its own:
 the mic is "Moi", the PC sound "Les autres", and a mic segment that repeats the PC track at the same moment is dropped as echo.
 
