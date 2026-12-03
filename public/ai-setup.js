@@ -91,6 +91,7 @@
     const st = { engines: null, prov: null, machine: null, hasEngines: false };
     let preset = null, frChoice = "scaleway";
     const timers = {};
+    let ollamaOpened = false;
 
     const say = (panel, text, kind) => { const m = q(`[data-panel="${panel}"] .ai-msg`); m.className = "ai-msg " + (kind || "warn"); m.textContent = text; };
     const localAvailable = () => !!(st.engines && st.engines.local && st.engines.local.supported !== false && ((st.engines.local.models || []).length || st.engines.local.installed));
@@ -265,7 +266,7 @@
       else if (pulling) { omsg.className = "ai-ollama-msg muted"; omsg.textContent = "Téléchargement en cours… tu peux continuer pendant ce temps."; }
       else if (using) { omsg.className = "ai-ollama-msg ok-msg"; omsg.textContent = "✓ Prêt. Tes conversations restent sur ton ordinateur."; }
       else if (have) { omsg.className = "ai-ollama-msg muted"; omsg.textContent = "Ollama est installé et prêt."; }
-      else omsg.textContent = m && !o.running ? "Installe Ollama, ouvre-le, puis reviens ici." : "";
+      else omsg.textContent = m && !o.running ? (ollamaOpened ? "Une fois Ollama installé et ouvert, clique sur « Vérifier à nouveau »." : "Installe Ollama, ouvre-le, puis reviens ici.") : "";
     }
     async function useOllama(model) {
       const p = await api("PUT", "/api/provider", { provider: "ollama", baseUrl: "" });
@@ -294,6 +295,13 @@
       }, 1000);
     });
     q(".ai-local-model").addEventListener("change", renderLocal);
+    // One action at a time: the download link, then, once followed, the button to check again.
+    q(".ai-ollama-dl").addEventListener("click", () => {
+      ollamaOpened = true;
+      q(".ai-ollama-dl").hidden = true;
+      q(".ai-ollama-recheck").hidden = false;
+      renderLocal();
+    });
     q(".ai-ollama-recheck").addEventListener("click", loadMachine);
     q(".ai-ollama-use").addEventListener("click", () => {
       const o = st.machine.ollama;

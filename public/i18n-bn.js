@@ -2,6 +2,8 @@
 I18N_PACKS.bn = {
   strings: {
     // AI choice (ai-setup.js)
+    "Vérifier à nouveau": "আবার যাচাই করো",
+    "Une fois Ollama installé et ouvert, clique sur « Vérifier à nouveau ».": "Ollama ইনস্টল করে খোলার পর “আবার যাচাই করো”-তে ক্লিক করো।",
     "Utiliser ce modèle": "এই মডেল ব্যবহার করো",
     "Téléchargement du programme… tu peux continuer pendant ce temps.": "প্রোগ্রাম ডাউনলোড হচ্ছে… এর মধ্যে তুমি এগিয়ে যেতে পারো।",
     "Ton IA": "তোমার AI",

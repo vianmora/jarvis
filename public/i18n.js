@@ -27,6 +27,8 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
 (function () {
   const EN = {
     // AI choice (ai-setup.js)
+    "Vérifier à nouveau": "Check again",
+    "Une fois Ollama installé et ouvert, clique sur « Vérifier à nouveau ».": "Once Ollama is installed and open, click “Check again”.",
     "Utiliser ce modèle": "Use this model",
     "Téléchargement du programme… tu peux continuer pendant ce temps.": "Downloading the program… you can carry on meanwhile.",
     "Ton IA": "Your AI",

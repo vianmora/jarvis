@@ -2,6 +2,8 @@
 I18N_PACKS.zh = {
   strings: {
     // AI choice (ai-setup.js)
+    "Vérifier à nouveau": "再次检查",
+    "Une fois Ollama installé et ouvert, clique sur « Vérifier à nouveau ».": "安装并打开 Ollama 后，点击“再次检查”。",
     "Utiliser ce modèle": "使用此模型",
     "Téléchargement du programme… tu peux continuer pendant ce temps.": "正在下载程序……你可以同时继续。",
     "Ton IA": "你的 AI",

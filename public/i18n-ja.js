@@ -2,6 +2,8 @@
 I18N_PACKS.ja = {
   strings: {
     // AI choice (ai-setup.js)
+    "Vérifier à nouveau": "もう一度確認",
+    "Une fois Ollama installé et ouvert, clique sur « Vérifier à nouveau ».": "Ollama をインストールして開いたら、「もう一度確認」をクリックしてください。",
     "Utiliser ce modèle": "このモデルを使う",
     "Téléchargement du programme… tu peux continuer pendant ce temps.": "プログラムをダウンロード中… その間に先へ進めます。",
     "Ton IA": "あなたの AI",

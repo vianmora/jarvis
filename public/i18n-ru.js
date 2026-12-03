@@ -2,6 +2,8 @@
 I18N_PACKS.ru = {
   strings: {
     // AI choice (ai-setup.js)
+    "Vérifier à nouveau": "Проверить снова",
+    "Une fois Ollama installé et ouvert, clique sur « Vérifier à nouveau ».": "Когда Ollama будет установлен и открыт, нажми «Проверить снова».",
     "Utiliser ce modèle": "Использовать эту модель",
     "Téléchargement du programme… tu peux continuer pendant ce temps.": "Загружается программа… можешь продолжать тем временем.",
     "Ton IA": "Твой ИИ",
