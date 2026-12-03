@@ -114,6 +114,8 @@
       renderGoogle();
       if (preset === "local") renderLocal();
       markCurrent();
+      // push-to-talk in app.js reads the dictation engine only at load and when the window comes back
+      if (typeof window.refreshSttEngine === "function") window.refreshSttEngine();
       if (onChange) onChange({ ready: st.engines.chat.ready, preset: detect() });
     }
 
@@ -234,6 +236,7 @@
       }
       const picked = models.find((x) => x.id === sel.value);
       q(".ai-local-install").textContent = picked && picked.installed && local.installed ? "Utiliser ce modèle" : "Télécharger";
+      q(".ai-local-install").hidden = !!(picked && local.installed && local.model === picked.id && st.engines.transcription.engine === "local");
       const installing = local.progress != null && !local.installed && !local.error;
       const meter = q(".ai-local-meter");
       meter.hidden = !installing;
