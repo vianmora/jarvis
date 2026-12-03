@@ -14,6 +14,34 @@ function configure(opts) { cfg = { ...cfg, ...opts }; }
 const ctx = (o = {}) => ({ settings: o.settings || cfg.getSettings(), keys: o.keys || cfg.getKeys(), language: o.language || (o.settings || cfg.getSettings()).language || "fr" });
 const toBuffer = (x) => (Buffer.isBuffer(x) ? x : x && fs.existsSync(x) ? fs.readFileSync(x) : null);
 
+// Every message the page may show: fixed French sentences, translated by the page (public/i18n*.js).
+// The technical detail (status, exception) goes to the server log only.
+const MSG = {
+  noGeminiKey: "Il manque la clé Gemini : ajoute-la dans les réglages.",
+  geminiQuota: "Limite gratuite de Gemini atteinte : la transcription reprendra toute seule.",
+  geminiDown: "Gemini ne répond pas pour le moment. Vérifie ta connexion Internet.",
+  noUrl: "Adresse du service de transcription manquante : complète-la dans les réglages.",
+  down: "Le service de transcription ne répond pas pour le moment. Vérifie ta connexion Internet.",
+  badKey: "Le service de transcription refuse la clé. Vérifie-la dans les réglages.",
+  quota: "Le service de transcription a atteint sa limite, ou ton crédit est épuisé. Réessaie plus tard.",
+  refused: "Le service de transcription a refusé l'audio. Vérifie l'adresse et le modèle dans les réglages.",
+  unreadable: "Le service de transcription a renvoyé une réponse illisible. Réessaie dans un instant.",
+  localDown: "La transcription sur ce PC ne répond pas pour le moment. Réessaie dans un instant.",
+  localMissing: "La transcription sur ce PC n'est pas encore installée : ouvre les réglages pour l'installer.",
+  localStart: "La transcription sur ce PC n'a pas pu démarrer. Essaie un modèle plus léger dans les réglages.",
+  installNetwork: "Installation impossible : vérifie ta connexion Internet, puis réessaie.",
+  installCorrupt: "Installation impossible : le fichier téléchargé est abîmé. Réessaie.",
+  installFailed: "Installation impossible. Réessaie, ou choisis un autre moteur de transcription.",
+  installMac: "Sur Mac, installe d'abord le programme whisper-cpp avec Homebrew (commande : brew install whisper-cpp), puis réessaie.",
+  installUnsupported: "La transcription sur ce PC n'est pas disponible pour ce type d'ordinateur.",
+  unknownModel: "Modèle inconnu.",
+};
+function fail(code, detail) {
+  if (detail) console.error("[Jarvis] Transcription (" + code + ") :", detail);
+  return { retry: true, error: MSG[code], code };
+}
+const clipError = (r) => ({ error: r.error, code: r.code });
+
 // Falls back to the chat provider's key when the user points transcription at the same service.
 function apiKeyFor(kind, settings, keys) {
   const own = keys[kind === "dictation" ? "DICTATION_API_KEY" : "TRANSCRIPTION_API_KEY"];
@@ -49,8 +77,8 @@ function geminiModels(keys) {
 }
 
 async function callGemini(apiKey, models, parts, generationConfig) {
-  if (!apiKey) return { retry: true, error: "Pas de clé Gemini." };
-  let last = { retry: true, error: "" };
+  if (!apiKey) return fail("noGeminiKey");
+  let last = fail("geminiDown");
   for (const model of models) {
     let res, data;
     try {
@@ -62,14 +90,14 @@ async function callGemini(apiKey, models, parts, generationConfig) {
       });
       data = await res.json().catch(() => ({}));
     } catch (e) {
-      last = { retry: true, error: "Gemini ne répond pas (" + e.name + ")." };
+      last = fail("geminiDown", `${model} ${e.name} ${e.message}`);
       continue;
     }
     if (res.status === 200) return { text: (data.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("") };
     const msg = (data.error && data.error.message) || "";
-    if (res.status === 429) return { retry: true, error: "Limite gratuite de Gemini atteinte : la transcription reprendra toute seule." };
-    if (res.status === 404 || res.status >= 500) { last = { retry: true, error: `Gemini (${res.status}) ${msg}`.trim() }; continue; }
-    return { retry: true, error: `Gemini refuse la transcription (${res.status}) ${msg}`.trim() };
+    if (res.status === 429) return fail("geminiQuota");
+    if (res.status === 404 || res.status >= 500) { last = fail("geminiDown", `${model} ${res.status} ${msg}`); continue; }
+    return fail(res.status === 400 && /API key/i.test(msg) || res.status === 403 ? "badKey" : "refused", `Gemini ${res.status} ${msg}`);
   }
   return last;
 }
@@ -105,23 +133,23 @@ async function geminiChunk(tracks, { language, attendees, keys }) {
   try {
     const segs = JSON.parse(r.text).segments || [];
     return { segments: segs.map((s) => ({ track: s.track === "micro" ? "mic" : "pc", speaker: s.speaker, start_time: +s.start || 0, end_time: +s.end || +s.start || 0, text: s.text })) };
-  } catch (_) { return { retry: true, error: "Réponse de Gemini illisible." }; }
+  } catch (_) { return fail("unreadable", "Gemini: " + String(r.text).slice(0, 200)); }
 }
 
 async function geminiClip(buf, { mime, language, keys }) {
   const prompt = `Transcris mot à mot ce que dit la personne (le plus souvent en ${languageName(language || "fr")}), avec la ponctuation. Renvoie seulement le texte, sans commentaire. S'il n'y a aucune parole, renvoie un texte vide.`;
   const r = await callGemini(keys.GEMINI_API_KEY, geminiModels(keys),
     [{ text: prompt }, { inlineData: { mimeType: mime || "audio/webm", data: buf.toString("base64") } }], { temperature: 0, maxOutputTokens: 4096 });
-  return r.retry ? { error: r.error } : { text: String(r.text || "").trim() };
+  return r.retry ? clipError(r) : { text: String(r.text || "").trim() };
 }
 
 // OpenAI-compatible /audio/transcriptions: OpenAI, Mistral Voxtral, Scaleway, and the local whisper-server.
 
 const EXT = { "audio/wav": "wav", "audio/x-wav": "wav", "audio/webm": "webm", "audio/ogg": "ogg", "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/flac": "flac" };
 
-async function openaiTranscribe(buf, { baseUrl, model, apiKey, mime = "audio/wav", language, name = "Le service de transcription", verbose = true }) {
+async function openaiTranscribe(buf, { baseUrl, model, apiKey, mime = "audio/wav", language, local: isLocal = false, verbose = true }) {
   const base = String(baseUrl || "").replace(/\/+$/, "");
-  if (!base) return { retry: true, error: "Adresse du service de transcription manquante : complète-la dans les réglages." };
+  if (!base) return fail("noUrl");
   const form = new FormData();
   const type = String(mime).split(";")[0];
   form.append("file", new Blob([buf], { type }), "audio." + (EXT[type] || "wav"));
@@ -135,15 +163,15 @@ async function openaiTranscribe(buf, { baseUrl, model, apiKey, mime = "audio/wav
     const raw = await res.text();
     try { data = JSON.parse(raw); } catch (_) { data = { text: raw }; }
   } catch (e) {
-    return { retry: true, error: `${name} ne répond pas (${e.name}).` };
+    return fail(isLocal ? "localDown" : "down", `${base} ${e.name} ${e.message}`);
   }
   if (res.status === 200) return { data };
   const msg = (data && data.error && (data.error.message || data.error)) || "";
   // Some services (gpt-4o-transcribe, Voxtral) refuse verbose_json: plain text still works.
-  if (verbose && res.status === 400 && /response_format|verbose|timestamp/i.test(String(msg))) return openaiTranscribe(buf, { baseUrl, model, apiKey, mime, language, name, verbose: false });
-  if (res.status === 401 || res.status === 403) return { retry: true, error: `${name} refuse la clé. Vérifie-la dans les réglages.` };
-  if (res.status === 429) return { retry: true, error: `${name} : limite atteinte ou crédit épuisé. La transcription reprendra toute seule.` };
-  return { retry: true, error: `${name} (${res.status}) ${typeof msg === "string" ? msg : ""}`.trim() };
+  if (verbose && res.status === 400 && /response_format|verbose|timestamp/i.test(String(msg))) return openaiTranscribe(buf, { baseUrl, model, apiKey, mime, language, local: isLocal, verbose: false });
+  if (res.status === 401 || res.status === 403) return fail("badKey", `${base} ${res.status} ${msg}`);
+  if (res.status === 429) return fail("quota", `${base} ${res.status} ${msg}`);
+  return fail(res.status >= 500 ? (isLocal ? "localDown" : "down") : "refused", `${base} ${res.status} ${typeof msg === "string" ? msg : JSON.stringify(msg)}`);
 }
 
 function segmentsFrom(data, duration) {
@@ -205,9 +233,9 @@ async function transcribeChunk(input, opts = {}) {
   }
   if (engine === "local") {
     const ready = await local.ensureRunning();
-    if (ready.error) return { retry: true, error: ready.error };
+    if (ready.error) return { retry: true, error: ready.error, code: ready.code };
     return perTrack(tracks, async (buf) => {
-      const r = await openaiTranscribe(buf, { baseUrl: ready.baseUrl, language, name: "La transcription locale" });
+      const r = await openaiTranscribe(buf, { baseUrl: ready.baseUrl, language, local: true });
       return r.retry ? r : { segments: segmentsFrom(r.data, opts.duration) };
     });
   }
@@ -221,14 +249,14 @@ async function transcribeClip(buf, opts = {}) {
   const engine = opts.engine || settings.dictationEngine;
   const mime = opts.mime || "audio/webm";
   if (engine === "openai") {
-    const r = await openaiTranscribe(buf, { baseUrl: settings.dictationBaseUrl, model: settings.dictationModel, apiKey: apiKeyFor("dictation", settings, keys), mime, language, name: "Le service de dictée", verbose: false });
-    return r.retry ? { error: r.error } : { text: String(r.data.text || "").trim() };
+    const r = await openaiTranscribe(buf, { baseUrl: settings.dictationBaseUrl, model: settings.dictationModel, apiKey: apiKeyFor("dictation", settings, keys), mime, language, verbose: false });
+    return r.retry ? clipError(r) : { text: String(r.data.text || "").trim() };
   }
   if (engine === "local") {
     const ready = await local.ensureRunning();
-    if (ready.error) return { error: ready.error };
-    const r = await openaiTranscribe(buf, { baseUrl: ready.baseUrl, mime, language, name: "La transcription locale", verbose: false });
-    return r.retry ? { error: r.error } : { text: String(r.data.text || "").trim() };
+    if (ready.error) return clipError(ready);
+    const r = await openaiTranscribe(buf, { baseUrl: ready.baseUrl, mime, language, local: true, verbose: false });
+    return r.retry ? clipError(r) : { text: String(r.data.text || "").trim() };
   }
   // "chrome" dictation runs in the page; a clip sent here then goes to Gemini.
   return geminiClip(buf, { mime, language, keys });
@@ -338,7 +366,7 @@ const local = (() => {
 
   async function download(url, dest, sha256, onBytes) {
     const res = await fetch(url, { signal: AbortSignal.timeout(60 * 60000) });
-    if (!res.ok || !res.body) throw new Error(`téléchargement refusé (${res.status})`);
+    if (!res.ok || !res.body) throw Object.assign(new Error(`download ${res.status} ${url}`), { code: "installNetwork" });
     const total = +res.headers.get("content-length") || 0;
     const hash = crypto.createHash("sha256");
     const part = dest + ".part";
@@ -354,7 +382,7 @@ const local = (() => {
       }
       await new Promise((r, j) => out.end((e) => (e ? j(e) : r())));
     } catch (e) { out.destroy(); try { fs.unlinkSync(part); } catch (_) {} throw e; }
-    if (hash.digest("hex") !== sha256) { fs.unlinkSync(part); throw new Error("le fichier reçu est abîmé ou a été modifié"); }
+    if (hash.digest("hex") !== sha256) { fs.unlinkSync(part); throw Object.assign(new Error("SHA-256 mismatch " + url), { code: "installCorrupt" }); }
     fs.renameSync(part, dest);
   }
 
@@ -364,8 +392,8 @@ const local = (() => {
     if (serverBinary()) return;
     const b = whisperBuild(platformKey());
     if (!b) {
-      if (process.platform === "darwin") throw new Error("sur Mac, installe d'abord le programme whisper-cpp avec Homebrew (commande : brew install whisper-cpp), puis réessaie");
-      throw new Error("la transcription sur ce PC n'est pas disponible pour ce type d'ordinateur");
+      if (process.platform === "darwin") throw Object.assign(new Error("no macOS build"), { code: "installMac" });
+      throw Object.assign(new Error("unsupported " + platformKey()), { code: "installUnsupported" });
     }
     const tmp = path.join(root(), b.file);
     await download(b.ours ? WHISPER.ours(b.file) : WHISPER.official(b.file), tmp, b.sha256, (got, total) => onProgress("program", got, total));
@@ -374,14 +402,14 @@ const local = (() => {
     await run("tar", ["-xf", tmp, "-C", binDir()]);
     fs.unlinkSync(tmp);
     const exe = serverBinary();
-    if (!exe) throw new Error("le programme téléchargé est incomplet");
+    if (!exe) throw Object.assign(new Error("whisper-server missing after extraction"), { code: "installFailed" });
     if (process.platform !== "win32") fs.chmodSync(exe, 0o755);
   }
 
   function install(modelId, onProgress = () => {}) {
     if (st.installing) return st.installing;
     const m = LOCAL_MODELS.find((x) => x.id === (modelId || recommended()));
-    if (!m) return Promise.resolve({ error: "Modèle inconnu." });
+    if (!m) return Promise.resolve(clipError(fail("unknownModel")));
     st.error = "";
     const report = (step, got, total) => {
       st.progress = { step, model: m.id, received: got, total, percent: total ? Math.round((got / total) * 100) : null };
@@ -398,8 +426,9 @@ const local = (() => {
         return { ok: true };
       } catch (e) {
         st.progress = null;
-        st.error = "Installation impossible : " + (e.name === "TimeoutError" ? "le téléchargement a pris trop de temps" : e.message) + ".";
-        return { error: st.error };
+        const code = e.code || (e.name === "TimeoutError" || e.name === "TypeError" || /ECONN|ENOTFOUND|socket/i.test(e.message) ? "installNetwork" : "installFailed");
+        st.error = fail(code, e.message).error;
+        return { error: st.error, code };
       } finally { st.installing = null; }
     })();
     return st.installing;
@@ -418,7 +447,7 @@ const local = (() => {
 
   async function start() {
     const m = chosenModel(), exe = serverBinary();
-    if (!m || !exe) return { error: "La transcription sur ce PC n'est pas encore installée : ouvre les réglages pour l'installer." };
+    if (!m || !exe) return clipError(fail("localMissing"));
     const port = await freePort();
     const threads = String(Math.max(1, Math.min(8, os.cpus().length - 1)));
     const proc = spawn(exe, ["-m", modelPath(m), "--host", "127.0.0.1", "--port", String(port), "--inference-path", "/v1/audio/transcriptions", "-t", threads],
@@ -434,9 +463,8 @@ const local = (() => {
       if (ok) { touch(); return { baseUrl: `http://127.0.0.1:${port}/v1` }; }
       await new Promise((r) => setTimeout(r, 500));
     }
-    console.error("[Jarvis] whisper-server :", log.trim().split("\n").slice(-5).join(" | "));
     stop();
-    return { error: "La transcription sur ce PC n'a pas pu démarrer. Essaie un modèle plus léger dans les réglages." };
+    return clipError(fail("localStart", "whisper-server: " + log.trim().split("\n").slice(-5).join(" | ")));
   }
 
   async function ensureRunning() {
@@ -458,6 +486,6 @@ const local = (() => {
 module.exports = {
   configure, transcribeChunk, transcribeClip, isReady, currentEngine, local,
   TRANSCRIPTION_ENGINES, DICTATION_ENGINES,
-  LOCAL_MODELS,
+  LOCAL_MODELS, MSG,
   _test: { geminiPrompt, segmentsFrom, dropEcho, isHallucination },
 };
