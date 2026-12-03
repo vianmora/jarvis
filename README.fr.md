@@ -7,7 +7,7 @@
 **Un assistant vocal gratuit pour ton ordinateur.**
 Maintiens deux touches, parle, relâche : Jarvis te répond à voix haute.
 
-<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Windows-6c3fe8?style=for-the-badge" alt="Télécharger pour Windows" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/archive/refs/heads/main.zip"><img src="https://img.shields.io/badge/%E2%AC%87%20macOS-6c3fe8?style=for-the-badge" alt="Télécharger pour macOS" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/archive/refs/heads/main.zip"><img src="https://img.shields.io/badge/%E2%AC%87%20Linux-6c3fe8?style=for-the-badge" alt="Télécharger pour Linux" height="44"></a>
+<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Windows-6c3fe8?style=for-the-badge" alt="Télécharger pour Windows" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/archive/refs/heads/main.zip"><img src="https://img.shields.io/badge/%E2%AC%87%20macOS%20%2F%20Linux-6c3fe8?style=for-the-badge" alt="Télécharger pour macOS ou Linux" height="44"></a>
 
 Windows 10 ou 11, macOS, Linux ([étapes d'installation](#sur-macos-ou-linux)) · gratuit · tes données restent sur ton ordinateur
 
