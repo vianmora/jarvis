@@ -50,7 +50,7 @@ Jarvis démarre avec Windows et attend discrètement (icône près de l'horloge)
   - **Gmail** : il faut un « mot de passe d'application » (myaccount.google.com/apppasswords, avec la validation en deux étapes activée), pas ton mot de passe habituel.
   - Si ton antivirus analyse les e-mails (Avast, AVG…), garde **STARTTLS, port 587**.
   - Le mot de passe reste dans `MES_CLES.txt` et n'est jamais réaffiché.
-- **Langue** (Réglages > Général) : Français ou English. Ça change l'interface, la voix de Jarvis, ses réponses, les notes améliorées et la petite fenêtre du mode focus. Le menu de l'icône près de l'horloge suit au prochain lancement de Jarvis.
+- **Langue** (Réglages > Général) : français, English, español, português, русский, 中文, 日本語, हिन्दी, বাংলা ou العربية (l'arabe s'affiche de droite à gauche). Ça change l'interface, la voix de Jarvis, la reconnaissance vocale, ses réponses et les notes améliorées. Pour une voix naturelle, installe la voix de la langue dans Windows (Paramètres > Heure et langue > Voix). Le menu de l'icône près de l'horloge et la petite fenêtre du mode focus existent en français et en anglais : pour les autres langues ils s'affichent en anglais, au prochain lancement de Jarvis.
 - **Démarrage** : lancer Jarvis au démarrage de Windows.
 - La **longueur des réponses** (Court, Normal, Détaillé) se règle désormais sous la barre de texte (bouton curseurs). Tu peux aussi lui dire « fais plus court » ou « développe ».
 - **Ce que Jarvis a retenu** : quand tu lui confies quelque chose d'important, il s'en souvient tout seul (un petit message « Retenu : … » s'affiche). Tu peux effacer un souvenir dans cette liste, ou lui dire « oublie que… ».

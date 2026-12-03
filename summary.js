@@ -1,5 +1,6 @@
 
 const API = "https://generativelanguage.googleapis.com/v1beta";
+const { languageName } = require("./languages");
 let meetings = null;
 let TPL_FILE = "";
 let getApiKey = () => null;
@@ -115,8 +116,8 @@ function transcriptText(m) {
 function buildPrompt(m, tpl) {
   const who = (m.attendees || []).map((a) => a.name || a.email).filter(Boolean);
   const when = m.eventStart || m.startedAt || m.createdAt;
-  const en = getLanguage() === "en";
-  return `Tu rédiges le compte rendu d'un rendez-vous, ${en ? "EN ANGLAIS (English) : traduis aussi les titres de section du plan" : "en français"}, pour l'utilisateur (« Moi » dans la transcription).
+  const lang = getLanguage() || "fr";
+  return `Tu rédiges le compte rendu d'un rendez-vous, ${lang !== "fr" ? `EN ${languageName(lang).toUpperCase()} : traduis aussi les titres de section du plan` : "en français"}, pour l'utilisateur (« Moi » dans la transcription).
 
 Titre : ${m.title || "Sans titre"}
 Date : ${new Date(when).toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short", timeZone: "Europe/Paris" })}

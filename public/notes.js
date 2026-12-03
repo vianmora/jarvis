@@ -1151,7 +1151,7 @@ async function copyNote(kind) {
     const mail = t.kind === "brevo-email";
     $("sv-tool-title").textContent = t.name;
     $("sv-mail").hidden = !mail;
-    if (mail) { $("sv-subject").value = "Compte rendu : " + ((openNote && openNote.title) || "réunion"); setTimeout(() => $("sv-to").focus(), 0); }
+    if (mail) { $("sv-subject").value = tr("Compte rendu : " + ((openNote && openNote.title) || tr("Réunion"))); setTimeout(() => $("sv-to").focus(), 0); }
     $("sv-tool-hint").textContent = mail
       ? "Jarvis envoie les notes améliorées (ou tes notes s'il n'y en a pas encore). Rien ne part avant que tu cliques « Envoyer »."
       : "Jarvis envoie à ce webhook le titre, la date, les participants, les notes améliorées, tes notes et la transcription.";

@@ -109,7 +109,7 @@ function refreshVoices() {
   for (const v of frenchVoices()) {
     const o = document.createElement("option");
     o.value = v.name;
-    o.textContent = v.name.replace(/^Microsoft /, "").replace(/ - French.*$/, "");
+    o.textContent = v.name.replace(/^Microsoft /, "").replace(/ - [^-]*$/, "");
     if (voice && v.name === voice.name) o.selected = true;
     sel.appendChild(o);
   }
@@ -147,7 +147,7 @@ function speak(text) {
     speaking = [];
     for (const part of parts) {
       const u = new SpeechSynthesisUtterance(part.trim());
-      u.lang = LOCALE;
+      u.lang = SPEECH_LOCALE;
       if (voice) u.voice = voice;
       u.rate = 1.05;
       u.onstart = () => { if (hushed || done) { speechSynthesis.cancel(); return; } sphere.kick(1); };
@@ -228,7 +228,7 @@ function startPTT(dictate = false) {
   pttBuffer = "";
   pttInterim = "";
   const r = new SR();
-  r.lang = LOCALE;
+  r.lang = SPEECH_LOCALE;
   r.continuous = true;
   r.interimResults = true;
   r.onresult = (e) => {
@@ -306,7 +306,7 @@ function listenHandsFree() {
   if (listenMode !== "handsfree" || busy) return;
   stopRecognition();
   const r = new SR();
-  r.lang = LOCALE;
+  r.lang = SPEECH_LOCALE;
   r.continuous = false;
   r.interimResults = true;
   r.onresult = (e) => {
@@ -348,7 +348,7 @@ function startWake() {
   if (!wakeOn() || listenMode || busy || rec || isSpeaking()) { if (!rec || !rec._wake) setWakeBadge(false); return; }
   const r = new SR();
   r._wake = true;
-  r.lang = LOCALE;
+  r.lang = SPEECH_LOCALE;
   r.continuous = true;
   r.interimResults = true;
   let heard = false, waitTimer = null;
@@ -399,7 +399,7 @@ function original(t) {
 function listenOnce() {
   if (busy || listenMode) return;
   const r = new SR();
-  r.lang = LOCALE;
+  r.lang = SPEECH_LOCALE;
   r.continuous = false;
   r.interimResults = true;
   let got = false;
@@ -1057,13 +1057,13 @@ async function loadStartup() {
 async function loadLanguage() {
   try {
     const s = await (await fetch("/api/settings")).json();
-    const l = s.language === "en" ? "en" : "fr";
+    const l = Object.prototype.hasOwnProperty.call(LANGS, s.language) ? s.language : "fr";
     $("set-language").value = l;
     if (l !== LANG) { localStorage.setItem("jarvis.lang", l); location.reload(); }
   } catch (_) { $("set-language").value = LANG; }
 }
 $("set-language").addEventListener("change", async (e) => {
-  const l = e.target.value === "en" ? "en" : "fr";
+  const l = Object.prototype.hasOwnProperty.call(LANGS, e.target.value) ? e.target.value : "fr";
   try {
     await fetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ language: l }) });
     localStorage.setItem("jarvis.lang", l);

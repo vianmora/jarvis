@@ -15,7 +15,8 @@ Windows 10 or 11 · free · your data stays on your PC
 
 </div>
 
-> Jarvis speaks **English or French**: pick the language in Settings > General. Its screens, its voice and its answers follow.
+> Jarvis speaks **10 languages**: English, French, Spanish, Portuguese, Russian, Mandarin Chinese, Japanese, Hindi, Bengali and Arabic (right-to-left screens).
+> Pick one in Settings > General (« Langue » on a fresh install). Its screens, its voice, its answers and your meeting notes follow.
 
 ## Talk to it like a person
 

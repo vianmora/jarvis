@@ -1,7 +1,7 @@
 {
   "name": "jarvis",
   "version": "1.16.0",
-  "description": "Free, French-speaking voice assistant for Windows: push-to-talk, meeting notes with live transcription, calendar, focus mode. Powered by Chrome speech recognition and Gemini.",
+  "description": "Free voice assistant for Windows, in 10 languages: push-to-talk, meeting notes with live transcription, calendar, focus mode. Powered by Chrome speech recognition and Gemini.",
   "main": "server.js",
   "private": true,
   "license": "MIT",
