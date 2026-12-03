@@ -202,6 +202,18 @@ document.documentElement.lang = LANG;
     "Session introuvable.": "Session not found.", "Session invalide.": "Invalid session.", "Trop de destinataires (50 au maximum).": "Too many recipients (50 at most).", "Type d'outil inconnu.": "Unknown tool type.",
     "Une clé API Brevo commence par « xkeysib- » (Brevo → SMTP & API → Clés API).": "A Brevo API key starts with “xkeysib-” (Brevo → SMTP & API → API keys).",
     "Une session de focus est déjà en cours.": "A focus session is already in progress.", "Étape inconnue.": "Unknown step.",
+    // notes folder (Settings > General)
+    "Dossier de tes notes": "Your notes folder",
+    "Tes notes de réunion (texte, transcription et audio) sont enregistrées sur ton ordinateur, dans ce dossier. Un sous-dossier par note.": "Your meeting notes (text, transcript and audio) are saved on your computer, in this folder. One subfolder per note.",
+    "Parcourir…": "Browse…", "Déplacer mes notes existantes dans le nouveau dossier": "Move my existing notes to the new folder",
+    "Utiliser ce dossier": "Use this folder", "Ouvrir le dossier": "Open folder", "Revenir au dossier par défaut": "Back to the default folder",
+    "✓ Dossier enregistré.": "✓ Folder saved.", "C'est déjà le dossier utilisé.": "This is already the folder in use.",
+    "Choisis le dossier dans la fenêtre qui vient de s'ouvrir…": "Choose the folder in the window that just opened…",
+    "Où Jarvis doit-il enregistrer tes notes ?": "Where should Jarvis save your notes?",
+    "Tape le chemin complet du dossier, puis clique sur « Utiliser ce dossier ».": "Type the full path of the folder, then click “Use this folder”.",
+    "Indique le chemin complet du dossier.": "Enter the full path of the folder.",
+    "Jarvis ne peut pas écrire dans ce dossier. Choisis-en un autre.": "Jarvis can't write to this folder. Choose another one.",
+    "Impossible d'enregistrer ce réglage.": "Couldn't save this setting.",
   };
   // sentences with a variable part
   const RULES = [
@@ -235,6 +247,8 @@ document.documentElement.lang = LANG;
     [/^Envoi impossible : (.+)$/, "Couldn't send: $1"], [/^Le serveur d'envoi refuse le message : (.+)$/, "The outgoing server refuses the message: $1"],
     [/^Brevo refuse (l'envoi|le contact) : (.+)$/, (m, a, b) => "Brevo refuses the " + (a === "l'envoi" ? "e-mail" : "contact") + ": " + b],
     [/^Je n'ai pas pu joindre Gemini\. (.*)$/, "I couldn't reach Gemini. $1"],
+    [/^Le dossier choisi est introuvable \((.+)\) : tes notes vont dans le dossier par défaut en attendant\.$/, "The chosen folder can't be found ($1): your notes go to the default folder in the meantime."],
+    [/^✓ Dossier enregistré · (\d+) note\(s\) déplacée\(s\)(?:, (\d+) laissée\(s\) à l'ancien endroit)?$/, (m, a, b) => "✓ Folder saved · " + a + " note(s) moved" + (b ? ", " + b + " left in the old place" : "")],
     [/^Modèles (.+)$/, "$1 models"], [/^Automatique \((.+)\)$/, "Automatic ($1)"],
   ];
   // French month/day names in dates built by the page are already localised through LOCALE.

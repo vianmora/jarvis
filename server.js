@@ -580,6 +580,32 @@ function setStartup(on) {
   });
 }
 
+// open a folder in the system file manager
+function openFolder(dir) {
+  const cmd = process.platform === "win32" ? "explorer.exe" : process.platform === "darwin" ? "open" : "xdg-open";
+  execFile(cmd, [dir], { windowsHide: true }, () => {});   // explorer.exe exits with code 1 even when it worked
+}
+// native "choose a folder" window (Windows only: elsewhere the page asks for the path in a text box)
+function pickFolder(start, title) {
+  return new Promise((resolve) => {
+    if (process.platform !== "win32") return resolve({ unsupported: true });
+    // values go through environment variables, never into the script text
+    const script = "Add-Type -AssemblyName System.Windows.Forms;" +
+      "[Console]::OutputEncoding=[Text.Encoding]::UTF8;" +
+      "$f=New-Object System.Windows.Forms.FolderBrowserDialog;$f.Description=$env:JARVIS_PICK_TITLE;$f.ShowNewFolderButton=$true;" +
+      "if($env:JARVIS_PICK_START -and (Test-Path -LiteralPath $env:JARVIS_PICK_START)){$f.SelectedPath=$env:JARVIS_PICK_START};" +
+      "$o=New-Object System.Windows.Forms.Form -Property @{TopMost=$true};" +
+      "if($f.ShowDialog($o) -eq 'OK'){Write-Output $f.SelectedPath}";
+    execFile("powershell.exe", ["-NoProfile", "-STA", "-ExecutionPolicy", "Bypass", "-Command", script], {
+      windowsHide: true, timeout: 10 * 60 * 1000, encoding: "utf8",
+      env: { ...process.env, JARVIS_PICK_START: String(start || ""), JARVIS_PICK_TITLE: String(title || "Dossier de tes notes").slice(0, 200) },
+    }, (_err, out) => {
+      const dir = String(out || "").trim();
+      resolve(dir ? { dir } : { cancelled: true });
+    });
+  });
+}
+
 const MIME = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -729,6 +755,22 @@ const server = http.createServer(async (req, res) => {
         saveSettings({ provider: id, baseUrl: p.needsUrl || id === "ollama" ? baseUrl : "", model: prev.provider === id ? prev.model : "auto" });
         return sendJson(res, 200, { ok: true });
       }
+    }
+
+    // where the meeting notes are saved (issue #7)
+    if (url === "/api/notes-folder") {
+      if (req.method === "GET") return sendJson(res, 200, meetings.folderInfo());
+      if (req.method === "PUT") { const r = meetings.setFolder(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
+    }
+    if (req.method === "POST" && url === "/api/notes-folder/open") {
+      const dir = meetings.folderInfo().dir;
+      try { fs.mkdirSync(dir, { recursive: true }); } catch (_) {}
+      openFolder(dir);
+      return sendJson(res, 200, { ok: true });
+    }
+    if (req.method === "POST" && url === "/api/notes-folder/pick") {
+      const { title } = await readBody(req);
+      return sendJson(res, 200, await pickFolder(meetings.folderInfo().dir, title));
     }
 
     if (url === "/api/startup") {

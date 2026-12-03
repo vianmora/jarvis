@@ -51,7 +51,7 @@ The installed app keeps everything in `%APPDATA%\Jarvis`; in dev mode, next to `
 | `MES_CLES.txt` | API keys, webhook URLs (secret) |
 | `agenda.json` | Secret iCal link of the calendar |
 | `reglages.json`, `memoire.json` | Profile, preferences, memories |
-| `sessions/`, `reunions/` | Conversations, meeting notes and transcripts |
+| `sessions/`, `reunions/` | Conversations, meeting notes and transcripts (`reunions/` is the default notes folder; `dossier-notes.json` holds the one chosen in Settings > General) |
 | `focus.json`, `outils.json`, `notion.json`, `modeles-synthese.json` | Focus history, tools, Notion settings, summary templates |
 
 These names are in French because existing installs rely on them.
