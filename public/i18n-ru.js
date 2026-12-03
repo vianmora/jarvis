@@ -112,6 +112,7 @@ I18N_PACKS.ru = {
     "Je transcris…": "Расшифровываю…",
     "La reconnaissance vocale n'a pas répondu.": "Распознавание речи не ответило.",
     "Le serveur de Jarvis ne répond pas.": "Сервер Jarvis не отвечает.",
+    "Ouvrir les réglages de l'IA": "Открыть настройки ИИ",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "Диктовка… (отпустите: я напечатаю в вашем окне)",
     "Je t'écoute… (relâche pour envoyer)": "Слушаю… (отпустите, чтобы отправить)",
     "Mode mains libres désactivé.": "Режим «свободные руки» выключен.",

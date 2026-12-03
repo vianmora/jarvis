@@ -45,6 +45,7 @@ function addMsg(role, text, container = logEl) {
   div.textContent = text;
   container.appendChild(div);
   container.scrollTop = container.scrollHeight;
+  return div;
 }
 
 function renderSession() {
@@ -228,14 +229,20 @@ async function refreshSttEngine() {
     if (r.ok) sttEngine = ((await r.json()).dictation || {}).engine || "chrome";
   } catch (_) {}
   if (sttEngine === "chrome") clipRec.release();
-  else whenVisible(() => clipRec.warm().catch(() => {}));
+  else whenVisible(() => clipRec.warm().then(() => clipRec.idleSoon(), () => {}));
 }
 
 // Records the mic as 16 kHz mono WAV, which every engine reads without conversion on the server.
-// The stream stays open between presses: opening the mic takes several hundred ms on some PCs.
+// The stream stays open between presses, since opening the mic takes several hundred ms on some PCs,
+// but closes after a minute without use so Chrome's recording indicator does not stay on.
 const CLIP_RATE = 16000;
+const CLIP_IDLE_MS = 60000;
 const clipRec = {
-  ctx: null, stream: null, node: null, chunks: [], warming: null,
+  ctx: null, stream: null, node: null, chunks: [], warming: null, idleTimer: 0,
+  idleSoon() {
+    clearTimeout(this.idleTimer);
+    this.idleTimer = setTimeout(() => { if (listenMode !== "ptt") this.release(); }, CLIP_IDLE_MS);
+  },
   async warm() {
     if (this.stream && this.stream.active && this.node) return;
     if (this.warming) return this.warming;
@@ -264,7 +271,13 @@ const clipRec = {
     try { await this.warming; } finally { this.warming = null; }
   },
   async start() {
-    await this.warm();
+    clearTimeout(this.idleTimer);
+    try { await this.warm(); } catch (e) {
+      // Chrome may refuse to open the mic for a hidden window; it is shown during dictation shortly after.
+      if (!document.hidden) throw e;
+      await new Promise((r) => whenVisible(r));
+      await this.warm();
+    }
     if (this.ctx.state !== "running") await this.ctx.resume().catch(() => {});
     this.chunks = [];
     this.node.port.postMessage("start");
@@ -276,9 +289,11 @@ const clipRec = {
     await new Promise((r) => setTimeout(r, 60));
     const chunks = this.chunks;
     this.chunks = [];
+    this.idleSoon();
     return encodeWav(chunks, this.ctx.sampleRate);
   },
   release() {
+    clearTimeout(this.idleTimer);
     if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
     if (this.ctx) this.ctx.close().catch(() => {});
     this.ctx = this.stream = this.node = null;
@@ -354,7 +369,16 @@ async function stopClipPTT() {
   if (seq !== clipSeq) return;
   // Kept for the latency figures: release of the hotkey to text ready, in ms.
   console.info("[stt] clip", Math.round(clip.size / 1024), "KB,", Math.round(performance.now() - released), "ms");
-  if (error) addMsg("error", error);
+  if (error) {
+    const msg = addMsg("error", error);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "link-btn";
+    b.style.cssText = "color: inherit; text-decoration: underline; font-size: inherit";
+    b.textContent = "Ouvrir les réglages de l'IA";
+    b.addEventListener("click", () => openSetup("", "ia"));
+    msg.append(" ", b);
+  }
   finishPTT(text);
 }
 

@@ -112,6 +112,7 @@ I18N_PACKS.pt = {
     "Je transcris…": "Transcrevendo…",
     "La reconnaissance vocale n'a pas répondu.": "O reconhecimento de voz não respondeu.",
     "Le serveur de Jarvis ne répond pas.": "O servidor do Jarvis não está respondendo.",
+    "Ouvrir les réglages de l'IA": "Abrir as configurações de IA",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "Ditado… (solte: eu digito na sua janela)",
     "Je t'écoute… (relâche pour envoyer)": "Ouvindo… (solte para enviar)",
     "Mode mains libres désactivé.": "Modo mãos livres desativado.",
