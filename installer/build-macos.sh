@@ -16,6 +16,8 @@ mkdir -p "$APP/Contents/MacOS" "$RES/app" "$ROOT/dist"
 echo "1/4 Jarvis files…"
 cp "$ROOT"/*.js "$ROOT/package.json" "$ROOT/jarvis.sh" "$ROOT/LICENSE" "$ROOT/MES_CLES.example.txt" "$RES/app/"
 cp -R "$ROOT/public" "$RES/app/public"
+echo "    meeting recorder (jarvis-audio)…"
+sh "$ROOT/installer/macos/build-audio.sh" "$RES/app/jarvis-audio"
 
 echo "2/4 Node.js (Apple silicon and Intel)…"
 # Two separate programs rather than one merged with lipo, so each keeps the Node.js project's own signature.
@@ -51,8 +53,15 @@ cat >"$APP/Contents/Info.plist" <<EOF
   <key>CFBundleVersion</key><string>$VERSION</string>
   <key>LSMinimumSystemVersion</key><string>12.0</string>
   <key>LSUIElement</key><true/>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>NSMicrophoneUsageDescription</key><string>Jarvis records your microphone during the meetings you choose to record, to transcribe them.</string>
 </dict>
 </plist>
+EOF
+# The sentence macOS shows when Jarvis first asks for the microphone, in French on a French Mac.
+mkdir -p "$RES/fr.lproj"
+cat >"$RES/fr.lproj/InfoPlist.strings" <<'EOF'
+"NSMicrophoneUsageDescription" = "Jarvis enregistre ton micro pendant les réunions que tu choisis d'enregistrer, pour les transcrire.";
 EOF
 ICONSET="$BUILD/Jarvis.iconset"
 mkdir -p "$ICONSET"
@@ -61,8 +70,30 @@ for s in 16 32 128 256 512; do
 done
 iconutil -c icns "$ICONSET" -o "$RES/Jarvis.icns"
 
+if [ -n "${JARVIS_SIGN_IDENTITY:-}" ]; then
+  echo "Signing Jarvis.app…"
+  # Notarization needs the hardened runtime on every program; V8 still needs to write and run JIT code under it.
+  ENTITLEMENTS="$BUILD/node.entitlements"
+  cat >"$ENTITLEMENTS" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>com.apple.security.cs.allow-jit</key><true/>
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key><true/>
+</dict>
+</plist>
+EOF
+  for node in "$RES/node/node-arm64" "$RES/node/node-x64"; do
+    codesign --force --options runtime --timestamp --entitlements "$ENTITLEMENTS" --sign "$JARVIS_SIGN_IDENTITY" "$node"
+  done
+  codesign --force --options runtime --timestamp --sign "$JARVIS_SIGN_IDENTITY" "$APP"
+  codesign --verify --strict --verbose=2 "$APP"
+fi
+
 echo "4/4 Jarvis-macOS.dmg…"
 ln -s /Applications "$BUILD/dmg/Applications"
 rm -f "$OUT"
 hdiutil create -volname "Jarvis" -srcfolder "$BUILD/dmg" -ov -format UDZO "$OUT" >/dev/null
+[ -z "${JARVIS_SIGN_IDENTITY:-}" ] || codesign --force --timestamp --sign "$JARVIS_SIGN_IDENTITY" "$OUT"
 echo "Done: $OUT"

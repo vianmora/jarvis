@@ -5,6 +5,9 @@ const path = require("path");
 const agenda = require("./agenda");
 const meetings = require("./meetings");
 const transcribe = require("./transcribe");
+const recorder = require("./recorder");
+const stt = require("./stt");
+const machine = require("./machine");
 const summary = require("./summary");
 const providers = require("./providers");
 const connector = require("./connector");
@@ -15,7 +18,7 @@ const focus = require("./focus");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
-const VERSION = "1.17.0";
+const VERSION = "1.18.0";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -57,10 +60,23 @@ function readSettings() {
       language: languages.isLanguage(s.language) ? s.language : "fr",
       updateCheck: s.updateCheck !== false,
       skipVersion: SEMVER_RE.test(String(s.skipVersion || "")) ? s.skipVersion : "",
+      ...engineSettings(s),
     };
   } catch (_) {
-    return { profile: "", preferences: "", length: "normal", model: "auto", provider: "gemini", baseUrl: "", language: "fr", updateCheck: true, skipVersion: "" };
+    return { profile: "", preferences: "", length: "normal", model: "auto", provider: "gemini", baseUrl: "", language: "fr", updateCheck: true, skipVersion: "", ...engineSettings({}) };
   }
+}
+
+function engineSettings(s) {
+  return {
+    transcriptionEngine: stt.TRANSCRIPTION_ENGINES.includes(s.transcriptionEngine) ? s.transcriptionEngine : "gemini",
+    transcriptionBaseUrl: URL_RE.test(String(s.transcriptionBaseUrl || "")) ? String(s.transcriptionBaseUrl).replace(/\/+$/, "") : "",
+    transcriptionModel: MODEL_RE.test(String(s.transcriptionModel || "")) ? s.transcriptionModel : "",
+    dictationEngine: stt.DICTATION_ENGINES.includes(s.dictationEngine) ? s.dictationEngine : "chrome",
+    dictationBaseUrl: URL_RE.test(String(s.dictationBaseUrl || "")) ? String(s.dictationBaseUrl).replace(/\/+$/, "") : "",
+    dictationModel: MODEL_RE.test(String(s.dictationModel || "")) ? s.dictationModel : "",
+    localModel: MODEL_RE.test(String(s.localModel || "")) ? s.localModel : "",
+  };
 }
 
 const SEMVER_RE = /^\d{1,5}\.\d{1,5}\.\d{1,5}$/;
@@ -79,6 +95,7 @@ function saveSettings(patch) {
     language: languages.isLanguage(s.language) ? s.language : "fr",
     updateCheck: s.updateCheck !== false,
     skipVersion: SEMVER_RE.test(String(s.skipVersion || "")) ? s.skipVersion : "",
+    ...engineSettings(s),
   };
   fs.writeFileSync(SETTINGS_FILE, JSON.stringify(clean, null, 2), "utf8");
   return clean;
@@ -396,13 +413,13 @@ async function askProvider(st, history, extra) {
   return { text: text || (proposals.length || actions.length ? "C'est noté." : "Je n'ai pas de réponse à ça, désolé."), memorized, forgotten, proposals, actions };
 }
 
-// Recording meetings and seeing the screen go through Jarvis.exe, which only exists on Windows for now.
+// Seeing the screen goes through Jarvis.exe, which only exists on Windows for now; meetings are recorded by recorder.js elsewhere.
 function windowsOnly(what) {
-  if (process.platform === "win32" || meetings.publicState().recorderReady) return "";
+  if (process.platform === "win32") return "";
   // French like the other engine messages: the page translates them into the chosen language
-  return what === "screen"
-    ? "Montrer ton écran à Jarvis n'est disponible que sur Windows pour l'instant."
-    : "L'enregistrement des réunions n'est disponible que sur Windows pour l'instant. Tu peux quand même écrire tes notes ici.";
+  if (what === "screen") return "Montrer ton écran à Jarvis n'est disponible que sur Windows pour l'instant.";
+  if (meetings.publicState().recorderReady) return "";
+  return recorder.unavailableMessage() || "L'enregistrement des réunions n'est disponible que sur Windows pour l'instant. Tu peux quand même écrire tes notes ici.";
 }
 
 const screenWaits = new Map();
@@ -544,10 +561,21 @@ meetings.init(DATA_DIR, {
   onChunk: (m, entry) => transcribe.enqueue(m.id, entry),
   onEnded: (id) => transcribe.onRecordingEnded(id),
 });
+recorder.init({ meetings, dataDir: DATA_DIR });
+stt.configure({
+  dataDir: DATA_DIR,
+  getSettings: () => readSettings(),
+  getKeys: () => readKeys(),
+  saveSettings: (patch) => saveSettings(patch),
+  getGeminiModel: () => resolvedModel || "gemini-flash-latest",
+  getProviderKey: (base) => {
+    const st = readSettings();
+    const id = Object.keys(providers.PROVIDERS).find((id) => id !== "gemini" && providers.baseOf(id, st) === base);
+    return id ? readKeys()[providers.PROVIDERS[id].keyName] || "" : "";
+  },
+});
 transcribe.init({
   meetings,
-  getApiKey: () => readKeys().GEMINI_API_KEY,
-  getModel: () => readKeys().GEMINI_MODEL || resolvedModel || "gemini-flash-latest",
   getLanguage: () => readSettings().language,
   notify: sendTranscript,
   onFinal: (id) => summary.onTranscriptFinal(id),
@@ -744,6 +772,54 @@ function readBody(req) {
   });
 }
 
+function readRaw(req, max = 25_000_000) {
+  return new Promise((resolve, reject) => {
+    const parts = [];
+    let size = 0;
+    req.on("data", (c) => { size += c.length; if (size > max) req.destroy(); else parts.push(c); });
+    req.on("end", () => resolve(Buffer.concat(parts)));
+    req.on("error", reject);
+  });
+}
+
+function enginesState() {
+  const st = readSettings();
+  const keys = readKeys();
+  const p = providers.PROVIDERS[st.provider];
+  return {
+    transcription: { engine: st.transcriptionEngine, baseUrl: st.transcriptionBaseUrl, model: st.transcriptionModel, hasKey: Boolean(keys.TRANSCRIPTION_API_KEY), ready: stt.isReady("transcription", st, keys) },
+    dictation: { engine: st.dictationEngine, baseUrl: st.dictationBaseUrl, model: st.dictationModel, hasKey: Boolean(keys.DICTATION_API_KEY), ready: stt.isReady("dictation", st, keys) },
+    chat: { provider: st.provider, ready: st.provider === "gemini" ? Boolean(keys.GEMINI_API_KEY) : Boolean(keys[p.keyName] || p.keyOptional) },
+    local: stt.local.status(),
+  };
+}
+
+async function saveEngines(body) {
+  const patch = {};
+  for (const kind of ["transcription", "dictation"]) {
+    const b = body[kind];
+    if (!b || typeof b !== "object") continue;
+    const list = kind === "transcription" ? stt.TRANSCRIPTION_ENGINES : stt.DICTATION_ENGINES;
+    if (b.engine !== undefined && !list.includes(b.engine)) return { error: "Moteur inconnu." };
+    const baseUrl = b.baseUrl === undefined ? undefined : String(b.baseUrl || "").trim().replace(/\/+$/, "");
+    if (baseUrl && !URL_RE.test(baseUrl)) return { error: "Cette adresse n'est pas valide (elle commence par http:// ou https://, souvent terminée par /v1)." };
+    const model = b.model === undefined ? undefined : String(b.model || "").trim();
+    if (model && !MODEL_RE.test(model)) return { error: "Ce nom de modèle n'est pas valide." };
+    const key = b.key === undefined ? "" : String(b.key || "").trim();
+    if (key && !/^[\x21-\x7e]{8,400}$/.test(key)) return { error: "Cette clé ne ressemble pas à une clé d'API (copie-la en entier, sans espace)." };
+    const engine = b.engine !== undefined ? b.engine : readSettings()[kind + "Engine"];
+    const finalUrl = baseUrl !== undefined ? baseUrl : readSettings()[kind + "BaseUrl"];
+    if (engine === "openai" && !finalUrl) return { error: "Indique l'adresse du service de transcription (par exemple https://api.openai.com/v1)." };
+    if (b.engine !== undefined) patch[kind + "Engine"] = b.engine;
+    if (baseUrl !== undefined) patch[kind + "BaseUrl"] = baseUrl;
+    if (model !== undefined) patch[kind + "Model"] = model;
+    if (key) saveKey(key, kind === "dictation" ? "DICTATION_API_KEY" : "TRANSCRIPTION_API_KEY");
+  }
+  if (body.localModel !== undefined) patch.localModel = String(body.localModel || "");
+  saveSettings(patch);
+  return { ok: true, ...enginesState() };
+}
+
 function sendJson(res, code, obj) {
   res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
   res.end(JSON.stringify(obj));
@@ -829,6 +905,25 @@ const server = http.createServer(async (req, res) => {
       const apiKey = keys.GEMINI_API_KEY;
       const models = apiKey ? await listChatModels(apiKey).catch(() => []) : [];
       return sendJson(res, 200, { models, label: resolvedModel || "", provider: "Gemini" });
+    }
+
+    if (url === "/api/engines") {
+      if (req.method === "GET") return sendJson(res, 200, enginesState());
+      if (req.method === "PUT") { const r = await saveEngines(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
+    }
+    if (req.method === "POST" && url === "/api/local-engine/install") {
+      const { model } = await readBody(req);
+      const r = stt.local.install(String(model || ""));
+      if (r && r.then) r.catch(() => {});
+      const first = await Promise.race([r, new Promise((ok) => setTimeout(() => ok(null), 300))]);
+      if (first && first.error) return sendJson(res, 400, first);
+      return sendJson(res, 200, { ok: true, local: stt.local.status() });
+    }
+    if (req.method === "GET" && url === "/api/machine") return sendJson(res, 200, await machine.info(DATA_DIR));
+    if (req.method === "POST" && url === "/api/stt/clip") {
+      const buf = await readRaw(req);
+      const r = await stt.transcribeClip(buf, { mime: String(req.headers["content-type"] || "audio/webm") });
+      return sendJson(res, r.error ? 502 : 200, r);
     }
 
     if (url === "/api/provider") {
@@ -962,6 +1057,7 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req);
       const unavailable = windowsOnly("meeting");
       const r = unavailable ? { error: unavailable } : meetings.start(body);
+      if (!r.error) r.notice = recorder.firstUseNotice();
       return sendJson(res, r.error ? 409 : 200, r);
     }
     if (req.method === "POST" && url === "/api/meeting/stop") {

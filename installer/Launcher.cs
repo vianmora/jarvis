@@ -20,7 +20,7 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("Jarvis")]
 [assembly: System.Reflection.AssemblyProduct("Jarvis")]
-[assembly: System.Reflection.AssemblyVersion("1.17.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.18.0.0")]
 
 static class JarvisLauncher
 {
@@ -1113,6 +1113,8 @@ class MeetingRecorder
         string sysFile = Path.Combine(dir, "sys-" + index.ToString("0000") + ".wav");
         try
         {
+            // The server may have removed the folder once its chunks were transcribed.
+            Directory.CreateDirectory(dir);
             WriteWav(micFile, a, len);
             WriteWav(sysFile, b, len);
         }

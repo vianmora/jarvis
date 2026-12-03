@@ -12,11 +12,11 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Jarvis Setup")]
 [assembly: AssemblyProduct("Jarvis")]
-[assembly: AssemblyVersion("1.17.0.0")]
+[assembly: AssemblyVersion("1.18.0.0")]
 
 static class JarvisSetup
 {
-    public const string Version = "1.17.0";
+    public const string Version = "1.18.0";
     static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     public static readonly string Dest = Path.Combine(Local, "Programs", "Jarvis");
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Jarvis";
@@ -31,6 +31,8 @@ static class JarvisSetup
         { "agenda.js", "agenda.js" },
         { "meetings.js", "meetings.js" },
         { "transcribe.js", "transcribe.js" },
+        { "recorder.js", "recorder.js" },
+        { "stt.js", "stt.js" },
         { "summary.js", "summary.js" },
         { "providers.js", "providers.js" },
         { "connector.js", "connector.js" },
@@ -58,6 +60,8 @@ static class JarvisSetup
         { "i18n-ar.js", @"public\i18n-ar.js" },
         { "languages.js", "languages.js" },
         { "mailer.js", "mailer.js" },
+        { "machine.js", "machine.js" },
+        { "ai-setup.js", @"public\ai-setup.js" },
         { "manifest.webmanifest", @"public\manifest.webmanifest" },
         { "icon-192.png", @"public\icon-192.png" },
         { "icon-512.png", @"public\icon-512.png" },

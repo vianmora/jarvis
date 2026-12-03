@@ -93,7 +93,12 @@ jobs:
           BIN="$HOME/.local/bin/jarvis"
           "$BIN" --background
           curl -fsS http://localhost:47821/ | grep -qi "<html"
-          curl -sS -X POST -H "Content-Type: application/json" -d '{"id":"x"}' http://localhost:47821/api/meeting/start | grep -q "Windows"
+          # Meetings are recorded on Linux with pulseaudio-utils (absent on the runner) and on a Mac with the helper install.sh builds.
+          R=$(curl -sS -X POST -H "Content-Type: application/json" -d '{"id":"x"}' http://localhost:47821/api/meeting/start)
+          WANT="pulseaudio-utils"
+          if [ "$(uname -s)" = Darwin ] || command -v parec || command -v pw-record || command -v arecord; then WANT="Note introuvable"; fi
+          echo "$R" | grep -q "$WANT" || { echo "Unexpected answer: $R"; exit 1; }
+          if [ "$(uname -s)" = Darwin ]; then test -x "$HOME/Library/Application Support/Jarvis/app/jarvis-audio"; fi
           "$BIN" --stop
           if curl -fsS http://localhost:47821/ >/dev/null 2>&1; then echo "The engine is still running"; exit 1; fi
           sh install.sh --uninstall

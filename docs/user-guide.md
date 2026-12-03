@@ -1,6 +1,7 @@
 # Jarvis user guide
 
-A free personal voice assistant: Google Chrome handles the voice, Gemini does the thinking (free Google AI Studio key).
+A free personal voice assistant: Google Chrome handles the voice, Gemini does the thinking (free Google AI Studio key) or the AI of your choice, on your computer, hosted in France or elsewhere.
+Your notes and settings are saved on your computer; what goes online, and where, is detailed in [Where your data goes](#where-your-data-goes).
 
 > Jarvis speaks English, French, Spanish, Portuguese, Russian, Mandarin Chinese, Japanese, Hindi, Bengali and Arabic: choose in Settings > General (« Langue » on a fresh install). The Windows installer speaks French on a French Windows and English everywhere else.
 
@@ -23,8 +24,17 @@ For voice it uses **Google Chrome** (or Microsoft Edge, already on every Windows
 ## First launch
 Open **Jarvis**: a Jarvis window opens with a short guide in four steps.
 1. **Your language**: Jarvis picks your computer's language; change it here if needed. Its screens, voice, answers and notes follow.
-2. **Your free key**: open the Google AI Studio keys page (link in the guide, https://aistudio.google.com/apikey), sign in with your Google account,
-   click **Create API key**, copy the key and paste it into Jarvis, then click **Check**. Jarvis asks Google whether the key works before saving it.
+2. **Your AI**: choose where Jarvis's artificial intelligence runs. It does three things: understanding your voice, answering you and transcribing your meetings.
+   - **Free, with Google**: open the Google AI Studio keys page (link in the guide, https://aistudio.google.com/apikey), sign in with your Google account,
+     click **Create API key**, copy the key and paste it into Jarvis, then click **Check**. Jarvis asks Google whether the key works before saving it.
+   - **Private, on your computer**: your voice and your meetings stay at home. Jarvis looks at your computer's memory and free space and picks the right model; click **Download** and follow the progress bar.
+     To answer you: if Ollama already runs on your computer, Jarvis connects to it by itself. Otherwise, choose Gemini, Scaleway (in France) or **Connect Ollama** (editable address, **Test the connection** button).
+   - **Private, hosted in France**: a single key from Scaleway (data centres in Paris) or Mistral (servers in Europe), for all three uses. Pay as you go.
+   - **I already have a key**: OpenAI, Claude, Mistral, OpenRouter or any other OpenAI-compatible service.
+   - **Customise**: a different choice for dictation, conversation and meeting transcription.
+
+   The **Where your data goes** box says, for each use, whether your data stays on your computer, goes to France or to Google.
+   A preset only shows up once your version of Jarvis can run it.
    **Later** skips this step: Jarvis asks again in Settings > Artificial intelligence.
 3. **Your microphone**: click **Allow the microphone**, then **Allow** in the browser. Speak: the bar moves when Jarvis hears you.
    If it doesn't, the guide says what to check (a blocked microphone, another app using it, no microphone found).
@@ -52,7 +62,7 @@ Jarvis starts with Windows and waits quietly (icon next to the clock).
 **Personalise Jarvis** (gear button at the top right, **Réglages**):
 - **Ton profil** (Your profile): who you are (first name, job, projects, family, habits…).
 - **Tes préférences** (Your preferences): how it should answer you.
-- **Intelligence artificielle** (AI): Gemini (free) by default. You can plug in OpenAI, Claude, Mistral, OpenRouter, Ollama (local AI) or any other OpenAI-compatible service with your own key. Meeting transcription stays on Gemini.
+- **Intelligence artificielle** (AI): the same choices as in the getting-started guide (free with Google, private on your computer, private hosted in France, your own key, or one choice per use), with the "Where your data goes" summary. A ✓ marks the mode in use. Each note carries a badge saying where its audio was transcribed: locally, in France, in Europe or at Google.
 - **Notion** (Réglages > Connecteurs et outils, Connectors and tools):
   1. At notion.so/profile/integrations, create an internal integration called "Jarvis" and copy its Secret (`ntn_…`).
   2. Paste it into Jarvis and click **Brancher** (Connect).
@@ -62,7 +72,7 @@ Jarvis starts with Windows and waits quietly (icon next to the clock).
 - **Answer length** (Court, Normal, Détaillé: short, normal, detailed) is set below the text bar (sliders button). You can also say "fais plus court" (shorter) or "développe" (go deeper).
 - **Ce que Jarvis a retenu** (What Jarvis remembers): when you tell it something important, it remembers on its own (a small "Retenu : …" message shows up). You can delete a memory from this list, or say "oublie que…" (forget that…).
 
-This information stays on your PC (`%APPDATA%\Jarvis`), but it is sent to the chosen AI (Gemini by default) with each question so it can use it.
+This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the chosen AI (Gemini by default) with each question so it can use it (see [Where your data goes](#where-your-data-goes)).
 
 **The small sphere**: when you close the window, a small sphere appears at the bottom right of the screen, always on top of your windows (except over a full-screen video, game or presentation).
 - Click it to reopen Jarvis, drag it to move it (its position is remembered).
@@ -72,7 +82,7 @@ This information stays on your PC (`%APPDATA%\Jarvis`), but it is sent to the ch
 - Connect your Google Calendar once: Réglages > **Agenda Google**, and paste the **secret address in iCal format** (Google Calendar > Settings > your calendar > "Integrate calendar"). This link is private: do not share it.
 - The calendar panel shows your appointments for the next 15 days; click one to see the guests, the place and the video-call link.
 - When an appointment starts, a notification appears next to the clock and a banner shows up in Jarvis.
-- You can ask Jarvis "qu'est-ce que j'ai demain ?" (what do I have tomorrow?): it knows your appointments for the next 7 days (they are sent to Gemini with your questions).
+- You can ask Jarvis "qu'est-ce que j'ai demain ?" (what do I have tomorrow?): it knows your appointments for the next 7 days (they are sent to the chosen AI with your questions).
 
 **Notes mode** (**Dialogue / Notes** switch at the top): meeting notes.
 - **+ Nouvelle note** (New note): opens a note and starts recording. Jarvis records two separate tracks: your microphone (you) and your PC's sound (the other people in the call). Remember to tell them.
@@ -80,9 +90,9 @@ This information stays on your PC (`%APPDATA%\Jarvis`), but it is sent to the ch
 - **Calendar** (calendar button): click an appointment to see its details and the **Rejoindre la réunion** (Join the meeting) link. On the right: **Préparer** (opens the note), **Rejoindre** (Join: only if there is a video-call link and it starts within 15 minutes; opens the call, the note and the recording) or **Ouvrir la note** (Open the note).
 - In a note linked to an appointment with a video call, **Rejoindre la visio** (Join the call) appears above the text bar until the meeting is over.
 - Notes are written in markdown, formatted as you type: `# ` heading, `## ` subheading, `- ` list, `1. ` numbered list, `> ` quote, `**bold**`, `*italic*`, `` `code` ``. Tab / Shift+Tab to indent a list item. Everything is saved automatically.
-- At the bottom: the recording pill (the dots move with the sound; the arrow shows the levels of "Toi" (you) and "Les autres" (the others); the square stops; the microphone restarts), and **Pose une question sur cette réunion…** (Ask a question about this meeting: Gemini answers from your notes).
-- Recording is done by Jarvis.exe (icon next to the clock), even when the window is closed: the small sphere spins while it records.
-- **Live transcript**: each minute of audio is sent to Gemini, which transcribes it, telling apart "Moi" (your microphone) and the others ("Interlocuteur 1", "Interlocuteur 2"…). The text appears about a minute after it was said, in the pill's panel (click the arrow). The audio of each minute is deleted as soon as it is transcribed: only the text remains. If Gemini's free limit is reached, the audio is kept and transcription resumes on its own later.
+- At the bottom: the recording pill (the dots move with the sound; the arrow shows the levels of "Toi" (you) and "Les autres" (the others); the square stops; the microphone restarts), and **Pose une question sur cette réunion…** (Ask a question about this meeting: the chosen AI answers from your notes).
+- On Windows, recording is done by Jarvis.exe (icon next to the clock), even when the window is closed: the small sphere spins while it records. On a Mac or Linux, the Jarvis engine records (see [macOS and Linux](#macos-and-linux)).
+- **Live transcript**: each minute of audio is transcribed by the chosen engine (Gemini by default, your computer or an online service), telling apart "Moi" (your microphone) and the others. Gemini also tells each voice apart ("Interlocuteur 1", "Interlocuteur 2"…). The text appears about a minute after it was said, in the pill's panel (click the arrow). The audio of each minute is deleted as soon as it is transcribed: only the text remains. If Gemini's free limit is reached, the audio is kept and transcription resumes on its own later.
 - Questions asked from a note use the transcript too.
 - Hover a transcript block: the small bin removes it (two clicks to confirm).
 - In the transcript panel: a **search** (Enter jumps to the next match, accents ignored), a button to **copy** the transcript and a cross to **close** the panel. The panel is closed by default when you open a note.
@@ -186,7 +196,11 @@ To update, install the new version the same way: your key and notes are kept. Th
 | Uninstall | Mac: drag Jarvis from Applications to the Bin. Ubuntu/Debian: `sudo apt remove jarvis`. Zip install: `sh install.sh --uninstall`. Your key and notes are kept: delete the data folder below to erase them. |
 | Try it without installing | `sh start.sh` in the folder (on a Mac, double-click `start.command`): keys and notes then stay in that folder. |
 
-**Not available yet** on macOS and Linux: the Ctrl + Windows shortcut, dictating into another app, recording a meeting (you can still write notes and generate a summary from them), showing your screen, the small floating sphere, and blocking distracting sites in focus mode.
+**Recording a meeting** works as on Windows: your microphone ("Me") and the computer sound ("the others") are transcribed minute by minute.
+- **Mac**: the first time you record, macOS asks for two permissions for Jarvis: the **microphone** and **screen recording**. Accept both. The screen is only used to hear the other participants: Jarvis doesn't film anything. If you said no, open **System Settings > Privacy & Security**, turn on Jarvis under **Microphone** and **Screen Recording**, then start the recording again. The computer sound needs macOS 13 or later; before that, only the microphone is recorded.
+- **Linux**: Jarvis uses the `pulseaudio-utils` package (installed with the Ubuntu/Debian package; otherwise `sudo apt install pulseaudio-utils`, or your distribution's equivalent). It also works with PipeWire, the sound system of recent distributions. Jarvis records the microphone and sound output chosen in your system settings.
+
+**Not available yet** on macOS and Linux: the Ctrl + Windows shortcut, dictating into another app, showing your screen, the small floating sphere, and blocking distracting sites in focus mode.
 
 **Voice needs Google Chrome** (or Microsoft Edge). Chromium, Brave and Firefox can't do speech recognition: Jarvis then offers to download Chrome, opens in your default browser, and you can still type.
 On Linux, if you can't hear Jarvis, install the `speech-dispatcher` package (Chrome uses it for voices).
@@ -200,9 +214,26 @@ On Linux, if you can't hear Jarvis, install the `speech-dispatcher` package (Chr
 ## For developers
 See [CONTRIBUTING.md](../CONTRIBUTING.md): how Jarvis works inside, how to run it from source and how to build the installer.
 
-## Privacy
+## Where your data goes
+Jarvis has no server of its own and asks for no account. Your notes, transcripts, conversations, profile, what Jarvis remembers, settings and keys
+are saved **on your computer** (see [Where things are](#where-things-are)). For some uses, Jarvis still sends data to online services.
+Where it goes depends on your choice in **Settings > AI** (the same as on first launch): **Free, with Google**, **Private, on your computer**, **Private, hosted in France**, your own key, or one choice per use.
+
+| Use | What is sent | Where it goes | What you can choose |
+|---|---|---|---|
+| Dictating (hold Ctrl + Windows) | The sound of your voice, while you speak | Your choice: Chrome's speech recognition (Google, default), **your computer** (nothing leaves it), or the chosen service (Scaleway in France, Mistral in Europe, OpenAI…) | The dictation engine |
+| Hands-free mode, clicking the sphere on a Mac or Linux | The sound of your voice, while you speak | Always Chrome's speech recognition, at Google | Type, or hold Ctrl + Windows (on Windows) to use your dictation engine |
+| Call Jarvis by name | The microphone's sound, while the window is open (paused while a meeting is recorded) | Always Google, to spot the word "Jarvis" | Leave the option unticked (Settings > Voice) |
+| Chat, improved notes, questions about a note, suggested tasks | Your question with your profile, preferences, memories, appointments for the next 7 days and parts of your notes; for a summary, your notes and the transcript | The chosen AI: **Gemini (Google)** by default. Nothing leaves your computer **only with Ollama**, an AI on your computer | Ollama (Jarvis connects on its own if it is already running; otherwise **Connect Ollama**), Scaleway (France), Mistral (Europe), OpenAI, Claude, OpenRouter, or an OpenAI-compatible service (for example Infomaniak, hosted in Switzerland) |
+| Read the screen | A capture of the last window you used | The chosen AI | Don't ask on a window showing passwords or sensitive data |
+| Meeting transcription | The audio, one minute at a time, deleted from your computer as soon as it is transcribed | Your choice: **Gemini (Google)** by default, **your computer** (nothing leaves it), or the chosen service (Scaleway, Mistral, OpenAI…). Each note's badge says where its audio was transcribed | The transcription engine |
+| Installing the local engine | Nothing about you: Jarvis downloads the transcription engine and its model once | GitHub (whisper.cpp) and Hugging Face (the model) | Don't pick **Private, on your computer** |
+| Calendar | Nothing: Jarvis reads your calendar from your computer | Google Calendar, through your secret iCal address | Don't connect a calendar |
+| Sharing a note, tools | What you chose to send, after you click **Send** or **Confirm** | The connected service: Notion, Slack, Teams, Discord, Google Chat, your e-mail server, Brevo, your webhooks | Nothing is sent without your click |
+| Updates | An anonymous request (no key, no notes, no identifier) | GitHub | Turn it off in Settings > General > Updates |
+
+Keep in mind:
+- **Private, on your computer** keeps your dictation and meetings on your machine. Chat and summaries stay there only with Ollama: if you pick Gemini or Scaleway to answer you, they go there.
 - Your key is private: do not share `MES_CLES.txt`.
-- The update check is an anonymous request to GitHub (no key, no notes, no identifier). You can turn it off in Settings > General > Updates.
-- With the free key, Google may use your Gemini conversations to improve its products. Chrome's voice recognition goes through Google's servers. Avoid saying very sensitive information.
-- With **Appeler Jarvis par son nom** (Call Jarvis by name), the microphone stays open while the window is open, and the sound goes to Google to spot the word "Jarvis".
-- **Read the screen** sends a capture of the window to the chosen AI: avoid it on a window showing passwords or sensitive data.
+- With the free key, Google may use your exchanges with Gemini, meeting audio included, to improve its products. For very sensitive topics, pick a private mode, use a paid key, or don't record.
+- Hands-free mode and Call Jarvis by name always go through Chrome's speech recognition, at Google: avoid saying very sensitive information.
