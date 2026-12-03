@@ -24,8 +24,8 @@ Lancez **Jarvis** : une fenêtre Jarvis s'ouvre avec un petit guide en quatre é
 2. **Ton IA** : choisissez où travaille l'intelligence artificielle de Jarvis, qui sert à trois choses : comprendre votre voix, vous répondre et transcrire vos réunions.
    - **Gratuit, avec Google** : ouvrez la page des clés de Google AI Studio (lien dans le guide, https://aistudio.google.com/apikey), connectez-vous avec votre compte Google,
      cliquez sur **Create API key**, copiez la clé, collez-la dans Jarvis et cliquez sur **Vérifier**. Jarvis demande à Google si la clé marche avant de l'enregistrer.
-   - **Confidentiel, sur ton ordinateur** : rien ne sort de chez vous. Jarvis regarde la mémoire et la place libre de votre ordinateur et choisit le modèle adapté ; cliquez sur **Télécharger** et suivez la barre de progression.
-     Pour vous répondre, il s'appuie sur Ollama (gratuit) : le guide donne le lien pour l'installer, puis télécharge le modèle de conversation pour vous, sans terminal.
+   - **Confidentiel, sur ton ordinateur** : votre voix et vos réunions restent chez vous. Jarvis regarde la mémoire et la place libre de votre ordinateur et choisit le modèle adapté ; cliquez sur **Télécharger** et suivez la barre de progression.
+     Pour vous répondre : si Ollama tourne déjà sur votre ordinateur, Jarvis s'y connecte tout seul. Sinon, choisissez Gemini, Scaleway (en France) ou **Connecter Ollama** (adresse modifiable, bouton **Tester la connexion**).
    - **Confidentiel, hébergé en France** : une seule clé chez Scaleway (centres de données à Paris) ou Mistral (serveurs en Europe), pour les trois usages. Payant à l'usage.
    - **J'ai déjà une clé** : OpenAI, Claude, Mistral, OpenRouter ou un autre service compatible OpenAI.
    - **Personnaliser** : un choix différent pour la dictée, la conversation et la transcription des réunions.

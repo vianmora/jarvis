@@ -687,7 +687,7 @@
         </button>
         <button type="button" class="ai-preset" data-preset="local" role="radio" aria-checked="false" hidden>
           <span class="ai-preset-head"><strong>Confidentiel, sur ton ordinateur</strong><span class="ai-tag z-local">Confidentiel</span></span>
-          <span class="ai-preset-text">Rien ne sort de chez toi. Gratuit, mais il faut un ordinateur récent et un téléchargement.</span>
+          <span class="ai-preset-text">Ta voix et tes réunions restent chez toi. Gratuit, mais il faut un ordinateur récent et un téléchargement.</span>
         </button>
         <button type="button" class="ai-preset" data-preset="france" role="radio" aria-checked="false" hidden>
           <span class="ai-preset-head"><strong>Confidentiel, hébergé en France</strong><span class="ai-tag z-france">Confidentiel</span></span>
@@ -725,18 +725,32 @@
         <div class="wel-meter ai-meter ai-local-meter" hidden><span></span></div>
         <p class="ai-local-msg muted"></p>
         <h4>2. Te répondre</h4>
-        <p class="muted">Pour te répondre, Jarvis s'appuie sur Ollama, un logiciel gratuit qui fait tourner l'IA sur ton ordinateur.</p>
-        <div class="row ai-ollama-missing" hidden>
-          <a class="pill-btn primary ai-ollama-dl" href="https://ollama.com/download" target="_blank" rel="noopener">Télécharger Ollama</a>
-          <button type="button" class="pill-btn primary ai-ollama-recheck" hidden>Vérifier à nouveau</button>
+        <p class="ai-chat-auto ok-msg" hidden>✓ Ollama tourne sur ton ordinateur : Jarvis s'en sert pour te répondre.</p>
+        <div class="ai-chat-pick" hidden>
+          <p class="muted ai-chat-nomodel" hidden>Ollama tourne, mais aucun modèle n'y est installé.</p>
+          <p class="muted">Choisis qui te répond :</p>
+          <div class="seg ai-chat-seg" role="radiogroup" aria-label="Qui te répond">
+            <button type="button" data-chat="gemini" class="on">Gemini (Google)</button>
+            <button type="button" data-chat="scaleway">Scaleway (France)</button>
+            <button type="button" data-chat="ollama">Connecter Ollama</button>
+          </div>
+          <form class="row ai-chat-form" data-chat-form="gemini" autocomplete="off">
+            <input type="password" placeholder="Colle ta clé ici" />
+            <button type="submit" class="pill-btn primary">Vérifier</button>
+          </form>
+          <p class="muted small" data-chat-help="gemini">Une clé gratuite se crée sur <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.</p>
+          <form class="row ai-chat-form" data-chat-form="scaleway" autocomplete="off" hidden>
+            <input type="password" placeholder="Colle ta clé ici" />
+            <button type="submit" class="pill-btn primary">Vérifier</button>
+          </form>
+          <p class="muted small" data-chat-help="scaleway" hidden>La clé se crée sur <a href="https://console.scaleway.com/iam/api-keys" target="_blank" rel="noopener">console.scaleway.com</a>.</p>
+          <form class="row ai-chat-form" data-chat-form="ollama" autocomplete="off" hidden>
+            <input type="text" value="http://127.0.0.1:11434/v1" aria-label="Adresse d'Ollama" />
+            <button type="submit" class="pill-btn primary">Tester la connexion</button>
+          </form>
+          <p class="muted small" data-chat-help="ollama" hidden>Pas encore installé ? <a href="https://ollama.com/download" target="_blank" rel="noopener">ollama.com/download</a></p>
         </div>
-        <div class="row ai-ollama-get" hidden>
-          <button type="button" class="pill-btn primary ai-ollama-pull">Télécharger le modèle de conversation</button>
-          <span class="muted small ai-ollama-size"></span>
-        </div>
-        <div class="row ai-ollama-use" hidden><button type="button" class="pill-btn primary">Utiliser Ollama pour te répondre</button></div>
-        <div class="wel-meter ai-meter ai-ollama-meter" hidden><span></span></div>
-        <p class="ai-ollama-msg muted"></p>
+        <p class="ai-chat-msg warn"></p>
       </div>
 
       <div class="ai-panel" data-panel="france" hidden>

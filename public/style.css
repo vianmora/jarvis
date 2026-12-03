@@ -552,8 +552,8 @@ body.mode-speaking #composer-mic, body.mode-thinking #composer-mic { background:
 .ai-panel .row input, .ai-panel .row select { flex: 1; min-width: 0; }
 .ai-panel ol { padding-inline-start: 20px; font-size: 0.9rem; }
 .ai-panel .seg { margin: 10px 0 6px; }
-.ai-fr-seg button { border: none; background: none; cursor: pointer; font: inherit; padding: 6px 16px; border-radius: 999px; font-size: 0.9rem; color: var(--deep); }
-.ai-fr-seg button.on { background: var(--grad); color: #fff; }
+.ai-setup .seg button { border: none; background: none; cursor: pointer; font: inherit; padding: 6px 16px; border-radius: 999px; font-size: 0.9rem; color: var(--deep); }
+.ai-setup .seg button.on { background: var(--grad); color: #fff; }
 .modal-box.wel-box:has(.wel-step[data-step="ai"]:not([hidden])) { max-width: 580px; }
 .ai-meter { margin: 8px 0 2px; }
 .ai-use { margin-bottom: 4px; }

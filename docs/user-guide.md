@@ -26,8 +26,8 @@ Open **Jarvis**: a Jarvis window opens with a short guide in four steps.
 2. **Your AI**: choose where Jarvis's artificial intelligence runs. It does three things: understanding your voice, answering you and transcribing your meetings.
    - **Free, with Google**: open the Google AI Studio keys page (link in the guide, https://aistudio.google.com/apikey), sign in with your Google account,
      click **Create API key**, copy the key and paste it into Jarvis, then click **Check**. Jarvis asks Google whether the key works before saving it.
-   - **Private, on your computer**: nothing leaves your home. Jarvis looks at your computer's memory and free space and picks the right model; click **Download** and follow the progress bar.
-     To answer you, it relies on Ollama (free): the guide links to its installer, then downloads the conversation model for you, with no terminal.
+   - **Private, on your computer**: your voice and your meetings stay at home. Jarvis looks at your computer's memory and free space and picks the right model; click **Download** and follow the progress bar.
+     To answer you: if Ollama already runs on your computer, Jarvis connects to it by itself. Otherwise, choose Gemini, Scaleway (in France) or **Connect Ollama** (editable address, **Test the connection** button).
    - **Private, hosted in France**: a single key from Scaleway (data centres in Paris) or Mistral (servers in Europe), for all three uses. Pay as you go.
    - **I already have a key**: OpenAI, Claude, Mistral, OpenRouter or any other OpenAI-compatible service.
    - **Customise**: a different choice for dictation, conversation and meeting transcription.

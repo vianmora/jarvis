@@ -91,7 +91,7 @@
     const st = { engines: null, prov: null, machine: null, hasEngines: false };
     let preset = null, frChoice = "scaleway";
     const timers = {};
-    let ollamaOpened = false;
+    let chatChoice = "gemini", chatTouched = false, ollamaAuto = false;
 
     const say = (panel, text, kind) => { const m = q(`[data-panel="${panel}"] .ai-msg`); m.className = "ai-msg " + (kind || "warn"); m.textContent = text; };
     const localAvailable = () => !!(st.engines && st.engines.local && st.engines.local.supported !== false && ((st.engines.local.models || []).length || st.engines.local.installed));
@@ -206,7 +206,6 @@
     function poll(name, fn, ms) { clearTimeout(timers[name]); timers[name] = setTimeout(async () => { if (await fn()) poll(name, fn, ms); else delete timers[name]; }, ms); }
     const gb = (mb) => (mb >= 1000 ? (Math.round(mb / 100) / 10).toLocaleString(LOCALE) + " Go" : Math.round(mb) + " Mo");
     const pct = (p) => (typeof p === "number" ? p : p && typeof p === "object" ? (p.percent ?? (p.total ? (p.done / p.total) * 100 : 0)) : 0);
-    const ollamaHas = (models, id) => (models || []).find((m) => m === id || m.startsWith(id + ":"));
 
     async function loadMachine() {
       const m = await api("GET", "/api/machine");
@@ -249,31 +248,51 @@
       else if (local.installed && st.engines.transcription.engine === "local") { msg.className = "ai-local-msg ok-msg"; msg.textContent = "✓ Installé. Ta voix et tes réunions restent sur ton ordinateur."; }
       else { msg.className = "ai-local-msg muted"; msg.textContent = "Le modèle conseillé pour ton ordinateur est déjà choisi."; }
 
-      const o = (m && m.ollama) || { running: false, models: [], pull: {} };
-      const want = (m && m.chatModel) || { id: "llama3.2", sizeMb: 2000 };
-      const have = ollamaHas(o.models, want.id) || (o.models || [])[0];
-      const pulling = o.pull && o.pull.progress != null && !o.pull.done && !o.pull.error;
-      q(".ai-ollama-missing").hidden = !m || o.running;
-      q(".ai-ollama-get").hidden = !o.running || !!have || pulling;
-      const using = have && st.prov && st.prov.provider === "ollama";
-      q(".ai-ollama-use").hidden = !have || using || pulling;
-      q(".ai-ollama-size").textContent = want.id + " · " + gb(want.sizeMb);
-      const om = q(".ai-ollama-meter");
-      om.hidden = !pulling;
-      om.firstElementChild.style.width = ((o.pull && o.pull.progress) || 0) + "%";
-      const omsg = q(".ai-ollama-msg");
-      if (o.pull && o.pull.error) { omsg.className = "ai-ollama-msg warn"; omsg.textContent = o.pull.error; }
-      else if (pulling) { omsg.className = "ai-ollama-msg muted"; omsg.textContent = "Téléchargement en cours… tu peux continuer pendant ce temps."; }
-      else if (using) { omsg.className = "ai-ollama-msg ok-msg"; omsg.textContent = "✓ Prêt. Tes conversations restent sur ton ordinateur."; }
-      else if (have) { omsg.className = "ai-ollama-msg muted"; omsg.textContent = "Ollama est installé et prêt."; }
-      else omsg.textContent = m && !o.running ? (ollamaOpened ? "Une fois Ollama installé et ouvert, clique sur « Vérifier à nouveau »." : "Installe Ollama, ouvre-le, puis reviens ici.") : "";
+      // Ollama is for people who already run it: connected when found, never installed from here.
+      const o = (m && m.ollama) || { running: false, models: [] };
+      const usingOllama = st.prov && st.prov.provider === "ollama";
+      if (m && o.running && o.models.length && !usingOllama && !ollamaAuto) { ollamaAuto = true; connectOllama("", o.models[0]); }
+      q(".ai-chat-auto").hidden = !(usingOllama && st.engines.chat.ready);
+      q(".ai-chat-pick").hidden = !m || (usingOllama && st.engines.chat.ready);
+      q(".ai-chat-nomodel").hidden = !(o.running && !o.models.length);
+      if (!chatTouched && st.prov) chatChoice = st.prov.provider === "ollama" ? "ollama" : st.prov.provider === "custom" && zoneOfHost(hostOf(st.prov.baseUrl)) === "france" ? "scaleway" : "gemini";
+      for (const b of qa("[data-chat]")) b.classList.toggle("on", b.dataset.chat === chatChoice);
+      for (const f of qa("[data-chat-form]")) f.hidden = f.dataset.chatForm !== chatChoice;
+      for (const h of qa("[data-chat-help]")) h.hidden = h.dataset.chatHelp !== chatChoice;
+      const stored = chatChoice === "gemini" ? hasKey("gemini") : chatChoice === "scaleway" && hasKey("custom") && zoneOfHost(hostOf(st.prov.baseUrl)) === "france";
+      const keyInput = q(`[data-chat-form="${chatChoice}"] input[type="password"]`);
+      if (keyInput) keyInput.placeholder = stored ? "Clé enregistrée : clique sur Vérifier pour l'utiliser" : "Colle ta clé ici";
     }
-    async function useOllama(model) {
-      const p = await api("PUT", "/api/provider", { provider: "ollama", baseUrl: "" });
-      if (p.error) { const omsg = q(".ai-ollama-msg"); omsg.className = "ai-ollama-msg warn"; omsg.textContent = p.error; return; }
-      await api("PUT", "/api/settings", { model });
+    const chatSay = (text, kind) => { const m = q(".ai-chat-msg"); m.className = "ai-chat-msg " + (kind || "warn"); m.textContent = text; };
+    async function connectOllama(baseUrl, model) {
+      chatSay("Je teste la connexion…", "muted");
+      const p = await api("PUT", "/api/provider", { provider: "ollama", baseUrl });
+      if (p.error) return chatSay(p.error);
+      if (!model) { const { models = [] } = await api("GET", "/api/models"); model = models[0] && models[0].id; }
+      if (model) await api("PUT", "/api/settings", { model });
+      chatSay("✓ Prêt. Tes conversations restent sur ton ordinateur.", "ok-msg");
       refresh();
     }
+    root.addEventListener("click", (e) => { const b = e.target.closest("[data-chat]"); if (b) { chatChoice = b.dataset.chat; chatTouched = true; q(".ai-chat-msg").textContent = ""; renderLocal(); } });
+    for (const f of qa("[data-chat-form]")) f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = f.querySelector("input"), value = input.value.trim();
+      if (chatChoice === "ollama") return connectOllama(/^http:\/\/(127\.0\.0\.1|localhost):11434\/v1$/.test(value) ? "" : value);
+      chatSay("Je vérifie ta clé…", "muted");
+      if (chatChoice === "gemini" && value) { const r = await api("POST", "/api/key", { key: value }); if (!r.ok) return chatSay(r.error || "Impossible d'enregistrer la clé."); }
+      const f2 = FRANCE.scaleway;
+      const p = await api("PUT", "/api/provider", chatChoice === "gemini" ? { provider: "gemini" } : { provider: f2.provider, baseUrl: f2.baseUrl, key: value });
+      if (p.error) return chatSay(p.error);
+      if (chatChoice === "scaleway") {
+        const { models = [] } = await api("GET", "/api/models");
+        const pick = f2.chat.map((re) => models.find((m) => re.test(m.id))).find(Boolean);
+        if (pick) await api("PUT", "/api/settings", { model: pick.id });
+      }
+      input.value = "";
+      chatSay("✓ C'est réglé.", "ok-msg");
+      refresh();
+    });
+
     q(".ai-local-install").addEventListener("click", async () => {
       const model = q(".ai-local-model").value;
       const r = await api("POST", "/api/local-engine/install", { model });
@@ -295,29 +314,6 @@
       }, 1000);
     });
     q(".ai-local-model").addEventListener("change", renderLocal);
-    // One action at a time: the download link, then, once followed, the button to check again.
-    q(".ai-ollama-dl").addEventListener("click", () => {
-      ollamaOpened = true;
-      q(".ai-ollama-dl").hidden = true;
-      q(".ai-ollama-recheck").hidden = false;
-      renderLocal();
-    });
-    q(".ai-ollama-recheck").addEventListener("click", loadMachine);
-    q(".ai-ollama-use").addEventListener("click", () => {
-      const o = st.machine.ollama;
-      useOllama(ollamaHas(o.models, st.machine.chatModel.id) || o.models[0]);
-    });
-    q(".ai-ollama-pull").addEventListener("click", async () => {
-      const want = st.machine.chatModel.id;
-      const r = await api("POST", "/api/ollama/pull", { model: want });
-      if (r.error) { const omsg = q(".ai-ollama-msg"); omsg.className = "ai-ollama-msg warn"; omsg.textContent = r.error; return; }
-      poll("ollama", async () => {
-        await loadMachine();
-        const p = st.machine && st.machine.ollama.pull;
-        if (p && p.done) { useOllama(ollamaHas(st.machine.ollama.models, want) || want); return false; }
-        return !!(p && !p.error);
-      }, 1500);
-    });
 
     // ---------- hosted in France ----------
     function renderFrance() {
