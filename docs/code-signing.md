@@ -140,15 +140,15 @@ Si le certificat est présent mais pas la clé API, le `.dmg` est signé sans ê
 
 ## Recommandation
 
-1. **Windows : SignPath Foundation.** Gratuit, intégré à GitHub Actions, compatible avec le build actuel. Le seul compromis est l'éditeur affiché (« SignPath Foundation »), et la réputation SmartScreen qui se construira sur quelques releases.
+1. **Windows : SignPath Foundation** (choix validé). Gratuit, intégré à GitHub Actions, compatible avec le build actuel. Le seul compromis est l'éditeur affiché (« SignPath Foundation »), et la réputation SmartScreen qui se construira sur quelques releases.
 2. **macOS : compte Apple Developer individuel à 99 USD par an**, puisqu'aucune dispense n'existe pour un particulier. Le financer via GitHub Sponsors avec un objectif dédié, sans attendre une bourse pour démarrer.
 3. **Bourses** : ne candidater à NLnet ou au GitHub Secure Open Source Fund que pour un chantier plus large que la signature, quand Jarvis aura plus d'utilisateurs.
 4. **Repli Windows** si SignPath refuse : certificat OV individuel (~130 USD par an et plus).
 
 ## Démarches à faire par Vianney, dans l'ordre
 
-1. **Activer l'authentification à deux facteurs** sur GitHub si ce n'est pas déjà fait (exigé par SignPath).
-2. **Publier une page « Code signing policy »** liée depuis le README, avec la mention SignPath, les rôles (Vianney : auteur, relecteur, approbateur) et une déclaration de confidentialité qui explique ce que Jarvis envoie au fournisseur d'IA choisi et comment l'éviter (Ollama en local). À faire avant la candidature : la fondation la vérifie.
+1. ~~Activer l'authentification à deux facteurs sur GitHub~~ : fait.
+2. **Lier la page [Code signing policy](code-signing-policy.md)** depuis le README et la page de téléchargement (SignPath exige ce terme exact sur les deux). La page est prête dans ce dépôt ; le lien dans le README est à ajouter une fois le chantier README (#31) fusionné, pour éviter un conflit. À faire avant la candidature : la fondation la vérifie.
 3. **Candidater à SignPath Foundation** sur [signpath.org/apply](https://signpath.org/apply).
 4. **Une fois accepté** : dans SignPath, créer le projet, l'artifact configuration ci-dessus, une politique de signature avec approbation manuelle, relier le dépôt GitHub comme « trusted build system », créer un utilisateur CI et son jeton. Puis créer les secrets et variables `SIGNPATH_*` dans GitHub.
 5. **Ouvrir un profil GitHub Sponsors** avec un objectif « signature macOS, 99 USD par an » (vérifier au passage que la France figure parmi les pays où l'on peut recevoir des fonds).
@@ -161,7 +161,6 @@ Si le certificat est présent mais pas la clé API, le `.dmg` est signé sans ê
 ## Questions ouvertes
 
 - **README** : les instructions de contournement restent tant que la signature n'est pas effective sur les deux plateformes. Côté Windows, faut-il les garder quelques releases de plus, le temps que SmartScreen accorde sa réputation ?
-- **Éditeur affiché** : « SignPath Foundation » plutôt que ton nom, ça te convient pour un outil qui veut inspirer confiance ?
 - **`Jarvis.exe`** reste non signé à l'intérieur de l'installateur : on le signe aussi dans un second temps ?
 - **Lanceur macOS** : si Apple refuse le script shell comme programme principal, on écrit un petit lanceur compilé ?
 
