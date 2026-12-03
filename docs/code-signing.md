@@ -10,6 +10,7 @@ Recherche faite le 3 décembre 2026. Les prix et conditions bougent souvent : v�
 |---|---|---|---|
 | Windows | SignPath Foundation | 0 € | Candidature acceptée par la fondation |
 | macOS | Apple Developer Program (compte individuel) | 99 USD (ou l'équivalent local) | Aucune dispense possible pour un particulier |
+| Microsoft Store | Installateur `.exe` signé par SignPath | 0 € | Signature SignPath active, première soumission manuelle |
 
 Point d'attention : sur Windows, une signature valide ne fait pas disparaître l'alerte SmartScreen du jour au lendemain. Depuis août 2024, Microsoft traite tous les certificats de la même façon (même les EV, plus chers) et la réputation s'accumule au fil des téléchargements. Les premières versions signées peuvent encore afficher un avertissement, avec cette fois un éditeur identifié. Le critère « aucune alerte sur Windows 11 » sera atteint progressivement, pas dès la première release.
 
@@ -95,6 +96,18 @@ Ce qui est préparé dans `installer/build-macos.sh` : quand la variable `JARVIS
 
 **Risque à surveiller :** le programme principal de `Jarvis.app` est un script shell. `codesign` sait le signer, mais Apple déconseille ce montage. Si la notarisation ou Gatekeeper le refuse au premier essai, il faudra remplacer ce script par un petit lanceur compilé.
 
+## Microsoft Store
+
+- **Compte développeur** : gratuit pour un particulier depuis septembre 2025, sans vérification d'entreprise, avec un compte Microsoft personnel.
+- **Format retenu : l'installateur `.exe` actuel**, sans repackaging. Le Store accepte les applications Win32 livrées en `.exe` ou `.msi`, à quatre conditions :
+  - l'installateur est signé par un certificat reconnu par Windows. Le Store ne re-signe pas les `.exe` : c'est la signature SignPath qui sert, donc **le Store vient après SignPath** ;
+  - il s'installe sans interface avec un paramètre (`Jarvis-Setup.exe /S`, déjà testé par la CI) ;
+  - il n'a pas besoin d'internet pendant l'installation (c'est le cas : Node.js est embarqué) ;
+  - il est hébergé à une adresse HTTPS **qui ne change plus jamais de contenu**. Les fichiers d'une release GitHub conviennent : `https://github.com/vianmora/jarvis/releases/download/v1.17.0/Jarvis-Setup.exe`.
+- **Première publication à la main** dans Partner Center : réserver le nom, remplir la fiche (description, captures, classification par âge, URL de politique de confidentialité), donner l'adresse de l'installateur de la dernière release signée, le paramètre `/S`, les langues et l'architecture x64. L'API ne sait pas créer l'application, seulement la mettre à jour.
+- **Ensuite, automatique** : à chaque tag, le job `store` du workflow vérifie que l'installateur publié est bien signé, remplace l'adresse du paquet par celle de la nouvelle release et soumet la mise à jour. La certification Microsoft peut prendre plus d'un jour. Le job ne tourne que si la variable `MSSTORE_PRODUCT_ID` existe.
+- La variante MSIX (le format natif du Store, que Microsoft signe lui-même) éviterait de dépendre de SignPath, mais demanderait de revoir le démarrage avec Windows, le raccourci clavier global et l'emplacement des données. Elle ne vaut le coup que si la voie `.exe` bloque.
+
 ## Financements possibles
 
 Le besoin réel est petit : 99 USD par an pour Apple, Windows étant gratuit via SignPath. La plupart des fonds ci-dessous financent du développement à plusieurs milliers d'euros ; ils n'ont de sens que si on les combine avec un vrai chantier technique.
@@ -136,6 +149,16 @@ Pour couvrir 99 USD par an, GitHub Sponsors avec un objectif affiché (« financ
 | `APPLE_API_KEY_ID` | Secret | Identifiant de cette clé |
 | `APPLE_API_ISSUER_ID` | Secret | Identifiant de l'émetteur (« Issuer ID ») affiché dans App Store Connect |
 
+**Microsoft Store**
+
+| Nom | Type | Contenu |
+|---|---|---|
+| `MSSTORE_PRODUCT_ID` | Variable | Identifiant Partner Center de l'application (page de présentation de l'app) ; tant qu'elle est vide, le job `store` ne tourne pas |
+| `MSSTORE_SELLER_ID` | Secret | Identifiant vendeur (Partner Center, roue crantée > Paramètres du compte > Informations légales) |
+| `MSSTORE_TENANT_ID` | Secret | Identifiant du locataire Microsoft Entra associé à Partner Center |
+| `MSSTORE_CLIENT_ID` | Secret | Identifiant de l'application Entra ajoutée dans Partner Center avec le rôle « Manager » |
+| `MSSTORE_CLIENT_SECRET` | Secret | Secret client de cette application Entra (valable 24 mois au plus : note sa date d'expiration) |
+
 Si le certificat est présent mais pas la clé API, le `.dmg` est signé sans être notarisé : macOS affiche alors la même alerte qu'aujourd'hui, donc mieux vaut créer les deux en même temps.
 
 ## Recommandation
@@ -156,13 +179,16 @@ Si le certificat est présent mais pas la clé API, le `.dmg` est signé sans ê
 7. **Créer le certificat « Developer ID Application »** dans le compte Apple, l'exporter en `.p12`, puis **créer une clé API App Store Connect**. Encoder les deux en base64 (`base64 -i fichier`) et créer les secrets `MACOS_*` et `APPLE_*`.
 8. **Tester sans publier** : dans GitHub, *Actions > Release > Run workflow*. Le workflow construit tous les installateurs et signe ceux de Windows et macOS, sans créer de release ; les fichiers signés sont dans les artefacts `release-windows` et `release-macos` de l'exécution. Un secret manquant ou faux se voit à l'étape correspondante.
 9. **Publier une release** et vérifier sur un Windows 11 et un Mac récents, de préférence vierges : signature valide, éditeur affiché, comportement de SmartScreen et de Gatekeeper. Chaque release attendra ton approbation dans SignPath (le workflow patiente une heure).
-10. **Retirer les instructions de contournement des README** seulement quand les deux plateformes s'installent sans alerte.
-11. Facultatif : candidature NLnet avant le **3 janvier 2027, midi CET**, si tu veux financer un chantier plus large.
+10. **Créer le compte Microsoft Store** (gratuit, compte individuel) et faire la première soumission à la main dans Partner Center, avec l'adresse de l'installateur signé de la dernière release et le paramètre `/S`.
+11. **Brancher l'automatisation du Store** : associer un annuaire Microsoft Entra à Partner Center (*Paramètres du compte > Gérer les utilisateurs*), y ajouter une application avec le rôle « Manager », créer son secret client, puis créer les secrets `MSSTORE_*` et la variable `MSSTORE_PRODUCT_ID`. La release suivante partira seule vers le Store.
+12. **Retirer les instructions de contournement des README** seulement quand les deux plateformes s'installent sans alerte.
+13. Facultatif : candidature NLnet avant le **3 janvier 2027, midi CET**, si tu veux financer un chantier plus large.
 
 ## Questions ouvertes
 
 - **README** : les instructions de contournement restent tant que la signature n'est pas effective sur les deux plateformes. Côté Windows, faut-il les garder quelques releases de plus, le temps que SmartScreen accorde sa réputation ?
 - **`Jarvis.exe`** reste non signé à l'intérieur de l'installateur : on le signe aussi dans un second temps ?
+- **Mise à jour intégrée** : Jarvis sait se mettre à jour lui-même. Pour une installation venue du Store, faut-il garder ce mécanisme ou laisser le Store s'en charger ? À vérifier dans les règles du Store au moment de la première soumission.
 - **Lanceur macOS** : si Apple refuse le script shell comme programme principal, on écrit un petit lanceur compilé ?
 
 ## Sources
@@ -175,6 +201,7 @@ Si le certificat est présent mais pas la clé API, le `.dmg` est signé sans ê
 - Comparatif de prix des certificats (2026) : [shattered.io](https://shattered.io/code-signing-certificate-azure-artifact-signing-vs-ssl-com-digicert-sectigo-2026/)
 - Apple Developer Program : [programme](https://developer.apple.com/programs/), [comparatif des adhésions](https://developer.apple.com/support/compare-memberships/), [dispenses](https://developer.apple.com/help/account/membership/fee-waivers/)
 - Apple, notarisation : [developer.apple.com](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution), [hardened runtime](https://developer.apple.com/documentation/security/hardened-runtime)
+- Microsoft Store : [inscription gratuite des développeurs individuels](https://blogs.windows.com/windowsdeveloper/2025/09/10/free-developer-registration-for-individual-developers-on-microsoft-store/), [soumettre une app MSI/EXE](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msi/create-app-submission), [exigences des paquets](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/app-package-requirements), [API de soumission MSI/EXE](https://learn.microsoft.com/en-us/windows/apps/publish/store-submission-api), [CLI msstore pour MSI/EXE](https://learn.microsoft.com/en-us/windows/apps/publish/msstore-dev-cli/commands-exe), [GitHub Actions](https://learn.microsoft.com/en-us/windows/apps/publish/msstore-dev-cli/github-actions)
 - GitHub Sponsors : [docs.github.com](https://docs.github.com/en/sponsors/getting-started-with-github-sponsors/about-github-sponsors)
 - GitHub Secure Open Source Fund : [github.com/open-source](https://github.com/open-source/github-secure-open-source-fund)
 - NLnet : [proposer un projet](https://nlnet.nl/propose/), [NGI Zero Commons Fund](https://nlnet.nl/commonsfund/)

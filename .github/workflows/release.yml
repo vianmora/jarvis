@@ -141,3 +141,42 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "${{ github.ref_name }}" dist/Jarvis-Setup.exe dist/Jarvis-macOS.dmg dist/Jarvis-Linux-x64.deb dist/Jarvis-Linux-arm64.deb --generate-notes
+
+  # Points the Microsoft Store listing at this release's installer. The product must already exist in Partner Center.
+  store:
+    needs: publish
+    if: github.event_name == 'push' && vars.MSSTORE_PRODUCT_ID != ''
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      # The Store does not re-sign installers and refuses unsigned ones.
+      - name: Check the published installer is signed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          gh release download "${{ github.ref_name }}" --repo "${{ github.repository }}" --pattern Jarvis-Setup.exe --dir store
+          $sig = Get-AuthenticodeSignature store/Jarvis-Setup.exe
+          if ($sig.Status -ne 'Valid') { throw "The release installer is not validly signed ($($sig.Status)): the Store would reject it" }
+      - uses: microsoft/microsoft-store-apppublisher@v1.4
+      # The Store requires that the file behind a submitted URL never changes, hence the versioned release URL.
+      - name: Submit this release to the Microsoft Store
+        shell: pwsh
+        env:
+          MSSTORE_TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
+          MSSTORE_SELLER_ID: ${{ secrets.MSSTORE_SELLER_ID }}
+          MSSTORE_CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
+          MSSTORE_CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
+          MSSTORE_PRODUCT_ID: ${{ vars.MSSTORE_PRODUCT_ID }}
+        run: |
+          msstore reconfigure --tenantId $env:MSSTORE_TENANT_ID --sellerId $env:MSSTORE_SELLER_ID --clientId $env:MSSTORE_CLIENT_ID --clientSecret $env:MSSTORE_CLIENT_SECRET
+          if ($LASTEXITCODE -ne 0) { throw 'msstore reconfigure failed' }
+          $url = "https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/Jarvis-Setup.exe"
+          $submission = (msstore submission get $env:MSSTORE_PRODUCT_ID | Out-String) | ConvertFrom-Json
+          if (-not $submission.packages) { throw 'The current Store submission has no package to update' }
+          foreach ($package in $submission.packages) { $package.packageUrl = $url }
+          msstore submission update $env:MSSTORE_PRODUCT_ID ($submission | ConvertTo-Json -Depth 20 -Compress)
+          if ($LASTEXITCODE -ne 0) { throw 'msstore submission update failed' }
+          msstore submission publish $env:MSSTORE_PRODUCT_ID
+          if ($LASTEXITCODE -ne 0) { throw 'msstore submission publish failed' }
