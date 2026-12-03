@@ -133,6 +133,31 @@ Jarvis asks whether you also want to erase your key and your conversations.
 | A shortcut stops responding | Wait a minute (Jarvis restarts its keyboard watch every minute) or press Ctrl once, then Windows. If it persists: quit Jarvis and start it again. |
 | Jarvis needs Chrome / Node.js | The message comes with the download link. |
 
+## macOS and Linux
+Jarvis runs on macOS and Linux too, with the same page as on Windows. Only what the Windows launcher (`Jarvis.exe`) does is missing for now.
+
+**Install**: get [Google Chrome](https://www.google.com/chrome/) and [Node.js](https://nodejs.org) 18 or later, [download Jarvis](https://github.com/vianmora/jarvis/archive/refs/heads/main.zip), unzip it, open a terminal in the folder and type `sh install.sh`.
+Then open **Jarvis** from Launchpad / Spotlight (Mac) or your applications menu (Linux). To update, download it again and run `sh install.sh` again: your key and notes are kept.
+
+| What | How |
+|---|---|
+| Start Jarvis when you log in | `sh install.sh --autostart` |
+| Talk | Click the sphere, or turn on hands-free mode and say "Jarvis". |
+| Hands-free mode on/off from anywhere | In your system's keyboard settings, create a shortcut that runs `~/.local/bin/jarvis --toggle`. |
+| Quit Jarvis | `~/.local/bin/jarvis --stop` (on Linux, also in the right-click menu of the Jarvis icon) |
+| Uninstall | `sh install.sh --uninstall` (your key and notes are kept: delete the data folder below to erase them) |
+| Try it without installing | `sh start.sh` in the folder (on a Mac, double-click `start.command`): keys and notes then stay in that folder. |
+
+**Not available yet** on macOS and Linux: the Ctrl + Windows shortcut, dictating into another app, recording a meeting (you can still write notes and generate a summary from them), showing your screen, the small floating sphere, and blocking distracting sites in focus mode.
+
+**Voice needs Google Chrome** (or Microsoft Edge). Chromium, Brave and Firefox can't do speech recognition: Jarvis then opens in your default browser and you can still type.
+
+| What | macOS | Linux |
+|---|---|---|
+| The app | `~/Library/Application Support/Jarvis/app` and `~/Applications/Jarvis.app` | `~/.local/share/jarvis/app` |
+| Your key, conversations, notes, log | `~/Library/Application Support/Jarvis/data` | `~/.local/share/jarvis/data` |
+| The command | `~/.local/bin/jarvis` | `~/.local/bin/jarvis` |
+
 ## For developers
 See [CONTRIBUTING.md](../CONTRIBUTING.md): how Jarvis works inside, how to run it from source and how to build the installer.
 

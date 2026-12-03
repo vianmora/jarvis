@@ -13,7 +13,7 @@ const tools = require("./tools");
 const focus = require("./focus");
 const { execFile } = require("child_process");
 
-const PORT = 47821; // Uncommon port, to avoid clashing with other local software.
+const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
 const PUBLIC_DIR = fs.existsSync(path.join(ROOT, "public")) ? path.join(ROOT, "public") : ROOT;
@@ -389,9 +389,20 @@ async function askProvider(st, history, extra) {
   return { text: text || (proposals.length || actions.length ? "C'est noté." : "Je n'ai pas de réponse à ça, désolé."), memorized, forgotten, proposals, actions };
 }
 
+// Recording meetings and seeing the screen go through Jarvis.exe, which only exists on Windows for now.
+function windowsOnly(what) {
+  if (process.platform === "win32" || meetings.publicState().recorderReady) return "";
+  const en = readSettings().language === "en";
+  return what === "screen"
+    ? (en ? "Showing your screen to Jarvis is only available on Windows for now." : "Montrer ton écran à Jarvis n'est disponible que sur Windows pour l'instant.")
+    : (en ? "Recording a meeting is only available on Windows for now. You can still type your notes here." : "L'enregistrement des réunions n'est disponible que sur Windows pour l'instant. Tu peux quand même écrire tes notes ici.");
+}
+
 const screenWaits = new Map();
 function captureScreen() {
   return new Promise((resolve) => {
+    const unavailable = windowsOnly("screen");
+    if (unavailable) return resolve({ error: unavailable });
     const id = Math.random().toString(36).slice(2, 12);
     const timer = setTimeout(() => {
       screenWaits.delete(id);
@@ -828,7 +839,9 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "GET" && url === "/api/meeting/current") return sendJson(res, 200, meetings.publicState());
     if (req.method === "POST" && url === "/api/meeting/start") {
-      const r = meetings.start(await readBody(req));
+      const body = await readBody(req);
+      const unavailable = windowsOnly("meeting");
+      const r = unavailable ? { error: unavailable } : meetings.start(body);
       return sendJson(res, r.error ? 409 : 200, r);
     }
     if (req.method === "POST" && url === "/api/meeting/stop") {
