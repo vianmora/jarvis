@@ -50,6 +50,7 @@ const TEMPLATES = {
   },
 };
 
+let getLanguage = () => "fr";
 function init(opts) {
   meetings = opts.meetings;
   if (opts.dataDir) TPL_FILE = require("path").join(opts.dataDir, "modeles-synthese.json");
@@ -57,6 +58,7 @@ function init(opts) {
   if (opts.getModel) getModel = opts.getModel;
   if (opts.notify) notify = opts.notify;
   if (opts.getComplete) getComplete = opts.getComplete;
+  if (opts.getLanguage) getLanguage = opts.getLanguage;
 }
 
 function readUser() {
@@ -113,7 +115,8 @@ function transcriptText(m) {
 function buildPrompt(m, tpl) {
   const who = (m.attendees || []).map((a) => a.name || a.email).filter(Boolean);
   const when = m.eventStart || m.startedAt || m.createdAt;
-  return `Tu rédiges le compte rendu d'un rendez-vous, en français, pour l'utilisateur (« Moi » dans la transcription).
+  const en = getLanguage() === "en";
+  return `Tu rédiges le compte rendu d'un rendez-vous, ${en ? "EN ANGLAIS (English) : traduis aussi les titres de section du plan" : "en français"}, pour l'utilisateur (« Moi » dans la transcription).
 
 Titre : ${m.title || "Sans titre"}
 Date : ${new Date(when).toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short", timeZone: "Europe/Paris" })}

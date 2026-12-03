@@ -567,7 +567,7 @@ window.onMeetingState = (st) => {
 let transcriptError = "";
 let trQuery = "", trIndex = 0;
 const fold = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-const hms = (iso) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const hms = (iso) => new Date(iso).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
 function renderTranscript(jump) {
   const box = $("transcript");
@@ -913,7 +913,7 @@ async function deleteSegment(index, seg) {
 }
 
 // Copy as HTML too, so formatting survives pasting into Notion.
-const hm = (iso) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+const hm = (iso) => new Date(iso).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" });
 function transcriptMd(note) {
   return (note.transcript || []).map((s) => `**${s.speaker}** (${hm(s.at)}) : ${s.text}`).join("\n\n");
 }
@@ -1067,7 +1067,7 @@ async function copyNote(kind) {
     msg.innerHTML = "";
     if (!n.exported) return;
     msg.className = "np-msg ok";
-    msg.append("✓ Déjà envoyée le " + new Date(n.exported.at).toLocaleDateString("fr-FR") + " · ");
+    msg.append("✓ Déjà envoyée le " + new Date(n.exported.at).toLocaleDateString(LOCALE) + " · ");
     const a = document.createElement("a");
     a.href = n.exported.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Ouvrir dans Notion";
     msg.append(a);
@@ -1082,7 +1082,7 @@ async function copyNote(kind) {
       opts = r;
     } catch (_) { msg.className = "np-msg warn"; msg.textContent = "Impossible de joindre le moteur de Jarvis."; return false; }
     buildFields();
-    const fmt = (d) => d ? new Date(d).toLocaleString("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: d.length > 10 ? "2-digit" : undefined, minute: d.length > 10 ? "2-digit" : undefined }) + " · " : "";
+    const fmt = (d) => d ? new Date(d).toLocaleString(LOCALE, { weekday: "short", day: "numeric", month: "short", hour: d.length > 10 ? "2-digit" : undefined, minute: d.length > 10 ? "2-digit" : undefined }) + " · " : "";
     const ms = $("np-meeting");
     ms.innerHTML = "";
     ms.add(new Option("— Choisir —", ""));
@@ -1113,6 +1113,7 @@ async function copyNote(kind) {
       b.addEventListener("click", onClick);
       items.append(b);
     };
+    add("E-mail", "Envoyer les notes améliorées aux participants", () => { close(); window.openMailComposer && window.openMailComposer(openNote); });
     if (st.notion) add("Notion", "Ranger la réunion dans ta base de réunions", async () => {
       sendView("notion");
       if (opts || (await load(false))) { guess(openNote); showExported(openNote); }

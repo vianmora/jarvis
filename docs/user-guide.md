@@ -2,8 +2,7 @@
 
 A free personal voice assistant: Google Chrome handles the voice, Gemini does the thinking (free Google AI Studio key).
 
-> Jarvis's screens and voice are in French. This guide quotes the buttons exactly as they appear, with a translation in parentheses.
-> Speak to Jarvis in French: the examples below give the French phrase and what it means.
+> Jarvis speaks English or French: choose in Settings > General (« Langue » on a fresh install). The installer is in French; this guide gives its buttons with a translation in parentheses.
 
 [Lire en français](user-guide-fr.md)
 

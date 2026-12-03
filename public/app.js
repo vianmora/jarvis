@@ -89,7 +89,7 @@ async function loadCurrentSession() {
 
 let voice = null;
 function frenchVoices() {
-  return speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith("fr"));
+  return speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(LANG));
 }
 function pickVoice() {
   const voices = frenchVoices();
@@ -147,7 +147,7 @@ function speak(text) {
     speaking = [];
     for (const part of parts) {
       const u = new SpeechSynthesisUtterance(part.trim());
-      u.lang = "fr-FR";
+      u.lang = LOCALE;
       if (voice) u.voice = voice;
       u.rate = 1.05;
       u.onstart = () => { if (hushed || done) { speechSynthesis.cancel(); return; } sphere.kick(1); };
@@ -228,7 +228,7 @@ function startPTT(dictate = false) {
   pttBuffer = "";
   pttInterim = "";
   const r = new SR();
-  r.lang = "fr-FR";
+  r.lang = LOCALE;
   r.continuous = true;
   r.interimResults = true;
   r.onresult = (e) => {
@@ -306,7 +306,7 @@ function listenHandsFree() {
   if (listenMode !== "handsfree" || busy) return;
   stopRecognition();
   const r = new SR();
-  r.lang = "fr-FR";
+  r.lang = LOCALE;
   r.continuous = false;
   r.interimResults = true;
   r.onresult = (e) => {
@@ -348,7 +348,7 @@ function startWake() {
   if (!wakeOn() || listenMode || busy || rec || isSpeaking()) { if (!rec || !rec._wake) setWakeBadge(false); return; }
   const r = new SR();
   r._wake = true;
-  r.lang = "fr-FR";
+  r.lang = LOCALE;
   r.continuous = true;
   r.interimResults = true;
   let heard = false, waitTimer = null;
@@ -399,7 +399,7 @@ function original(t) {
 function listenOnce() {
   if (busy || listenMode) return;
   const r = new SR();
-  r.lang = "fr-FR";
+  r.lang = LOCALE;
   r.continuous = false;
   r.interimResults = true;
   let got = false;
@@ -652,14 +652,14 @@ let viewing = null;
 
 function fmtDate(iso, withDay) {
   const d = new Date(iso);
-  return d.toLocaleString("fr-FR", withDay ? { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" } : { hour: "2-digit", minute: "2-digit" });
+  return d.toLocaleString(LOCALE, withDay ? { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" } : { hour: "2-digit", minute: "2-digit" });
 }
 function dayLabel(iso) {
   const d = new Date(iso), today = new Date();
   const y = new Date(); y.setDate(today.getDate() - 1);
   if (d.toDateString() === today.toDateString()) return "Aujourd'hui";
   if (d.toDateString() === y.toDateString()) return "Hier";
-  return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: d.getFullYear() === today.getFullYear() ? undefined : "numeric" });
+  return d.toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long", year: d.getFullYear() === today.getFullYear() ? undefined : "numeric" });
 }
 
 async function openDrawer() {
@@ -843,7 +843,7 @@ $("memory-clear").addEventListener("click", async () => {
   renderMemories([]);
 });
 
-$("settings-btn").addEventListener("click", () => { refreshKeyState(); loadProvider(); loadStartup(); loadConnector(); openSetup(); });
+$("settings-btn").addEventListener("click", () => { refreshKeyState(); loadProvider(); loadStartup(); loadConnector(); loadMail(); openSetup(); });
 
 async function nApi(method, url, body) {
   try { return await (await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined })).json(); }
@@ -935,6 +935,62 @@ $("notion-remove").addEventListener("click", async (e) => {
   loadConnector();
 });
 
+const MAIL_HINTS = {
+  "smtp.gmail.com": "Gmail : crée un « mot de passe d'application » sur myaccount.google.com/apppasswords (la validation en deux étapes doit être active) et colle-le comme mot de passe.",
+  "smtp.office365.com": "Microsoft 365 : ton administrateur doit autoriser l'envoi SMTP ; avec la validation en deux étapes, utilise un mot de passe d'application.",
+  "smtp-mail.outlook.com": "Outlook.com : avec la validation en deux étapes, crée un mot de passe d'application sur account.live.com/proofs/AppPassword.",
+  "smtp-relay.brevo.com": "Brevo : identifiant et clé SMTP dans Brevo > SMTP et API > SMTP. L'expéditeur doit être validé dans Brevo.",
+};
+function mailMsg(t, warn) { $("mail-msg").className = warn ? "warn" : "ok-msg"; $("mail-msg").textContent = t || ""; }
+async function loadMail() {
+  const s = await nApi("GET", "/api/mail");
+  if (s.error) return;
+  $("mail-host").value = s.host || "";
+  $("mail-port").value = s.host ? s.port : "";
+  $("mail-security").value = s.security || "ssl";
+  $("mail-user").value = s.user || "";
+  $("mail-from").value = s.fromEmail || "";
+  $("mail-name").value = s.fromName || "";
+  $("mail-pass").value = "";
+  $("mail-pass").placeholder = s.hasPassword ? "Mot de passe enregistré (caché)" : "Mot de passe";
+  $("mail-test").hidden = $("mail-remove").hidden = !s.host;
+  $("mail-hint").textContent = MAIL_HINTS[s.host] || "";
+  const opt = [...$("mail-preset").options].find((o) => o.value.split("|")[0] === s.host);
+  $("mail-preset").value = opt ? opt.value : (s.host ? "other" : "");
+  mailMsg(s.ready ? "✓ Prêt à envoyer" : "");
+}
+$("mail-preset").addEventListener("change", () => {
+  const v = $("mail-preset").value;
+  if (!v || v === "other") { $("mail-hint").textContent = ""; return; }
+  const [host, port, sec] = v.split("|");
+  $("mail-host").value = host; $("mail-port").value = port; $("mail-security").value = sec;
+  $("mail-hint").textContent = MAIL_HINTS[host] || "";
+  if (!$("mail-user").value && $("mail-from").value) $("mail-user").value = $("mail-from").value;
+});
+$("mail-from").addEventListener("change", () => { if (!$("mail-user").value) $("mail-user").value = $("mail-from").value; });
+$("mail-security").addEventListener("change", () => { const p = { ssl: 465, starttls: 587, none: 25 }[$("mail-security").value]; if (!$("mail-port").value || [25, 465, 587].includes(Number($("mail-port").value))) $("mail-port").value = p; });
+$("mail-save").addEventListener("click", async () => {
+  mailMsg("Enregistrement…");
+  const r = await nApi("PUT", "/api/mail", { host: $("mail-host").value, port: Number($("mail-port").value) || ($("mail-security").value === "starttls" ? 587 : 465), security: $("mail-security").value, user: $("mail-user").value, password: $("mail-pass").value, fromEmail: $("mail-from").value, fromName: $("mail-name").value });
+  if (r.error) { mailMsg(r.error, true); return; }
+  await loadMail();
+  mailMsg("✓ Enregistré. Clique sur « Envoyer un test » pour vérifier.");
+});
+$("mail-test").addEventListener("click", async () => {
+  mailMsg("Envoi du test…");
+  $("mail-test").disabled = true;
+  const r = await nApi("POST", "/api/mail/test");
+  $("mail-test").disabled = false;
+  mailMsg(r.error || "✓ " + r.message, !!r.error);
+});
+$("mail-remove").addEventListener("click", async (e) => {
+  const b = e.currentTarget;
+  if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Confirmer"; return; }
+  b.dataset.armed = ""; b.textContent = "Retirer";
+  await nApi("DELETE", "/api/mail");
+  loadMail();
+});
+
 let providerInfo = null;
 async function loadProvider() {
   try { providerInfo = await (await fetch("/api/provider")).json(); } catch (_) { return; }
@@ -997,6 +1053,25 @@ async function loadStartup() {
     $("startup-check").checked = !!s.enabled;
   } catch (_) {}
 }
+// language: kept by the engine (for answers and notes) and in this browser (for the interface)
+async function loadLanguage() {
+  try {
+    const s = await (await fetch("/api/settings")).json();
+    const l = s.language === "en" ? "en" : "fr";
+    $("set-language").value = l;
+    if (l !== LANG) { localStorage.setItem("jarvis.lang", l); location.reload(); }
+  } catch (_) { $("set-language").value = LANG; }
+}
+$("set-language").addEventListener("change", async (e) => {
+  const l = e.target.value === "en" ? "en" : "fr";
+  try {
+    await fetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ language: l }) });
+    localStorage.setItem("jarvis.lang", l);
+    localStorage.removeItem("jarvis.voice");
+    location.reload();
+  } catch (_) { e.target.value = LANG; }
+});
+loadLanguage();
 $("startup-check").addEventListener("change", async (e) => {
   try {
     const s = await (await fetch("/api/startup", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled: e.target.checked }) })).json();
@@ -1008,7 +1083,7 @@ $("setup-x").addEventListener("click", () => { $("setup").hidden = true; });
 
 let agendaData = { configured: false, events: [], error: "" };
 const dismissedMeetings = new Set(JSON.parse(localStorage.getItem("jarvis.rdvIgnores") || "[]"));
-const tFmt = (iso) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+const tFmt = (iso) => new Date(iso).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" });
 
 async function loadAgenda(force = false) {
   try {
@@ -1025,7 +1100,7 @@ function agendaDay(iso) {
   const tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1);
   if (k(d) === k(today)) return "Aujourd'hui";
   if (k(d) === k(tomorrow)) return "Demain";
-  const s = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  const s = d.toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" });
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 

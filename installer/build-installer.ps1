@@ -38,6 +38,9 @@ $res = @(
   "/resource:$root\public\focus-ui.js,focus-ui.js",
   "/resource:$root\public\templates-ui.js,templates-ui.js",
   "/resource:$root\public\tools-ui.js,tools-ui.js",
+  "/resource:$root\public\mail-ui.js,mail-ui.js",
+  "/resource:$root\public\i18n.js,i18n.js",
+  "/resource:$root\mailer.js,mailer.js",
   "/resource:$root\public\manifest.webmanifest,manifest.webmanifest",
   "/resource:$root\public\icon-192.png,icon-192.png",
   "/resource:$root\public\icon-512.png,icon-512.png"

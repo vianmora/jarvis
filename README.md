@@ -15,7 +15,7 @@ Windows 10 or 11 · free · your data stays on your PC
 
 </div>
 
-> Jarvis speaks **French**: its screens, its voice and its answers are in French.
+> Jarvis speaks **English or French**: pick the language in Settings > General. Its screens, its voice and its answers follow.
 
 ## Talk to it like a person
 
