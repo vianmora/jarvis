@@ -1,84 +1,95 @@
+<div align="center">
+
+<img src="docs/screenshots/sphere.png" alt="Jarvis, waiting for you to speak" width="260">
+
 # Jarvis
 
-A free voice assistant for Windows. Hold **Ctrl + Windows**, speak, let go: Jarvis answers out loud.
-It also takes your meeting notes, reads your calendar, and helps you stay focused.
+**A free voice assistant for your Windows PC.**
+Hold two keys, talk, let go: Jarvis answers out loud.
 
-> Jarvis speaks **French**. Its interface, voice and answers are in French.
+<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Download%20for%20Windows-6c3fe8?style=for-the-badge" alt="Download for Windows" height="44"></a>
 
-## What it does
+Windows 10 or 11 · free · your data stays on your PC
 
-- **Talk to it**: hold Ctrl + Windows to ask a question, or turn on hands-free mode.
-- **Dictate anywhere**: hold Ctrl + Windows in another app (Notion, e-mail…) and your words are typed there.
-- **Meeting notes**: records your mic and your PC sound on separate tracks, transcribes them live and writes a summary from your own notes.
-- **Calendar**: knows your Google Calendar appointments and reminds you when one starts.
-- **Read the screen**: ask "what do you see?" and it looks at your last window.
-- **Focus mode**: splits a task into steps, shows a timer, and nudges you when YouTube or social media show up.
-- **Small helpers**: reminders, timers, Pomodoro, quick notes.
-- **Notion**: sends meeting reports and action items to your own Notion databases.
-- **Tools**: can send an e-mail or call a webhook (n8n, Make, Zapier, Slack…), always after you confirm.
-- **Memory**: remembers what you tell it is important.
+[Lire en français](README.fr.md)
 
-## What it costs
+</div>
 
-Nothing. Speech recognition uses Google Chrome, and answers use a free [Gemini](https://aistudio.google.com/apikey) key.
-You can plug in another AI instead (OpenAI, Claude, Mistral, OpenRouter, a local Ollama model) with your own key.
+> Jarvis speaks **French**: its screens, its voice and its answers are in French.
 
-## Install
+## Talk to it like a person
 
-You need **Windows 10 or 11**, **Google Chrome** (or Microsoft Edge) and **[Node.js](https://nodejs.org)** (LTS).
+Hold **Ctrl + Windows**, ask your question, let go. Jarvis answers out loud, and in writing too.
+Ask about your day, have it explain something, set a reminder, or just think out loud.
 
-1. Download `Jarvis-Setup.exe` from the [latest release](../../releases/latest).
-2. Run it. Windows may warn you because the program is not signed: click **More info** > **Run anyway**.
-3. Open Jarvis from the desktop. On first launch, paste your free Gemini key from [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
+![A conversation with Jarvis about the day's appointments](docs/screenshots/dialog.png)
 
-Jarvis then starts with Windows and waits in the tray, next to the clock.
+- **Hands-free mode**: press Windows twice while holding Ctrl, and Jarvis keeps listening.
+- **Dictate anywhere**: hold Ctrl + Windows in another app (an e-mail, Notion, Word…) and your words are typed there.
+- **"What do you see?"**: Jarvis looks at the window you were using and explains it.
+- **It remembers**: tell it something important and it keeps it in mind for next time.
 
-The full user guide, in French, is in [docs/user-guide-fr.md](docs/user-guide-fr.md).
+## Never take meeting notes by hand again
 
-## Privacy
+Start a note when your video call begins. Jarvis records you and the other people on separate tracks,
+writes down who said what as the meeting goes, and turns your quick notes into a clean summary at the end.
 
-- Your keys, conversations and notes stay on your PC, in `%APPDATA%\Jarvis`.
-- What you ask is sent to the AI you chose (Gemini by default). With a free Gemini key, Google may use it to improve its products.
-- Chrome's speech recognition goes through Google's servers.
-- The local server only answers on `127.0.0.1`, and only to Jarvis's own page.
+![Enhanced meeting notes: your notes completed with the transcript](docs/screenshots/note.png)
 
-Avoid saying or showing very sensitive information.
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/notes-home.png" alt="Upcoming meetings and past notes"><br><b>All your meetings in one place</b>: the next ones from your calendar, the past ones with their notes.</td>
+<td width="50%"><img src="docs/screenshots/transcript.png" alt="Live transcript of a meeting"><br><b>A live transcript</b> you can search, copy, or ask questions about.</td>
+</tr>
+</table>
 
-## Run from source
+You can send the summary to Notion in one click. Remember to tell the other participants that you are recording.
 
-```powershell
-git clone https://github.com/vianmora/jarvis.git
-cd jarvis
-copy MES_CLES.example.txt MES_CLES.txt   # optional: Jarvis also asks for the key on first launch
-npm start
-```
+## Know what's next
 
-Then open <http://localhost:47821> in Chrome. There are no dependencies to install.
-In this mode your data is written next to `server.js` (it is git-ignored).
+Connect your Google Calendar once. Jarvis shows your next two weeks, warns you when a meeting starts,
+and answers "what do I have tomorrow?".
 
-To build the installer (`dist\Jarvis-Setup.exe`), using the C# compiler that ships with Windows:
+![The calendar panel with the coming appointments](docs/screenshots/agenda.png)
 
-```powershell
-npm run build:installer
-```
+## Stay focused
 
-## How it works
+Say what you want to work on and for how long. Jarvis splits the task into small steps, keeps a timer in a corner of your screen,
+and gently brings you back if YouTube or social media show up.
 
-| Part | Role |
-|---|---|
-| `server.js` | Local HTTP server on port 47821: talks to the AI, stores sessions, settings and memory |
-| `agenda.js`, `meetings.js`, `transcribe.js`, `summary.js` | Calendar (iCal), meeting notes, live transcription, summaries |
-| `providers.js`, `tools.js`, `connector.js`, `focus.js` | Other AI providers, webhook and Brevo tools, Notion connector, focus mode |
-| `public/` | The interface, shown in a Chrome app window |
-| `installer/Launcher.cs` | `Jarvis.exe`: tray icon, keyboard shortcuts, audio recording, floating sphere |
-| `installer/Setup.cs` | `Jarvis-Setup.exe`: per-user installer, no admin rights |
+![Focus mode: choose a task and a duration](docs/screenshots/focus.png)
 
-Notion is optional: it uses your own Notion integration key and the databases you pick in the settings.
+## Get started in three steps
 
-## Contributing
+1. **Install what Jarvis needs**: [Google Chrome](https://www.google.com/chrome/) and [Node.js](https://nodejs.org) (take the "LTS" button). Both are free.
+2. **[Download Jarvis](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe)** and open the file.
+   Windows may say it protected your PC, because Jarvis is not signed by a big company: click **More info**, then **Run anyway**.
+3. **Open Jarvis** from your desktop. It asks for a free key: get it in one minute at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) with your Google account, and paste it.
 
-Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+That's it. Jarvis now starts with Windows and waits quietly next to the clock.
+The full guide (in French) is in [docs/user-guide-fr.md](docs/user-guide-fr.md).
+
+## Questions
+
+**Is it really free?**
+Yes. Jarvis uses Chrome's voice recognition and a free Gemini key from Google. The free key has daily limits; when one is reached, Jarvis tries another free model.
+
+**Can I use another AI?**
+Yes, in the settings: OpenAI, Claude, Mistral, OpenRouter, or an AI running on your own PC with Ollama.
+
+![Choosing the AI in the settings](docs/screenshots/settings.png)
+
+**Where does my data go?**
+Your conversations, notes and keys are saved on your PC only. What you ask is sent to the AI you chose to get an answer,
+and Chrome's voice recognition goes through Google. With a free Gemini key, Google may use your requests to improve its products,
+so avoid sharing very sensitive information.
+
+**Do I need to know how to code?**
+No. If you are curious about how Jarvis works inside, or want to help, read [CONTRIBUTING.md](CONTRIBUTING.md).
+
+**Something does not work?**
+[Open an issue](https://github.com/vianmora/jarvis/issues/new/choose) and describe what happened.
 
 ## License
 
-[MIT](LICENSE). Icons from [Lucide](https://lucide.dev) (ISC license).
+Free and open source under the [MIT license](LICENSE). Icons from [Lucide](https://lucide.dev) (ISC license).
