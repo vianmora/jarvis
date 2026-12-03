@@ -513,7 +513,8 @@ async function startRecording() {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: openNote.id }),
     })).json();
     if (r.error) $("rec-msg").textContent = r.error;
-    else if (listenMode === "handsfree") toggleHandsFree();
+    else if (r.notice) $("rec-msg").textContent = r.notice;
+    if (!r.error && listenMode === "handsfree") toggleHandsFree();
   } catch (_) {
     $("rec-msg").textContent = "Impossible de joindre le moteur de Jarvis.";
   }
@@ -551,7 +552,7 @@ function renderRecBar() {
   $("rec-start").hidden = !!anyRec;
   $("rec-meters").hidden = !mine;
   const nSeg = (openNote.transcript || []).length;
-  const errs = [st.micError && "Micro : " + st.micError, st.sysError && "Son du PC : " + st.sysError, st.error].filter(Boolean);
+  const errs = [st.micError && tr("Micro") + " : " + tr(st.micError), st.sysError && tr("Son de l'ordinateur") + " : " + tr(st.sysError), st.error].filter(Boolean);
   let label;
   document.documentElement.classList.toggle("recording", !!mine);
   if (mine) label = st.stopping ? "Arrêt…" : "Transcription · " + mmss(st.elapsed);

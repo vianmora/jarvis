@@ -128,7 +128,7 @@ Everything Jarvis can do, step by step, is in the [user guide](docs/user-guide.m
 
 ## On macOS or Linux
 
-**Recording meetings is only available on Windows for now.** On a Mac or Linux you can already write your notes,
+**Meetings are recorded on a Mac and Linux too** (your microphone and the computer sound). On a Mac or Linux you can also write your notes,
 have Jarvis clean them up, share them, and use the voice assistant (click the sphere or say "Jarvis"), the calendar and focus mode.
 Not there yet either: the **Ctrl + Windows** shortcut, dictating into other apps and showing your screen. Details in the [user guide](docs/user-guide.md#macos-and-linux).
 

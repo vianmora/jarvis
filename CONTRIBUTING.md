@@ -26,7 +26,8 @@ flowchart LR
 2. **The page** ([public/](public/)) listens with Chrome's built-in speech recognition, shows the answer, and reads it aloud with Chrome's voices.
 3. **The server** ([server.js](server.js)) builds the prompt (your profile, memories, calendar, recent notes),
    calls the AI, and saves the conversation. It only accepts requests from its own page on `127.0.0.1`.
-4. **Meetings**: `Jarvis.exe` records the mic and the PC sound (WASAPI loopback) in 60-second WAV chunks.
+4. **Meetings**: `Jarvis.exe` records the mic and the PC sound (WASAPI loopback) in 60-second WAV chunks;
+   on macOS and Linux, [recorder.js](recorder.js) does the same with `parec` / `pw-record` or [installer/macos/jarvis-audio.swift](installer/macos/jarvis-audio.swift) (ScreenCaptureKit).
    [transcribe.js](transcribe.js) queues each chunk, hands it to [stt.js](stt.js), adds the text to the note, and deletes the audio.
    If the engine is unavailable, the audio stays on disk and the chunk is retried later.
    [summary.js](summary.js) writes the enhanced notes once the transcript is complete.
@@ -110,7 +111,8 @@ To move to a newer Node.js, change the version there and paste the matching line
 `sh start.sh` (or double-click `start.command` on a Mac) runs the server from the folder and opens the Jarvis window in Chrome.
 `sh install.sh` installs it for the current user (with its own Node.js when the computer has none, see [installer/fetch-node.sh](installer/fetch-node.sh));
 [jarvis.sh](jarvis.sh) is the launcher it installs (start, `--background`, `--toggle`, `--stop`). `Jarvis.app` and the `.deb` packages run the same `jarvis.sh`.
-There is no tray program there yet, so whatever `Jarvis.exe` does (global hotkey, typing dictation, meeting audio capture, screenshots,
+Meetings are recorded by [recorder.js](recorder.js) (on a Mac from source, build its helper first: `sh installer/macos/build-audio.sh jarvis-audio`).
+There is no tray program there yet, so whatever else `Jarvis.exe` does (global hotkey, typing dictation, screenshots,
 floating sphere, focus blocking) is Windows-only; the server answers with a clear message when one of those is asked for.
 CI installs, starts and stops Jarvis on Ubuntu and macOS (from the zip, without Node.js, from the `.dmg` and from the `.deb`), and installs `Jarvis-Setup.exe` silently on Windows.
 

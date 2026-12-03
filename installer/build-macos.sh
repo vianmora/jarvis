@@ -16,6 +16,8 @@ mkdir -p "$APP/Contents/MacOS" "$RES/app" "$ROOT/dist"
 echo "1/4 Jarvis files…"
 cp "$ROOT"/*.js "$ROOT/package.json" "$ROOT/jarvis.sh" "$ROOT/LICENSE" "$ROOT/MES_CLES.example.txt" "$RES/app/"
 cp -R "$ROOT/public" "$RES/app/public"
+echo "    meeting recorder (jarvis-audio)…"
+sh "$ROOT/installer/macos/build-audio.sh" "$RES/app/jarvis-audio"
 
 echo "2/4 Node.js (Apple silicon and Intel)…"
 # Two separate programs rather than one merged with lipo, so each keeps the Node.js project's own signature.
@@ -51,8 +53,15 @@ cat >"$APP/Contents/Info.plist" <<EOF
   <key>CFBundleVersion</key><string>$VERSION</string>
   <key>LSMinimumSystemVersion</key><string>12.0</string>
   <key>LSUIElement</key><true/>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>NSMicrophoneUsageDescription</key><string>Jarvis records your microphone during the meetings you choose to record, to transcribe them.</string>
 </dict>
 </plist>
+EOF
+# The sentence macOS shows when Jarvis first asks for the microphone, in French on a French Mac.
+mkdir -p "$RES/fr.lproj"
+cat >"$RES/fr.lproj/InfoPlist.strings" <<'EOF'
+"NSMicrophoneUsageDescription" = "Jarvis enregistre ton micro pendant les réunions que tu choisis d'enregistrer, pour les transcrire.";
 EOF
 ICONSET="$BUILD/Jarvis.iconset"
 mkdir -p "$ICONSET"

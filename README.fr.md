@@ -128,7 +128,7 @@ Tout ce que Jarvis sait faire, pas à pas, est dans le [guide d'utilisation](doc
 
 ## Sur macOS ou Linux
 
-**L'enregistrement des réunions n'est disponible que sur Windows pour l'instant.** Sur Mac et Linux, tu peux déjà écrire tes notes,
+**Les réunions s'enregistrent aussi sur Mac et Linux** (ton micro et le son de l'ordinateur). Sur Mac et Linux, tu peux aussi écrire tes notes,
 les faire mettre au propre par Jarvis, les partager, et utiliser l'assistant vocal (en cliquant sur la sphère ou en disant « Jarvis »), l'agenda et le mode focus.
 Pas encore là non plus : le raccourci **Ctrl + Windows**, la dictée dans les autres applis et le partage d'écran. Détails dans le [guide d'utilisation](docs/user-guide-fr.md#macos-et-linux).
 
