@@ -194,6 +194,10 @@ I18N_PACKS.hi = {
     "Micro refusé : clique sur l'icône à gauche de l'adresse, autorise le micro, puis recharge (F5).": "माइक्रोफ़ोन ब्लॉक है: पते के बाईं ओर के आइकन पर क्लिक करें, माइक्रोफ़ोन की अनुमति दें, फिर रीलोड करें (F5)।",
     "Aucun micro détecté. Branches-en un, puis réessaie.": "कोई माइक्रोफ़ोन नहीं मिला। एक लगाएँ और फिर कोशिश करें।",
     "La reconnaissance vocale a besoin d'Internet.": "वाक् पहचान के लिए इंटरनेट ज़रूरी है।",
+    "Le micro ne répond pas. Réessaie dans un instant.": "माइक जवाब नहीं दे रहा। थोड़ी देर में फिर कोशिश करें।",
+    "Je transcris…": "लिख रहा हूँ…",
+    "La reconnaissance vocale n'a pas répondu.": "वॉइस पहचान ने जवाब नहीं दिया।",
+    "Le serveur de Jarvis ne répond pas.": "Jarvis सर्वर जवाब नहीं दे रहा।",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "डिक्टेशन… (छोड़ें: मैं आपकी विंडो में लिख दूँगा)",
     "Je t'écoute… (relâche pour envoyer)": "सुन रहा हूँ… (भेजने के लिए छोड़ें)",
     "Mode mains libres désactivé.": "हैंड्स-फ़्री मोड बंद।",
@@ -814,5 +818,6 @@ I18N_PACKS.hi = {
     "^✓ Dossier enregistré · (\\d+) note\\(s\\) déplacée\\(s\\)(?:, (\\d+) laissée\\(s\\) à l'ancien endroit)?$": (m, a, b) => "✓ फ़ोल्डर सहेजा गया · " + a + " नोट ले जाए गए" + (b ? ", " + b + " पुरानी जगह पर छोड़े गए" : ""),
     "^Modèles (.+)$": "$1 मॉडल",
     "^Automatique \\((.+)\\)$": "स्वचालित ($1)",
+    "^✓ Écrit dans ta fenêtre : « (.+) »$": "✓ आपकी विंडो में लिखा गया: “$1”",
   },
 };

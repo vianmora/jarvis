@@ -194,6 +194,10 @@ I18N_PACKS.ar = {
     "Micro refusé : clique sur l'icône à gauche de l'adresse, autorise le micro, puis recharge (F5).": "الميكروفون محظور: انقر على الأيقونة على يسار العنوان، واسمح بالميكروفون، ثم أعد التحميل (F5).",
     "Aucun micro détecté. Branches-en un, puis réessaie.": "لم يُعثر على ميكروفون. وصّل ميكروفونًا ثم حاول مجددًا.",
     "La reconnaissance vocale a besoin d'Internet.": "يحتاج التعرّف على الكلام إلى الإنترنت.",
+    "Le micro ne répond pas. Réessaie dans un instant.": "الميكروفون لا يستجيب. حاول مرة أخرى بعد قليل.",
+    "Je transcris…": "جارٍ التفريغ…",
+    "La reconnaissance vocale n'a pas répondu.": "لم يستجب التعرّف على الكلام.",
+    "Le serveur de Jarvis ne répond pas.": "خادم Jarvis لا يستجيب.",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "إملاء… (اترك المفتاح: سأكتب في نافذتك)",
     "Je t'écoute… (relâche pour envoyer)": "أستمع… (اترك المفتاح للإرسال)",
     "Mode mains libres désactivé.": "تم إيقاف وضع بدون استخدام اليدين.",
@@ -814,5 +818,6 @@ I18N_PACKS.ar = {
     "^✓ Dossier enregistré · (\\d+) note\\(s\\) déplacée\\(s\\)(?:, (\\d+) laissée\\(s\\) à l'ancien endroit)?$": (m, a, b) => "✓ تم حفظ المجلد · نُقلت " + a + " ملاحظة" + (b ? "، وبقيت " + b + " في المكان القديم" : ""),
     "^Modèles (.+)$": "نماذج $1",
     "^Automatique \\((.+)\\)$": "تلقائي ($1)",
+    "^✓ Écrit dans ta fenêtre : « (.+) »$": "✓ تمت الكتابة في نافذتك: «$1»",
   },
 };

@@ -194,6 +194,10 @@ I18N_PACKS.es = {
     "Micro refusé : clique sur l'icône à gauche de l'adresse, autorise le micro, puis recharge (F5).": "Micrófono bloqueado: haz clic en el icono a la izquierda de la dirección, permite el micrófono y recarga (F5).",
     "Aucun micro détecté. Branches-en un, puis réessaie.": "No se encontró ningún micrófono. Conecta uno y vuelve a intentarlo.",
     "La reconnaissance vocale a besoin d'Internet.": "El reconocimiento de voz necesita Internet.",
+    "Le micro ne répond pas. Réessaie dans un instant.": "El micrófono no responde. Vuelve a intentarlo en un momento.",
+    "Je transcris…": "Transcribiendo…",
+    "La reconnaissance vocale n'a pas répondu.": "El reconocimiento de voz no respondió.",
+    "Le serveur de Jarvis ne répond pas.": "El servidor de Jarvis no responde.",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "Dictado… (suelta: lo escribo en tu ventana)",
     "Je t'écoute… (relâche pour envoyer)": "Escuchando… (suelta para enviar)",
     "Mode mains libres désactivé.": "Modo manos libres desactivado.",
@@ -814,5 +818,6 @@ I18N_PACKS.es = {
     "^✓ Dossier enregistré · (\\d+) note\\(s\\) déplacée\\(s\\)(?:, (\\d+) laissée\\(s\\) à l'ancien endroit)?$": (m, a, b) => "✓ Carpeta guardada · " + a + " nota(s) movida(s)" + (b ? ", " + b + " dejada(s) en el lugar anterior" : ""),
     "^Modèles (.+)$": "Modelos $1",
     "^Automatique \\((.+)\\)$": "Automático ($1)",
+    "^✓ Écrit dans ta fenêtre : « (.+) »$": "✓ Escrito en tu ventana: «$1»",
   },
 };
