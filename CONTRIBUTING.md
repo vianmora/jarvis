@@ -16,7 +16,8 @@ flowchart LR
     S <--> D[("Data folder<br>keys, sessions, notes")]
   end
   P -- "voice recognition" --> G["Google, through Chrome"]
-  S -- "questions, audio to transcribe" --> A["AI provider<br>Gemini by default"]
+  S -- "questions" --> A["AI provider<br>Gemini by default"]
+  S -- "audio to transcribe" --> T["Transcription engine<br>Gemini, an online API<br>or whisper.cpp on this PC"]
 ```
 
 1. **`Jarvis.exe`** ([installer/Launcher.cs](installer/Launcher.cs)) starts with Windows and sits in the tray.
@@ -26,7 +27,8 @@ flowchart LR
 3. **The server** ([server.js](server.js)) builds the prompt (your profile, memories, calendar, recent notes),
    calls the AI, and saves the conversation. It only accepts requests from its own page on `127.0.0.1`.
 4. **Meetings**: `Jarvis.exe` records the mic and the PC sound (WASAPI loopback) in 60-second WAV chunks.
-   [transcribe.js](transcribe.js) sends each chunk to Gemini, adds the text to the note, and deletes the audio.
+   [transcribe.js](transcribe.js) queues each chunk, hands it to [stt.js](stt.js), adds the text to the note, and deletes the audio.
+   If the engine is unavailable, the audio stays on disk and the chunk is retried later.
    [summary.js](summary.js) writes the enhanced notes once the transcript is complete.
 
 | File | Role |
@@ -34,6 +36,7 @@ flowchart LR
 | [server.js](server.js) | HTTP server and API, AI calls, sessions, settings, memory |
 | [agenda.js](agenda.js) | Reads Google Calendar through its secret iCal link (time zones and recurrences included) |
 | [meetings.js](meetings.js), [transcribe.js](transcribe.js), [summary.js](summary.js) | Meeting notes, live transcription, summaries and their templates |
+| [stt.js](stt.js) | Speech-to-text engines for meetings and dictation: Gemini, any OpenAI-compatible `/audio/transcriptions` API, or whisper.cpp run locally |
 | [providers.js](providers.js) | Other AI providers: OpenAI, Claude, Mistral, OpenRouter, Ollama, any OpenAI-compatible service |
 | [connector.js](connector.js) | Notion connector, with the user's own integration key |
 | [tools.js](tools.js) | Webhooks and Brevo actions the AI may propose, sent only after the user confirms |
@@ -57,6 +60,22 @@ The installed app keeps everything in `%APPDATA%\Jarvis` (Windows), `~/Library/A
 | `focus.json`, `outils.json`, `notion.json`, `modeles-synthese.json` | Focus history, tools, Notion settings, summary templates |
 
 These names are in French because existing installs rely on them.
+The local transcription engine keeps whisper.cpp and its models in `whisper/` inside the data folder.
+
+### Transcription engines
+
+`reglages.json` holds `transcriptionEngine` (`gemini`, `openai` or `local`) with `transcriptionBaseUrl` and `transcriptionModel`,
+and `dictationEngine` (`chrome`, `openai` or `local`) with `dictationBaseUrl` and `dictationModel`.
+Their keys are `TRANSCRIPTION_API_KEY` and `DICTATION_API_KEY` in `MES_CLES.txt`; when one is empty, the chat provider's key is used if its address matches.
+`GET`/`PUT /api/engines` read and change these settings, `POST /api/local-engine/install` downloads the local engine, `POST /api/stt/clip` transcribes a short clip.
+
+Every engine returns the same segments (`speaker`, `start_time`, `end_time`, `text`), so notes and summaries never depend on it.
+Gemini hears both tracks of a minute at once and tells the voices apart. The other engines transcribe each track on its own:
+the mic is "Moi", the PC sound "Les autres", and a mic segment that repeats the PC track at the same moment is dropped as echo.
+
+The local engine downloads the official whisper.cpp build for Windows x64 or Linux x64/arm64 (macOS uses Homebrew's `whisper-cpp`),
+then a multilingual model chosen by the user (82 MB to 574 MB). Both are checked against the SHA-256 written in `stt.js`, and `whisper-server`
+runs on `127.0.0.1` only while it is used. To move to a newer whisper.cpp, change `WHISPER.version` and the sums of the same files.
 
 ## Run from source
 

@@ -1,6 +1,24 @@
 // Português (pt) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.pt = {
   strings: {
+    // meeting transcription engines (stt.js)
+    "Transcription des réunions": "Transcrição das reuniões",
+    "Choisis qui transforme l'audio de tes réunions en texte.": "Escolha quem transforma o áudio das suas reuniões em texto.",
+    "Gemini (gratuit, chez Google)": "Gemini (grátis, do Google)",
+    "Un service en ligne de ton choix (OpenAI, Mistral, Scaleway…)": "Um serviço online à sua escolha (OpenAI, Mistral, Scaleway…)",
+    "Sur ce PC (rien ne sort de ton ordinateur)": "Neste PC (nada sai do seu computador)",
+    "Adresse du service, par exemple https://api.openai.com/v1": "Endereço do serviço, por exemplo https://api.openai.com/v1",
+    "Modèle, par exemple whisper-1": "Modelo, por exemplo whisper-1",
+    "Clé d'API du service": "Chave de API do serviço",
+    "Rapide : léger, pour les petits PC (82 Mo)": "Rápido: leve, para PCs modestos (82 MB)",
+    "Équilibré : un bon compromis (265 Mo)": "Equilibrado: um bom meio-termo (265 MB)",
+    "Précis : pour les PC puissants (574 Mo)": "Preciso: para PCs potentes (574 MB)",
+    "Le modèle se télécharge une seule fois. Ensuite, tout se passe sur ton ordinateur, même sans Internet.": "O modelo é baixado uma única vez. Depois, tudo acontece no seu computador, mesmo sem Internet.",
+    "Téléchargement du programme…": "Baixando o programa…",
+    "Téléchargement du modèle…": "Baixando o modelo…",
+    "✓ Prêt : tes réunions sont transcrites sur ce PC.": "✓ Pronto: suas reuniões são transcritas neste PC.",
+    "Indique l'adresse du service de transcription (par exemple https://api.openai.com/v1).": "Informe o endereço do serviço de transcrição (por exemplo https://api.openai.com/v1).",
+    "La transcription sur ce PC n'est pas encore installée : ouvre les réglages pour l'installer.": "A transcrição neste PC ainda não está instalada: abra as configurações para instalá-la.",
     // guided first launch (welcome.js)
     "Bienvenue !": "Boas-vindas!",
     "Quatre petites étapes et Jarvis est prêt à te répondre.": "Quatro passos rápidos e o Jarvis estará pronto para te responder.",
@@ -307,7 +325,7 @@ I18N_PACKS.pt = {
     "Choisis une durée entre 5 et 240 minutes.": "Escolha uma duração entre 5 e 240 minutos.",
     "Ce qui te distrait": "O que distrai você",
     "Sites et applis repérés dans le titre de la fenêtre au premier plan, séparés par des virgules.": "Sites e apps detectados no título da janela em primeiro plano, separados por vírgulas.",
-    "Par défaut, Jarvis utilise Gemini (gratuit). Tu peux brancher une autre IA avec ta propre clé d'API : elle répondra dans la discussion, aux questions sur tes notes et rédigera les synthèses. La transcription des réunions passe toujours par Gemini.": "Por padrão o Jarvis usa o Gemini (gratuito). Você pode conectar outra IA com sua própria chave de API: ela responderá no chat e às perguntas sobre suas notas, e escreverá os resumos. A transcrição das reuniões sempre passa pelo Gemini.",
+    "Par défaut, Jarvis utilise Gemini (gratuit). Tu peux brancher une autre IA avec ta propre clé d'API : elle répondra dans la discussion, aux questions sur tes notes et rédigera les synthèses.": "Por padrão o Jarvis usa o Gemini (gratuito). Você pode conectar outra IA com sua própria chave de API: ela responderá no chat e às perguntas sobre suas notas, e escreverá os resumos.",
     "Fournisseur d'IA": "Provedor de IA",
     "Déjà paramétré": "Já configurado",
     "Clé Gemini": "Chave do Gemini",

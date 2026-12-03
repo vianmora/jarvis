@@ -1,6 +1,24 @@
 // العربية (ar) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ar = {
   strings: {
+    // meeting transcription engines (stt.js)
+    "Transcription des réunions": "تفريغ الاجتماعات",
+    "Choisis qui transforme l'audio de tes réunions en texte.": "اختر من يحوّل صوت اجتماعاتك إلى نص.",
+    "Gemini (gratuit, chez Google)": "Gemini (مجاني، من Google)",
+    "Un service en ligne de ton choix (OpenAI, Mistral, Scaleway…)": "خدمة عبر الإنترنت من اختيارك (OpenAI، Mistral، Scaleway…)",
+    "Sur ce PC (rien ne sort de ton ordinateur)": "على هذا الحاسوب (لا يخرج شيء من حاسوبك)",
+    "Adresse du service, par exemple https://api.openai.com/v1": "عنوان الخدمة، مثلًا https://api.openai.com/v1",
+    "Modèle, par exemple whisper-1": "النموذج، مثلًا whisper-1",
+    "Clé d'API du service": "مفتاح API للخدمة",
+    "Rapide : léger, pour les petits PC (82 Mo)": "سريع: خفيف، للحواسيب المتواضعة (82 ميغابايت)",
+    "Équilibré : un bon compromis (265 Mo)": "متوازن: حل وسط جيد (265 ميغابايت)",
+    "Précis : pour les PC puissants (574 Mo)": "دقيق: للحواسيب القوية (574 ميغابايت)",
+    "Le modèle se télécharge une seule fois. Ensuite, tout se passe sur ton ordinateur, même sans Internet.": "يُنزَّل النموذج مرة واحدة فقط. بعدها يجري كل شيء على حاسوبك، حتى دون إنترنت.",
+    "Téléchargement du programme…": "جارٍ تنزيل البرنامج…",
+    "Téléchargement du modèle…": "جارٍ تنزيل النموذج…",
+    "✓ Prêt : tes réunions sont transcrites sur ce PC.": "✓ جاهز: تُفرَّغ اجتماعاتك على هذا الحاسوب.",
+    "Indique l'adresse du service de transcription (par exemple https://api.openai.com/v1).": "أدخل عنوان خدمة التفريغ (مثلًا https://api.openai.com/v1).",
+    "La transcription sur ce PC n'est pas encore installée : ouvre les réglages pour l'installer.": "التفريغ على هذا الحاسوب غير مثبّت بعد: افتح الإعدادات لتثبيته.",
     // guided first launch (welcome.js)
     "Bienvenue !": "مرحبًا بك!",
     "Quatre petites étapes et Jarvis est prêt à te répondre.": "أربع خطوات سريعة ويصبح Jarvis جاهزًا للرد عليك.",
@@ -307,7 +325,7 @@ I18N_PACKS.ar = {
     "Choisis une durée entre 5 et 240 minutes.": "اختر مدة بين 5 و240 دقيقة.",
     "Ce qui te distrait": "ما يشتّتك",
     "Sites et applis repérés dans le titre de la fenêtre au premier plan, séparés par des virgules.": "المواقع والتطبيقات التي تُرصد في عنوان النافذة الأمامية، مفصولة بفواصل.",
-    "Par défaut, Jarvis utilise Gemini (gratuit). Tu peux brancher une autre IA avec ta propre clé d'API : elle répondra dans la discussion, aux questions sur tes notes et rédigera les synthèses. La transcription des réunions passe toujours par Gemini.": "يستخدم Jarvis افتراضيًا Gemini (مجانًا). يمكنك ربط ذكاء اصطناعي آخر بمفتاح API الخاص بك: سيجيب في المحادثة وعن الأسئلة حول ملاحظاتك، ويكتب الملخّصات. يمرّ تفريغ الاجتماعات دائمًا عبر Gemini.",
+    "Par défaut, Jarvis utilise Gemini (gratuit). Tu peux brancher une autre IA avec ta propre clé d'API : elle répondra dans la discussion, aux questions sur tes notes et rédigera les synthèses.": "يستخدم Jarvis افتراضيًا Gemini (مجانًا). يمكنك ربط ذكاء اصطناعي آخر بمفتاح API الخاص بك: سيجيب في المحادثة وعن الأسئلة حول ملاحظاتك، ويكتب الملخّصات.",
     "Fournisseur d'IA": "مزوّد الذكاء الاصطناعي",
     "Déjà paramétré": "مضبوط مسبقًا",
     "Clé Gemini": "مفتاح Gemini",
