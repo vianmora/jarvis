@@ -11,7 +11,7 @@ and hands you a clear summary the moment you hang up. Free.
 
 <a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Windows-6c3fe8?style=for-the-badge" alt="Download for Windows" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-macOS.dmg"><img src="https://img.shields.io/badge/%E2%AC%87%20macOS-6c3fe8?style=for-the-badge" alt="Download for macOS" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-x64.deb"><img src="https://img.shields.io/badge/%E2%AC%87%20Linux-6c3fe8?style=for-the-badge" alt="Download for Linux (Ubuntu, Debian, Mint)" height="44"></a>
 
-Free · no bot joins your meeting · works with Zoom, Meet, Teams… and in person · your notes stay on your computer
+Free · no bot joins your meeting · works with Zoom, Meet, Teams… and in person · your notes are saved on your computer ([where your data goes](#where-your-data-goes))
 
 [Lire en français](README.fr.md)
 
@@ -87,9 +87,34 @@ The same idea works for a sales page, a newsletter or a sales pitch.
 Jarvis doesn't show up in the participant list. That's more comfortable for everyone, but it means telling people is up to you.
 **Just say at the start that you're taking notes with Jarvis**, and ask for their consent: in many countries it's the law.
 
-What happens to the sound: each minute of audio is transcribed, then **deleted right away**. Only the text remains, saved on your computer.
-To transcribe, the audio goes through Gemini (Google); with a free key, Google may use that data to improve its products.
-For very confidential conversations, use a paid key or don't start the recording.
+What happens to the sound: each minute of audio is transcribed, then **deleted right away** from your computer. Only the text remains, saved on your machine.
+By default, the audio is transcribed by Gemini (Google); with a free key, Google may use it to improve its products.
+For confidential conversations, pick **Private, on your computer**: your meeting audio no longer leaves your computer. The details, use by use, are just below.
+
+## Where your data goes
+
+Jarvis has no server of its own and you don't create an account. Your notes, transcripts, conversations, what Jarvis remembers about you and your keys
+are saved **on your computer**, and nowhere else.
+
+On first launch, you choose where Jarvis's AI works: **Free, with Google**, **Private, on your computer**, **Private, hosted in France**,
+your own key, or a different choice for each use. You can change your mind in **Settings > AI**. Here is what leaves your computer, and where it goes:
+
+| When you… | What is sent | Where it goes | What you can choose |
+|---|---|---|---|
+| **Dictate** (hold Ctrl + Windows) | The sound of your voice | Your choice: Chrome's speech recognition (Google, default), **your computer** (nothing leaves it), or the chosen service (Scaleway in France, Mistral in Europe, OpenAI…) | The dictation engine |
+| **Talk hands-free or say "Jarvis"** | The sound of your voice | Always Chrome's speech recognition, at Google, whatever you chose | Type, or hold Ctrl + Windows to use your dictation engine |
+| **Chat with Jarvis, improve your notes, ask about a meeting** | Your question, with your profile, memories, upcoming appointments and parts of your notes; for a summary, your notes and the transcript | The AI you chose: **Gemini (Google)** by default. Nothing leaves your computer **only with Ollama**, an AI running on your computer | Ollama (Jarvis connects on its own if it is already running), Scaleway (France), Mistral (Europe), OpenAI, Claude, OpenRouter, or an OpenAI-compatible service (for example Infomaniak, hosted in Switzerland) |
+| **Record a meeting** | The audio, one minute at a time, deleted once transcribed | Your choice: **Gemini (Google)** by default, **your computer** (nothing leaves it), or the chosen service (Scaleway, Mistral, OpenAI…). Each note shows where its audio was transcribed | The transcription engine |
+| **Connect your calendar** | None of your notes: Jarvis reads your calendar | Google Calendar, through your secret iCal link | Don't connect a calendar |
+| **Share a note or confirm an action** | What you chose to send, after your click | The service you connected: Notion, Slack, Teams, Discord, Google Chat, your mailbox, Brevo or your webhook | Nothing is sent until you click **Send** or **Confirm** |
+
+**Private, on your computer** transcribes your dictation and your meetings without sending anything. Chat and summaries stay on your computer only with Ollama:
+if you pick Gemini or Scaleway to answer you, they go there. The first time, Jarvis downloads the transcription engine (from GitHub) and its model (from Hugging Face); nothing about you is sent.
+
+To check for updates, Jarvis also sends an anonymous request to GitHub (no key, no note). You can turn it off in **Settings > General**.
+
+**With a free Gemini key, Google may use what you send to improve its products.** For sensitive topics, pick a private mode,
+use a paid key, or don't record.
 
 ## And a voice assistant too
 
@@ -118,7 +143,7 @@ Jarvis speaks **10 languages**: English, French, Spanish, Portuguese, Russian, M
      click **Done**, open **System Settings > Privacy & Security**, scroll down and click **Open Anyway** next to Jarvis (on macOS 14 or older: right-click Jarvis > **Open**).
    - **Linux** (Ubuntu, Debian, Mint…): double-click the file and click **Install** (or type `sudo apt install ./Jarvis-Linux-x64.deb`).
      For a Raspberry Pi or an ARM laptop, take the [arm64 package](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-arm64.deb).
-2. **Open Jarvis**. A short guide takes you through everything: your language, a free key you get in one minute with your Google account,
+2. **Open Jarvis**. A short guide takes you through everything: your language, your AI (free with your Google account, private on your computer or hosted in France),
    your microphone, and a voice test.
 3. **Take your first note**: switch to **Notes** mode and click **+ New note** at your next meeting.
 
@@ -139,7 +164,8 @@ It downloads its own copy of Node.js if your computer has none, and checks it. A
 ## Questions
 
 **Is it really free?**
-Yes. Jarvis uses a free Gemini key from Google to transcribe and summarise, and Chrome's voice recognition. The free key has daily limits:
+Yes. By default, Jarvis uses a free Gemini key from Google to transcribe and summarise, and Chrome's voice recognition. The private mode on your computer is free too;
+hosting in France is pay-as-you-go, billed by the provider. The free Gemini key has daily limits:
 if one is reached during a meeting, the audio is kept and transcription resumes on its own later.
 
 **Which video-call apps does it work with?**
@@ -150,12 +176,13 @@ In person, your computer's microphone is enough.
 No, no bot joins the call. That's why you need to tell them yourself and ask for their consent.
 
 **Where does my data go?**
-Your notes, transcripts and keys are saved on your computer only. The audio is deleted as soon as it is transcribed.
-What needs transcribing or summarising is sent to the AI you chose, and Chrome's voice recognition goes through Google.
-With a free Gemini key, Google may use that data to improve its products, so avoid sharing very sensitive information.
+Your notes, transcripts and keys stay on your computer. By default, meeting audio goes through Gemini and your voice through Chrome (Google).
+In **Private, on your computer** mode, your dictation and meetings no longer leave it; chat doesn't either, if you use Ollama.
+The details are in [Where your data goes](#where-your-data-goes).
 
 **Can I use another AI?**
-Yes, in the settings: OpenAI, Claude, Mistral, OpenRouter, or an AI running on your own PC with Ollama. Meeting transcription stays on Gemini.
+Yes, on first launch or in the settings, for dictation, chat and transcription: your computer (with Ollama for chat),
+Scaleway (France), Mistral (Europe), or your own key (OpenAI, Claude, OpenRouter, or an OpenAI-compatible service such as Infomaniak in Switzerland).
 
 ![Choosing the AI in the settings](docs/screenshots/settings.png)
 
