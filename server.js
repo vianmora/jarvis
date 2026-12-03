@@ -9,11 +9,12 @@ const summary = require("./summary");
 const providers = require("./providers");
 const connector = require("./connector");
 const mailer = require("./mailer");
+const languages = require("./languages");
 const tools = require("./tools");
 const focus = require("./focus");
 const { execFile } = require("child_process");
 
-const PORT = 47821; // Uncommon port, to avoid clashing with other local software.
+const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
 const PUBLIC_DIR = fs.existsSync(path.join(ROOT, "public")) ? path.join(ROOT, "public") : ROOT;
@@ -39,8 +40,7 @@ const LENGTHS = {
 };
 
 // language of Jarvis (interface, voice, answers, notes)
-const LANGS = { fr: "français", en: "English" };
-const langLine = () => (readSettings().language === "en" ? "\n\nLANGUE : l'utilisateur a choisi l'ANGLAIS. Réponds et rédige TOUJOURS en anglais (English), même si ces instructions sont en français." : "");
+const langLine = () => languages.answerIn(readSettings().language);
 
 function readSettings() {
   try {
@@ -52,7 +52,7 @@ function readSettings() {
       model: MODEL_RE.test(String(s.model || "")) ? s.model : "auto",
       provider: providers.PROVIDERS[s.provider] ? s.provider : "gemini",
       baseUrl: URL_RE.test(String(s.baseUrl || "")) ? s.baseUrl : "",
-      language: LANGS[s.language] ? s.language : "fr",
+      language: languages.isLanguage(s.language) ? s.language : "fr",
     };
   } catch (_) {
     return { profile: "", preferences: "", length: "normal", model: "auto", provider: "gemini", baseUrl: "", language: "fr" };
@@ -71,7 +71,7 @@ function saveSettings(patch) {
     model: MODEL_RE.test(String(s.model || "")) ? s.model : "auto",
     provider: providers.PROVIDERS[s.provider] ? s.provider : "gemini",
     baseUrl: URL_RE.test(String(s.baseUrl || "")) ? s.baseUrl : "",
-    language: LANGS[s.language] ? s.language : "fr",
+    language: languages.isLanguage(s.language) ? s.language : "fr",
   };
   fs.writeFileSync(SETTINGS_FILE, JSON.stringify(clean, null, 2), "utf8");
   return clean;
@@ -389,9 +389,20 @@ async function askProvider(st, history, extra) {
   return { text: text || (proposals.length || actions.length ? "C'est noté." : "Je n'ai pas de réponse à ça, désolé."), memorized, forgotten, proposals, actions };
 }
 
+// Recording meetings and seeing the screen go through Jarvis.exe, which only exists on Windows for now.
+function windowsOnly(what) {
+  if (process.platform === "win32" || meetings.publicState().recorderReady) return "";
+  // French like the other engine messages: the page translates them into the chosen language
+  return what === "screen"
+    ? "Montrer ton écran à Jarvis n'est disponible que sur Windows pour l'instant."
+    : "L'enregistrement des réunions n'est disponible que sur Windows pour l'instant. Tu peux quand même écrire tes notes ici.";
+}
+
 const screenWaits = new Map();
 function captureScreen() {
   return new Promise((resolve) => {
+    const unavailable = windowsOnly("screen");
+    if (unavailable) return resolve({ error: unavailable });
     const id = Math.random().toString(36).slice(2, 12);
     const timer = setTimeout(() => {
       screenWaits.delete(id);
@@ -530,6 +541,7 @@ transcribe.init({
   meetings,
   getApiKey: () => readKeys().GEMINI_API_KEY,
   getModel: () => readKeys().GEMINI_MODEL || resolvedModel || "gemini-flash-latest",
+  getLanguage: () => readSettings().language,
   notify: sendTranscript,
   onFinal: (id) => summary.onTranscriptFinal(id),
 });
@@ -548,7 +560,7 @@ summary.init({
       const p = providers.PROVIDERS[st.provider];
       const model = await providerModel(st, keys);
       if (!model) return { error: `Aucun modèle disponible chez ${p.name}.` };
-      const r = await providers.chat(st.provider, st, keys[p.keyName], model, "Tu rédiges des comptes rendus de réunion fidèles et concis, en français.", [{ role: "user", text: prompt }], { maxTokens: 12000 });
+      const r = await providers.chat(st.provider, st, keys[p.keyName], model, "Tu rédiges des comptes rendus de réunion fidèles et concis, en " + languages.languageName(st.language) + ".", [{ role: "user", text: prompt }], { maxTokens: 12000 });
       return r.error ? { error: r.error } : { text: String(r.text || "").replace(/^```(?:markdown)?\s*/i, "").replace(/```\s*$/, "").trim() };
     };
   },
@@ -577,6 +589,32 @@ function setStartup(on) {
       ? ["add", RUN_KEY, "/v", "Jarvis", "/t", "REG_SZ", "/d", `"${EXE}" --tray`, "/f"]
       : ["delete", RUN_KEY, "/v", "Jarvis", "/f"];
     execFile("reg", args, { windowsHide: true }, (err) => resolve(!err || !on));
+  });
+}
+
+// open a folder in the system file manager
+function openFolder(dir) {
+  const cmd = process.platform === "win32" ? "explorer.exe" : process.platform === "darwin" ? "open" : "xdg-open";
+  execFile(cmd, [dir], { windowsHide: true }, () => {});   // explorer.exe exits with code 1 even when it worked
+}
+// native "choose a folder" window (Windows only: elsewhere the page asks for the path in a text box)
+function pickFolder(start, title) {
+  return new Promise((resolve) => {
+    if (process.platform !== "win32") return resolve({ unsupported: true });
+    // values go through environment variables, never into the script text
+    const script = "Add-Type -AssemblyName System.Windows.Forms;" +
+      "[Console]::OutputEncoding=[Text.Encoding]::UTF8;" +
+      "$f=New-Object System.Windows.Forms.FolderBrowserDialog;$f.Description=$env:JARVIS_PICK_TITLE;$f.ShowNewFolderButton=$true;" +
+      "if($env:JARVIS_PICK_START -and (Test-Path -LiteralPath $env:JARVIS_PICK_START)){$f.SelectedPath=$env:JARVIS_PICK_START};" +
+      "$o=New-Object System.Windows.Forms.Form -Property @{TopMost=$true};" +
+      "if($f.ShowDialog($o) -eq 'OK'){Write-Output $f.SelectedPath}";
+    execFile("powershell.exe", ["-NoProfile", "-STA", "-ExecutionPolicy", "Bypass", "-Command", script], {
+      windowsHide: true, timeout: 10 * 60 * 1000, encoding: "utf8",
+      env: { ...process.env, JARVIS_PICK_START: String(start || ""), JARVIS_PICK_TITLE: String(title || "Dossier de tes notes").slice(0, 200) },
+    }, (_err, out) => {
+      const dir = String(out || "").trim();
+      resolve(dir ? { dir } : { cancelled: true });
+    });
   });
 }
 
@@ -731,6 +769,22 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    // where the meeting notes are saved (issue #7)
+    if (url === "/api/notes-folder") {
+      if (req.method === "GET") return sendJson(res, 200, meetings.folderInfo());
+      if (req.method === "PUT") { const r = meetings.setFolder(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
+    }
+    if (req.method === "POST" && url === "/api/notes-folder/open") {
+      const dir = meetings.folderInfo().dir;
+      try { fs.mkdirSync(dir, { recursive: true }); } catch (_) {}
+      openFolder(dir);
+      return sendJson(res, 200, { ok: true });
+    }
+    if (req.method === "POST" && url === "/api/notes-folder/pick") {
+      const { title } = await readBody(req);
+      return sendJson(res, 200, await pickFolder(meetings.folderInfo().dir, title));
+    }
+
     if (url === "/api/startup") {
       if (req.method === "GET") return sendJson(res, 200, await startupState());
       if (req.method === "PUT") {
@@ -786,7 +840,9 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "GET" && url === "/api/meeting/current") return sendJson(res, 200, meetings.publicState());
     if (req.method === "POST" && url === "/api/meeting/start") {
-      const r = meetings.start(await readBody(req));
+      const body = await readBody(req);
+      const unavailable = windowsOnly("meeting");
+      const r = unavailable ? { error: unavailable } : meetings.start(body);
       return sendJson(res, r.error ? 409 : 200, r);
     }
     if (req.method === "POST" && url === "/api/meeting/stop") {
@@ -963,7 +1019,7 @@ const server = http.createServer(async (req, res) => {
           const prompt = `Voici le compte rendu d'une réunion « ${m.title || "Réunion"} » (aujourd'hui : ${today}).
 Liste les actions à faire PAR L'UTILISATEUR (ou à suivre par lui) qui en ressortent. Réponds UNIQUEMENT avec du JSON valide, sans texte autour :
 {"tasks":[{"title":"verbe à l'infinitif + objet, court","due":"AAAA-MM-JJ ou vide","description":"une phrase de contexte"}]}
-Pas plus de 12 tâches. Liste vide s'il n'y a aucune action.${langLine() ? " Écris les titres et descriptions en anglais." : ""}
+Pas plus de 12 tâches. Liste vide s'il n'y a aucune action.${langLine() ? ` Écris les titres et descriptions en ${languages.languageName(readSettings().language)}.` : ""}
 
 ${src}
 ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
@@ -1007,6 +1063,9 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
               transcript: (m.transcript || []).map((s) => (s.speaker ? s.speaker + " : " : "") + (s.text || "")).join("\n"),
             },
           };
+        } else if (tools.CHAT_KINDS.includes(t.kind)) {
+          const head = (m.title || "Réunion") + (when ? " — " + new Date(when).toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short" }) : "");
+          args = { text: head + "\n\n" + (enhanced || m.notes || "(pas encore de notes)") };
         } else return sendJson(res, 400, { error: "Cet outil ne sait pas recevoir une réunion." });
         const r = await tools.run(t.id, args);
         return sendJson(res, r.error ? 400 : 200, r);

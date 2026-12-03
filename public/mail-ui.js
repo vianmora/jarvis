@@ -25,9 +25,9 @@
       <div class="mailer-row" id="mailer-cc-row" hidden><span class="mailer-lab">Cc</span><div class="rcpt" id="mailer-cc"><input type="text" aria-label="Copie à" /></div></div>
       <div class="mailer-row"><span class="mailer-lab">Objet</span><input type="text" id="mailer-subject" class="mailer-subject" maxlength="250" /></div>
       <div class="mailer-tools" role="toolbar" aria-label="Mise en forme">
-        <button type="button" data-cmd="bold" title="Gras (Ctrl+B)"><b>${LANG === "en" ? "B" : "G"}</b></button>
+        <button type="button" data-cmd="bold" title="Gras (Ctrl+B)"><b>${LANG === "fr" ? "G" : "B"}</b></button>
         <button type="button" data-cmd="italic" title="Italique (Ctrl+I)"><i>I</i></button>
-        <button type="button" data-cmd="underline" title="Souligné (Ctrl+U)"><u>${LANG === "en" ? "U" : "S"}</u></button>
+        <button type="button" data-cmd="underline" title="Souligné (Ctrl+U)"><u>${LANG === "fr" ? "S" : "U"}</u></button>
         <span class="mailer-sep"></span>
         <button type="button" data-cmd="formatBlock" data-arg="h3" title="Titre">T</button>
         <button type="button" data-cmd="insertUnorderedList" title="Liste à puces">${ICON('<line x1="9" x2="20" y1="6" y2="6"/><line x1="9" x2="20" y1="12" y2="12"/><line x1="9" x2="20" y1="18" y2="18"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>')}</button>
@@ -93,14 +93,15 @@
     if (src === "enh" && !enh) src = "mine";
     const when = n.eventStart || n.startedAt || n.createdAt;
     const date = when ? new Date(when).toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" }) : "";
-    const en = LANG === "en";
-    let html = en
-      ? "<p>Hello,</p><p>Here is the report of our meeting “" + esc(n.title || "Meeting") + "”" + (date ? " on " + esc(date) : "") + ".</p>"
-      : "<p>Bonjour,</p><p>Voici le compte rendu de notre réunion « " + esc(n.title || "Réunion") + " »" + (date ? " du " + esc(date) : "") + ".</p>";
+    // the message is written in French, then put in the chosen language like the rest of the interface
+    const t = tr;
+    const title = n.title || t("Réunion");
+    let html = "<p>" + esc(t("Bonjour,")) + "</p><p>" +
+      esc(t(date ? "Voici le compte rendu de notre réunion « " + title + " » du " + date + "." : "Voici le compte rendu de notre réunion « " + title + " ».")) + "</p>";
     if (src === "enh") html += toHtml(enh);
-    else if (src === "mine") html += mine ? toHtml(mine) : (en ? "<p><em>(no notes yet)</em></p>" : "<p><em>(pas encore de notes)</em></p>");
-    else html += (enh ? (en ? "<h3>Report</h3>" : "<h3>Compte rendu</h3>") + toHtml(enh) : "") + (mine ? (en ? "<h3>My notes</h3>" : "<h3>Mes notes</h3>") + toHtml(mine) : "");
-    html += (en ? "<p>Best regards,<br>" : "<p>Bonne journée,<br>") + esc((conf && conf.fromName) || "") + "</p>";
+    else if (src === "mine") html += mine ? toHtml(mine) : "<p><em>" + esc(t("(pas encore de notes)")) + "</em></p>";
+    else html += (enh ? "<h3>" + esc(t("Compte rendu")) + "</h3>" + toHtml(enh) : "") + (mine ? "<h3>" + esc(t("Mes notes")) + "</h3>" + toHtml(mine) : "");
+    html += "<p>" + esc(t("Bonne journée,")) + "<br>" + esc((conf && conf.fromName) || "") + "</p>";
     return html;
   }
   $("mailer-src").addEventListener("change", () => { if (note) $("mailer-body").innerHTML = bodyFor(note, $("mailer-src").value); });
@@ -177,7 +178,7 @@
     } else {
       const me = String(conf.fromEmail || "").toLowerCase();
       to.add((n.attendees || []).map((a) => a.email).filter((e) => e && e.toLowerCase() !== me).join(","));
-      $("mailer-subject").value = LANG === "en" ? "Meeting report: " + (n.title || "meeting") : "Compte rendu : " + (n.title || "réunion");
+      $("mailer-subject").value = tr("Compte rendu : " + (n.title || tr("Réunion")));
       $("mailer-src").value = String(n.summary || "").trim() ? "enh" : "mine";
       $("mailer-body").innerHTML = bodyFor(n, $("mailer-src").value);
     }

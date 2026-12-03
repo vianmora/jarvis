@@ -247,6 +247,7 @@ async function showHome() {
   renderUpcoming();
   renderNotesList();
 }
+window.showHome = showHome;
 
 function sectionTitle(box, text) {
   const h = document.createElement("div");
@@ -1125,8 +1126,9 @@ async function copyNote(kind) {
       if (window.buildTaskPicker) box.append(window.buildTaskPicker(openNote.id, openNote.title));
     });
     for (const t of (tl.tools || [])) {
-      if (!t.ready || (t.kind !== "webhook" && t.kind !== "brevo-email")) continue;
-      add(t.name, t.kind === "brevo-email" ? "Envoyer les notes améliorées par e-mail" : (t.description || "Webhook").slice(0, 80), () => openTool(t));
+      const chat = CHAT_KINDS.includes(t.kind);
+      if (!t.ready || (t.kind !== "webhook" && t.kind !== "brevo-email" && !chat)) continue;
+      add(t.name, t.kind === "brevo-email" ? "Envoyer les notes améliorées par e-mail" : chat ? "Publier les notes améliorées dans ce canal" : (t.description || "Webhook").slice(0, 80), () => openTool(t));
     }
     if (!items.children.length) {
       msg.className = "np-msg warn";
@@ -1145,15 +1147,17 @@ async function copyNote(kind) {
   }
   pop.querySelectorAll(".np-back").forEach((b) => b.addEventListener("click", () => sendView("list")));
   let toolChoice = null;
+  const CHAT_KINDS = ["slack", "discord", "teams", "gchat"];
   function openTool(t) {
     toolChoice = t;
     sendView("tool");
     const mail = t.kind === "brevo-email";
     $("sv-tool-title").textContent = t.name;
     $("sv-mail").hidden = !mail;
-    if (mail) { $("sv-subject").value = "Compte rendu : " + ((openNote && openNote.title) || "réunion"); setTimeout(() => $("sv-to").focus(), 0); }
+    if (mail) { $("sv-subject").value = tr("Compte rendu : " + ((openNote && openNote.title) || tr("Réunion"))); setTimeout(() => $("sv-to").focus(), 0); }
     $("sv-tool-hint").textContent = mail
       ? "Jarvis envoie les notes améliorées (ou tes notes s'il n'y en a pas encore). Rien ne part avant que tu cliques « Envoyer »."
+      : CHAT_KINDS.includes(t.kind) ? "Jarvis publie le titre, la date et les notes améliorées (ou tes notes s'il n'y en a pas encore). Rien ne part avant que tu cliques « Envoyer »."
       : "Jarvis envoie à ce webhook le titre, la date, les participants, les notes améliorées, tes notes et la transcription.";
     $("sv-tool-send").disabled = false;
   }

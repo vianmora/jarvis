@@ -1,8 +1,28 @@
-// The page is written in French; in English mode each interface string is swapped for its translation as it appears.
-// The user's own content (notes, transcript, chat, Notion lists) is never touched.
-var LANG = localStorage.getItem("jarvis.lang") === "en" ? "en" : "fr";
-var LOCALE = LANG === "en" ? "en-GB" : "fr-FR";
+// The page is written in French; in any other language each interface string is swapped for its translation as it appears.
+// English lives in this file; the other languages live in public/i18n-<code>.js, loaded only when chosen.
+// A string missing from a language falls back to English. The user's own content (notes, transcript, chat, Notion lists) is never touched.
+var LANGS = {
+  fr: { name: "Français", locale: "fr-FR" },
+  en: { name: "English", locale: "en-GB" },
+  es: { name: "Español", locale: "es-ES" },
+  pt: { name: "Português", locale: "pt-BR" },
+  ru: { name: "Русский", locale: "ru-RU" },
+  zh: { name: "中文（简体）", locale: "zh-CN" },
+  ja: { name: "日本語", locale: "ja-JP" },
+  hi: { name: "हिन्दी", locale: "hi-IN" },
+  bn: { name: "বাংলা", locale: "bn-IN" },
+  // ar-SA would show dates in the Hijri calendar: dates use ar-EG, speech recognition ar-SA
+  ar: { name: "العربية", locale: "ar-EG", speech: "ar-SA", dir: "rtl" },
+};
+var LANG = (function () { const l = localStorage.getItem("jarvis.lang"); return l && Object.prototype.hasOwnProperty.call(LANGS, l) ? l : "fr"; })();
+var LOCALE = LANGS[LANG].locale;
+var SPEECH_LOCALE = LANGS[LANG].speech || LOCALE;
 document.documentElement.lang = LANG;
+document.documentElement.dir = LANGS[LANG].dir || "ltr";
+// language packs register themselves here: I18N_PACKS.es = { strings: { "<French>": "…" }, rules: { "<source of a French pattern in RULES>": replacement } }
+var I18N_PACKS = {};
+// loaded synchronously, so every later script and the first paint already see it
+if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG + '.js"></script>');
 
 (function () {
   const EN = {
@@ -146,6 +166,56 @@ document.documentElement.lang = LANG;
     "Aucun outil branché pour l'instant.": "No tools set up yet.", "✓ Clé Brevo enregistrée (cachée).": "✓ Brevo key saved (hidden).", "Pas encore de clé Brevo.": "No Brevo key yet.",
     "Envoyer un e-mail": "Send an e-mail", "Ajouter un contact Brevo": "Add a Brevo contact", "Webhook (n8n, Make, Zapier…)": "Webhook (n8n, Make, Zapier…)",
     "Brevo : envoyer un e-mail": "Brevo: send an e-mail", "Brevo : ajouter un contact": "Brevo: add a contact", "adresse manquante": "address missing", "clé Brevo manquante": "Brevo key missing",
+    // connectors catalogue (Settings > Connectors & tools > Tools)
+    "Des actions que Jarvis peut faire pour toi pendant la discussion : publier un message sur Slack ou Teams, envoyer un e-mail, créer une tâche Notion, lancer un scénario n8n… Jarvis te": "Actions Jarvis can take for you during the chat: post a message on Slack or Teams, send an e-mail, create a Notion task, run an n8n scenario… Jarvis",
+    "Que doit pouvoir faire Jarvis ?": "What should Jarvis be able to do?", "‹ Changer de type": "‹ Change type", "Comment le brancher": "How to set it up", "Ouvrir la page ↗": "Open the page ↗",
+    "Messages d'équipe": "Team messages", "E-mail et tâches": "E-mail and tasks", "Automatisation": "Automation", "Brevo (marketing)": "Brevo (marketing)",
+    "E-mail (ta messagerie)": "E-mail (your mailbox)", "Notion : créer une tâche": "Notion: create a task",
+    "Publier un message dans un canal Slack.": "Post a message to a Slack channel.", "Publier un message dans un canal Teams.": "Post a message to a Teams channel.",
+    "Publier un message dans un salon Discord.": "Post a message to a Discord channel.",
+    "Publier un message dans un espace Google Chat (comptes Google Workspace).": "Post a message to a Google Chat space (Google Workspace accounts).",
+    "Envoyer un e-mail depuis ta propre boîte (Gmail, Outlook, OVH…), sans service en plus.": "Send an e-mail from your own mailbox (Gmail, Outlook, OVH…), with no extra service.",
+    "Ajouter une tâche (titre, échéance, détail) dans ta base de tâches Notion.": "Add a task (title, due date, details) to your Notion tasks database.",
+    "Lancer n'importe quel scénario d'automatisation : Jarvis envoie les informations en JSON à l'adresse que tu donnes.": "Run any automation scenario: Jarvis sends the information as JSON to the address you give.",
+    "Envoyer un e-mail avec ton compte Brevo (l'expéditeur doit être validé dans Brevo).": "Send an e-mail with your Brevo account (the sender must be verified in Brevo).",
+    "Ajouter ou mettre à jour un contact dans tes listes Brevo.": "Add or update a contact in your Brevo lists.",
+    "Message Slack": "Slack message", "Message Teams": "Teams message", "Message Discord": "Discord message", "Message Google Chat": "Google Chat message", "Créer une tâche Notion": "Create a Notion task",
+    "Adresse du webhook Slack": "Slack webhook address", "Adresse du workflow Teams": "Teams workflow address", "Adresse du webhook Discord": "Discord webhook address", "Adresse du webhook Google Chat": "Google Chat webhook address",
+    "Sur api.slack.com/apps, clique « Create New App » > « From scratch » et choisis ton espace de travail.": "On api.slack.com/apps, click “Create New App” > “From scratch” and pick your workspace.",
+    "Dans « Incoming Webhooks », active l'option, puis « Add New Webhook to Workspace » et choisis le canal.": "In “Incoming Webhooks”, turn the option on, then “Add New Webhook to Workspace” and pick the channel.",
+    "Copie l'adresse (https://hooks.slack.com/services/…) et colle-la ci-dessous.": "Copy the address (https://hooks.slack.com/services/…) and paste it below.",
+    "Dans Teams, clique sur « ⋯ » à côté du canal > « Workflows ».": "In Teams, click “⋯” next to the channel > “Workflows”.",
+    "Choisis le modèle « Publier dans un canal lorsqu'une requête webhook est reçue » et suis les étapes.": "Pick the “Post to a channel when a webhook request is received” template and follow the steps.",
+    "Copie l'adresse donnée à la fin et colle-la ci-dessous.": "Copy the address given at the end and paste it below.",
+    "Dans Discord, ouvre les paramètres du salon (roue dentée) > « Intégrations » > « Webhooks ».": "In Discord, open the channel settings (gear icon) > “Integrations” > “Webhooks”.",
+    "Clique « Nouveau webhook », puis « Copier l'URL du webhook ».": "Click “New Webhook”, then “Copy Webhook URL”.",
+    "Colle l'adresse (https://discord.com/api/webhooks/…) ci-dessous.": "Paste the address (https://discord.com/api/webhooks/…) below.",
+    "Dans Google Chat, ouvre l'espace, clique sur son nom > « Applications et intégrations ».": "In Google Chat, open the space, click its name > “Apps & integrations”.",
+    "Clique « Ajouter des webhooks », donne-lui un nom puis « Enregistrer ».": "Click “Add webhooks”, give it a name, then “Save”.",
+    "Copie l'adresse (https://chat.googleapis.com/v1/spaces/…) et colle-la ci-dessous.": "Copy the address (https://chat.googleapis.com/v1/spaces/…) and paste it below.",
+    "Configure ta messagerie dans la partie « E-mail » plus haut (pour Gmail ou Outlook : un mot de passe d'application).": "Set up your mailbox in the “E-mail” part above (for Gmail or Outlook: an app password).",
+    "Clique « Envoyer un test » pour vérifier que tout fonctionne, puis ajoute l'outil.": "Click “Send a test” to check everything works, then add the tool.",
+    "Branche Notion dans la partie « Notion » plus haut.": "Connect Notion in the “Notion” part above.",
+    "Choisis ta « Base des tâches » : Jarvis y remplit le titre, l'échéance et le détail.": "Choose your “Tasks database”: Jarvis fills in the title, due date and details.",
+    "n8n : ajoute un nœud « Webhook » (méthode POST), copie la « Production URL » et active le workflow.": "n8n: add a “Webhook” node (POST method), copy the “Production URL” and activate the workflow.",
+    "Make : module « Webhooks » > « Custom webhook », puis copie l'adresse.": "Make: “Webhooks” module > “Custom webhook”, then copy the address.",
+    "Zapier : déclencheur « Webhooks by Zapier » > « Catch Hook », puis copie l'adresse.": "Zapier: “Webhooks by Zapier” trigger > “Catch Hook”, then copy the address.",
+    "Décris ci-dessous quand t'en servir et quels champs envoyer : Jarvis les remplira.": "Describe below when to use it and which fields to send: Jarvis will fill them in.",
+    "Renseigne ta clé API Brevo et ton adresse d'expéditeur ci-dessous.": "Enter your Brevo API key and sender address below.", "Renseigne ta clé API Brevo ci-dessous.": "Enter your Brevo API key below.",
+    "Pour ranger le contact dans une liste, dis à Jarvis son numéro (visible dans Brevo > Contacts > Listes).": "To put the contact in a list, tell Jarvis its number (shown in Brevo > Contacts > Lists).",
+    "messagerie pas configurée": "mailbox not set up", "base de tâches Notion manquante": "Notion tasks database missing", "type inconnu": "unknown type",
+    "Précision pour Jarvis": "Note for Jarvis", "(facultatif)": "(optional)", "Exemple : seulement quand je parle de l'équipe commerciale.": "Example: only when I talk about the sales team.",
+    "✓ Ta messagerie est configurée.": "✓ Your mailbox is set up.", "⚠ Ta messagerie n'est pas encore configurée : remplis la partie « E-mail » plus haut.": "⚠ Your mailbox isn't set up yet: fill in the “E-mail” part above.",
+    "✓ Notion est branché, avec une base de tâches.": "✓ Notion is connected, with a tasks database.", "⚠ Branche Notion et choisis ta base des tâches plus haut.": "⚠ Connect Notion and choose your tasks database above.",
+    "Choisis d'abord ce que Jarvis doit pouvoir faire.": "First choose what Jarvis should be able to do.", "Tâche": "Task", "Détail": "Details", "Message": "Message", "Liste": "List",
+    "Publier les notes améliorées dans ce canal": "Post the improved notes to this channel",
+    "Jarvis publie le titre, la date et les notes améliorées (ou tes notes s'il n'y en a pas encore). Rien ne part avant que tu cliques « Envoyer ».": "Jarvis posts the title, date and improved notes (or your notes if there are none yet). Nothing leaves before you click “Send”.",
+    "Une adresse Slack commence par https://hooks.slack.com/…": "A Slack address starts with https://hooks.slack.com/…",
+    "Une adresse Discord commence par https://discord.com/api/webhooks/…": "A Discord address starts with https://discord.com/api/webhooks/…",
+    "Une adresse Google Chat commence par https://chat.googleapis.com/v1/spaces/…": "A Google Chat address starts with https://chat.googleapis.com/v1/spaces/…",
+    "Colle l'adresse donnée par le workflow Teams (elle contient logic.azure.com, powerplatform.com ou webhook.office.com).": "Paste the address given by the Teams workflow (it contains logic.azure.com, powerplatform.com or webhook.office.com).",
+    "L'adresse de ce canal manque : rebranche l'outil dans les réglages.": "This channel's address is missing: set the tool up again in the settings.",
+    "Il manque le titre de la tâche.": "The task title is missing.", "Le message est vide.": "The message is empty.",
     "Prénom": "First name", "En cours…": "In progress…", "C'est fait.": "Done.", "Annulé.": "Cancelled.",
     "Le plan que Jarvis suit pour rédiger le compte rendu d'une réunion. Écris un titre de section par ligne (commençant par": "The outline Jarvis follows to write a meeting report. Write one section heading per line (starting with",
     "), avec si besoin une consigne entre parenthèses en dessous.": "), with an instruction in brackets below if needed.", "+ Nouveau modèle": "+ New template",
@@ -202,6 +272,23 @@ document.documentElement.lang = LANG;
     "Session introuvable.": "Session not found.", "Session invalide.": "Invalid session.", "Trop de destinataires (50 au maximum).": "Too many recipients (50 at most).", "Type d'outil inconnu.": "Unknown tool type.",
     "Une clé API Brevo commence par « xkeysib- » (Brevo → SMTP & API → Clés API).": "A Brevo API key starts with “xkeysib-” (Brevo → SMTP & API → API keys).",
     "Une session de focus est déjà en cours.": "A focus session is already in progress.", "Étape inconnue.": "Unknown step.",
+    // e-mail sent with a meeting report
+    "Bonjour,": "Hello,", "Bonne journée,": "Best regards,", "Compte rendu": "Report", "(pas encore de notes)": "(no notes yet)",
+    // notes folder (Settings > General)
+    "Dossier de tes notes": "Your notes folder",
+    "Tes notes de réunion (texte, transcription et audio) sont enregistrées sur ton ordinateur, dans ce dossier. Un sous-dossier par note.": "Your meeting notes (text, transcript and audio) are saved on your computer, in this folder. One subfolder per note.",
+    "Parcourir…": "Browse…", "Déplacer mes notes existantes dans le nouveau dossier": "Move my existing notes to the new folder",
+    "Utiliser ce dossier": "Use this folder", "Ouvrir le dossier": "Open folder", "Revenir au dossier par défaut": "Back to the default folder",
+    "✓ Dossier enregistré.": "✓ Folder saved.", "C'est déjà le dossier utilisé.": "This is already the folder in use.",
+    "Choisis le dossier dans la fenêtre qui vient de s'ouvrir…": "Choose the folder in the window that just opened…",
+    "Où Jarvis doit-il enregistrer tes notes ?": "Where should Jarvis save your notes?",
+    "Tape le chemin complet du dossier, puis clique sur « Utiliser ce dossier ».": "Type the full path of the folder, then click “Use this folder”.",
+    "Indique le chemin complet du dossier.": "Enter the full path of the folder.",
+    "Jarvis ne peut pas écrire dans ce dossier. Choisis-en un autre.": "Jarvis can't write to this folder. Choose another one.",
+    "Impossible d'enregistrer ce réglage.": "Couldn't save this setting.",
+    // features that need Jarvis.exe (Windows only for now)
+    "Montrer ton écran à Jarvis n'est disponible que sur Windows pour l'instant.": "Showing your screen to Jarvis is only available on Windows for now.",
+    "L'enregistrement des réunions n'est disponible que sur Windows pour l'instant. Tu peux quand même écrire tes notes ici.": "Recording a meeting is only available on Windows for now. You can still type your notes here.",
   };
   // sentences with a variable part
   const RULES = [
@@ -227,7 +314,10 @@ document.documentElement.lang = LANG;
     [/^Commencée le (.+) · (\d+) messages$/, "Started on $1 · $2 messages"], [/^Décroché (\d+) fois$/, "Distracted $1 times"],
     [/^(\d+)\/(\d+) étapes · (\d+) décrochages?$/, (m, a, b, c) => a + "/" + b + " steps · " + c + " distraction" + (c > 1 ? "s" : "")],
     [/^Ta clé se crée ici : (.+)$/, "Create your key here: $1"], [/^Adresse \(par défaut : (.+)\)$/, "Address (default: $1)"],
-    [/^Compte rendu : (.+)$/, "Report: $1"], [/^Transcription en cours…(.*)$/, "Transcribing…$1"],
+    [/^Compte rendu : (.+)$/, "Report: $1"],
+    [/^Voici le compte rendu de notre réunion « (.+) » du (.+)\.$/, "Here is the report of our meeting “$1” on $2."],
+    [/^Voici le compte rendu de notre réunion « (.+) »\.$/, "Here is the report of our meeting “$1”."],
+    [/^Transcription en cours…(.*)$/, "Transcribing…$1"],
     [/^Enregistrement en cours : (.+?)\. L'audio est découpé en morceaux d'une minute\.$/, "Recording: $1. Audio is split into one-minute chunks."],
     [/^Outil ajouté, mais (.+)$/, "Tool added, but $1"], [/^E-mail de test envoyé à (.+) : vérifie ta boîte\.$/, "Test e-mail sent to $1: check your inbox."],
     [/^Enregistré · (.+)$/, "Saved · $1"],
@@ -235,20 +325,30 @@ document.documentElement.lang = LANG;
     [/^Envoi impossible : (.+)$/, "Couldn't send: $1"], [/^Le serveur d'envoi refuse le message : (.+)$/, "The outgoing server refuses the message: $1"],
     [/^Brevo refuse (l'envoi|le contact) : (.+)$/, (m, a, b) => "Brevo refuses the " + (a === "l'envoi" ? "e-mail" : "contact") + ": " + b],
     [/^Je n'ai pas pu joindre Gemini\. (.*)$/, "I couldn't reach Gemini. $1"],
+    [/^(✓ )?Tâche « (.+) » créée dans Notion\.$/, "$1Task “$2” created in Notion."], [/^(✓ )?Message publié sur (.+)\.$/, "$1Message posted on $2."],
+    [/^(.+) ne reconnaît pas cette adresse : elle a peut-être été supprimée\. Recrée-la et rebranche l'outil\.$/, "$1 doesn't recognise this address: it may have been deleted. Create it again and set the tool up again."],
+    [/^(.+) refuse le message \((\d+)\)(.*)$/, "$1 refuses the message ($2)$3"],
+    [/^Le dossier choisi est introuvable \((.+)\) : tes notes vont dans le dossier par défaut en attendant\.$/, "The chosen folder can't be found ($1): your notes go to the default folder in the meantime."],
+    [/^✓ Dossier enregistré · (\d+) note\(s\) déplacée\(s\)(?:, (\d+) laissée\(s\) à l'ancien endroit)?$/, (m, a, b) => "✓ Folder saved · " + a + " note(s) moved" + (b ? ", " + b + " left in the old place" : "")],
     [/^Modèles (.+)$/, "$1 models"], [/^Automatique \((.+)\)$/, "Automatic ($1)"],
   ];
   // French month/day names in dates built by the page are already localised through LOCALE.
   function tr(s) {
-    if (LANG !== "en" || !s) return s;
+    if (LANG === "fr" || !s) return s;
     const m = s.match(/^(\s*)([\s\S]*?)(\s*)$/);
     const core = m[2];
     if (!core) return s;
-    if (Object.prototype.hasOwnProperty.call(EN, core)) return m[1] + EN[core] + m[3];
-    for (const [re, rep] of RULES) if (re.test(core)) return m[1] + core.replace(re, rep) + m[3];
+    const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
+    const pack = LANG !== "en" ? I18N_PACKS[LANG] : null;
+    if (pack && own(pack.strings, core)) return m[1] + pack.strings[core] + m[3];
+    // missing in this language: English
+    if (own(EN, core)) return m[1] + EN[core] + m[3];
+    // a pack's rules are keyed by the French pattern's source, so the patterns live only here
+    for (const [re, rep] of RULES) if (re.test(core)) return m[1] + core.replace(re, pack && own(pack.rules, re.source) ? pack.rules[re.source] : rep) + m[3];
     return s;
   }
   window.tr = tr;
-  if (LANG !== "en") return;
+  if (LANG === "fr") return;
 
   // never translate the user's own content
   const SKIP = '[contenteditable], [data-noi18n], textarea, script, style, .msg.user, .msg.assistant, .home-title-text, .home-meta, #note-summary, #summary-body, #transcript, #memory-list, #drawer-list, #np-fields, #notion-fields, #notion-meetings, #notion-tasks, #tools-list .tool-item strong, #tools-list .tool-item div, #sv-items .sv-item, #note-answers-list, .agenda-item .agenda-title, #focus-task, .chip-mail, #tpl-list .tpl-name, #session-label';

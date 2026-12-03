@@ -2,7 +2,7 @@
 
 A free personal voice assistant: Google Chrome handles the voice, Gemini does the thinking (free Google AI Studio key).
 
-> Jarvis speaks English or French: choose in Settings > General (« Langue » on a fresh install). The installer is in French; this guide gives its buttons with a translation in parentheses.
+> Jarvis speaks English, French, Spanish, Portuguese, Russian, Mandarin Chinese, Japanese, Hindi, Bengali and Arabic: choose in Settings > General (« Langue » on a fresh install). The installer is in French; this guide gives its buttons with a translation in parentheses.
 
 [Lire en français](user-guide-fr.md)
 
@@ -80,7 +80,7 @@ This information stays on your PC (`%APPDATA%\Jarvis`), but it is sent to the ch
 - At the top of the notes, **Mes notes** / **Améliorées** (My notes / Enhanced) switches between your notes (editable) and the enhanced version: lines that come from your notes are dark, what comes from the transcript is grey.
 - **Templates**: Réglages > **Modèles de synthèse** (Summary templates). Edit the outline of Jarvis's templates (**Rétablir l'original** restores the original) or create your own.
 - The icons to the right of the date and participants: **copy** (enhanced notes, transcript, your notes or everything: formatting is kept when pasting into Notion), **send to**, **delete** (with confirmation).
-- **Envoyer vers** (Send to): the list only shows what you connected in the settings: Notion, Notion tasks, your webhooks (Slack, Teams, HubSpot, Zapier, Make, n8n…) and Brevo e-mail (recipient and subject to fill in). Nothing is sent until you click **Envoyer** (Send).
+- **Envoyer vers** (Send to): the list only shows what you connected in the settings: Notion, Notion tasks, your Slack, Teams, Discord or Google Chat channels (the improved notes are posted there), your webhooks (HubSpot, Zapier, Make, n8n…) and Brevo e-mail (recipient and subject to fill in). Nothing is sent until you click **Envoyer** (Send).
 - **Notion tasks**: Jarvis rereads the meeting and suggests the action items; untick or correct them, then **Créer les tâches** (Create the tasks). They go into the tasks database chosen in the settings, linked to the same pages as the meeting when your tasks database has a suitable field (a topic, a project…).
 - **Notion**: **Nouvelle page** (New page) creates the meeting in your Meetings database; **Réunion déjà préparée** (Meeting already prepared) completes an existing meeting (pick it from the list or paste its Notion link): Jarvis adds the report at the end and fills in the chosen fields. The fields offered come from your meetings database; picking a client narrows the next lists (its projects, its topics…). Connect Notion in the settings first.
 - In Dialogue mode, Jarvis knows your notes: ask it "qu'est-ce qu'on a décidé à ma dernière réunion avec … ?" (what did we decide at my last meeting with …?).
@@ -90,7 +90,15 @@ This information stays on your PC (`%APPDATA%\Jarvis`), but it is sent to the ch
 
 **Read the screen**: ask "qu'est-ce que tu vois ?" (what do you see?), "regarde mon écran" (look at my screen), "résume cette page" (summarise this page)… or click the screen icon in the text bar (with or without a question). Jarvis looks at the last window you used before it (even hidden behind its own window) and answers.
 
-**Tools**: Réglages > Connecteurs et outils > **Outils** (Tools). Connect a webhook (n8n, Make, Zapier…) and explain when to use it and what information to send, or Brevo (send an e-mail, add a contact). When you ask, Jarvis **proposes** the action in the chat with what it will send: nothing goes out until you click **Confirmer** (Confirm), or say "oui, confirme" (yes, confirm).
+**Tools**: Réglages > Connecteurs et outils > **Outils** (Tools) > **+ Ajouter un outil** (Add a tool). Pick what Jarvis should be able to do; each type explains in a few steps how to set it up:
+
+- **Slack, Microsoft Teams, Discord, Google Chat**: post a message to a channel (paste the channel's webhook or workflow address).
+- **E-mail (your mailbox)**: send an e-mail from your own mailbox, using the E-mail settings above.
+- **Notion: create a task**: add a task (title, due date, details) to your Notion tasks database.
+- **Webhook (n8n, Make, Zapier…)**: run any scenario, explaining when to use it and what information to send.
+- **Brevo**: send an e-mail or add a contact.
+
+When you ask, Jarvis **proposes** the action in the chat with what it will send: nothing goes out until you click **Confirmer** (Confirm), or say "oui, confirme" (yes, confirm).
 
 **Small voice actions** (while the Jarvis window is open):
 - "Rappelle-moi dans 20 minutes d'appeler Paul" (remind me in 20 minutes to call Paul): a reminder at the right time (spoken aloud, with a small sound).
@@ -119,7 +127,7 @@ Jarvis asks whether you also want to erase your key and your conversations.
 |---|---|
 | The app | `%LOCALAPPDATA%\Programs\Jarvis` |
 | Your key and saved conversations | `%APPDATA%\Jarvis` (`MES_CLES.txt` file, `sessions` folder, `jarvis.log` log) |
-| Your meeting notes | `%APPDATA%\Jarvis\reunions` (one folder per note) |
+| Your meeting notes | `%APPDATA%\Jarvis\reunions` by default (one folder per note). To see or change it: **Settings > General > Your notes folder** (**Open folder**, **Browse…**). If the chosen folder goes missing (unplugged drive…), notes go to the default folder in the meantime. |
 | Your focus sessions | `%APPDATA%\Jarvis\focus.json` |
 | Your summary templates, tools and Notion settings | `%APPDATA%\Jarvis\modeles-synthese.json`, `%APPDATA%\Jarvis\outils.json`, `%APPDATA%\Jarvis\notion.json` (the Notion key, webhook addresses and Brevo key are in `MES_CLES.txt`) |
 
@@ -132,6 +140,31 @@ Jarvis asks whether you also want to erase your key and your conversations.
 | "Micro refusé" (microphone refused) | Quit Jarvis (right-click the icon next to the clock > Quitter) and start it again: it grants its microphone again at startup. Otherwise: icon to the left of the address at the top of the window > Microphone > Allow, then F5. |
 | A shortcut stops responding | Wait a minute (Jarvis restarts its keyboard watch every minute) or press Ctrl once, then Windows. If it persists: quit Jarvis and start it again. |
 | Jarvis needs Chrome / Node.js | The message comes with the download link. |
+
+## macOS and Linux
+Jarvis runs on macOS and Linux too, with the same page as on Windows. Only what the Windows launcher (`Jarvis.exe`) does is missing for now.
+
+**Install**: get [Google Chrome](https://www.google.com/chrome/) and [Node.js](https://nodejs.org) 18 or later, [download Jarvis](https://github.com/vianmora/jarvis/archive/refs/heads/main.zip), unzip it, open a terminal in the folder and type `sh install.sh`.
+Then open **Jarvis** from Launchpad / Spotlight (Mac) or your applications menu (Linux). To update, download it again and run `sh install.sh` again: your key and notes are kept.
+
+| What | How |
+|---|---|
+| Start Jarvis when you log in | `sh install.sh --autostart` |
+| Talk | Click the sphere, or turn on hands-free mode and say "Jarvis". |
+| Hands-free mode on/off from anywhere | In your system's keyboard settings, create a shortcut that runs `~/.local/bin/jarvis --toggle`. |
+| Quit Jarvis | `~/.local/bin/jarvis --stop` (on Linux, also in the right-click menu of the Jarvis icon) |
+| Uninstall | `sh install.sh --uninstall` (your key and notes are kept: delete the data folder below to erase them) |
+| Try it without installing | `sh start.sh` in the folder (on a Mac, double-click `start.command`): keys and notes then stay in that folder. |
+
+**Not available yet** on macOS and Linux: the Ctrl + Windows shortcut, dictating into another app, recording a meeting (you can still write notes and generate a summary from them), showing your screen, the small floating sphere, and blocking distracting sites in focus mode.
+
+**Voice needs Google Chrome** (or Microsoft Edge). Chromium, Brave and Firefox can't do speech recognition: Jarvis then opens in your default browser and you can still type.
+
+| What | macOS | Linux |
+|---|---|---|
+| The app | `~/Library/Application Support/Jarvis/app` and `~/Applications/Jarvis.app` | `~/.local/share/jarvis/app` |
+| Your key, conversations, notes, log | `~/Library/Application Support/Jarvis/data` | `~/.local/share/jarvis/data` |
+| The command | `~/.local/bin/jarvis` | `~/.local/bin/jarvis` |
 
 ## For developers
 See [CONTRIBUTING.md](../CONTRIBUTING.md): how Jarvis works inside, how to run it from source and how to build the installer.

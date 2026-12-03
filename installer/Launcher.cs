@@ -30,7 +30,8 @@ static class JarvisLauncher
     public static readonly string DataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Jarvis");
     public static readonly string LocalDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Jarvis");
 
-    // Language chosen in Jarvis's settings (French or English), re-read at most every 5 seconds.
+    // Language chosen in Jarvis's settings, re-read at most every 5 seconds. These windows exist in French and English only:
+    // any language other than French gets English.
     static bool english;
     static DateTime langChecked = DateTime.MinValue;
     public static bool English
@@ -40,7 +41,7 @@ static class JarvisLauncher
             if ((DateTime.Now - langChecked).TotalSeconds > 5)
             {
                 langChecked = DateTime.Now;
-                try { english = System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(Path.Combine(DataDir, "reglages.json")), "\"language\"\\s*:\\s*\"en\""); } catch { }
+                try { english = System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(Path.Combine(DataDir, "reglages.json")), "\"language\"\\s*:\\s*\"(?!fr\")[a-z]{2}\""); } catch { }
             }
             return english;
         }

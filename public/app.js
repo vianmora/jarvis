@@ -109,7 +109,7 @@ function refreshVoices() {
   for (const v of frenchVoices()) {
     const o = document.createElement("option");
     o.value = v.name;
-    o.textContent = v.name.replace(/^Microsoft /, "").replace(/ - French.*$/, "");
+    o.textContent = v.name.replace(/^Microsoft /, "").replace(/ - [^-]*$/, "");
     if (voice && v.name === voice.name) o.selected = true;
     sel.appendChild(o);
   }
@@ -147,7 +147,7 @@ function speak(text) {
     speaking = [];
     for (const part of parts) {
       const u = new SpeechSynthesisUtterance(part.trim());
-      u.lang = LOCALE;
+      u.lang = SPEECH_LOCALE;
       if (voice) u.voice = voice;
       u.rate = 1.05;
       u.onstart = () => { if (hushed || done) { speechSynthesis.cancel(); return; } sphere.kick(1); };
@@ -228,7 +228,7 @@ function startPTT(dictate = false) {
   pttBuffer = "";
   pttInterim = "";
   const r = new SR();
-  r.lang = LOCALE;
+  r.lang = SPEECH_LOCALE;
   r.continuous = true;
   r.interimResults = true;
   r.onresult = (e) => {
@@ -306,7 +306,7 @@ function listenHandsFree() {
   if (listenMode !== "handsfree" || busy) return;
   stopRecognition();
   const r = new SR();
-  r.lang = LOCALE;
+  r.lang = SPEECH_LOCALE;
   r.continuous = false;
   r.interimResults = true;
   r.onresult = (e) => {
@@ -348,7 +348,7 @@ function startWake() {
   if (!wakeOn() || listenMode || busy || rec || isSpeaking()) { if (!rec || !rec._wake) setWakeBadge(false); return; }
   const r = new SR();
   r._wake = true;
-  r.lang = LOCALE;
+  r.lang = SPEECH_LOCALE;
   r.continuous = true;
   r.interimResults = true;
   let heard = false, waitTimer = null;
@@ -399,7 +399,7 @@ function original(t) {
 function listenOnce() {
   if (busy || listenMode) return;
   const r = new SR();
-  r.lang = LOCALE;
+  r.lang = SPEECH_LOCALE;
   r.continuous = false;
   r.interimResults = true;
   let got = false;
@@ -843,7 +843,7 @@ $("memory-clear").addEventListener("click", async () => {
   renderMemories([]);
 });
 
-$("settings-btn").addEventListener("click", () => { refreshKeyState(); loadProvider(); loadStartup(); loadConnector(); loadMail(); openSetup(); });
+$("settings-btn").addEventListener("click", () => { refreshKeyState(); loadProvider(); loadStartup(); loadNotesFolder(); loadConnector(); loadMail(); openSetup(); });
 
 async function nApi(method, url, body) {
   try { return await (await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined })).json(); }
@@ -1053,17 +1053,56 @@ async function loadStartup() {
     $("startup-check").checked = !!s.enabled;
   } catch (_) {}
 }
+// where the meeting notes are saved (issue #7)
+function showNotesFolder(f, text, warn) {
+  $("notes-dir").value = f.dir || "";
+  $("notes-dir").dataset.current = f.dir || "";
+  $("notes-dir-reset").hidden = !!f.isDefault;
+  const msg = $("notes-dir-msg");
+  msg.className = warn || f.missing ? "warn" : "ok-msg";
+  msg.textContent = text || (f.missing ? "Le dossier choisi est introuvable (" + f.custom + ") : tes notes vont dans le dossier par défaut en attendant." : "");
+}
+async function loadNotesFolder() {
+  try { showNotesFolder(await (await fetch("/api/notes-folder")).json()); } catch (_) {}
+}
+async function saveNotesFolder(dir) {
+  const msg = $("notes-dir-msg");
+  try {
+    const r = await (await fetch("/api/notes-folder", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dir, move: $("notes-dir-move").checked }) })).json();
+    if (r.error) { msg.className = "warn"; msg.textContent = r.error; return; }
+    showNotesFolder(r, r.moved || r.skipped ? "✓ Dossier enregistré · " + r.moved + " note(s) déplacée(s)" + (r.skipped ? ", " + r.skipped + " laissée(s) à l'ancien endroit" : "") : "✓ Dossier enregistré.");
+    if (window.showHome && !$("notes").hidden && $("note-view").hidden) window.showHome();   // the notes list may have moved
+  } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Jarvis."; }
+}
+$("notes-dir-save").addEventListener("click", () => {
+  const dir = $("notes-dir").value.trim();
+  if (!dir) return saveNotesFolder("");
+  if (dir === $("notes-dir").dataset.current) { $("notes-dir-msg").className = "ok-msg"; $("notes-dir-msg").textContent = "C'est déjà le dossier utilisé."; return; }
+  saveNotesFolder(dir);
+});
+$("notes-dir-reset").addEventListener("click", () => saveNotesFolder(""));
+$("notes-dir-open").addEventListener("click", () => { fetch("/api/notes-folder/open", { method: "POST" }).catch(() => {}); });
+$("notes-dir-pick").addEventListener("click", async () => {
+  const msg = $("notes-dir-msg");
+  msg.className = "ok-msg"; msg.textContent = "Choisis le dossier dans la fenêtre qui vient de s'ouvrir…";
+  try {
+    const r = await (await fetch("/api/notes-folder/pick", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: tr("Où Jarvis doit-il enregistrer tes notes ?") }) })).json();
+    if (r.unsupported) { msg.textContent = "Tape le chemin complet du dossier, puis clique sur « Utiliser ce dossier »."; $("notes-dir").focus(); return; }
+    msg.textContent = "";
+    if (r.dir) { $("notes-dir").value = r.dir; saveNotesFolder(r.dir); }
+  } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Jarvis."; }
+});
 // language: kept by the engine (for answers and notes) and in this browser (for the interface)
 async function loadLanguage() {
   try {
     const s = await (await fetch("/api/settings")).json();
-    const l = s.language === "en" ? "en" : "fr";
+    const l = Object.prototype.hasOwnProperty.call(LANGS, s.language) ? s.language : "fr";
     $("set-language").value = l;
     if (l !== LANG) { localStorage.setItem("jarvis.lang", l); location.reload(); }
   } catch (_) { $("set-language").value = LANG; }
 }
 $("set-language").addEventListener("change", async (e) => {
-  const l = e.target.value === "en" ? "en" : "fr";
+  const l = Object.prototype.hasOwnProperty.call(LANGS, e.target.value) ? e.target.value : "fr";
   try {
     await fetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ language: l }) });
     localStorage.setItem("jarvis.lang", l);

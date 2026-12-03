@@ -50,7 +50,7 @@ Jarvis démarre avec Windows et attend discrètement (icône près de l'horloge)
   - **Gmail** : il faut un « mot de passe d'application » (myaccount.google.com/apppasswords, avec la validation en deux étapes activée), pas ton mot de passe habituel.
   - Si ton antivirus analyse les e-mails (Avast, AVG…), garde **STARTTLS, port 587**.
   - Le mot de passe reste dans `MES_CLES.txt` et n'est jamais réaffiché.
-- **Langue** (Réglages > Général) : Français ou English. Ça change l'interface, la voix de Jarvis, ses réponses, les notes améliorées et la petite fenêtre du mode focus. Le menu de l'icône près de l'horloge suit au prochain lancement de Jarvis.
+- **Langue** (Réglages > Général) : français, English, español, português, русский, 中文, 日本語, हिन्दी, বাংলা ou العربية (l'arabe s'affiche de droite à gauche). Ça change l'interface, la voix de Jarvis, la reconnaissance vocale, ses réponses et les notes améliorées. Pour une voix naturelle, installe la voix de la langue dans Windows (Paramètres > Heure et langue > Voix). Le menu de l'icône près de l'horloge et la petite fenêtre du mode focus existent en français et en anglais : pour les autres langues ils s'affichent en anglais, au prochain lancement de Jarvis.
 - **Démarrage** : lancer Jarvis au démarrage de Windows.
 - La **longueur des réponses** (Court, Normal, Détaillé) se règle désormais sous la barre de texte (bouton curseurs). Tu peux aussi lui dire « fais plus court » ou « développe ».
 - **Ce que Jarvis a retenu** : quand tu lui confies quelque chose d'important, il s'en souvient tout seul (un petit message « Retenu : … » s'affiche). Tu peux effacer un souvenir dans cette liste, ou lui dire « oublie que… ».
@@ -84,7 +84,7 @@ Ces informations restent sur ton PC (`%APPDATA%\Jarvis`), mais elles sont envoy�
 - **Modèles** : Réglages > Modèles de synthèse. Modifie le plan des modèles de Jarvis (« Rétablir l'original » pour revenir en arrière) ou crée les tiens.
 - Les icônes à droite de la date et des participants : **copier** (notes améliorées, transcription, tes notes ou tout : la mise en forme se garde en collant dans Notion), **envoyer vers**, **supprimer** (avec confirmation).
 - **E-mail** (dans « Envoyer vers ») : ouvre une petite fenêtre déplaçable avec les destinataires (tape une adresse puis Entrée ou virgule), l'objet et le texte déjà rédigé à partir de tes notes améliorées. Tu peux le retoucher (gras, titres, listes, liens) et choisir d'envoyer les notes améliorées, tes notes ou les deux. Si tu fermes la fenêtre, le brouillon est gardé.
-- **Envoyer vers** : la liste montre seulement ce que tu as branché dans les réglages : Notion, Tâches Notion, tes webhooks (Slack, Teams, HubSpot, Zapier, Make, n8n…) et l'e-mail Brevo (destinataire et objet à remplir). Rien ne part avant que tu cliques « Envoyer ».
+- **Envoyer vers** : la liste montre seulement ce que tu as branché dans les réglages : Notion, Tâches Notion, tes canaux Slack, Teams, Discord ou Google Chat (les notes améliorées y sont publiées), tes webhooks (HubSpot, Zapier, Make, n8n…) et l'e-mail Brevo (destinataire et objet à remplir). Rien ne part avant que tu cliques « Envoyer ».
 - **Tâches Notion** : Jarvis relit la réunion et propose les actions à faire ; décoche ou corrige, puis « Créer les tâches ». Elles arrivent dans la base de tâches choisie dans les réglages, liées aux mêmes pages que la réunion quand ta base de tâches a un champ qui s'y prête (un enjeu, un projet…).
 - **Notion** : « Nouvelle page » crée la réunion dans ta base Réunions ; « Réunion déjà préparée » complète une réunion qui existe déjà (choisis-la dans la liste ou colle son lien Notion) : Jarvis y ajoute le compte rendu à la fin et remplit les champs choisis. Les champs proposés viennent de ta base de réunions ; choisir un client réduit les listes suivantes (ses projets, ses enjeux…). À brancher d'abord dans les réglages.
 - En mode Dialogue, Jarvis connaît tes notes : demande-lui « qu'est-ce qu'on a décidé à ma dernière réunion avec … ? ».
@@ -94,7 +94,15 @@ Ces informations restent sur ton PC (`%APPDATA%\Jarvis`), mais elles sont envoy�
 
 **Lire l'écran** : demande « qu'est-ce que tu vois ? », « regarde mon écran », « résume cette page »… ou clique sur l'icône écran dans la barre d'écriture (avec ou sans question). Jarvis regarde la dernière fenêtre que tu utilisais avant lui (même cachée derrière sa fenêtre) et te répond.
 
-**Outils** : Réglages > Connecteurs et outils > Outils. Branche un webhook (n8n, Make, Zapier…) en expliquant quand t'en servir et quelles informations envoyer, ou Brevo (envoyer un e-mail, ajouter un contact). Quand tu lui demandes, Jarvis **propose** l'action dans la discussion avec ce qu'il va envoyer : rien ne part avant que tu cliques « Confirmer » (ou que tu dises « oui, confirme »).
+**Outils** : Réglages > Connecteurs et outils > Outils > « + Ajouter un outil ». Choisis ce que Jarvis doit pouvoir faire ; chaque type explique en quelques étapes comment le brancher :
+
+- **Slack, Microsoft Teams, Discord, Google Chat** : publier un message dans un canal (colle l'adresse du webhook ou du workflow du canal).
+- **E-mail (ta messagerie)** : envoyer un e-mail depuis ta propre boîte, avec les réglages « E-mail » ci-dessus.
+- **Notion : créer une tâche** : ajouter une tâche (titre, échéance, détail) dans ta base de tâches Notion.
+- **Webhook (n8n, Make, Zapier…)** : lancer n'importe quel scénario, en expliquant quand t'en servir et quelles informations envoyer.
+- **Brevo** : envoyer un e-mail ou ajouter un contact.
+
+Quand tu lui demandes, Jarvis **propose** l'action dans la discussion avec ce qu'il va envoyer : rien ne part avant que tu cliques « Confirmer » (ou que tu dises « oui, confirme »).
 
 **Petites actions à la voix** (tant que la fenêtre de Jarvis est ouverte) :
 - « Rappelle-moi dans 20 minutes d'appeler Paul » : rappel à l'heure dite (dit à voix haute, avec un petit son).
@@ -123,7 +131,7 @@ Jarvis vous demande si vous voulez aussi effacer votre clé et vos conversations
 |---|---|
 | L'application | `%LOCALAPPDATA%\Programs\Jarvis` |
 | Votre clé et vos conversations archivées | `%APPDATA%\Jarvis` (fichier `MES_CLES.txt`, dossier `sessions`, journal `jarvis.log`) |
-| Vos notes de réunion | `%APPDATA%\Jarvis\reunions` (un dossier par note) |
+| Vos notes de réunion | `%APPDATA%\Jarvis\reunions` par défaut (un dossier par note). Pour le voir ou le changer : **Réglages > Général > Dossier de tes notes** (**Ouvrir le dossier**, **Parcourir…**). Si le dossier choisi disparaît (disque débranché…), les notes vont dans le dossier par défaut en attendant. |
 | Vos sessions de focus | `%APPDATA%\Jarvis\focus.json` |
 | Vos modèles de synthèse, vos outils et vos réglages Notion | `%APPDATA%\Jarvis\modeles-synthese.json`, `%APPDATA%\Jarvis\outils.json`, `%APPDATA%\Jarvis\notion.json` (la clé Notion, les adresses des webhooks et la clé Brevo sont dans `MES_CLES.txt`) |
 
@@ -136,6 +144,31 @@ Jarvis vous demande si vous voulez aussi effacer votre clé et vos conversations
 | « Micro refusé » | Quittez Jarvis (clic droit sur l'icône près de l'horloge > Quitter) puis relancez-le : il réautorise son micro au démarrage. Sinon : icône à gauche de l'adresse en haut de la fenêtre > Micro > Autoriser, puis F5. |
 | Un raccourci ne répond plus | Attendez une minute (Jarvis relance sa surveillance du clavier toutes les minutes) ou appuyez une fois sur Ctrl puis sur Windows. Si ça persiste : Quitter Jarvis puis relancez-le. |
 | Jarvis a besoin de Chrome / Node.js | Le message s'accompagne du lien de téléchargement. |
+
+## macOS et Linux
+Jarvis marche aussi sur macOS et Linux, avec la même page que sous Windows. Il manque seulement, pour l'instant, ce que fait le lanceur Windows (`Jarvis.exe`).
+
+**Installer** : installez [Google Chrome](https://www.google.com/chrome/) et [Node.js](https://nodejs.org) 18 ou plus récent, [téléchargez Jarvis](https://github.com/vianmora/jarvis/archive/refs/heads/main.zip), dézippez-le, ouvrez un terminal dans le dossier et tapez `sh install.sh`.
+Ouvrez ensuite **Jarvis** depuis le Launchpad / Spotlight (Mac) ou le menu des applications (Linux). Pour mettre à jour, téléchargez-le à nouveau et relancez `sh install.sh` : votre clé et vos notes sont conservées.
+
+| Quoi | Comment |
+|---|---|
+| Lancer Jarvis à l'ouverture de session | `sh install.sh --autostart` |
+| Parler | Cliquez sur la sphère, ou activez le mode mains libres et dites « Jarvis ». |
+| Mode mains libres depuis n'importe où | Dans les réglages clavier de votre système, créez un raccourci qui lance `~/.local/bin/jarvis --toggle`. |
+| Quitter Jarvis | `~/.local/bin/jarvis --stop` (sous Linux, aussi dans le menu clic droit de l'icône Jarvis) |
+| Désinstaller | `sh install.sh --uninstall` (votre clé et vos notes sont gardées : supprimez le dossier de données ci-dessous pour les effacer) |
+| Essayer sans installer | `sh start.sh` dans le dossier (sur Mac, double-cliquez sur `start.command`) : clés et notes restent alors dans ce dossier. |
+
+**Pas encore disponible** sur macOS et Linux : le raccourci Ctrl + Windows, la dictée dans une autre appli, l'enregistrement des réunions (vous pouvez quand même écrire vos notes et en tirer une synthèse), le partage d'écran, la petite sphère flottante et le blocage des sites qui distraient en mode focus.
+
+**La voix a besoin de Google Chrome** (ou Microsoft Edge). Chromium, Brave et Firefox ne savent pas faire de reconnaissance vocale : Jarvis s'ouvre alors dans votre navigateur par défaut et vous pouvez toujours écrire.
+
+| Quoi | macOS | Linux |
+|---|---|---|
+| L'application | `~/Library/Application Support/Jarvis/app` et `~/Applications/Jarvis.app` | `~/.local/share/jarvis/app` |
+| Votre clé, conversations, notes, journal | `~/Library/Application Support/Jarvis/data` | `~/.local/share/jarvis/data` |
+| La commande | `~/.local/bin/jarvis` | `~/.local/bin/jarvis` |
 
 ## Pour faire évoluer Jarvis (partie « développeur »)
 Voir [CONTRIBUTING.md](../CONTRIBUTING.md) (en anglais) : le fonctionnement interne de Jarvis, le lancement depuis le code et la fabrication de l'installeur.
