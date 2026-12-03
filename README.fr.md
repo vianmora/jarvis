@@ -7,9 +7,9 @@
 **Un assistant vocal gratuit pour ton ordinateur.**
 Maintiens deux touches, parle, relâche : Jarvis te répond à voix haute.
 
-<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Windows-6c3fe8?style=for-the-badge" alt="Télécharger pour Windows" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/archive/refs/heads/main.zip"><img src="https://img.shields.io/badge/%E2%AC%87%20macOS%20%2F%20Linux-6c3fe8?style=for-the-badge" alt="Télécharger pour macOS ou Linux" height="44"></a>
+<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Windows-6c3fe8?style=for-the-badge" alt="Télécharger pour Windows" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-macOS.dmg"><img src="https://img.shields.io/badge/%E2%AC%87%20macOS-6c3fe8?style=for-the-badge" alt="Télécharger pour macOS" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-x64.deb"><img src="https://img.shields.io/badge/%E2%AC%87%20Linux-6c3fe8?style=for-the-badge" alt="Télécharger pour Linux (Ubuntu, Debian, Mint)" height="44"></a>
 
-Windows 10 ou 11, macOS, Linux ([étapes d'installation](#sur-macos-ou-linux)) · gratuit · tes données restent sur ton ordinateur
+Windows 10 ou 11 · macOS 12 ou plus récent · Ubuntu, Debian, Mint ([autres Linux](#sur-macos-ou-linux)) · gratuit · rien d'autre à installer · tes données restent sur ton ordinateur
 
 [Read in English](README.md)
 
@@ -62,30 +62,30 @@ et te ramène gentiment à ta tâche si YouTube ou les réseaux sociaux passent 
 
 ## Démarrer en trois étapes
 
-1. **Installe ce dont Jarvis a besoin** : [Google Chrome](https://www.google.com/chrome/) et [Node.js](https://nodejs.org) (bouton « LTS »). Les deux sont gratuits.
-2. **[Télécharge Jarvis](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe)** et ouvre le fichier.
-   Windows peut dire qu'il a protégé ton PC, parce que Jarvis n'est pas signé par une grande entreprise : clique sur **Informations complémentaires**, puis **Exécuter quand même**.
-3. **Ouvre Jarvis** depuis ton Bureau. Il te demande une clé gratuite : obtiens-la en une minute sur [aistudio.google.com/apikey](https://aistudio.google.com/apikey) avec ton compte Google, puis colle-la.
+1. **Télécharge Jarvis** avec le bouton de ton ordinateur, plus haut, et ouvre le fichier.
+   - **Windows** : clique sur **Installer**. Windows peut dire qu'il a protégé ton PC, parce que Jarvis n'est pas signé par une grande entreprise : clique sur **Informations complémentaires**, puis **Exécuter quand même**.
+   - **Mac** : fais glisser **Jarvis** dans **Applications**, puis ouvre-le. La première fois, macOS dit qu'il ne peut pas vérifier Jarvis, parce que Jarvis n'est pas signé par Apple :
+     clique sur **OK**, ouvre **Réglages Système > Confidentialité et sécurité**, descends et clique sur **Ouvrir quand même** à côté de Jarvis (sur macOS 14 ou plus ancien : clic droit sur Jarvis > **Ouvrir**).
+   - **Linux** (Ubuntu, Debian, Mint…) : double-clique sur le fichier et clique sur **Installer** (ou tape `sudo apt install ./Jarvis-Linux-x64.deb`).
+     Pour un Raspberry Pi ou un portable ARM, prends le [paquet arm64](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-arm64.deb).
+2. **Ouvre Jarvis**. Un petit guide t'accompagne : ta langue, une clé gratuite que tu obtiens en une minute avec ton compte Google,
+   ton micro et un essai de la voix.
+3. **Parle** : clique sur la sphère, ou maintiens **Ctrl + Windows** sous Windows.
 
-C'est tout. Jarvis démarre maintenant avec Windows et attend discrètement près de l'horloge.
+C'est tout : Jarvis apporte tout ce dont il a besoin (Node.js compris). Pour la voix, il utilise **Google Chrome** (ou Microsoft Edge, déjà présent sur tous les PC Windows) :
+si ton ordinateur n'a ni l'un ni l'autre, Jarvis te le dit et te donne le lien. Sous Windows, Jarvis démarre ensuite avec ton PC et attend discrètement près de l'horloge.
 Tout ce que Jarvis sait faire, pas à pas, est dans le [guide d'utilisation](docs/user-guide-fr.md).
 
 ## Sur macOS ou Linux
 
-Jarvis marche aussi sur Mac ou sur un PC Linux, sans les extras Windows pour l'instant (voir plus bas).
-
-1. **Installe** [Google Chrome](https://www.google.com/chrome/) et [Node.js](https://nodejs.org) 18 ou plus récent.
-2. **[Télécharge Jarvis](https://github.com/vianmora/jarvis/archive/refs/heads/main.zip)**, dézippe-le, ouvre un terminal dans le dossier et tape :
-   ```sh
-   sh install.sh
-   ```
-3. **Ouvre Jarvis** depuis le Launchpad / Spotlight (Mac) ou le menu des applications (Linux), puis colle ta clé gratuite.
-
-Ajoute `--autostart` pour que Jarvis démarre discrètement à l'ouverture de ta session ; `sh install.sh --uninstall` le désinstalle (tes notes sont gardées).
+Jarvis marche aussi sur Mac ou sur un PC Linux, sans les extras Windows pour l'instant.
 Parle en cliquant sur la sphère ou en disant « Jarvis ». Notes, agenda, mode focus, synthèses et discussion marchent.
 Pas encore là : le raccourci **Ctrl + Windows**, la dictée dans les autres applis, l'enregistrement des réunions et le partage d'écran,
-qui passent par le lanceur Windows. Pour activer ou couper le mode mains libres depuis n'importe où,
-donne à un raccourci clavier de ton système la commande `~/.local/bin/jarvis --toggle`. Détails dans le [guide d'utilisation](docs/user-guide-fr.md#macos-et-linux).
+qui passent par le lanceur Windows. Détails dans le [guide d'utilisation](docs/user-guide-fr.md#macos-et-linux).
+
+**Autres distributions Linux** (Fedora, Arch…) : [télécharge le zip](https://github.com/vianmora/jarvis/archive/refs/heads/main.zip), dézippe-le, ouvre un terminal dans le dossier et tape `sh install.sh`.
+Il télécharge sa propre copie de Node.js si ton ordinateur n'en a pas, et la vérifie. Ajoute `--autostart` pour que Jarvis démarre à l'ouverture de ta session ;
+`sh install.sh --uninstall` le désinstalle (tes notes sont gardées).
 
 ## Questions
 

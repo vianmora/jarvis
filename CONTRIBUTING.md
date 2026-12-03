@@ -38,9 +38,11 @@ flowchart LR
 | [connector.js](connector.js) | Notion connector, with the user's own integration key |
 | [tools.js](tools.js) | Webhooks and Brevo actions the AI may propose, sent only after the user confirms |
 | [focus.js](focus.js) | Focus mode: steps, timer, distraction detection |
-| [public/](public/) | The interface: `app.js` (dialog and voice), `notes.js` (meetings), `sphere.js` (the animated sphere) |
+| [public/](public/) | The interface: `app.js` (dialog and voice), `notes.js` (meetings), `sphere.js` (the animated sphere), `welcome.js` (guided first launch) |
 | [installer/Launcher.cs](installer/Launcher.cs) | `Jarvis.exe`: tray icon, keyboard hook, recording, floating sphere, focus window |
-| [installer/Setup.cs](installer/Setup.cs) | `Jarvis-Setup.exe`: per-user installer that embeds every file above |
+| [installer/Setup.cs](installer/Setup.cs) | `Jarvis-Setup.exe`: per-user installer that embeds every file above and its own `node.exe` |
+| [installer/node-runtime.txt](installer/node-runtime.txt) | The Node.js version shipped in every installer, with the SHA-256 of each download |
+| [installer/build-macos.sh](installer/build-macos.sh), [installer/build-deb.sh](installer/build-deb.sh) | Build `Jarvis-macOS.dmg` (self-contained `Jarvis.app`) and the Debian/Ubuntu packages |
 
 ### Where data lives
 
@@ -74,20 +76,29 @@ npm run check             # syntax check of every JavaScript file
 npm run build:installer   # builds dist\Jarvis-Setup.exe with the C# compiler that ships with Windows
 ```
 
+```sh
+sh installer/build-macos.sh      # on a Mac: dist/Jarvis-macOS.dmg
+sh installer/build-deb.sh x64    # on Linux, needs dpkg-deb: dist/Jarvis-Linux-x64.deb (or arm64)
+```
+
+Every installer ships the Node.js pinned in `installer/node-runtime.txt` and checks each download against its SHA-256.
+To move to a newer Node.js, change the version there and paste the matching lines of `https://nodejs.org/dist/<version>/SHASUMS256.txt`.
+
 ### macOS and Linux
 
 `sh start.sh` (or double-click `start.command` on a Mac) runs the server from the folder and opens the Jarvis window in Chrome.
-`sh install.sh` installs it for the current user; [jarvis.sh](jarvis.sh) is the launcher it installs (start, `--background`, `--toggle`, `--stop`).
+`sh install.sh` installs it for the current user (with its own Node.js when the computer has none, see [installer/fetch-node.sh](installer/fetch-node.sh));
+[jarvis.sh](jarvis.sh) is the launcher it installs (start, `--background`, `--toggle`, `--stop`). `Jarvis.app` and the `.deb` packages run the same `jarvis.sh`.
 There is no tray program there yet, so whatever `Jarvis.exe` does (global hotkey, typing dictation, meeting audio capture, screenshots,
 floating sphere, focus blocking) is Windows-only; the server answers with a clear message when one of those is asked for.
-CI installs, starts and stops Jarvis on Ubuntu and macOS.
+CI installs, starts and stops Jarvis on Ubuntu and macOS (from the zip, without Node.js, from the `.dmg` and from the `.deb`), and installs `Jarvis-Setup.exe` silently on Windows.
 
 Never commit `MES_CLES.txt` or anything from your data folder.
 
 ## Releases
 
-Push a tag such as `v1.16.0`: the Release workflow builds `Jarvis-Setup.exe` and attaches it to a GitHub release.
-The README's download button always points to the latest one. Bump the version in `package.json`, `server.js` and `installer/Setup.cs` first.
+Push a tag such as `v1.16.0`: the Release workflow builds `Jarvis-Setup.exe`, `Jarvis-macOS.dmg`, `Jarvis-Linux-x64.deb` and `Jarvis-Linux-arm64.deb` and attaches them to a GitHub release.
+The README's download buttons always point to the latest one (the file names never change). Bump the version in `package.json`, `server.js` and `installer/Setup.cs` first.
 
 ## Code style
 

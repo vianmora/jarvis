@@ -41,7 +41,14 @@ static class JarvisLauncher
             if ((DateTime.Now - langChecked).TotalSeconds > 5)
             {
                 langChecked = DateTime.Now;
-                try { english = System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(Path.Combine(DataDir, "reglages.json")), "\"language\"\\s*:\\s*\"(?!fr\")[a-z]{2}\""); } catch { }
+                // before a language is chosen (first launch), follow the language of Windows
+                english = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "fr";
+                try
+                {
+                    var m = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(Path.Combine(DataDir, "reglages.json")), "\"language\"\\s*:\\s*\"([a-z]{2})\"");
+                    if (m.Success) english = m.Groups[1].Value != "fr";
+                }
+                catch { }
             }
             return english;
         }
@@ -122,7 +129,7 @@ static class JarvisLauncher
             string node = Win.FindNode();
             if (node == null)
             {
-                Fail("Jarvis a besoin de Node.js.\n\nInstallez la version LTS depuis nodejs.org puis relancez Jarvis.", "https://nodejs.org/");
+                Fail(JarvisLauncher.L("Il manque un fichier de Jarvis (node.exe).\n\nRetéléchargez Jarvis-Setup.exe et réinstallez-le : vos notes et votre clé sont conservées.", "A Jarvis file is missing (node.exe).\n\nDownload Jarvis-Setup.exe again and reinstall it: your notes and key are kept."), "https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe");
                 return false;
             }
             var psi = new ProcessStartInfo(node, "\"" + Path.Combine(AppDir, "server.js") + "\"")
@@ -2032,11 +2039,12 @@ static class Win
 
     public static string FindNode()
     {
-        var candidates = (Environment.GetEnvironmentVariable("PATH") ?? "")
+        // The installer ships its own Node.js next to Jarvis.exe; one installed on the PC is only a fallback (older installs).
+        var candidates = new List<string> { Path.Combine(JarvisLauncher.AppDir, "node", "node.exe") };
+        candidates.AddRange((Environment.GetEnvironmentVariable("PATH") ?? "")
             .Split(';')
             .Where(d => d.Trim().Length > 0)
-            .Select(d => Path.Combine(d.Trim().Trim('"'), "node.exe"))
-            .ToList();
+            .Select(d => Path.Combine(d.Trim().Trim('"'), "node.exe")));
         candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "nodejs", "node.exe"));
         candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "nodejs", "node.exe"));
         foreach (var c in candidates) { try { if (File.Exists(c)) return c; } catch { } }

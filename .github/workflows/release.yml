@@ -8,15 +8,52 @@ permissions:
   contents: write
 
 jobs:
-  release:
+  windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
-
-      - name: Build the installer
+      - name: Build Jarvis-Setup.exe
         run: npm run build:installer
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: dist/Jarvis-Setup.exe
 
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build Jarvis-macOS.dmg
+        run: sh installer/build-macos.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos
+          path: dist/Jarvis-macOS.dmg
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the Debian / Ubuntu packages
+        run: |
+          sh installer/build-deb.sh x64
+          sh installer/build-deb.sh arm64
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: dist/*.deb
+
+  publish:
+    needs: [windows, macos, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      # Stable file names, so the README's "latest/download/..." links always point at the newest version.
       - name: Publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" dist/Jarvis-Setup.exe --generate-notes
+        run: gh release create "${{ github.ref_name }}" dist/Jarvis-Setup.exe dist/Jarvis-macOS.dmg dist/Jarvis-Linux-x64.deb dist/Jarvis-Linux-arm64.deb --generate-notes

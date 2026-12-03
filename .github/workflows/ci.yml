@@ -33,8 +33,34 @@ jobs:
         shell: bash
         run: npm run check
 
+      - name: Every interface file ships in the installer
+        shell: bash
+        run: |
+          for f in public/*; do
+            n=$(basename "$f")
+            grep -q "\"$n\"" installer/Setup.cs || { echo "$n is missing from installer/Setup.cs"; exit 1; }
+            grep -q ",$n\"" installer/build-installer.ps1 || { echo "$n is missing from installer/build-installer.ps1"; exit 1; }
+          done
+
       - name: Build the installer
         run: npm run build:installer
+
+      - name: Install silently and start the engine with the bundled Node.js
+        shell: pwsh
+        run: |
+          $p = Start-Process dist/Jarvis-Setup.exe -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "The installer failed ($($p.ExitCode))" }
+          $app = Join-Path $env:LOCALAPPDATA 'Programs\Jarvis'
+          $node = Join-Path $app 'node\node.exe'
+          $want = (Get-Content installer/node-runtime.txt | Where-Object { $_ -and -not $_.StartsWith('#') })[0].Trim()
+          $got = & $node --version
+          if ($got -ne $want) { throw "Bundled Node.js is $got, expected $want" }
+          $env:JARVIS_DATA = Join-Path $env:RUNNER_TEMP 'jarvis-data'
+          $server = Start-Process $node -ArgumentList 'server.js' -WorkingDirectory $app -PassThru
+          $ok = $false
+          for ($i = 0; $i -lt 50 -and -not $ok; $i++) { Start-Sleep -Milliseconds 200; try { $ok = (Invoke-WebRequest http://localhost:47821/ -UseBasicParsing).Content -match '<html' } catch { } }
+          Stop-Process -Id $server.Id
+          if (-not $ok) { throw 'The engine did not answer' }
 
       - uses: actions/upload-artifact@v7
         with:
@@ -43,7 +69,7 @@ jobs:
           retention-days: 14
 
   unix:
-    # Linux and macOS have no launcher to build: check the scripts, install Jarvis and start its engine.
+    # Linux and macOS: check the scripts, install Jarvis from the zip and start its engine.
     strategy:
       matrix:
         os: [ubuntu-latest, macos-latest]
@@ -59,7 +85,7 @@ jobs:
         run: npm run check
 
       - name: Check shell scripts
-        run: for f in jarvis.sh install.sh start.sh start.command; do sh -n "$f"; done
+        run: for f in jarvis.sh install.sh start.sh start.command installer/*.sh; do sh -n "$f"; done
 
       - name: Install, start, stop and uninstall
         run: |
@@ -72,3 +98,73 @@ jobs:
           if curl -fsS http://localhost:47821/ >/dev/null 2>&1; then echo "The engine is still running"; exit 1; fi
           sh install.sh --uninstall
           test ! -e "$BIN"
+
+      - name: Install on a computer without Node.js (Jarvis downloads its own)
+        run: |
+          # A PATH without the Node.js that setup-node added: install.sh must fetch and check its own copy.
+          export PATH=/usr/bin:/bin
+          if command -v node >/dev/null; then echo "node is still on the PATH: nothing to test"; exit 0; fi
+          sh install.sh
+          case "$(uname -s)" in Darwin) BASE="$HOME/Library/Application Support/Jarvis" ;; *) BASE="$HOME/.local/share/jarvis" ;; esac
+          test -x "$BASE/node/node"
+          grep -q "JARVIS_NODE='$BASE/node/node'" "$HOME/.local/bin/jarvis"
+          "$HOME/.local/bin/jarvis" --background
+          curl -fsS http://localhost:47821/ | grep -qi "<html"
+          "$HOME/.local/bin/jarvis" --stop
+          sh install.sh --uninstall
+          test ! -e "$BASE/node"
+
+  macos-app:
+    # Jarvis-macOS.dmg: a self-contained Jarvis.app, Node.js included.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build Jarvis-macOS.dmg
+        run: sh installer/build-macos.sh
+
+      - name: Open the app from the disk image and start its engine
+        run: |
+          hdiutil attach dist/Jarvis-macOS.dmg -mountpoint /tmp/jarvis-dmg -nobrowse
+          APP=/tmp/jarvis-dmg/Jarvis.app/Contents/MacOS/Jarvis
+          test -x /tmp/jarvis-dmg/Jarvis.app/Contents/Resources/node/node-arm64
+          test -x /tmp/jarvis-dmg/Jarvis.app/Contents/Resources/node/node-x64
+          "$APP" --background
+          curl -fsS http://localhost:47821/ | grep -qi "<html"
+          "$APP" --stop
+          hdiutil detach /tmp/jarvis-dmg
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Jarvis-macOS
+          path: dist/Jarvis-macOS.dmg
+          retention-days: 14
+
+  linux-deb:
+    # Jarvis-Linux-x64.deb and Jarvis-Linux-arm64.deb, Node.js included.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the packages
+        run: |
+          sh installer/build-deb.sh x64
+          sh installer/build-deb.sh arm64
+          dpkg-deb --info dist/Jarvis-Linux-arm64.deb | grep -q "Architecture: arm64"
+
+      - name: Install the x64 package, start, stop and remove it
+        run: |
+          sudo apt-get install -y ./dist/Jarvis-Linux-x64.deb
+          test "$(/opt/jarvis/node/node --version)" = "$(grep -v '^#' installer/node-runtime.txt | head -n 1)"
+          jarvis --background
+          curl -fsS http://localhost:47821/ | grep -qi "<html"
+          jarvis --stop
+          if curl -fsS http://localhost:47821/ >/dev/null 2>&1; then echo "The engine is still running"; exit 1; fi
+          sudo apt-get remove -y jarvis
+          test ! -e /usr/bin/jarvis
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Jarvis-Linux
+          path: dist/*.deb
+          retention-days: 14

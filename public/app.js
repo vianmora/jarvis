@@ -1332,7 +1332,8 @@ $("key-form").addEventListener("submit", async (e) => {
 
 loadCurrentSession();
 connectHotkeys();
-refreshKeyState().then((has) => { if (!has) openSetup(); });
+// a fresh install gets the guided first launch (welcome.js) instead of the bare settings
+refreshKeyState().then((has) => { if (!has && localStorage.getItem("jarvis.welcome") === "done") openSetup(); });
 if (!SR) unsupported(); else idle();
 
 window.fmtMinutes = (m) => (m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : ""));

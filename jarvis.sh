@@ -81,8 +81,17 @@ find_browser() {
 
 open_window() {
   browser=$(find_browser) || {
+    # Jarvis still opens (in the default browser, where its welcome screen explains what to do), but offer Chrome first.
     say "Google Chrome (or Microsoft Edge) wasn't found: opening Jarvis in your default browser. Voice needs Chrome: https://www.google.com/chrome/"
-    if [ "$OS" = mac ]; then open "$URL"; else xdg-open "$URL" >/dev/null 2>&1 & fi
+    if [ "$OS" = mac ]; then
+      choice=$(osascript -e 'button returned of (display dialog "Jarvis needs Google Chrome (free) to hear you.\n\nInstall Chrome, then open Jarvis again." with title "Jarvis" buttons {"Later", "Download Chrome"} default button 2)' 2>/dev/null || true)
+      [ "$choice" = "Download Chrome" ] && open "https://www.google.com/chrome/"
+      open "$URL"
+    else
+      command -v notify-send >/dev/null 2>&1 && notify-send "Jarvis" "Jarvis needs Google Chrome (free) to hear you. Install Chrome, then open Jarvis again." >/dev/null 2>&1
+      xdg-open "https://www.google.com/chrome/" >/dev/null 2>&1 &
+      xdg-open "$URL" >/dev/null 2>&1 &
+    fi
     return 0
   }
   case "$browser" in *[Cc]hromium*) say "Note: Chromium usually can't do speech recognition. Google Chrome is recommended." ;; esac
