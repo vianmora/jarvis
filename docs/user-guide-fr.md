@@ -122,6 +122,14 @@ Quand tu lui demandes, Jarvis **propose** l'action dans la discussion avec ce qu
 
 Les raccourcis Windows habituels (Ctrl + Windows + flèche, Ctrl + Windows + D…) continuent de marcher : Jarvis les ignore.
 
+## Mises à jour
+Quand une nouvelle version de Jarvis sort, une petite carte apparaît en haut à gauche avec le numéro de version. « Voir les nouveautés » affiche ce qui a changé.
+- **Windows** (application installée) : « Mettre à jour » télécharge le nouvel installeur et l'ouvre ; suivez ses étapes, Jarvis redémarre tout seul et garde votre clé, vos réglages et vos notes.
+- **macOS et Linux** : « Ouvrir la page de téléchargement », téléchargez « Source code (zip) », décompressez-le et relancez `sh install.sh` dans ce dossier (voir [macOS et Linux](#macos-et-linux)).
+
+La croix **×** masque la carte jusqu'à la prochaine ouverture de Jarvis ; « Ignorer cette version » la masque jusqu'à la version suivante.
+Pour couper la vérification, ou vérifier tout de suite : **Réglages > Général > Mises à jour**. Jarvis demande à GitHub la dernière version au démarrage, puis toutes les 12 heures au plus ; rien sur vous n'est envoyé, et sans internet il ne dit rien.
+
 ## Désinstaller
 **Paramètres Windows > Applications > Applications installées > Jarvis > Désinstaller.**
 Jarvis vous demande si vous voulez aussi effacer votre clé et vos conversations.
@@ -149,7 +157,7 @@ Jarvis vous demande si vous voulez aussi effacer votre clé et vos conversations
 Jarvis marche aussi sur macOS et Linux, avec la même page que sous Windows. Il manque seulement, pour l'instant, ce que fait le lanceur Windows (`Jarvis.exe`).
 
 **Installer** : installez [Google Chrome](https://www.google.com/chrome/) et [Node.js](https://nodejs.org) 18 ou plus récent, [téléchargez Jarvis](https://github.com/vianmora/jarvis/archive/refs/heads/main.zip), dézippez-le, ouvrez un terminal dans le dossier et tapez `sh install.sh`.
-Ouvrez ensuite **Jarvis** depuis le Launchpad / Spotlight (Mac) ou le menu des applications (Linux). Pour mettre à jour, téléchargez-le à nouveau et relancez `sh install.sh` : votre clé et vos notes sont conservées.
+Ouvrez ensuite **Jarvis** depuis le Launchpad / Spotlight (Mac) ou le menu des applications (Linux). Pour mettre à jour, téléchargez-le à nouveau et relancez `sh install.sh` : votre clé et vos notes sont conservées. Jarvis vous prévient quand une nouvelle version sort (voir [Mises à jour](#mises-à-jour)).
 
 | Quoi | Comment |
 |---|---|
@@ -175,6 +183,7 @@ Voir [CONTRIBUTING.md](../CONTRIBUTING.md) (en anglais) : le fonctionnement inte
 
 ## Confidentialité
 - Votre clé est privée : ne partagez pas `MES_CLES.txt`.
+- La vérification des mises à jour est une simple demande anonyme à GitHub (ni clé, ni notes, ni identifiant). Vous pouvez la couper dans Réglages > Général > Mises à jour.
 - Avec la clé gratuite, Google peut utiliser vos échanges avec Gemini pour améliorer ses produits. La reconnaissance vocale de Chrome passe par les serveurs de Google. Évitez d'y dire des informations très sensibles.
 - Avec « Appeler Jarvis par son nom », le micro reste ouvert tant que la fenêtre est ouverte et le son part chez Google pour repérer le mot « Jarvis ».
 - « Lire l'écran » envoie une capture de la fenêtre à l'IA choisie : évite de le faire sur une fenêtre qui montre des mots de passe ou des données sensibles.

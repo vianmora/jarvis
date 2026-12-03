@@ -95,6 +95,22 @@
       <span><kbd>Ctrl</kbd> + <kbd>⊞ Win</kbd> <kbd>⊞ Win</kbd> : mains libres · <kbd>Ctrl</kbd> + <kbd>⊞ Win</kbd> : arrêter</span>
       <span>« nouvelle session » : repartir de zéro</span>
     </footer>
+    <!-- a new version is out (issue #20) -->
+    <aside id="update-card" class="update-card" hidden aria-live="polite">
+      <div class="update-head">
+        <strong>Nouvelle version de Jarvis</strong>
+        <span id="update-version" class="update-version" data-noi18n></span>
+        <button type="button" id="update-close" class="update-x" title="Plus tard" aria-label="Plus tard">×</button>
+      </div>
+      <button type="button" id="update-notes-toggle" class="link-btn">Voir les nouveautés</button>
+      <div id="update-notes" class="update-notes" dir="auto" data-noi18n hidden></div>
+      <p id="update-howto" class="muted small" hidden>Télécharge la nouvelle version (« Source code (zip) » en bas de la page), décompresse-la, ouvre un terminal dans le dossier et tape sh install.sh. Ta clé et tes notes sont conservées.</p>
+      <p id="update-msg" class="muted small"></p>
+      <div class="update-actions">
+        <button type="button" id="update-go" class="pill-btn primary">Mettre à jour</button>
+        <button type="button" id="update-skip" class="link-btn">Ignorer cette version</button>
+      </div>
+    </aside>
   </main>
 
   <section id="notes" class="notes" hidden>
@@ -604,6 +620,14 @@
       <h3>Démarrage</h3>
       <p id="startup-na" class="muted small" hidden>Disponible dans l'application installée.</p>
       <label id="startup-row" class="check-row" hidden><input type="checkbox" id="startup-check" /> <span>Lancer Jarvis au démarrage de Windows (discret, dans la barre des tâches)</span></label>
+
+      <h3>Mises à jour</h3>
+      <label class="check-row"><input type="checkbox" id="update-check" /> <span>Me prévenir quand une nouvelle version de Jarvis sort</span></label>
+      <p class="muted small">Jarvis demande à GitHub quelle est la dernière version, au démarrage puis toutes les 12 heures. Rien d'autre n'est envoyé.</p>
+      <div class="row">
+        <button type="button" id="update-now" class="pill-btn">Vérifier maintenant</button>
+        <span id="update-state" class="ok-msg"></span>
+      </div>
 
       <p class="muted small">Ton profil, tes préférences, les souvenirs de Jarvis, tes rendez-vous des 7 prochains jours et tes notes de réunion restent sur ton PC, mais ils sont envoyés à l'IA choisie (Gemini par défaut) à chaque question pour qu'il puisse s'en servir. N'y mets rien de très sensible.</p>
 
