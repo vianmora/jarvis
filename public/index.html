@@ -134,6 +134,7 @@
               <div class="note-chips">
                 <span id="chip-date" class="chip"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span></span></span>
                 <span id="chip-people" class="chip"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Moi</span></span>
+                <span id="chip-ai" class="chip ai-chip" title="Où l'audio de cette réunion a été transcrit" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg><span></span></span>
               </div>
             <div class="note-actions">
               <span id="note-saved" class="note-saved"></span>
@@ -360,26 +361,16 @@
         <a id="wel-chrome" class="pill-btn" href="https://www.google.com/chrome/" target="_blank" rel="noopener" hidden>Télécharger Google Chrome</a>
         <h3>Ta langue</h3>
         <div class="row"><select id="wel-lang" data-noi18n aria-label="Langue"></select></div>
-        <div class="modal-foot"><button type="button" class="pill-btn primary" data-go="key">Continuer</button></div>
+        <div class="modal-foot"><button type="button" class="pill-btn primary" data-go="ai">Continuer</button></div>
       </section>
 
-      <section class="wel-step" data-step="key" hidden>
-        <h2>Ta clé gratuite</h2>
-        <p class="muted">Jarvis réfléchit avec Gemini, l'intelligence artificielle de Google. Il lui faut une clé gratuite, liée à ton compte Google : ça prend une minute.</p>
-        <ol>
-          <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Ouvre la page des clés de Google AI Studio</a> et connecte-toi avec ton compte Google.</li>
-          <li>Clique sur <strong>Create API key</strong>, puis copie la clé.</li>
-          <li>Colle-la ici :</li>
-        </ol>
-        <form id="wel-key-form" class="row" autocomplete="off">
-          <input id="wel-key" type="password" placeholder="Colle ta clé ici" />
-          <button type="submit" class="pill-btn primary">Vérifier</button>
-        </form>
-        <p id="wel-key-msg" class="warn"></p>
+      <section class="wel-step" data-step="ai" hidden>
+        <h2>Ton IA</h2>
+        <div id="wel-ai"></div>
         <div class="modal-foot wel-foot">
           <button type="button" class="link-btn" data-go="lang">← Retour</button>
           <button type="button" class="link-btn" data-go="mic">Plus tard</button>
-          <button type="button" id="wel-key-next" class="pill-btn primary" data-go="mic" disabled>Continuer</button>
+          <button type="button" id="wel-ai-next" class="pill-btn primary" data-go="mic" disabled>Continuer</button>
         </div>
       </section>
 
@@ -390,7 +381,7 @@
         <div class="wel-meter" aria-hidden="true"><span id="wel-meter-bar"></span></div>
         <p id="wel-mic-msg" class="muted"></p>
         <div class="modal-foot wel-foot">
-          <button type="button" class="link-btn" data-go="key">← Retour</button>
+          <button type="button" class="link-btn" data-go="ai">← Retour</button>
           <button type="button" class="link-btn" data-go="voice">Passer</button>
           <button type="button" id="wel-mic-next" class="pill-btn primary" data-go="voice" disabled>Continuer</button>
         </div>
@@ -482,40 +473,7 @@
       </section>
       <section class="set-sec" data-sec="ia" hidden>
       <h3>Intelligence artificielle</h3>
-      <p class="muted">Par défaut, Jarvis utilise Gemini (gratuit). Tu peux brancher une autre IA avec ta propre clé d'API : elle répondra dans la discussion, aux questions sur tes notes et rédigera les synthèses. La transcription des réunions passe toujours par Gemini.</p>
-      <div class="row field-row">
-        <select id="provider-select" aria-label="Fournisseur d'IA"></select>
-        <span id="provider-check" class="cfg-check" title="Déjà paramétré" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
-      </div>
-      <div id="gemini-block" class="sub-block">
-      <h4>Clé Gemini</h4>
-      <p id="key-state" class="muted"></p>
-      <ol>
-        <li>Ouvre <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> et connecte-toi.</li>
-        <li>Clique sur <strong>Create API key</strong>, puis copie la clé (elle commence par <code>AIza</code> ou <code>AQ.</code>).</li>
-        <li>Colle-la ci-dessous.</li>
-      </ol>
-      <form id="key-form" class="row" autocomplete="off">
-        <input id="key-input" type="password" placeholder="Colle ta clé ici" />
-        <button type="submit" class="pill-btn primary">Enregistrer</button>
-      </form>
-      <p id="key-msg" class="warn"></p>
-
-      </div>
-      <div id="provider-fields" hidden>
-        <div class="row" id="provider-url-row" hidden>
-          <input id="provider-url" type="text" placeholder="Adresse du service, par exemple https://…/v1" autocomplete="off" />
-        </div>
-        <div class="row" id="provider-key-row">
-          <input id="provider-key" type="password" placeholder="Colle ta clé d'API" autocomplete="off" />
-        </div>
-        <p id="provider-help" class="muted small"></p>
-      </div>
-      <div class="row">
-        <button type="button" id="provider-save" class="pill-btn primary">Utiliser cette IA</button>
-        <span id="provider-msg" class="ok-msg"></span>
-      </div>
-
+      <div id="set-ai"></div>
       </section>
       <section class="set-sec" data-sec="agenda" hidden>
       <h3>Agenda Google</h3>
@@ -719,6 +677,168 @@
   <script src="/templates-ui.js"></script>
   <script src="/tools-ui.js"></script>
   <script src="/mail-ui.js"></script>
+  <template id="ai-tpl">
+    <div class="ai-setup">
+      <p class="muted">Jarvis se sert d'une intelligence artificielle pour trois choses : comprendre ta voix, te répondre et transcrire tes réunions. Choisis où elle travaille.</p>
+      <div class="ai-presets" role="radiogroup" aria-label="Où travaille ton IA">
+        <button type="button" class="ai-preset" data-preset="google" role="radio" aria-checked="false">
+          <span class="ai-preset-head"><strong>Gratuit, avec Google</strong><span class="ai-tag z-google">Gratuit</span></span>
+          <span class="ai-preset-text">Une clé gratuite liée à ton compte Google. Ta voix et tes réunions passent par Google.</span>
+        </button>
+        <button type="button" class="ai-preset" data-preset="local" role="radio" aria-checked="false" hidden>
+          <span class="ai-preset-head"><strong>Confidentiel, sur ton ordinateur</strong><span class="ai-tag z-local">Confidentiel</span></span>
+          <span class="ai-preset-text">Ta voix et tes réunions restent chez toi. Gratuit, mais il faut un ordinateur récent et un téléchargement.</span>
+        </button>
+        <button type="button" class="ai-preset" data-preset="france" role="radio" aria-checked="false" hidden>
+          <span class="ai-preset-head"><strong>Confidentiel, hébergé en France</strong><span class="ai-tag z-france">Confidentiel</span></span>
+          <span class="ai-preset-text">Une seule clé, chez Scaleway ou Mistral. Payant à l'usage, facturé par le fournisseur.</span>
+        </button>
+        <button type="button" class="ai-preset" data-preset="key" role="radio" aria-checked="false">
+          <span class="ai-preset-head"><strong>J'ai déjà une clé</strong></span>
+          <span class="ai-preset-text">OpenAI, Claude, Mistral, OpenRouter…</span>
+        </button>
+      </div>
+      <button type="button" class="link-btn ai-custom-btn" data-preset="custom">Personnaliser : un choix par usage</button>
+
+      <div class="ai-panel" data-panel="google" hidden>
+        <ol>
+          <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Ouvre la page des clés de Google AI Studio</a> et connecte-toi avec ton compte Google.</li>
+          <li>Clique sur <strong>Create API key</strong>, puis copie la clé.</li>
+          <li>Colle-la ici :</li>
+        </ol>
+        <form class="row ai-gem-form" autocomplete="off">
+          <input type="password" placeholder="Colle ta clé ici" />
+          <button type="submit" class="pill-btn primary">Vérifier</button>
+        </form>
+        <p class="ai-msg warn"></p>
+      </div>
+
+      <div class="ai-panel" data-panel="local" hidden>
+        <h4>Ton ordinateur</h4>
+        <p class="muted ai-machine"><span>Mémoire :</span> <b class="ai-ram"></b> · <span>Espace libre :</span> <b class="ai-disk"></b></p>
+        <p class="warn ai-machine-warn" hidden>Ton ordinateur risque d'être lent dans ce mode. Le mode hébergé en France est une bonne alternative.</p>
+        <h4>1. Comprendre ta voix et tes réunions</h4>
+        <div class="row">
+          <select class="ai-local-model" aria-label="Modèle de transcription"></select>
+          <button type="button" class="pill-btn primary ai-local-install">Télécharger</button>
+        </div>
+        <div class="wel-meter ai-meter ai-local-meter" hidden><span></span></div>
+        <p class="ai-local-msg muted"></p>
+        <h4>2. Te répondre</h4>
+        <p class="ai-chat-auto ok-msg" hidden>✓ Ollama tourne sur ton ordinateur : Jarvis s'en sert pour te répondre.</p>
+        <div class="ai-chat-pick" hidden>
+          <p class="muted ai-chat-nomodel" hidden>Ollama tourne, mais aucun modèle n'y est installé.</p>
+          <p class="muted">Choisis qui te répond :</p>
+          <div class="seg ai-chat-seg" role="radiogroup" aria-label="Qui te répond">
+            <button type="button" data-chat="gemini" class="on">Gemini (Google)</button>
+            <button type="button" data-chat="scaleway">Scaleway (France)</button>
+            <button type="button" data-chat="ollama">Connecter Ollama</button>
+          </div>
+          <form class="row ai-chat-form" data-chat-form="gemini" autocomplete="off">
+            <input type="password" placeholder="Colle ta clé ici" />
+            <button type="submit" class="pill-btn primary">Vérifier</button>
+          </form>
+          <p class="muted small" data-chat-help="gemini">Une clé gratuite se crée sur <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.</p>
+          <form class="row ai-chat-form" data-chat-form="scaleway" autocomplete="off" hidden>
+            <input type="password" placeholder="Colle ta clé ici" />
+            <button type="submit" class="pill-btn primary">Vérifier</button>
+          </form>
+          <p class="muted small" data-chat-help="scaleway" hidden>La clé se crée sur <a href="https://console.scaleway.com/iam/api-keys" target="_blank" rel="noopener">console.scaleway.com</a>.</p>
+          <form class="row ai-chat-form" data-chat-form="ollama" autocomplete="off" hidden>
+            <input type="text" value="http://127.0.0.1:11434/v1" aria-label="Adresse d'Ollama" />
+            <button type="submit" class="pill-btn primary">Tester la connexion</button>
+          </form>
+          <p class="muted small" data-chat-help="ollama" hidden>Pas encore installé ? <a href="https://ollama.com/download" target="_blank" rel="noopener">ollama.com/download</a></p>
+        </div>
+        <p class="ai-chat-msg warn"></p>
+      </div>
+
+      <div class="ai-panel" data-panel="france" hidden>
+        <div class="seg ai-fr-seg" role="radiogroup" aria-label="Fournisseur">
+          <button type="button" data-fr="scaleway" class="on">Scaleway</button>
+          <button type="button" data-fr="mistral">Mistral</button>
+        </div>
+        <p class="muted small ai-fr-about" data-fr-about="scaleway">Scaleway est un hébergeur français : tes données restent dans ses centres de données à Paris.</p>
+        <p class="muted small ai-fr-about" data-fr-about="mistral" hidden>Mistral est une entreprise française ; ses serveurs sont en Europe.</p>
+        <ol>
+          <li><a class="ai-fr-link" href="https://console.scaleway.com/iam/api-keys" target="_blank" rel="noopener">Crée ta clé chez le fournisseur</a>, puis copie-la.</li>
+          <li>Colle-la ici :</li>
+        </ol>
+        <form class="row ai-fr-form" autocomplete="off">
+          <input type="password" placeholder="Colle ta clé ici" />
+          <button type="submit" class="pill-btn primary">Vérifier</button>
+        </form>
+        <p class="ai-msg warn"></p>
+      </div>
+
+      <div class="ai-panel" data-panel="key" hidden>
+        <div class="row"><select class="ai-key-provider" aria-label="Fournisseur d'IA"></select></div>
+        <div class="row ai-key-url" hidden><input type="text" placeholder="Adresse du service, par exemple https://…/v1" autocomplete="off" /></div>
+        <form class="row ai-key-form" autocomplete="off">
+          <input type="password" placeholder="Colle ta clé d'API" />
+          <button type="submit" class="pill-btn primary">Vérifier</button>
+        </form>
+        <p class="muted small ai-key-help"></p>
+        <p class="ai-msg warn"></p>
+      </div>
+
+      <div class="ai-panel" data-panel="custom" hidden>
+        <div class="ai-use" data-use="dictation">
+          <h4>Dictée</h4>
+          <div class="row"><select class="ai-c-engine" aria-label="Dictée">
+            <option value="chrome">Chrome (reconnaissance vocale de Google, gratuite)</option>
+            <option value="local">Sur ton ordinateur</option>
+            <option value="openai">Service compatible OpenAI</option>
+          </select></div>
+          <div class="ai-c-api" hidden>
+            <div class="row"><input class="ai-c-url" type="text" placeholder="Adresse du service, par exemple https://…/v1" autocomplete="off" /></div>
+            <div class="row"><input class="ai-c-model" type="text" placeholder="Modèle, par exemple whisper-1" autocomplete="off" /><input class="ai-c-key" type="password" placeholder="Clé d'API" autocomplete="off" /></div>
+          </div>
+        </div>
+        <div class="ai-use" data-use="chat">
+          <h4>Conversation et synthèses</h4>
+          <div class="row"><select class="ai-c-engine" aria-label="Conversation et synthèses"></select></div>
+          <div class="ai-c-api" hidden>
+            <div class="row ai-c-url-row"><input class="ai-c-url" type="text" placeholder="Adresse du service, par exemple https://…/v1" autocomplete="off" /></div>
+            <div class="row ai-c-key-row"><input class="ai-c-key" type="password" placeholder="Clé d'API" autocomplete="off" /></div>
+          </div>
+        </div>
+        <div class="ai-use" data-use="transcription">
+          <h4>Transcription des réunions</h4>
+          <div class="row"><select class="ai-c-engine" aria-label="Transcription des réunions">
+            <option value="gemini">Gemini (Google, gratuit)</option>
+            <option value="local">Sur ton ordinateur</option>
+            <option value="openai">Service compatible OpenAI</option>
+          </select></div>
+          <div class="ai-c-api" hidden>
+            <div class="row"><input class="ai-c-url" type="text" placeholder="Adresse du service, par exemple https://…/v1" autocomplete="off" /></div>
+            <div class="row"><input class="ai-c-model" type="text" placeholder="Modèle, par exemple whisper-1" autocomplete="off" /><input class="ai-c-key" type="password" placeholder="Clé d'API" autocomplete="off" /></div>
+          </div>
+        </div>
+        <div class="ai-c-gemini" hidden>
+          <h4>Clé Gemini</h4>
+          <div class="row"><input class="ai-c-gemkey" type="password" placeholder="Colle ta clé ici" autocomplete="off" /></div>
+          <p class="muted small">Elle se crée gratuitement sur <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.</p>
+        </div>
+        <p class="muted small ai-c-localhint" hidden>Le moteur sur ton ordinateur n'est pas encore installé : choisis d'abord « Confidentiel, sur ton ordinateur ».</p>
+        <div class="row">
+          <button type="button" class="pill-btn primary ai-c-save">Enregistrer</button>
+        </div>
+        <p class="ai-msg warn"></p>
+      </div>
+
+      <div class="ai-summary">
+        <h4>Où vont tes données</h4>
+        <p class="ai-allhome" hidden>✓ Rien ne sort de ton ordinateur.</p>
+        <ul>
+          <li><span class="ai-use-name">Ta voix, quand tu dictes</span><span class="ai-zone" data-zone="dictation"></span></li>
+          <li><span class="ai-use-name">Tes conversations et les synthèses</span><span class="ai-zone" data-zone="chat"></span></li>
+          <li><span class="ai-use-name">L'audio de tes réunions</span><span class="ai-zone" data-zone="transcription"></span></li>
+        </ul>
+      </div>
+    </div>
+  </template>
+  <script src="/ai-setup.js"></script>
   <script src="/welcome.js"></script>
 </body>
 </html>

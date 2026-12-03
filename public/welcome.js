@@ -1,11 +1,12 @@
-// Guided first launch: language, browser check, free Gemini key, microphone, voice test.
+// Guided first launch: language, browser check, AI choice (ai-setup.js), microphone, voice test.
 // Shown once, on a fresh install (no key yet); it can be replayed from Settings > General.
 // Texts are written in French like the rest of the page: i18n.js translates them.
 (function () {
   const $ = (id) => document.getElementById(id);
   const box = $("welcome");
   if (!box) return;
-  const STEPS = ["lang", "key", "mic", "voice"];
+  const STEPS = ["lang", "ai", "mic", "voice"];
+  let aiSetup = null;
   const store = (v) => localStorage.setItem("jarvis.welcome", v);
   const OS = /Win/i.test(navigator.platform) ? "win" : /Mac/i.test(navigator.platform) ? "mac" : "linux";
   const SRC = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -22,9 +23,11 @@
     if (step !== "mic") stopMic();
     if (step === "lang") checkBrowser();
     if (step === "voice") checkVoices();
+    if (step === "ai" && !aiSetup) aiSetup = AiSetup.mount($("wel-ai"), { onChange: (s) => { $("wel-ai-next").disabled = !s.ready; } });
   }
   function close() {
     stopMic();
+    if (aiSetup) aiSetup.stop();
     if (testRec) { try { testRec.abort(); } catch (_) {} testRec = null; }
     store("done");
     box.hidden = true;
@@ -80,34 +83,6 @@
       msg.hidden = true;
     }
   }
-
-  // ---------- 2. free key ----------
-  async function checkKeyWithGoogle(key) {
-    // Asked straight from this page, so a mistyped key is caught now rather than at the first question.
-    try {
-      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1&key=" + encodeURIComponent(key));
-      if (r.status === 400 || r.status === 401 || r.status === 403) return "bad";
-      return "ok";
-    } catch (_) { return "unknown"; }
-  }
-  $("wel-key-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const key = $("wel-key").value.trim();
-    const msg = $("wel-key-msg");
-    if (!key) { msg.className = "warn"; msg.textContent = "Colle d'abord ta clé dans la case."; return; }
-    msg.className = "muted";
-    msg.textContent = "Je vérifie ta clé auprès de Google…";
-    const check = await checkKeyWithGoogle(key);
-    if (check === "bad") { msg.className = "warn"; msg.textContent = "Google refuse l'accès avec cette clé. Vérifie qu'elle vient bien de Google AI Studio."; return; }
-    try {
-      const r = await (await fetch("/api/key", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key }) })).json();
-      if (!r.ok) { msg.className = "warn"; msg.textContent = r.error || "Impossible d'enregistrer la clé."; return; }
-    } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Jarvis."; return; }
-    $("wel-key").value = "";
-    msg.className = "ok-msg";
-    msg.textContent = check === "ok" ? "✓ Clé vérifiée et enregistrée." : "✓ Clé enregistrée (pas de connexion Internet pour la vérifier).";
-    $("wel-key-next").disabled = false;
-  });
 
   // ---------- 3. microphone ----------
   function micHelp(err) {
@@ -221,8 +196,8 @@
       const l = browserLanguage();
       if (l && l !== LANG) return setLanguage(l);   // reloads, then the tour starts in that language
     }
-    if (ready) $("wel-key-next").disabled = false;
-    show(state || "lang");
+    // the "key" step of older versions became "ai"
+    show(state === "key" ? "ai" : state || "lang");
   }
   start();
 })();
