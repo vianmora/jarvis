@@ -84,7 +84,7 @@ Ces informations restent sur ton PC (`%APPDATA%\Jarvis`), mais elles sont envoy�
 - **Modèles** : Réglages > Modèles de synthèse. Modifie le plan des modèles de Jarvis (« Rétablir l'original » pour revenir en arrière) ou crée les tiens.
 - Les icônes à droite de la date et des participants : **copier** (notes améliorées, transcription, tes notes ou tout : la mise en forme se garde en collant dans Notion), **envoyer vers**, **supprimer** (avec confirmation).
 - **E-mail** (dans « Envoyer vers ») : ouvre une petite fenêtre déplaçable avec les destinataires (tape une adresse puis Entrée ou virgule), l'objet et le texte déjà rédigé à partir de tes notes améliorées. Tu peux le retoucher (gras, titres, listes, liens) et choisir d'envoyer les notes améliorées, tes notes ou les deux. Si tu fermes la fenêtre, le brouillon est gardé.
-- **Envoyer vers** : la liste montre seulement ce que tu as branché dans les réglages : Notion, Tâches Notion, tes webhooks (Slack, Teams, HubSpot, Zapier, Make, n8n…) et l'e-mail Brevo (destinataire et objet à remplir). Rien ne part avant que tu cliques « Envoyer ».
+- **Envoyer vers** : la liste montre seulement ce que tu as branché dans les réglages : Notion, Tâches Notion, tes canaux Slack, Teams, Discord ou Google Chat (les notes améliorées y sont publiées), tes webhooks (HubSpot, Zapier, Make, n8n…) et l'e-mail Brevo (destinataire et objet à remplir). Rien ne part avant que tu cliques « Envoyer ».
 - **Tâches Notion** : Jarvis relit la réunion et propose les actions à faire ; décoche ou corrige, puis « Créer les tâches ». Elles arrivent dans la base de tâches choisie dans les réglages, liées aux mêmes pages que la réunion quand ta base de tâches a un champ qui s'y prête (un enjeu, un projet…).
 - **Notion** : « Nouvelle page » crée la réunion dans ta base Réunions ; « Réunion déjà préparée » complète une réunion qui existe déjà (choisis-la dans la liste ou colle son lien Notion) : Jarvis y ajoute le compte rendu à la fin et remplit les champs choisis. Les champs proposés viennent de ta base de réunions ; choisir un client réduit les listes suivantes (ses projets, ses enjeux…). À brancher d'abord dans les réglages.
 - En mode Dialogue, Jarvis connaît tes notes : demande-lui « qu'est-ce qu'on a décidé à ma dernière réunion avec … ? ».
@@ -94,7 +94,15 @@ Ces informations restent sur ton PC (`%APPDATA%\Jarvis`), mais elles sont envoy�
 
 **Lire l'écran** : demande « qu'est-ce que tu vois ? », « regarde mon écran », « résume cette page »… ou clique sur l'icône écran dans la barre d'écriture (avec ou sans question). Jarvis regarde la dernière fenêtre que tu utilisais avant lui (même cachée derrière sa fenêtre) et te répond.
 
-**Outils** : Réglages > Connecteurs et outils > Outils. Branche un webhook (n8n, Make, Zapier…) en expliquant quand t'en servir et quelles informations envoyer, ou Brevo (envoyer un e-mail, ajouter un contact). Quand tu lui demandes, Jarvis **propose** l'action dans la discussion avec ce qu'il va envoyer : rien ne part avant que tu cliques « Confirmer » (ou que tu dises « oui, confirme »).
+**Outils** : Réglages > Connecteurs et outils > Outils > « + Ajouter un outil ». Choisis ce que Jarvis doit pouvoir faire ; chaque type explique en quelques étapes comment le brancher :
+
+- **Slack, Microsoft Teams, Discord, Google Chat** : publier un message dans un canal (colle l'adresse du webhook ou du workflow du canal).
+- **E-mail (ta messagerie)** : envoyer un e-mail depuis ta propre boîte, avec les réglages « E-mail » ci-dessus.
+- **Notion : créer une tâche** : ajouter une tâche (titre, échéance, détail) dans ta base de tâches Notion.
+- **Webhook (n8n, Make, Zapier…)** : lancer n'importe quel scénario, en expliquant quand t'en servir et quelles informations envoyer.
+- **Brevo** : envoyer un e-mail ou ajouter un contact.
+
+Quand tu lui demandes, Jarvis **propose** l'action dans la discussion avec ce qu'il va envoyer : rien ne part avant que tu cliques « Confirmer » (ou que tu dises « oui, confirme »).
 
 **Petites actions à la voix** (tant que la fenêtre de Jarvis est ouverte) :
 - « Rappelle-moi dans 20 minutes d'appeler Paul » : rappel à l'heure dite (dit à voix haute, avec un petit son).

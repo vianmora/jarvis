@@ -1007,6 +1007,9 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
               transcript: (m.transcript || []).map((s) => (s.speaker ? s.speaker + " : " : "") + (s.text || "")).join("\n"),
             },
           };
+        } else if (tools.CHAT_KINDS.includes(t.kind)) {
+          const head = (m.title || "Réunion") + (when ? " — " + new Date(when).toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short" }) : "");
+          args = { text: head + "\n\n" + (enhanced || m.notes || "(pas encore de notes)") };
         } else return sendJson(res, 400, { error: "Cet outil ne sait pas recevoir une réunion." });
         const r = await tools.run(t.id, args);
         return sendJson(res, r.error ? 400 : 200, r);

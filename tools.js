@@ -1,6 +1,8 @@
 // The model only proposes tool calls ([[OUTIL: …]]); nothing is sent until the user confirms.
 const fs = require("fs");
 const path = require("path");
+const mailer = require("./mailer");
+const connector = require("./connector");
 
 let FILE = "", readKeys = () => ({}), saveKey = () => {};
 
@@ -10,11 +12,28 @@ function init(opts) {
   saveKey = opts.saveKey;
 }
 
+// use: what Jarvis is told the tool is for when the user gave no description of their own.
+// needs: what must be set up for the tool to work (url = an address kept in MES_CLES.txt).
+const CHAT_FIELDS = "text (le message à publier, en texte simple)";
 const KINDS = {
-  webhook: { label: "Webhook (n8n, Make, Zapier…)" },
-  "brevo-email": { label: "Brevo : envoyer un e-mail", fields: "to (adresse e-mail du destinataire), subject (objet), text (le message, en texte simple)" },
-  "brevo-contact": { label: "Brevo : ajouter un contact", fields: "email, firstName (prénom), lastName (nom), listId (numéro de liste, facultatif)" },
+  slack: { label: "Slack : publier un message", needs: "url", fields: CHAT_FIELDS, use: "publier un message dans un canal Slack",
+    url: /^https:\/\/hooks\.slack\.com\/(services|workflows|triggers)\/[^\s"'<>]{6,800}$/i, urlError: "Une adresse Slack commence par https://hooks.slack.com/…" },
+  discord: { label: "Discord : publier un message", needs: "url", fields: CHAT_FIELDS, use: "publier un message dans un salon Discord",
+    url: /^https:\/\/([a-z]+\.)?discord(app)?\.com\/api\/webhooks\/[^\s"'<>]{6,800}$/i, urlError: "Une adresse Discord commence par https://discord.com/api/webhooks/…" },
+  teams: { label: "Teams : publier un message", needs: "url", fields: CHAT_FIELDS, use: "publier un message dans un canal Microsoft Teams",
+    url: /^https:\/\/[a-z0-9.-]+\.(logic\.azure\.com|webhook\.office\.com|powerplatform\.com)(:\d+)?\/[^\s"'<>]{6,1500}$/i, urlError: "Colle l'adresse donnée par le workflow Teams (elle contient logic.azure.com, powerplatform.com ou webhook.office.com)." },
+  gchat: { label: "Google Chat : publier un message", needs: "url", fields: CHAT_FIELDS, use: "publier un message dans un espace Google Chat",
+    url: /^https:\/\/chat\.googleapis\.com\/v1\/spaces\/[^\s"'<>]{6,800}$/i, urlError: "Une adresse Google Chat commence par https://chat.googleapis.com/v1/spaces/…" },
+  "smtp-email": { label: "E-mail : envoyer depuis ta messagerie", needs: "smtp", use: "envoyer un e-mail depuis la boîte mail de l'utilisateur",
+    fields: "to (adresse(s) e-mail du destinataire, séparées par des virgules), cc (copie, facultatif), subject (objet), text (le message, en texte simple)" },
+  "notion-task": { label: "Notion : créer une tâche", needs: "notion", use: "créer une tâche dans la base de tâches Notion",
+    fields: "title (titre court de la tâche), due (échéance au format AAAA-MM-JJ, facultatif), description (détail, facultatif)" },
+  webhook: { label: "Webhook (n8n, Make, Zapier…)", needs: "url" },
+  "brevo-email": { label: "Brevo : envoyer un e-mail", needs: "brevo", use: "envoyer un e-mail avec Brevo", fields: "to (adresse e-mail du destinataire), subject (objet), text (le message, en texte simple)" },
+  "brevo-contact": { label: "Brevo : ajouter un contact", needs: "brevo", use: "ajouter un contact dans Brevo", fields: "email, firstName (prénom), lastName (nom), listId (numéro de liste, facultatif)" },
 };
+const CHAT_KINDS = ["slack", "discord", "teams", "gchat"];
+const usesUrl = (kind) => !!(KINDS[kind] && KINDS[kind].needs === "url");
 
 function read() {
   try {
@@ -25,12 +44,31 @@ function read() {
 function write(d) { fs.writeFileSync(FILE, JSON.stringify(d, null, 2), "utf8"); }
 const keyName = (id) => "OUTIL_" + id.toUpperCase().replace(/[^A-Z0-9]/g, "_") + "_URL";
 
-function list() {
-  const d = read(), keys = readKeys();
+function setup(keys) {
   return {
-    tools: d.tools.map((t) => ({ id: t.id, name: t.name, description: t.description, kind: t.kind, method: t.method || "POST", ready: t.kind === "webhook" ? !!keys[keyName(t.id)] : !!keys.BREVO_API_KEY })),
-    brevo: { hasKey: !!keys.BREVO_API_KEY, senderEmail: d.brevo.senderEmail || "", senderName: d.brevo.senderName || "" },
-    kinds: Object.entries(KINDS).map(([id, k]) => ({ id, label: k.label })),
+    brevo: !!keys.BREVO_API_KEY,
+    smtp: !!mailer.status().ready,
+    notion: !!(keys.NOTION_TOKEN && connector.readConf().tasksDb),
+  };
+}
+// what is missing for this tool to work, or "" when it is ready
+function missing(t, keys, s) {
+  const k = KINDS[t.kind];
+  if (!k) return "kind";
+  if (k.needs === "url") return keys[keyName(t.id)] ? "" : "url";
+  return s[k.needs] ? "" : k.needs;
+}
+
+function list() {
+  const d = read(), keys = readKeys(), s = setup(keys);
+  return {
+    tools: d.tools.map((t) => {
+      const m = missing(t, keys, s);
+      return { id: t.id, name: t.name, description: t.description, kind: t.kind, method: t.method || "POST", ready: !m, missing: m };
+    }),
+    brevo: { hasKey: s.brevo, senderEmail: d.brevo.senderEmail || "", senderName: d.brevo.senderName || "" },
+    setup: s,
+    kinds: Object.entries(KINDS).map(([id, k]) => ({ id, label: k.label, needs: k.needs })),
   };
 }
 
@@ -39,17 +77,18 @@ function add({ name, description, kind, method, url }) {
   description = String(description || "").trim().slice(0, 600);
   if (!KINDS[kind]) return { error: "Type d'outil inconnu." };
   if (!name) return { error: "Donne un nom à l'outil." };
-  if (kind === "webhook") {
+  if (usesUrl(kind)) {
     url = String(url || "").trim();
-    if (!/^https:\/\/[^\s"'<>]{6,800}$/i.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)[:/][^\s"'<>]{0,800}$/i.test(url)) return { error: "L'adresse du webhook doit commencer par https://" };
-    if (!description) return { error: "Explique en une phrase quand Jarvis doit s'en servir (et quelles informations envoyer)." };
+    if (KINDS[kind].url) { if (!KINDS[kind].url.test(url)) return { error: KINDS[kind].urlError }; }
+    else if (!/^https:\/\/[^\s"'<>]{6,800}$/i.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)[:/][^\s"'<>]{0,800}$/i.test(url)) return { error: "L'adresse du webhook doit commencer par https://" };
   }
+  if (kind === "webhook" && !description) return { error: "Explique en une phrase quand Jarvis doit s'en servir (et quelles informations envoyer)." };
   const d = read();
   const base = name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "outil";
   let id = base, i = 2;
   while (d.tools.some((t) => t.id === id)) id = base + "-" + i++;
   d.tools.push({ id, name, description, kind, method: method === "GET" ? "GET" : "POST" });
-  if (kind === "webhook") saveKey(url, keyName(id));
+  if (usesUrl(kind)) saveKey(url, keyName(id));
   write(d);
   return { ok: true, id };
 }
@@ -59,7 +98,7 @@ function remove(id) {
   const t = d.tools.find((x) => x.id === id);
   if (!t) return { error: "Outil introuvable." };
   d.tools = d.tools.filter((x) => x.id !== id);
-  if (t.kind === "webhook") saveKey("", keyName(id));
+  if (usesUrl(t.kind)) saveKey("", keyName(id));
   write(d);
   return { ok: true };
 }
@@ -82,8 +121,8 @@ function setBrevo({ key, senderEmail, senderName }) {
 }
 
 function promptSection() {
-  const d = read(), keys = readKeys();
-  const usable = d.tools.filter((t) => (t.kind === "webhook" ? keys[keyName(t.id)] : keys.BREVO_API_KEY));
+  const d = read(), keys = readKeys(), s = setup(keys);
+  const usable = d.tools.filter((t) => !missing(t, keys, s));
   if (!usable.length) return "";
   let p = `\n\nOUTILS : tu peux PROPOSER une action avec les outils ci-dessous. Pour cela, ajoute tout à la fin de ta réponse
 une balise [[OUTIL: identifiant | {"champ": "valeur"}]] (un objet JSON valide sur une ligne). L'utilisateur verra la proposition
@@ -92,8 +131,10 @@ de confirmer à l'écran ; ne dis jamais que c'est déjà fait. Ne lis pas la ba
 l'utilisateur le demande ou si c'est clairement utile ; s'il manque une information indispensable (une adresse e-mail…), demande-la d'abord.
 N'invente jamais d'adresse e-mail.\nOutils disponibles :`;
   for (const t of usable) {
-    const fields = KINDS[t.kind].fields;
-    p += `\n- ${t.id} — ${t.name}${t.description ? " : " + t.description : ""}${fields ? " Champs : " + fields + "." : ""}`;
+    const { fields, use } = KINDS[t.kind];
+    let about = t.description || use || "";
+    if (about && !/[.!?…]$/.test(about)) about += ".";
+    p += `\n- ${t.id} — ${t.name}${about ? " : " + about : ""}${fields ? " Champs : " + fields + "." : ""}`;
   }
   return p;
 }
@@ -138,6 +179,21 @@ async function run(id, args) {
       try { const j = JSON.parse(body); msg = j.message || j.text || j.result || ""; if (typeof msg !== "string") msg = JSON.stringify(msg); } catch (_) { msg = /^\s*</.test(body) ? "" : body; }
       return { ok: true, message: msg ? String(msg).slice(0, 400) : "C'est fait." };
     }
+    if (CHAT_KINDS.includes(t.kind)) {
+      const url = keys[keyName(t.id)];
+      if (!url) return { error: "L'adresse de ce canal manque : rebranche l'outil dans les réglages." };
+      return await postChat(t.kind, url, chatText(args));
+    }
+    if (t.kind === "smtp-email") {
+      const text = String(args.text || args.message || "");
+      return await mailer.send({ to: args.to || args.email, cc: args.cc, subject: args.subject, html: textToHtml(text) });
+    }
+    if (t.kind === "notion-task") {
+      const title = String(args.title || args.titre || args.text || "").trim();
+      if (!title) return { error: "Il manque le titre de la tâche." };
+      const r = await connector.createTasks([{ title, due: String(args.due || ""), description: String(args.description || "") }], {}, "");
+      return r.ok ? { ok: true, message: "Tâche « " + title.slice(0, 120) + " » créée dans Notion." } : { error: r.error };
+    }
     const key = keys.BREVO_API_KEY;
     if (!key) return { error: "La clé Brevo manque : ajoute-la dans les réglages (Connecteurs et outils)." };
     const H = { "Content-Type": "application/json", accept: "application/json", "api-key": key };
@@ -146,7 +202,7 @@ async function run(id, args) {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return { error: "Adresse du destinataire invalide." };
       if (!d.brevo.senderEmail) return { error: "Indique l'adresse d'expéditeur Brevo dans les réglages." };
       const text = String(args.text || args.message || "");
-      const html = "<div style=\"font-family:sans-serif;line-height:1.5\">" + text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>") + "</div>";
+      const html = "<div style=\"font-family:sans-serif;line-height:1.5\">" + textToHtml(text) + "</div>";
       const res = await fetch("https://api.brevo.com/v3/smtp/email", {
         method: "POST", headers: H, signal: AbortSignal.timeout(30000),
         body: JSON.stringify({ sender: { email: d.brevo.senderEmail, name: d.brevo.senderName || undefined }, to: [{ email: to }], subject: String(args.subject || "Message").slice(0, 200), htmlContent: html, textContent: text }),
@@ -182,4 +238,32 @@ async function run(id, args) {
   }
 }
 
-module.exports = { init, list, add, remove, setBrevo, promptSection, extract, run };
+const textToHtml = (text) => String(text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+function chatText(args) {
+  const t = args.text || args.message || args.texte || args.content;
+  if (typeof t === "string" && t.trim()) return t.trim();
+  return Object.entries(args).map(([k, v]) => k + " : " + (typeof v === "string" ? v : JSON.stringify(v))).join("\n");
+}
+// Slack, Discord, Teams and Google Chat each take a slightly different message body.
+async function postChat(kind, url, text) {
+  if (!text) return { error: "Le message est vide." };
+  const names = { slack: "Slack", discord: "Discord", teams: "Teams", gchat: "Google Chat" };
+  // Discord refuses messages over 2000 characters: long ones go in several parts.
+  const parts = kind === "discord" ? (text.match(/[\s\S]{1,1990}/g) || []).slice(0, 5) : [text.slice(0, kind === "gchat" ? 4000 : 30000)];
+  for (const part of parts) {
+    let body;
+    if (kind === "discord") body = { content: part, username: "Jarvis" };
+    else if (kind === "teams") body = { type: "message", attachments: [{ contentType: "application/vnd.microsoft.card.adaptive", contentUrl: null, content: {
+      $schema: "http://adaptivecards.io/schemas/adaptive-card.json", type: "AdaptiveCard", version: "1.4", body: [{ type: "TextBlock", text: part, wrap: true }] } }] };
+    else body = { text: part };
+    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(30000) });
+    if (!res.ok) {
+      if ([401, 403, 404].includes(res.status)) return { error: names[kind] + " ne reconnaît pas cette adresse : elle a peut-être été supprimée. Recrée-la et rebranche l'outil." };
+      const detail = (await res.text().catch(() => "")).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 160);
+      return { error: names[kind] + " refuse le message (" + res.status + ")" + (detail ? " : " + detail : "") + "." };
+    }
+  }
+  return { ok: true, message: "Message publié sur " + names[kind] + "." };
+}
+
+module.exports = { init, list, add, remove, setBrevo, promptSection, extract, run, CHAT_KINDS };
