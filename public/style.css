@@ -910,3 +910,19 @@ ol.steps a { color: #6c3fe8; }
 [dir="rtl"] .msg, [dir="rtl"] .tseg-text, [dir="rtl"] .md-editor, [dir="rtl"] .summary-body, [dir="rtl"] textarea, [dir="rtl"] input[type="text"] { unicode-bidi: plaintext; }
 @media (max-width: 720px) { [dir="rtl"] .md-editor { margin-right: 0; } }
 @media (max-width: 680px) { [dir="rtl"] .set-nav { border-left: none; } }
+
+/* Guided first launch (welcome.js) */
+.wel-box { max-width: 480px; }
+.wel-dots { display: flex; gap: 6px; list-style: none; padding: 0; margin: 2px 0 14px; }
+.wel-dots li { width: 28px; height: 4px; margin: 0; border-radius: 2px; background: var(--line); }
+.wel-dots li.on { background: var(--accent); }
+.wel-step .row { margin: 6px 0; }
+.wel-step select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); font: inherit; background: #fff; }
+.wel-alert { margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: #fff4e5; color: #7a4a00; font-size: 0.9rem; }
+.wel-step > a.pill-btn { display: inline-block; text-decoration: none; }
+.wel-meter { height: 8px; margin: 10px 0 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.wel-meter span { display: block; height: 100%; width: 0; background: var(--grad); transition: width .08s; }
+.wel-said { margin: 4px 0 8px; font-style: italic; color: var(--ink); min-height: 1.2em; }
+.wel-foot { gap: 16px; align-items: center; }
+.wel-foot .link-btn:first-child { margin-right: auto; }
+.wel-foot .pill-btn:disabled { opacity: .5; cursor: default; }

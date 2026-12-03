@@ -1,0 +1,68 @@
+#!/bin/sh
+# Build dist/Jarvis-macOS.dmg on a Mac: a self-contained Jarvis.app (Node.js included, for Apple silicon and Intel)
+# to drag into Applications. Nothing else to install. Run: sh installer/build-macos.sh
+set -eu
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+BUILD="$ROOT/build/macos"
+APP="$BUILD/dmg/Jarvis.app"
+RES="$APP/Contents/Resources"
+OUT="$ROOT/dist/Jarvis-macOS.dmg"
+VERSION=$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$ROOT/package.json" | head -n 1)
+
+rm -rf "$BUILD"
+mkdir -p "$APP/Contents/MacOS" "$RES/app" "$ROOT/dist"
+
+echo "1/4 Jarvis files…"
+cp "$ROOT"/*.js "$ROOT/package.json" "$ROOT/jarvis.sh" "$ROOT/LICENSE" "$ROOT/MES_CLES.example.txt" "$RES/app/"
+cp -R "$ROOT/public" "$RES/app/public"
+
+echo "2/4 Node.js (Apple silicon and Intel)…"
+# Two separate programs rather than one merged with lipo, so each keeps the Node.js project's own signature.
+sh "$ROOT/installer/fetch-node.sh" darwin-arm64 "$BUILD/node-arm64"
+sh "$ROOT/installer/fetch-node.sh" darwin-x64 "$BUILD/node-x64"
+mkdir -p "$RES/node"
+mv "$BUILD/node-arm64/node" "$RES/node/node-arm64"
+mv "$BUILD/node-x64/node" "$RES/node/node-x64"
+mv "$BUILD/node-arm64/LICENSE" "$RES/node/LICENSE"
+
+echo "3/4 Jarvis.app…"
+# Same folders as install.sh, so the two kinds of install share your keys and notes.
+cat >"$APP/Contents/MacOS/Jarvis" <<'EOF'
+#!/bin/sh
+RES="$(CDPATH= cd -- "$(dirname -- "$0")/../Resources" && pwd)"
+case "$(uname -m)" in arm64) NODE="$RES/node/node-arm64" ;; *) NODE="$RES/node/node-x64" ;; esac
+BASE="$HOME/Library/Application Support/Jarvis"
+JARVIS_NODE="$NODE" JARVIS_DATA="$BASE/data" JARVIS_STATE="$BASE" exec sh "$RES/app/jarvis.sh" "$@"
+EOF
+chmod 755 "$APP/Contents/MacOS/Jarvis" "$RES/node/node-arm64" "$RES/node/node-x64"
+cat >"$APP/Contents/Info.plist" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>Jarvis</string>
+  <key>CFBundleDisplayName</key><string>Jarvis</string>
+  <key>CFBundleIdentifier</key><string>io.github.vianmora.jarvis</string>
+  <key>CFBundleExecutable</key><string>Jarvis</string>
+  <key>CFBundleIconFile</key><string>Jarvis</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>$VERSION</string>
+  <key>CFBundleVersion</key><string>$VERSION</string>
+  <key>LSMinimumSystemVersion</key><string>12.0</string>
+  <key>LSUIElement</key><true/>
+</dict>
+</plist>
+EOF
+ICONSET="$BUILD/Jarvis.iconset"
+mkdir -p "$ICONSET"
+for s in 16 32 128 256 512; do
+  sips -z $s $s "$ROOT/public/icon-512.png" --out "$ICONSET/icon_${s}x${s}.png" >/dev/null
+done
+iconutil -c icns "$ICONSET" -o "$RES/Jarvis.icns"
+
+echo "4/4 Jarvis-macOS.dmg…"
+ln -s /Applications "$BUILD/dmg/Applications"
+rm -f "$OUT"
+hdiutil create -volname "Jarvis" -srcfolder "$BUILD/dmg" -ov -format UDZO "$OUT" >/dev/null
+echo "Done: $OUT"

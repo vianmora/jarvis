@@ -8,19 +8,51 @@ Remove-Item $build -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $build, $dist | Out-Null
 $ico = Join-Path $build 'jarvis.ico'
 
-Write-Host '1/3 Icon...'
+Write-Host '1/4 Node.js...'
+# Jarvis ships its own node.exe, so nobody has to install Node.js. The download is checked against installer/node-runtime.txt.
+$pin = Get-Content (Join-Path $PSScriptRoot 'node-runtime.txt') | Where-Object { $_ -and -not $_.StartsWith('#') }
+$nodeVersion = $pin[0].Trim()
+$nodeName = "node-$nodeVersion-win-x64"
+$nodeSum = (($pin | Where-Object { $_ -match "\s$nodeName\.zip$" }) -split '\s+')[0]
+if (-not $nodeSum) { throw "No checksum for $nodeName.zip in node-runtime.txt." }
+$nodeZip = Join-Path ([IO.Path]::GetTempPath()) "$nodeName.zip"
+# plain .NET rather than Get-FileHash / Invoke-WebRequest, which are missing when PowerShell 7 starts this script
+function Get-Sha256([string]$file) {
+  $sha = [Security.Cryptography.SHA256]::Create(); $f = [IO.File]::OpenRead($file)
+  try { return ([BitConverter]::ToString($sha.ComputeHash($f)) -replace '-', '').ToLower() } finally { $f.Dispose(); $sha.Dispose() }
+}
+if (-not (Test-Path $nodeZip) -or (Get-Sha256 $nodeZip) -ne $nodeSum) {
+  [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+  (New-Object Net.WebClient).DownloadFile("https://nodejs.org/dist/$nodeVersion/$nodeName.zip", $nodeZip)
+}
+if ((Get-Sha256 $nodeZip) -ne $nodeSum) { throw "The Node.js download doesn't match node-runtime.txt." }
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$zip = [IO.Compression.ZipFile]::OpenRead($nodeZip)
+try {
+  foreach ($name in 'node.exe', 'LICENSE') {
+    $entry = $zip.GetEntry("$nodeName/$name")
+    $in = $entry.Open()
+    $out = [IO.File]::Create((Join-Path $build "node-$name.gz"))
+    $gz = New-Object IO.Compression.GZipStream($out, [IO.Compression.CompressionLevel]::Optimal)
+    try { $in.CopyTo($gz) } finally { $gz.Dispose(); $out.Dispose(); $in.Dispose() }
+  }
+} finally { $zip.Dispose() }
+
+Write-Host '2/4 Icon...'
 & (Join-Path $PSScriptRoot 'make-icon.ps1') -Out $ico -PngDir (Join-Path $root 'public')
 
-Write-Host '2/3 Jarvis.exe...'
+Write-Host '3/4 Jarvis.exe...'
 & $csc /nologo /target:winexe /optimize+ "/win32icon:$ico" `
   /r:System.Windows.Forms.dll /r:System.Management.dll /r:System.Web.Extensions.dll `
   "/out:$build\Jarvis.exe" (Join-Path $PSScriptRoot 'Launcher.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Compiling Jarvis.exe failed.' }
 
-Write-Host '3/3 Jarvis-Setup.exe...'
+Write-Host '4/4 Jarvis-Setup.exe...'
 $res = @(
   "/resource:$build\Jarvis.exe,Jarvis.exe",
   "/resource:$ico,jarvis.ico",
+  "/resource:$build\node-node.exe.gz,node.exe.gz",
+  "/resource:$build\node-LICENSE.gz,node-LICENSE.gz",
   "/resource:$root\server.js,server.js",
   "/resource:$root\agenda.js,agenda.js",
   "/resource:$root\meetings.js,meetings.js",
@@ -39,6 +71,7 @@ $res = @(
   "/resource:$root\public\templates-ui.js,templates-ui.js",
   "/resource:$root\public\tools-ui.js,tools-ui.js",
   "/resource:$root\public\mail-ui.js,mail-ui.js",
+  "/resource:$root\public\welcome.js,welcome.js",
   "/resource:$root\public\i18n.js,i18n.js",
   "/resource:$root\public\i18n-es.js,i18n-es.js",
   "/resource:$root\public\i18n-pt.js,i18n-pt.js",
