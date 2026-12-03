@@ -247,6 +247,7 @@ async function showHome() {
   renderUpcoming();
   renderNotesList();
 }
+window.showHome = showHome;
 
 function sectionTitle(box, text) {
   const h = document.createElement("div");

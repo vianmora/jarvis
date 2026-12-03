@@ -14,7 +14,7 @@ const tools = require("./tools");
 const focus = require("./focus");
 const { execFile } = require("child_process");
 
-const PORT = 47821; // Uncommon port, to avoid clashing with other local software.
+const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
 const PUBLIC_DIR = fs.existsSync(path.join(ROOT, "public")) ? path.join(ROOT, "public") : ROOT;
@@ -389,9 +389,20 @@ async function askProvider(st, history, extra) {
   return { text: text || (proposals.length || actions.length ? "C'est noté." : "Je n'ai pas de réponse à ça, désolé."), memorized, forgotten, proposals, actions };
 }
 
+// Recording meetings and seeing the screen go through Jarvis.exe, which only exists on Windows for now.
+function windowsOnly(what) {
+  if (process.platform === "win32" || meetings.publicState().recorderReady) return "";
+  // French like the other engine messages: the page translates them into the chosen language
+  return what === "screen"
+    ? "Montrer ton écran à Jarvis n'est disponible que sur Windows pour l'instant."
+    : "L'enregistrement des réunions n'est disponible que sur Windows pour l'instant. Tu peux quand même écrire tes notes ici.";
+}
+
 const screenWaits = new Map();
 function captureScreen() {
   return new Promise((resolve) => {
+    const unavailable = windowsOnly("screen");
+    if (unavailable) return resolve({ error: unavailable });
     const id = Math.random().toString(36).slice(2, 12);
     const timer = setTimeout(() => {
       screenWaits.delete(id);
@@ -581,6 +592,32 @@ function setStartup(on) {
   });
 }
 
+// open a folder in the system file manager
+function openFolder(dir) {
+  const cmd = process.platform === "win32" ? "explorer.exe" : process.platform === "darwin" ? "open" : "xdg-open";
+  execFile(cmd, [dir], { windowsHide: true }, () => {});   // explorer.exe exits with code 1 even when it worked
+}
+// native "choose a folder" window (Windows only: elsewhere the page asks for the path in a text box)
+function pickFolder(start, title) {
+  return new Promise((resolve) => {
+    if (process.platform !== "win32") return resolve({ unsupported: true });
+    // values go through environment variables, never into the script text
+    const script = "Add-Type -AssemblyName System.Windows.Forms;" +
+      "[Console]::OutputEncoding=[Text.Encoding]::UTF8;" +
+      "$f=New-Object System.Windows.Forms.FolderBrowserDialog;$f.Description=$env:JARVIS_PICK_TITLE;$f.ShowNewFolderButton=$true;" +
+      "if($env:JARVIS_PICK_START -and (Test-Path -LiteralPath $env:JARVIS_PICK_START)){$f.SelectedPath=$env:JARVIS_PICK_START};" +
+      "$o=New-Object System.Windows.Forms.Form -Property @{TopMost=$true};" +
+      "if($f.ShowDialog($o) -eq 'OK'){Write-Output $f.SelectedPath}";
+    execFile("powershell.exe", ["-NoProfile", "-STA", "-ExecutionPolicy", "Bypass", "-Command", script], {
+      windowsHide: true, timeout: 10 * 60 * 1000, encoding: "utf8",
+      env: { ...process.env, JARVIS_PICK_START: String(start || ""), JARVIS_PICK_TITLE: String(title || "Dossier de tes notes").slice(0, 200) },
+    }, (_err, out) => {
+      const dir = String(out || "").trim();
+      resolve(dir ? { dir } : { cancelled: true });
+    });
+  });
+}
+
 const MIME = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -732,6 +769,22 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    // where the meeting notes are saved (issue #7)
+    if (url === "/api/notes-folder") {
+      if (req.method === "GET") return sendJson(res, 200, meetings.folderInfo());
+      if (req.method === "PUT") { const r = meetings.setFolder(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
+    }
+    if (req.method === "POST" && url === "/api/notes-folder/open") {
+      const dir = meetings.folderInfo().dir;
+      try { fs.mkdirSync(dir, { recursive: true }); } catch (_) {}
+      openFolder(dir);
+      return sendJson(res, 200, { ok: true });
+    }
+    if (req.method === "POST" && url === "/api/notes-folder/pick") {
+      const { title } = await readBody(req);
+      return sendJson(res, 200, await pickFolder(meetings.folderInfo().dir, title));
+    }
+
     if (url === "/api/startup") {
       if (req.method === "GET") return sendJson(res, 200, await startupState());
       if (req.method === "PUT") {
@@ -787,7 +840,9 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "GET" && url === "/api/meeting/current") return sendJson(res, 200, meetings.publicState());
     if (req.method === "POST" && url === "/api/meeting/start") {
-      const r = meetings.start(await readBody(req));
+      const body = await readBody(req);
+      const unavailable = windowsOnly("meeting");
+      const r = unavailable ? { error: unavailable } : meetings.start(body);
       return sendJson(res, r.error ? 409 : 200, r);
     }
     if (req.method === "POST" && url === "/api/meeting/stop") {

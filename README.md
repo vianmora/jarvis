@@ -9,7 +9,7 @@ Hold two keys, talk, let go: Jarvis answers out loud.
 
 <a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Download%20for%20Windows-6c3fe8?style=for-the-badge" alt="Download for Windows" height="44"></a>
 
-Windows 10 or 11 · free · your data stays on your PC
+Windows 10 or 11 · also on [macOS and Linux](#on-macos-or-linux) · free · your data stays on your PC
 
 [Lire en français](README.fr.md)
 
@@ -69,6 +69,23 @@ and gently brings you back if YouTube or social media show up.
 
 That's it. Jarvis now starts with Windows and waits quietly next to the clock.
 Everything Jarvis can do, step by step, is in the [user guide](docs/user-guide.md).
+
+## On macOS or Linux
+
+Jarvis also runs on a Mac or a Linux PC, without the Windows extras for now (see below).
+
+1. **Install** [Google Chrome](https://www.google.com/chrome/) and [Node.js](https://nodejs.org) 18 or later.
+2. **[Download Jarvis](https://github.com/vianmora/jarvis/archive/refs/heads/main.zip)**, unzip it, open a terminal in the folder and type:
+   ```sh
+   sh install.sh
+   ```
+3. **Open Jarvis** from Launchpad / Spotlight (Mac) or your applications menu (Linux), and paste your free key.
+
+Add `--autostart` to start Jarvis quietly when you log in, and `sh install.sh --uninstall` removes it (your notes are kept).
+Talk by clicking the sphere or saying "Jarvis". Notes, calendar, focus mode, summaries and chat all work.
+Not there yet: the **Ctrl + Windows** shortcut, dictating into other apps, recording meetings and showing your screen,
+which rely on the Windows launcher. To turn hands-free mode on or off from anywhere,
+give a keyboard shortcut of your system the command `~/.local/bin/jarvis --toggle`. Details in the [user guide](docs/user-guide.md#macos-and-linux).
 
 ## Questions
 
