@@ -1,0 +1,34 @@
+# Secrets: your API keys and webhook URLs (copy MES_CLES.example.txt to start)
+MES_CLES.txt
+.env
+.env.*
+
+# Personal data written next to server.js when running in dev mode
+sessions/
+reunions/
+reglages.json
+memoire.json
+focus.json
+outils.json
+notion.json
+modeles-synthese.json
+agenda.json
+*.log
+bulle-position.txt
+
+# Build output (publish the installer through GitHub Releases instead)
+build/
+dist/
+
+# Local, machine-specific helpers and working notes
+installer/*.cmd
+apercu-design/
+docs/proposition-github.html
+
+# Tooling / OS
+node_modules/
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store

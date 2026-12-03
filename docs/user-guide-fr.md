@@ -1,0 +1,141 @@
+# Jarvis
+
+Assistant vocal personnel, gratuit : la voix passe par Google Chrome, la réflexion par Gemini (clé gratuite Google AI Studio).
+
+## Installer Jarvis
+1. Téléchargez **`Jarvis-Setup.exe`** depuis la page [Releases](https://github.com/vianmora/jarvis/releases/latest), puis double-cliquez dessus.
+   - Si Windows affiche « Windows a protégé votre ordinateur » : **Informations complémentaires** > **Exécuter quand même**.
+   - Si votre antivirus (Avast…) réagit : c'est parce que le programme est fait maison et non signé. Autorisez-le.
+2. Cliquez sur **Installer**. Jarvis s'installe pour vous seul, sans droits administrateur.
+3. Jarvis apparaît sur le **Bureau** et dans le **menu Démarrer**.
+
+Il faut que **Google Chrome** (ou Microsoft Edge) et **Node.js** soient installés sur le PC.
+
+## Première utilisation
+1. Lancez **Jarvis** depuis le Bureau ou le menu Démarrer : une fenêtre Jarvis s'ouvre.
+2. S'il n'a pas encore de clé, une fenêtre vous la demande :
+   - ouvrez https://aistudio.google.com/apikey et connectez-vous avec votre compte Google ;
+   - cliquez sur **Create API key** et copiez la clé (elle commence par `AIza`) ;
+   - collez-la dans Jarvis et cliquez sur **Enregistrer**.
+3. Parlez-lui une première fois (voir ci-dessous). Jarvis autorise lui-même son micro ; si Chrome pose quand même la question, choisissez **Autoriser à chaque visite** (pas « Autoriser cette fois », sinon la question revient).
+
+## Utilisation
+Jarvis démarre avec Windows et attend discrètement (icône près de l'horloge).
+
+| Pour… | Faites… |
+|---|---|
+| Parler une fois | **Maintenez Ctrl + Windows**, parlez, puis relâchez : Jarvis s'ouvre, écoute, et répond quand vous relâchez. |
+| Activer le mode mains libres | **Maintenez Ctrl et appuyez deux fois sur Windows** : Jarvis écoute en continu. |
+| Arrêter le mode mains libres | **Ctrl + Windows** (un simple appui). |
+| Repartir de zéro | Dites **« nouvelle session »** (ou bouton « + Nouvelle session »). |
+| Interrompre Jarvis | Cliquez sur la sphère pendant qu'il parle (ou maintenez Ctrl + Windows pour lui répondre). |
+| Revoir une conversation | Bouton **☰** en haut à gauche : historique, avec « Reprendre » ou « Supprimer ». |
+| Changer de clé ou de voix | Bouton **réglages** en haut à droite. |
+| Dicter dans une autre appli (Notion, mail…) | Clique dans l'appli, **maintiens Ctrl + Windows**, parle, relâche : le texte s'écrit là où est ton curseur. Si la fenêtre de Jarvis est active, la phrase part à Jarvis. |
+| Arrêter Jarvis qui parle ou réfléchit | Bouton **pause** dans la barre de texte (ou clic sur la sphère). |
+| Longueur des réponses, modèle d'IA | Bouton **curseurs** dans la barre de texte. |
+
+**Personnaliser Jarvis** (bouton réglages en haut à droite) :
+- **Ton profil** : qui tu es (prénom, métier, projets, proches, habitudes…).
+- **Tes préférences** : comment il doit te répondre.
+- **Intelligence artificielle** : Gemini (gratuit) par défaut. Tu peux brancher OpenAI, Claude, Mistral, OpenRouter, Ollama (IA locale) ou un autre service compatible OpenAI avec ta propre clé. La transcription des réunions reste sur Gemini.
+- **Notion** (Réglages > Connecteurs et outils) :
+  1. Sur notion.so/profile/integrations, crée une intégration interne « Jarvis » et copie son Secret (`ntn_…`).
+  2. Colle-le dans Jarvis et clique « Brancher ».
+  3. Dans Notion, sur la page qui contient tes bases : ⋯ > Connexions > ajoute « Jarvis ».
+  4. Dans Jarvis, choisis ta base de réunions et ta base de tâches, puis coche les champs à proposer à l'envoi (Jarvis les lit dans ta base : client, projet, type de réunion…).
+- **Démarrage** : lancer Jarvis au démarrage de Windows.
+- La **longueur des réponses** (Court, Normal, Détaillé) se règle désormais sous la barre de texte (bouton curseurs). Tu peux aussi lui dire « fais plus court » ou « développe ».
+- **Ce que Jarvis a retenu** : quand tu lui confies quelque chose d'important, il s'en souvient tout seul (un petit message « Retenu : … » s'affiche). Tu peux effacer un souvenir dans cette liste, ou lui dire « oublie que… ».
+
+Ces informations restent sur ton PC (`%APPDATA%\Jarvis`), mais elles sont envoyées à l'IA choisie (Gemini par défaut) avec chaque question pour qu'il puisse s'en servir.
+
+**La petite sphère** : quand vous fermez la fenêtre, une petite sphère apparaît en bas à droite de l'écran, toujours visible par-dessus vos fenêtres (sauf devant une vidéo, un jeu ou une présentation en plein écran).
+- Cliquez dessus pour rouvrir Jarvis, glissez-la pour la déplacer (sa position est retenue).
+- Clic droit : la masquer, ou quitter Jarvis. Pour la réafficher : clic droit sur l'icône Jarvis près de l'horloge > « Afficher la petite sphère ».
+
+**Agenda** (bouton calendrier en haut à droite) :
+- Relie ton agenda Google une fois : réglages > « Agenda Google », colle l'**adresse secrète au format iCal** (Google Agenda > Paramètres > ton agenda > « Intégrer l'agenda »). Ce lien est privé : ne le partage pas.
+- Le panneau Agenda montre tes rendez-vous des 15 prochains jours ; clique sur un rendez-vous pour voir les invités, le lieu et le lien de visio.
+- Quand un rendez-vous commence, une notification s'affiche près de l'horloge et un bandeau apparaît dans Jarvis.
+- Tu peux demander à Jarvis « qu'est-ce que j'ai demain ? » : il connaît tes rendez-vous des 7 prochains jours (ils sont envoyés à Gemini avec tes questions).
+
+**Mode Notes** (bascule « Dialogue / Notes » en haut) : la prise de notes de réunion.
+- **+ Nouvelle note** : ouvre une note et lance l'enregistrement. Jarvis enregistre deux pistes séparées : ton micro (toi) et le son de ton PC (les autres participants de la visio). Pense à les prévenir.
+- Tes rendez-vous du jour et du lendemain apparaissent en haut : « Démarrer » (rendez-vous en cours ou qui commence dans 15 min) ouvre la note et enregistre ; « Préparer » ouvre la note sans enregistrer. Le bandeau « ton rendez-vous commence » propose aussi « Prendre des notes ».
+- **Agenda** (bouton calendrier) : clique sur un rendez-vous pour voir le détail et le lien « Rejoindre la réunion ». À droite : « Préparer » (ouvre la note), « Rejoindre » (seulement s'il y a un lien visio et que ça commence dans 15 min : ouvre la visio, la note et l'enregistrement) ou « Ouvrir la note ».
+- Dans une note liée à un rendez-vous avec visio, « Rejoindre la visio » apparaît au-dessus de la barre d'écriture tant que la réunion n'est pas finie.
+- Les notes s'écrivent en markdown, mis en forme en direct : `# ` titre, `## ` sous-titre, `- ` liste, `1. ` liste numérotée, `> ` citation, `**gras**`, `*italique*`, `` `code` ``. Tab / Maj+Tab pour décaler un point de liste. Tout est enregistré automatiquement.
+- En bas : la pastille d'enregistrement (les points bougent avec le son ; la flèche montre les niveaux « Toi » et « Les autres » ; le carré arrête ; le micro relance), et « Pose une question sur cette réunion… » (Gemini répond à partir de tes notes).
+- L'enregistrement est fait par Jarvis.exe (icône près de l'horloge), même si la fenêtre est fermée : la petite sphère tourne tant que ça enregistre.
+- **Transcription en direct** : chaque minute d'audio est envoyée à Gemini, qui la transcrit en séparant « Moi » (ton micro) et les autres (« Interlocuteur 1 », « Interlocuteur 2 »…). Le texte apparaît environ une minute après avoir été dit, dans le panneau de la pastille (clic sur la flèche). L'audio de chaque minute est effacé dès qu'elle est transcrite : seul le texte reste. Si la limite gratuite de Gemini est atteinte, l'audio est gardé et la transcription reprend toute seule plus tard.
+- Les questions posées depuis une note utilisent aussi la transcription.
+- Survole un bloc de la transcription : la petite poubelle le retire (deux clics pour confirmer).
+- Dans le panneau de transcription : une **recherche** (Entrée pour passer au résultat suivant, accents ignorés), un bouton pour **copier** la transcription et une croix pour **fermer** le panneau. Le panneau est fermé par défaut quand tu ouvres une note.
+- **Notes améliorées** : quand la transcription est finie, le bouton « Améliorer mes notes » apparaît au-dessus de la barre d'écriture. Jarvis complète tes notes avec la transcription. Survole le bouton (vers la droite) pour changer de modèle ou le modifier.
+- En haut des notes, « Mes notes » / « Améliorées » bascule entre tes notes (modifiables) et la version améliorée : les lignes qui viennent de tes notes sont foncées, ce qui vient de la transcription est en gris.
+- **Modèles** : Réglages > Modèles de synthèse. Modifie le plan des modèles de Jarvis (« Rétablir l'original » pour revenir en arrière) ou crée les tiens.
+- Les icônes à droite de la date et des participants : **copier** (notes améliorées, transcription, tes notes ou tout : la mise en forme se garde en collant dans Notion), **envoyer vers**, **supprimer** (avec confirmation).
+- **Envoyer vers** : la liste montre seulement ce que tu as branché dans les réglages : Notion, Tâches Notion, tes webhooks (Slack, Teams, HubSpot, Zapier, Make, n8n…) et l'e-mail Brevo (destinataire et objet à remplir). Rien ne part avant que tu cliques « Envoyer ».
+- **Tâches Notion** : Jarvis relit la réunion et propose les actions à faire ; décoche ou corrige, puis « Créer les tâches ». Elles arrivent dans la base de tâches choisie dans les réglages, liées aux mêmes pages que la réunion quand ta base de tâches a un champ qui s'y prête (un enjeu, un projet…).
+- **Notion** : « Nouvelle page » crée la réunion dans ta base Réunions ; « Réunion déjà préparée » complète une réunion qui existe déjà (choisis-la dans la liste ou colle son lien Notion) : Jarvis y ajoute le compte rendu à la fin et remplit les champs choisis. Les champs proposés viennent de ta base de réunions ; choisir un client réduit les listes suivantes (ses projets, ses enjeux…). À brancher d'abord dans les réglages.
+- En mode Dialogue, Jarvis connaît tes notes : demande-lui « qu'est-ce qu'on a décidé à ma dernière réunion avec … ? ».
+- En mode Notes, le mode mains libres se coupe (sinon Jarvis répondrait à la réunion). Ctrl + Windows ramène en mode Dialogue.
+
+**Appeler Jarvis par son nom** : Réglages > Voix > coche « Appeler Jarvis par son nom ». Fenêtre ouverte, dis « Jarvis, … » suivi de ta question (ou « Jarvis », puis ta question). Une petite pastille « Dis « Jarvis » » montre qu'il écoute. Pause automatique pendant l'enregistrement d'une réunion.
+
+**Lire l'écran** : demande « qu'est-ce que tu vois ? », « regarde mon écran », « résume cette page »… ou clique sur l'icône écran dans la barre d'écriture (avec ou sans question). Jarvis regarde la dernière fenêtre que tu utilisais avant lui (même cachée derrière sa fenêtre) et te répond.
+
+**Outils** : Réglages > Connecteurs et outils > Outils. Branche un webhook (n8n, Make, Zapier…) en expliquant quand t'en servir et quelles informations envoyer, ou Brevo (envoyer un e-mail, ajouter un contact). Quand tu lui demandes, Jarvis **propose** l'action dans la discussion avec ce qu'il va envoyer : rien ne part avant que tu cliques « Confirmer » (ou que tu dises « oui, confirme »).
+
+**Petites actions à la voix** (tant que la fenêtre de Jarvis est ouverte) :
+- « Rappelle-moi dans 20 minutes d'appeler Paul » : rappel à l'heure dite (dit à voix haute, avec un petit son).
+- « Lance un minuteur de 10 minutes pour les pâtes », « lance un Pomodoro » (4 × 25 min, 5 min de pause, modifiable) : une pastille en haut à droite montre le temps restant ; × pour annuler.
+- « Combien font 18 % de 2 450 ? », « 5 miles en kilomètres ? » : Jarvis calcule et te dit le résultat.
+- « Jarvis, note que je dois rappeler le garage » : la ligne s'ajoute à la note ouverte, sinon à la note « Notes rapides ».
+- « Crée les tâches de ma réunion avec Marc » : Jarvis affiche les tâches à confirmer avant de les créer dans Notion.
+
+**Mode focus** (bouton cible en haut à droite) : dis sur quoi tu veux travailler et combien de temps. Jarvis découpe la tâche en 3 à 5 étapes. Les durées proposées (ajoute ou retire-en, ★ = celle par défaut) et la liste des sites qui distraient se règlent dans Réglages > Mode focus.
+- Une petite fenêtre reste au-dessus de tes fenêtres (en bas à droite, déplaçable) avec le chrono et l'étape en cours : ✓ pour la cocher, ■ deux fois pour terminer, clic sur le texte pour ouvrir Jarvis.
+- Si un site ou une appli qui distrait passe devant (YouTube, Instagram, X, TikTok… liste modifiable), un rappel s'affiche en grand avec ta tâche : « Retourner à ma tâche » réduit la fenêtre qui distrait (rien n'est fermé).
+- À la fin (temps écoulé, toutes les étapes cochées ou arrêt), Jarvis fait un petit bilan : ce que tu as fini, combien de fois tu as décroché. L'historique de tes sessions est en bas du panneau.
+
+**Réduction automatique** : quand une autre fenêtre passe par-dessus Jarvis, il se réduit tout seul et la petite sphère prend le relais. S'il est en train d'écouter, de réfléchir ou de parler, il attend d'avoir fini (en mode mains libres, il reste donc ouvert : coupe le mode mains libres avec Ctrl + Windows).
+
+**Quitter complètement** : clic droit sur l'icône Jarvis près de l'horloge > « Quitter Jarvis ». Le même menu permet d'empêcher Jarvis de démarrer avec Windows.
+
+Les raccourcis Windows habituels (Ctrl + Windows + flèche, Ctrl + Windows + D…) continuent de marcher : Jarvis les ignore.
+
+## Désinstaller
+**Paramètres Windows > Applications > Applications installées > Jarvis > Désinstaller.**
+Jarvis vous demande si vous voulez aussi effacer votre clé et vos conversations.
+
+## Où sont les choses ?
+| Quoi | Où |
+|---|---|
+| L'application | `%LOCALAPPDATA%\Programs\Jarvis` |
+| Votre clé et vos conversations archivées | `%APPDATA%\Jarvis` (fichier `MES_CLES.txt`, dossier `sessions`, journal `jarvis.log`) |
+| Vos notes de réunion | `%APPDATA%\Jarvis\reunions` (un dossier par note) |
+| Vos sessions de focus | `%APPDATA%\Jarvis\focus.json` |
+| Vos modèles de synthèse, vos outils et vos réglages Notion | `%APPDATA%\Jarvis\modeles-synthese.json`, `%APPDATA%\Jarvis\outils.json`, `%APPDATA%\Jarvis\notion.json` (la clé Notion, les adresses des webhooks et la clé Brevo sont dans `MES_CLES.txt`) |
+
+## En cas de souci
+| Message | Solution |
+|---|---|
+| « Ma clé Gemini est refusée » | Bouton réglages en haut à droite, recollez une clé depuis https://aistudio.google.com/apikey |
+| Le clavier devient lent | Clic droit sur l'icône Jarvis près de l'horloge > « Quitter Jarvis », puis signalez-le dans une [issue GitHub](https://github.com/vianmora/jarvis/issues). |
+| « Limite gratuite atteinte » | Le quota gratuit est limité par minute et par jour : attendez un peu. Jarvis essaie déjà d'autres modèles automatiquement. |
+| « Micro refusé » | Quittez Jarvis (clic droit sur l'icône près de l'horloge > Quitter) puis relancez-le : il réautorise son micro au démarrage. Sinon : icône à gauche de l'adresse en haut de la fenêtre > Micro > Autoriser, puis F5. |
+| Un raccourci ne répond plus | Attendez une minute (Jarvis relance sa surveillance du clavier toutes les minutes) ou appuyez une fois sur Ctrl puis sur Windows. Si ça persiste : Quitter Jarvis puis relancez-le. |
+| Jarvis a besoin de Chrome / Node.js | Le message s'accompagne du lien de téléchargement. |
+
+## Pour faire évoluer Jarvis (partie « développeur »)
+Voir le [README](../README.md) (en anglais) et le [guide de contribution](../CONTRIBUTING.md).
+- `npm start` (ou `start-dev.bat`) : lance la version de développement (utilise le `MES_CLES.txt` de ce dossier).
+- `npm run build:installer` (ou `build-installer.bat`) : refabrique `dist\Jarvis-Setup.exe`. Relancez ensuite l'installeur pour mettre à jour l'app (vos données sont conservées).
+
+## Confidentialité
+- Votre clé est privée : ne partagez pas `MES_CLES.txt`.
+- Avec la clé gratuite, Google peut utiliser vos échanges avec Gemini pour améliorer ses produits. La reconnaissance vocale de Chrome passe par les serveurs de Google. Évitez d'y dire des informations très sensibles.
+- Avec « Appeler Jarvis par son nom », le micro reste ouvert tant que la fenêtre est ouverte et le son part chez Google pour repérer le mot « Jarvis ».
+- « Lire l'écran » envoie une capture de la fenêtre à l'IA choisie : évite de le faire sur une fenêtre qui montre des mots de passe ou des données sensibles.

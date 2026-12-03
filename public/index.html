@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#fcfbff" />
+  <link rel="icon" href="/icon-192.png" />
+  <title>Jarvis</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <button type="button" id="note-back" class="icon-btn" title="Toutes les notes" aria-label="Toutes les notes"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+    <button id="history-btn" class="icon-btn" title="Historique des sessions" aria-label="Historique des sessions">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+    </button>
+    <div class="brand">
+      <div class="view-switch" role="tablist" aria-label="Mode de Jarvis">
+        <button type="button" id="view-dialog" role="tab" class="on"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Dialogue</span></button>
+        <button type="button" id="view-notes" role="tab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span>Notes</span><span class="rec-dot" title="Enregistrement en cours"></span></button>
+      </div>
+      <span id="session-label" class="session-label">Nouvelle session</span>
+    </div>
+    <div class="top-actions">
+      <button id="new-session-btn" class="pill-btn" title="Nouvelle session (repartir de zéro)">+ Nouvelle session</button>
+      <button id="focus-btn" class="icon-btn" title="Mode focus" aria-label="Mode focus">
+ <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><i class="focus-dot"></i>
+      </button>
+      <button id="agenda-btn" class="icon-btn" title="Agenda" aria-label="Agenda">
+ <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+      </button>
+      <button id="settings-btn" class="icon-btn" title="Réglages" aria-label="Réglages">
+ <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div id="meeting-banner" class="meeting-banner" hidden>
+      <span id="meeting-banner-text"></span>
+      <button type="button" id="meeting-notes" class="pill-btn primary">Prendre des notes</button>
+      <button type="button" id="meeting-dismiss" class="link-btn">Ignorer</button>
+    </div>
+    <div class="orb-wrap">
+      <svg class="hud" viewBox="0 0 400 400" aria-hidden="true">
+        <defs>
+          <linearGradient id="ringGrad" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stop-color="#7c4dff"/><stop offset=".5" stop-color="#ec608e"/><stop offset="1" stop-color="#ff9240"/>
+          </linearGradient>
+        </defs>
+        <circle cx="200" cy="200" r="190" class="hud-ring" />
+        <circle cx="200" cy="200" r="190" class="hud-arc" pathLength="2000" />
+      </svg>
+      <canvas id="orb" aria-label="Jarvis"></canvas>
+      <button id="orb-btn" class="orb-btn" aria-label="Activer le mode mains libres"></button>
+    </div>
+
+    <p id="status" class="status">Clique sur la sphère, ou maintiens Ctrl + Windows pour parler</p>
+    <p id="interim" class="interim"></p>
+    <p id="wake-badge" class="wake-badge" hidden title="Jarvis écoute son nom. Désactivable dans Réglages > Voix."><span class="wake-dot"></span>Dis « Jarvis »</p>
+
+    <section id="log" class="log" aria-live="polite"></section>
+    <div id="timers" class="timers" aria-live="polite"></div>
+
+    <div class="composer-wrap">
+    <form id="text-form" class="composer bar-pill" autocomplete="off">
+      <button type="button" id="composer-mic" class="bar-circle" title="Mode mains libres (parler à Jarvis)" aria-label="Mode mains libres"><svg class="ic-mic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg><svg class="ic-pause" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg></button>
+      <input id="text-input" type="text" placeholder="Écris à Jarvis…" />
+      <button type="button" id="composer-screen" class="bar-icon" title="Montrer mon écran à Jarvis (la fenêtre que tu utilisais juste avant)" aria-label="Montrer mon écran à Jarvis"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><circle cx="12" cy="10" r="2.2"/></svg></button>
+      <button type="button" id="composer-tune" class="bar-icon" title="Réglages de la discussion" aria-label="Réglages de la discussion" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg></button>
+      <button type="submit" class="ask-btn" aria-label="Envoyer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
+    </form>
+    <div id="composer-panel" class="composer-panel" hidden>
+      <div class="cp-field">
+        <span class="cp-label">Longueur des réponses</span>
+        <div class="seg" role="radiogroup" aria-label="Longueur des réponses">
+          <label><input type="radio" name="clength" value="court" /> <span>Court</span></label>
+          <label><input type="radio" name="clength" value="normal" /> <span>Normal</span></label>
+          <label><input type="radio" name="clength" value="detaille" /> <span>Détaillé</span></label>
+        </div>
+      </div>
+      <label class="cp-field">
+        <span class="cp-label">Modèle</span>
+        <select id="model-select"><option value="auto">Automatique (recommandé)</option></select>
+      </label>
+      <span id="cp-msg" class="cp-msg"></span>
+    </div>
+    </div>
+
+    <footer class="shortcuts">
+      <span><kbd>Ctrl</kbd> + <kbd>⊞ Win</kbd> maintenus : parler (dans une autre fenêtre : dictée)</span>
+      <span><kbd>Ctrl</kbd> + <kbd>⊞ Win</kbd> <kbd>⊞ Win</kbd> : mains libres · <kbd>Ctrl</kbd> + <kbd>⊞ Win</kbd> : arrêter</span>
+      <span>« nouvelle session » : repartir de zéro</span>
+    </footer>
+  </main>
+
+  <section id="notes" class="notes" hidden>
+    <div id="notes-home" class="notes-home">
+      <div class="notes-home-head">
+        <h2>Notes</h2>
+        <button type="button" id="note-new" class="btn-primary"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Nouvelle note</span></button>
+      </div>
+      <p class="notes-sub">Une note enregistre ton micro (toi) et le son de ton PC (les autres). Pense à prévenir les participants.</p>
+      <div id="notes-upcoming"></div>
+      <div id="notes-list"></div>
+    </div>
+
+    <div id="note-view" class="note-view" hidden>
+      <div class="note-scroll">
+        <header class="note-header">
+          <img class="note-avatar" src="/icon-192.png" alt="" />
+          <div class="note-header-text">
+            <textarea id="note-title" class="note-title" rows="1" placeholder="Nouvelle note" maxlength="200" autocomplete="off" spellcheck="false"></textarea>
+            <div class="note-meta">
+              <div class="note-chips">
+                <span id="chip-date" class="chip"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span></span></span>
+                <span id="chip-people" class="chip"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Moi</span></span>
+              </div>
+            <div class="note-actions">
+              <span id="note-saved" class="note-saved"></span>
+            <div class="copy-menu">
+              <button type="button" id="note-copy" class="note-icon" title="Copier" aria-label="Copier" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
+              <div id="copy-pop" class="copy-pop" hidden>
+                <button type="button" data-copy="summary">La synthèse</button>
+                <button type="button" data-copy="transcript">La transcription</button>
+                <button type="button" data-copy="notes">Mes notes</button>
+                <button type="button" data-copy="all">Tout (synthèse, notes, transcription)</button>
+              </div>
+            </div>
+            <div class="notion-menu">
+              <button type="button" id="note-notion" class="note-icon" title="Envoyer vers…" aria-label="Envoyer vers" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg></button>
+              <div id="notion-pop" class="notion-pop" hidden>
+                <div id="sv-list">
+                  <p class="np-title">Envoyer vers</p>
+                  <div id="sv-items" class="sv-items"></div>
+                </div>
+                <div id="sv-tool" hidden>
+                  <button type="button" class="np-back np-link">‹ Envoyer vers</button>
+                  <p class="np-title" id="sv-tool-title"></p>
+                  <div id="sv-mail" hidden>
+                    <label>Destinataire<input id="sv-to" type="email" placeholder="prenom@exemple.fr" autocomplete="off" /></label>
+                    <label>Objet<input id="sv-subject" type="text" autocomplete="off" /></label>
+                  </div>
+                  <p class="np-hint" id="sv-tool-hint"></p>
+                  <div class="np-actions"><span></span><button type="button" id="sv-tool-send" class="pill-btn primary">Envoyer</button></div>
+                </div>
+                <div id="sv-tasks" hidden>
+                  <button type="button" class="np-back np-link">‹ Envoyer vers</button>
+                  <p class="np-title">Créer les tâches dans Notion</p>
+                  <div id="sv-tasks-box"></div>
+                </div>
+                <div id="sv-notion" hidden>
+                <button type="button" class="np-back np-link">‹ Envoyer vers</button>
+                <p class="np-title">Ranger cette réunion dans Notion</p>
+                <div id="np-form">
+                  <div class="np-mode" role="radiogroup" aria-label="Où ranger la réunion">
+                    <label><input type="radio" name="np-mode" value="new" checked /> Nouvelle page</label>
+                    <label><input type="radio" name="np-mode" value="existing" /> Réunion déjà préparée</label>
+                  </div>
+                  <div id="np-existing" hidden>
+                    <label>Réunion préparée<select id="np-meeting"></select></label>
+                    <label>ou colle son lien Notion<input id="np-url" type="url" placeholder="https://www.notion.so/…" autocomplete="off" /></label>
+                    <p class="np-hint">Jarvis y ajoute la synthèse, tes notes et la transcription, et complète les champs choisis ci-dessous.</p>
+                  </div>
+                  <div id="np-fields"></div>
+                  <div class="np-actions">
+                    <button type="button" id="np-refresh" class="np-link" title="Relire mes listes Notion">Actualiser les listes</button>
+                    <button type="button" id="np-send" class="pill-btn primary">Envoyer</button>
+                  </div>
+                </div>
+                </div>
+                <p id="np-msg" class="np-msg"></p>
+              </div>
+            </div>
+            <div class="del-menu">
+              <button type="button" id="note-delete" class="note-icon danger" title="Supprimer la note" aria-label="Supprimer la note" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg></button>
+              <div id="del-pop" class="del-pop" hidden>
+                <p>Supprimer définitivement cette note et son enregistrement ?</p>
+                <div class="del-actions"><button type="button" id="del-cancel" class="link-btn">Annuler</button><button type="button" id="del-ok" class="pill-btn danger-fill">Supprimer</button></div>
+              </div>
+            </div>
+            </div>
+            </div>
+          </div>
+        </header>
+        <hr class="note-sep" />
+        <div id="note-viewtog" class="view-tog" role="tablist" aria-label="Affichage des notes" hidden>
+          <button type="button" data-v="mine" role="tab"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg><span>Mes notes</span></button>
+          <button type="button" data-v="enh" role="tab"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg><span>Améliorées</span></button>
+        </div>
+        <section id="note-summary" class="summary-card" hidden>
+          <div class="summary-label"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg><span>Notes améliorées</span><span id="summary-tpl-name" class="summary-tpl"></span><span class="summary-legend"><b>foncé</b> = tes notes · <i>gris</i> = ajouté depuis la transcription</span></div>
+          <div id="summary-body" class="summary-body md-view"></div>
+          <p id="summary-msg" class="summary-msg"></p>
+        </section>
+        <div id="note-editor" class="md-editor" contenteditable="true" spellcheck="true"
+             data-placeholder="Écris tes notes…   # titre · - liste · **gras** · *italique*"></div>
+      </div>
+
+      <div id="note-answers" class="note-answers card" hidden>
+        <button type="button" id="note-answers-x" class="icon-btn card-x" aria-label="Fermer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+        <div id="note-answers-list"></div>
+      </div>
+      <div id="rec-panel" class="rec-panel card" hidden>
+        <div class="tr-head">
+          <label class="tr-search">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="tr-q" type="search" placeholder="Rechercher dans la transcription" autocomplete="off" />
+            <span id="tr-count" class="tr-count"></span>
+          </label>
+          <button type="button" id="tr-prev" class="tr-btn" title="Résultat précédent" aria-label="Résultat précédent" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button>
+          <button type="button" id="tr-next" class="tr-btn" title="Résultat suivant (Entrée)" aria-label="Résultat suivant" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <button type="button" id="tr-copy" class="tr-btn" title="Copier la transcription" aria-label="Copier la transcription"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
+          <button type="button" id="tr-close" class="tr-btn" title="Fermer la transcription" aria-label="Fermer la transcription"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+        </div>
+        <div id="rec-meters">
+          <div class="meter"><span>Toi (micro)</span><div class="bar"><i id="meter-mic"></i></div></div>
+          <div class="meter"><span>Les autres (son du PC)</span><div class="bar"><i id="meter-sys"></i></div></div>
+        </div>
+        <p id="rec-detail" class="muted"></p>
+        <div id="transcript" class="transcript"></div>
+        <p id="transcript-status" class="muted"></p>
+      </div>
+      <p id="rec-msg" class="rec-msg"></p>
+      <a id="join-pill" class="join-pill" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg><span>Rejoindre la visio</span></a>
+      <div id="synth-pill" class="synth-pill" hidden>
+        <button type="button" id="summary-run" class="synth-main"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg><span>Améliorer mes notes</span></button>
+        <span class="synth-more">
+          <span class="synth-sep"></span>
+          <select id="summary-template" title="Modèle de synthèse" aria-label="Modèle de synthèse"></select>
+          <button type="button" id="synth-edit" class="synth-edit" title="Modifier les modèles" aria-label="Modifier les modèles"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/></svg></button>
+        </span>
+      </div>
+      <div class="note-bar">
+        <div id="rec-pill" class="bar-pill">
+          <button type="button" id="rec-start" class="bar-circle" title="Enregistrer la réunion" aria-label="Enregistrer la réunion"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg></button>
+          <button type="button" id="rec-stop" class="bar-circle stop" title="Arrêter l'enregistrement" aria-label="Arrêter l'enregistrement"><span></span></button>
+          <button type="button" id="rec-toggle" class="bar-trans" title="Afficher / masquer la transcription">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span id="rec-label">Transcription</span>
+            <span class="chev"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+          </button>
+          <span class="bar-sep"></span>
+          <form id="note-ask" class="note-ask" autocomplete="off">
+            <input id="note-ask-input" type="text" placeholder="Pose une question sur cette réunion…" />
+            <button type="submit" class="ask-btn" aria-label="Envoyer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside id="drawer" class="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h2 id="drawer-title">Historique</h2>
+      <button id="drawer-close" class="icon-btn" aria-label="Fermer">✕</button>
+    </div>
+    <div id="drawer-list" class="drawer-list"></div>
+    <div id="drawer-detail" class="drawer-detail" hidden>
+      <button id="detail-back" class="link-btn">← Toutes les sessions</button>
+      <div id="detail-meta" class="detail-meta"></div>
+      <div id="detail-log" class="detail-log"></div>
+      <div class="detail-actions">
+        <button id="detail-resume" class="pill-btn primary">Reprendre cette session</button>
+        <button id="detail-delete" class="pill-btn danger">Supprimer</button>
+      </div>
+    </div>
+  </aside>
+  <aside id="agenda" class="drawer drawer-right" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>Agenda</h2>
+      <div class="row">
+        <button id="agenda-refresh" class="link-btn" title="Relire l'agenda">Actualiser</button>
+        <button id="agenda-close" class="icon-btn" aria-label="Fermer">✕</button>
+      </div>
+    </div>
+    <div id="agenda-list" class="drawer-list"></div>
+  </aside>
+  <div id="scrim" class="scrim" hidden></div>
+
+  <div id="focus" class="modal" hidden>
+    <div class="modal-box focus-box">
+      <button type="button" id="focus-x" class="icon-btn modal-x" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      <h2>Mode focus</h2>
+
+      <form id="focus-setup" autocomplete="off">
+        <p class="muted">Dis-moi sur quoi tu veux travailler et combien de temps. Je découpe ta tâche en petites étapes ; une petite fenêtre reste au-dessus de tes fenêtres avec le chrono et l'étape en cours.</p>
+        <label class="f-label" for="focus-task">Sur quoi veux-tu travailler ?</label>
+        <textarea id="focus-task" rows="2" maxlength="500" placeholder="Par exemple : préparer la proposition pour l'atelier de jeudi"></textarea>
+        <span class="f-label">Pendant combien de temps ?</span>
+        <div class="f-durations" id="focus-durations">
+          <button type="button" data-min="25">25 min</button>
+          <button type="button" data-min="45" class="on">45 min</button>
+          <button type="button" data-min="60">1 h</button>
+          <button type="button" data-min="90">1 h 30</button>
+          <span id="focus-dur-end" hidden></span>
+          <label class="f-custom"><input id="focus-min" type="number" min="5" max="240" step="5" value="45" aria-label="Durée en minutes" /> min</label>
+        </div>
+        <details class="f-more">
+          <summary>Sites et applis qui me distraient</summary>
+          <p class="muted small">Si l'un d'eux passe au premier plan pendant la session, un rappel s'affiche en grand par-dessus ton écran. Sépare-les par des virgules.</p>
+          <textarea id="focus-distractions" rows="2" maxlength="1000"></textarea>
+        </details>
+        <div class="f-actions">
+          <span id="focus-msg" class="warn"></span>
+          <button type="submit" id="focus-start" class="pill-btn primary">Démarrer le focus</button>
+        </div>
+      </form>
+
+      <div id="focus-live" hidden>
+        <p class="f-task" id="focus-live-task"></p>
+        <div class="f-clock"><span id="focus-clock">0:00</span><div class="f-track"><i id="focus-progress"></i></div></div>
+        <ol class="f-steps" id="focus-steps"></ol>
+        <div class="f-actions">
+          <span class="muted small" id="focus-distract"></span>
+          <button type="button" id="focus-stop" class="pill-btn">Terminer maintenant</button>
+        </div>
+      </div>
+
+      <div id="focus-done" hidden>
+        <p class="f-task" id="focus-done-task"></p>
+        <div class="f-stats" id="focus-stats"></div>
+        <p class="f-summary" id="focus-summary"></p>
+        <div class="f-actions"><span></span><button type="button" id="focus-again" class="pill-btn primary">Nouvelle session</button></div>
+      </div>
+
+      <h3 class="f-hist-title" id="focus-hist-title" hidden>Mes sessions</h3>
+      <ul class="f-history" id="focus-history"></ul>
+    </div>
+  </div>
+
+  <div id="setup" class="modal" hidden>
+    <div class="modal-box set-box">
+      <button type="button" id="setup-x" class="icon-btn modal-x" title="Fermer" aria-label="Fermer"> <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      <h2>Réglages</h2>
+      <div class="set-layout">
+      <nav class="set-nav" id="set-nav" aria-label="Catégories de réglages">
+        <button type="button" data-sec="profil"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profil et mémoire</span></button>
+        <button type="button" data-sec="voix"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/></svg><span>Voix</span></button>
+        <button type="button" data-sec="focus"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Mode focus</span></button>
+        <button type="button" data-sec="ia"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg><span>Intelligence artificielle</span></button>
+        <button type="button" data-sec="agenda"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span>Agenda</span></button>
+        <button type="button" data-sec="connecteurs"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span>Connecteurs et outils</span></button>
+        <button type="button" data-sec="syntheses"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13H8"/><path d="M16 17H8"/><path d="M16 13h-2"/></svg><span>Modèles de synthèse</span></button>
+        <button type="button" data-sec="general"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Général</span></button>
+      </nav>
+      <div class="set-body">
+      <section class="set-sec" data-sec="profil" hidden>
+      <h3>Ton profil</h3>
+      <p class="muted">Qui tu es : prénom, âge, ville, métier, projets, proches, habitudes… Jarvis s'en sert pour personnaliser ses réponses.</p>
+      <textarea id="profile-input" rows="5" placeholder="Exemple : Je m'appelle Alex, j'ai 34 ans, je vis à Lyon. Je suis coach indépendant et je lance un nouveau site. J'ai deux enfants, Léa (8 ans) et Tom (5 ans). Je fais du vélo le week-end."></textarea>
+
+      <h3>Tes préférences</h3>
+      <p class="muted">Comment Jarvis doit te répondre.</p>
+      <textarea id="prefs-input" rows="3" placeholder="Exemple : Va droit au but. Donne-moi toujours un exemple concret. Si tu n'es pas sûr, dis-le. Évite le jargon."></textarea>
+
+      <div class="row save-row">
+        <span id="settings-msg" class="ok-msg"></span>
+        <button type="button" id="settings-save" class="pill-btn primary">Enregistrer</button>
+      </div>
+
+      <h3>Ce que Jarvis a retenu</h3>
+      <p class="muted">Quand tu lui confies quelque chose d'important, il s'en souvient. Tu peux aussi lui dire « oublie que… ».</p>
+      <ul id="memory-list" class="memory-list"></ul>
+      <button type="button" id="memory-clear" class="link-btn danger-link">Tout effacer</button>
+
+      </section>
+      <section class="set-sec" data-sec="voix" hidden>
+      <h3>Voix de Jarvis</h3>
+      <div class="row">
+        <select id="voice-select"></select>
+        <button type="button" id="voice-test" class="pill-btn">Écouter</button>
+      </div>
+
+      <h3>Appeler Jarvis par son nom</h3>
+      <label class="check-row"><input type="checkbox" id="wake-toggle" /> <span>Quand la fenêtre de Jarvis est ouverte, dire « Jarvis, … » suffit pour lui parler</span></label>
+      <p class="muted">Exemple : « Jarvis, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de Chrome envoie le son à Google pour repérer le mot « Jarvis ». L'écoute se met en pause pendant l'enregistrement d'une réunion.</p>
+
+      </section>
+      <section class="set-sec" data-sec="focus" hidden>
+      <h3>Durées proposées</h3>
+      <p class="muted">Les durées sur lesquelles il suffit de cliquer au lancement du mode focus. Clique sur une durée pour en faire celle par défaut (★), sur × pour la retirer.</p>
+      <div id="set-focus-chips" class="dur-chips"></div>
+      <div class="row field-row">
+        <input id="set-focus-add" type="number" min="5" max="240" step="5" placeholder="30" aria-label="Durée à ajouter, en minutes" class="num-input" />
+        <span class="muted">minutes</span>
+        <button type="button" id="set-focus-add-btn" class="pill-btn">Ajouter</button>
+      </div>
+      <h3>Ce qui te distrait</h3>
+      <p class="muted">Sites et applis repérés dans le titre de la fenêtre au premier plan, séparés par des virgules.</p>
+      <textarea id="set-focus-distract" rows="3" placeholder="YouTube, Instagram, Facebook, TikTok…"></textarea>
+      <div class="row save-row">
+        <span id="set-focus-msg" class="ok-msg"></span>
+        <button type="button" id="set-focus-save" class="pill-btn primary">Enregistrer</button>
+      </div>
+      </section>
+      <section class="set-sec" data-sec="ia" hidden>
+      <h3>Intelligence artificielle</h3>
+      <p class="muted">Par défaut, Jarvis utilise Gemini (gratuit). Tu peux brancher une autre IA avec ta propre clé d'API : elle répondra dans la discussion, aux questions sur tes notes et rédigera les synthèses. La transcription des réunions passe toujours par Gemini.</p>
+      <div class="row field-row">
+        <select id="provider-select" aria-label="Fournisseur d'IA"></select>
+        <span id="provider-check" class="cfg-check" title="Déjà paramétré" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+      </div>
+      <div id="gemini-block" class="sub-block">
+      <h4>Clé Gemini</h4>
+      <p id="key-state" class="muted"></p>
+      <ol>
+        <li>Ouvre <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> et connecte-toi.</li>
+        <li>Clique sur <strong>Create API key</strong>, puis copie la clé (elle commence par <code>AIza</code> ou <code>AQ.</code>).</li>
+        <li>Colle-la ci-dessous.</li>
+      </ol>
+      <form id="key-form" class="row" autocomplete="off">
+        <input id="key-input" type="password" placeholder="Colle ta clé ici" />
+        <button type="submit" class="pill-btn primary">Enregistrer</button>
+      </form>
+      <p id="key-msg" class="warn"></p>
+
+      </div>
+      <div id="provider-fields" hidden>
+        <div class="row" id="provider-url-row" hidden>
+          <input id="provider-url" type="text" placeholder="Adresse du service, par exemple https://…/v1" autocomplete="off" />
+        </div>
+        <div class="row" id="provider-key-row">
+          <input id="provider-key" type="password" placeholder="Colle ta clé d'API" autocomplete="off" />
+        </div>
+        <p id="provider-help" class="muted small"></p>
+      </div>
+      <div class="row">
+        <button type="button" id="provider-save" class="pill-btn primary">Utiliser cette IA</button>
+        <span id="provider-msg" class="ok-msg"></span>
+      </div>
+
+      </section>
+      <section class="set-sec" data-sec="agenda" hidden>
+      <h3>Agenda Google</h3>
+      <p id="agenda-state" class="muted"></p>
+      <ol>
+        <li>Ouvre <a href="https://calendar.google.com/calendar/r/settings" target="_blank" rel="noopener">les paramètres de Google Agenda</a>.</li>
+        <li>À gauche, sous « Paramètres de mes agendas », clique sur ton agenda.</li>
+        <li>Descends jusqu'à « Intégrer l'agenda » et copie l'<strong>Adresse secrète au format iCal</strong>.</li>
+        <li>Colle-la ci-dessous. Elle reste sur ton PC : ne la partage avec personne.</li>
+      </ol>
+      <form id="agenda-form" class="row" autocomplete="off">
+        <input id="agenda-input" type="password" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics" />
+        <button type="submit" class="pill-btn primary">Enregistrer</button>
+      </form>
+      <p id="agenda-msg" class="warn"></p>
+      <button type="button" id="agenda-remove" class="link-btn danger-link" hidden>Retirer l'agenda</button>
+
+      </section>
+      <section class="set-sec" data-sec="connecteurs" hidden>
+      <h3>Notion</h3>
+      <p class="muted">Jarvis range tes réunions et crée tes tâches directement dans Notion, avec ta propre clé. Tu choisis ici tes bases : rien n'est figé.</p>
+      <div id="notion-step1">
+        <ol class="steps">
+          <li>Ouvre <a href="https://www.notion.so/profile/integrations" target="_blank" rel="noopener">notion.so/profile/integrations</a>, clique sur <strong>Nouvelle intégration</strong> (type « Interne »), appelle-la « Jarvis » et choisis ton espace.</li>
+          <li>Copie le <strong>Secret</strong> (il commence par <code>ntn_</code>) et colle-le ci-dessous.</li>
+          <li>Dans Notion, ouvre la page qui contient tes bases (réunions, tâches, contacts, projets…), clique sur <strong>⋯</strong> &gt; <strong>Connexions</strong> et ajoute « Jarvis ». Toutes les bases rangées dessous deviennent visibles.</li>
+        </ol>
+        <div class="row">
+          <input id="notion-token" type="password" placeholder="ntn_…" autocomplete="off" />
+          <button type="button" id="notion-connect" class="pill-btn primary">Brancher</button>
+        </div>
+      </div>
+      <div id="notion-step2" hidden>
+        <p id="notion-state" class="ok-msg"></p>
+        <div class="field">
+          <span class="field-label">Base des réunions</span>
+          <select id="notion-meetings"></select>
+        </div>
+        <div class="field">
+          <span class="field-label">Base des tâches <span class="muted small">(facultatif : pour « Créer les tâches »)</span></span>
+          <select id="notion-tasks"></select>
+        </div>
+        <p class="muted small">Tu ne vois pas une base ? Dans Notion, ouvre-la (ou la page au-dessus), ⋯ &gt; Connexions &gt; ajoute « Jarvis », puis <button type="button" id="notion-refresh" class="link-btn">actualise la liste</button>.</p>
+        <div id="notion-fields-box" class="sub-block" hidden>
+          <h4>Champs proposés quand tu envoies une réunion</h4>
+          <p class="muted small">Lus dans ta base de réunions. Décoche ceux que tu ne veux pas voir. Le titre, la date et le compte rendu sont toujours remplis.</p>
+          <ul id="notion-fields" class="check-list"></ul>
+        </div>
+        <div class="row">
+          <button type="button" id="notion-remove" class="link-btn danger-link">Débrancher Notion</button>
+          <span id="notion-msg" class="ok-msg"></span>
+        </div>
+      </div>
+
+      <h3>Outils</h3>
+      <p class="muted">Branche des outils que Jarvis peut utiliser pour toi : un workflow n8n (webhook), Brevo… Jarvis te <strong>propose</strong> l'action dans la discussion ; rien ne part tant que tu n'as pas cliqué sur « Confirmer ».</p>
+      <ul id="tools-list" class="tools-list"></ul>
+      <div class="tool-add-bar"><button type="button" id="tool-add-open" class="pill-btn">+ Ajouter un outil</button></div>
+      <div id="tool-add" class="tool-add card-form" hidden>
+        <h4>Nouvel outil</h4>
+        <div class="field"><span class="field-label">Type</span><div class="row"><select id="tool-kind"></select></div></div>
+        <div class="field"><span class="field-label">Nom</span><div class="row"><input id="tool-name" type="text" maxlength="60" placeholder="Exemple : Ajouter une tâche" /></div></div>
+        <div class="field"><span class="field-label">Quand Jarvis doit-il s'en servir ? <span class="muted small">(et quelles informations envoyer)</span></span><textarea id="tool-desc" rows="3" placeholder="Exemple : quand je demande d'ajouter une tâche. Champs : titre, échéance (AAAA-MM-JJ), projet."></textarea></div>
+        <div id="tool-hook-fields">
+          <div class="field"><span class="field-label">Adresse du webhook <span class="muted small">(gardée dans MES_CLES.txt)</span></span><div class="row"><input id="tool-url" type="password" autocomplete="off" placeholder="https://…/webhook/…" /></div></div>
+          <div class="field"><span class="field-label">Méthode</span><div class="row"><select id="tool-method"><option value="POST">POST (les informations dans le corps, en JSON)</option><option value="GET">GET (les informations dans l'adresse)</option></select></div></div>
+        </div>
+          <div id="brevo-block" class="sub-block" hidden>
+            <h4>Compte Brevo</h4>
+            <p class="muted small">Clé API (Brevo → SMTP &amp; API → Clés API, elle commence par <code>xkeysib-</code>) et expéditeur des e-mails (une adresse validée dans Brevo). Partagés par tous tes outils Brevo.</p>
+            <p id="brevo-state" class="muted small"></p>
+            <div class="row field-row"><input id="brevo-key" type="password" autocomplete="off" placeholder="xkeysib-…" /></div>
+            <div class="row field-row"><input id="brevo-sender" type="email" placeholder="Adresse d'expéditeur" /><input id="brevo-sender-name" type="text" placeholder="Nom affiché" /></div>
+            <div class="row"><span id="brevo-msg" class="ok-msg"></span><button type="button" id="brevo-save" class="pill-btn">Enregistrer le compte Brevo</button></div>
+          </div>
+        <div class="row save-row"><span id="tool-msg" class="warn"></span><button type="button" id="tool-cancel" class="link-btn">Annuler</button><button type="button" id="tool-save" class="pill-btn primary">Ajouter l'outil</button></div>
+      </div>
+
+
+      </section>
+      <section class="set-sec" data-sec="syntheses" hidden>
+      <h3>Modèles de synthèse</h3>
+      <p class="muted">Le plan que Jarvis suit pour rédiger le compte rendu d'une réunion. Écris un titre de section par ligne (commençant par <code>##</code>), avec si besoin une consigne entre parenthèses en dessous.</p>
+      <div id="tpl-list" class="tpl-list"></div>
+      <div class="row">
+        <button type="button" id="tpl-add" class="pill-btn">+ Nouveau modèle</button>
+        <span id="tpl-msg" class="ok-msg"></span>
+      </div>
+      </section>
+      <section class="set-sec" data-sec="general" hidden>
+      <h3>Démarrage</h3>
+      <p id="startup-na" class="muted small" hidden>Disponible dans l'application installée.</p>
+      <label id="startup-row" class="check-row" hidden><input type="checkbox" id="startup-check" /> <span>Lancer Jarvis au démarrage de Windows (discret, dans la barre des tâches)</span></label>
+
+      <p class="muted small">Ton profil, tes préférences, les souvenirs de Jarvis, tes rendez-vous des 7 prochains jours et tes notes de réunion restent sur ton PC, mais ils sont envoyés à l'IA choisie (Gemini par défaut) à chaque question pour qu'il puisse s'en servir. N'y mets rien de très sensible.</p>
+
+
+      <h3>À propos</h3>
+      <p class="muted small" id="about-version"></p>
+      </section>
+      </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" id="setup-close" class="pill-btn">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/sphere.js"></script>
+  <script src="/app.js"></script>
+  <script src="/notes.js"></script>
+  <script src="/focus-ui.js"></script>
+  <script src="/templates-ui.js"></script>
+  <script src="/tools-ui.js"></script>
+</body>
+</html>

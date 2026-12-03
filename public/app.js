@@ -1,0 +1,1278 @@
+
+const $ = (id) => document.getElementById(id);
+const statusEl = $("status");
+const interimEl = $("interim");
+const logEl = $("log");
+const sphere = new window.JarvisSphere($("orb"));
+
+let session = { id: newId(), messages: [] };
+let listenMode = null;
+let busy = false;
+let rec = null;
+let pttBuffer = "";
+let pttInterim = "";
+let pttDictate = false;
+
+function newId() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}-${Math.random().toString(36).slice(2, 6)}`;
+}
+
+const STATUS_IDLE = "Clique sur la sphère, ou maintiens Ctrl + Windows pour parler";
+
+// The launcher reads the window title to know whether Jarvis is busy.
+const TITLES = { listening: "Jarvis · écoute", thinking: "Jarvis · réfléchit", speaking: "Jarvis · parle" };
+
+function setMode(mode, text) {
+  document.body.className = "mode-" + mode;
+  document.title = TITLES[mode] || "Jarvis";
+  sphere.setMode(mode === "off" ? "idle" : mode);
+  if (mode === "listening") sphere.useMic(); else sphere.stopMic();
+  if (text !== undefined) statusEl.textContent = text;
+}
+
+function idle() {
+  if (listenMode === "handsfree") return;
+  setMode("off", wakeOn() ? "Dis « Jarvis » suivi de ta question, ou maintiens Ctrl + Windows" : STATUS_IDLE);
+  setTimeout(startWake, 400);
+}
+
+function addMsg(role, text, container = logEl) {
+  const div = document.createElement("div");
+  div.className = "msg " + role;
+  div.textContent = text;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function renderSession() {
+  logEl.innerHTML = "";
+  for (const m of session.messages) addMsg(m.role, m.text);
+  const first = session.messages.find((m) => m.role === "user");
+  $("session-label").textContent = first ? first.text : "";
+}
+
+let saveTimer = null;
+function persist() {
+  localStorage.setItem("jarvis.currentId", session.id);
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    fetch("/api/sessions/" + encodeURIComponent(session.id), {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: session.messages }),
+    }).catch(() => {});
+  }, 300);
+}
+
+function pushMsg(role, text) {
+  session.messages.push({ role, text, at: new Date().toISOString() });
+  persist();
+  addMsg(role, text);
+  if (role === "user" && session.messages.filter((m) => m.role === "user").length === 1)
+    $("session-label").textContent = text;
+}
+
+async function loadCurrentSession() {
+  const id = localStorage.getItem("jarvis.currentId");
+  if (!id) return renderSession();
+  try {
+    const r = await fetch("/api/sessions/" + encodeURIComponent(id));
+    if (r.ok) {
+      const s = await r.json();
+      session = { id: s.id, messages: s.messages };
+    }
+  } catch (_) {}
+  renderSession();
+}
+
+let voice = null;
+function frenchVoices() {
+  return speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith("fr"));
+}
+function pickVoice() {
+  const voices = frenchVoices();
+  const saved = localStorage.getItem("jarvis.voice");
+  const prefs = [(v) => v.name === saved, (v) => /Henri|Remy|Paul|Claude|Thomas/i.test(v.name) && /Natural|Online/i.test(v.name),
+    (v) => /Natural|Online/i.test(v.name), (v) => /Google/i.test(v.name), (v) => /Paul/i.test(v.name)];
+  for (const p of prefs) {
+    const v = voices.find(p);
+    if (v) return v;
+  }
+  return voices[0] || null;
+}
+function refreshVoices() {
+  voice = pickVoice();
+  const sel = $("voice-select");
+  sel.innerHTML = "";
+  for (const v of frenchVoices()) {
+    const o = document.createElement("option");
+    o.value = v.name;
+    o.textContent = v.name.replace(/^Microsoft /, "").replace(/ - French.*$/, "");
+    if (voice && v.name === voice.name) o.selected = true;
+    sel.appendChild(o);
+  }
+}
+speechSynthesis.onvoiceschanged = refreshVoices;
+refreshVoices();
+
+let speaking = [];   // Chrome drops utterances it holds no reference to, and then never fires "end".
+let speakingNow = false, endSpeech = null;
+function isSpeaking() { return speakingNow || speechSynthesis.speaking; }
+// Chrome's online voices sometimes ignore cancel(), so cut any utterance that starts after a stop.
+let hushed = false;
+function stopSpeaking() {
+  hushed = true;
+  const hush = () => { try { speechSynthesis.pause(); speechSynthesis.cancel(); } catch (_) {} };
+  hush();
+  setTimeout(hush, 60);
+  setTimeout(hush, 300);
+  setTimeout(() => { try { speechSynthesis.resume(); } catch (_) {} }, 400);   // Otherwise speech synthesis stays paused for the next utterance.
+  if (endSpeech) endSpeech();
+}
+function speak(text) {
+  return new Promise((resolve) => {
+    hushed = false;
+    speechSynthesis.cancel();
+    try { speechSynthesis.resume(); } catch (_) {}
+    const parts = text.match(/[^.!?…]+[.!?…]*/g) || [text]; // Chrome cuts long utterances off, so speak sentence by sentence.
+    let left = parts.length, done = false;
+    // Chrome sometimes never reports the end: time out instead of hanging.
+    const finish = () => { if (done) return; done = true; clearTimeout(safety); clearInterval(keepAlive); speaking = []; speakingNow = false; endSpeech = null; resolve(); };
+    speakingNow = true;
+    endSpeech = finish;
+    const safety = setTimeout(finish, 4000 + text.length * 90);
+    const keepAlive = setInterval(() => { if (!speechSynthesis.speaking && !speechSynthesis.pending) finish(); }, 1500);
+    speaking = [];
+    for (const part of parts) {
+      const u = new SpeechSynthesisUtterance(part.trim());
+      u.lang = "fr-FR";
+      if (voice) u.voice = voice;
+      u.rate = 1.05;
+      u.onstart = () => { if (hushed || done) { speechSynthesis.cancel(); return; } sphere.kick(1); };
+      u.onboundary = () => { if (hushed || done) { speechSynthesis.cancel(); return; } sphere.kick(0.8); };
+      u.onend = u.onerror = () => { if (--left === 0) finish(); };
+      speaking.push(u);
+      speechSynthesis.speak(u);
+    }
+  });
+}
+
+async function say(text, record = true) {
+  if (record) pushMsg("assistant", text);
+  setMode("speaking", "Jarvis parle… (clique sur la sphère pour l'interrompre)");
+  await speak(text);
+}
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function stopRecognition() {
+  if (rec) {
+    const r = rec;
+    rec = null;
+    r.onend = r.onresult = r.onerror = null;
+    try { r.abort(); } catch (_) {}
+  }
+}
+
+// Chrome refuses the mic to a hidden or minimised page.
+function whenVisible(fn) {
+  if (!document.hidden) return fn();
+  let done = false;
+  const go = () => {
+    if (done) return;
+    done = true;
+    document.removeEventListener("visibilitychange", onVis);
+    fn();
+  };
+  const onVis = () => { if (!document.hidden) go(); };
+  document.addEventListener("visibilitychange", onVis);
+  setTimeout(go, 2000);
+}
+
+let micRetry = 0;
+
+// The first mic refusal is often transient (window not shown yet), so retry once.
+function handleRecError(e, r, retry) {
+  if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+    if (retry && micRetry < 1) {
+      micRetry++;
+      r.onend = r.onerror = r.onresult = null;
+      if (rec === r) rec = null;
+      try { r.abort(); } catch (_) {}
+      setTimeout(() => whenVisible(retry), 600);
+      return true;
+    }
+    micRetry = 0;
+    listenMode = null;
+    setMode("off", "Micro refusé : clique sur l'icône à gauche de l'adresse, autorise le micro, puis recharge (F5).");
+    return true;
+  }
+  if (e.error === "audio-capture") {
+    listenMode = null;
+    setMode("off", "Aucun micro détecté. Branches-en un, puis réessaie.");
+    return true;
+  }
+  if (e.error === "network") addMsg("error", "La reconnaissance vocale a besoin d'Internet.");
+  return false;
+}
+
+function startPTT(dictate = false) {
+  if (!SR) return unsupported();
+  if (!dictate && busy && !isSpeaking()) return;
+  stopSpeaking();
+  pttDictate = dictate;
+  listenMode = "ptt";
+  stopRecognition();
+  pttBuffer = "";
+  pttInterim = "";
+  const r = new SR();
+  r.lang = "fr-FR";
+  r.continuous = true;
+  r.interimResults = true;
+  r.onresult = (e) => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) pttBuffer += " " + e.results[i][0].transcript;
+      else interim += e.results[i][0].transcript;
+    }
+    pttInterim = interim;
+    interimEl.textContent = (pttBuffer + " " + interim).trim();
+    sphere.kick(0.5);
+  };
+  r.onaudiostart = () => { micRetry = 0; };
+  r.onerror = (e) => {
+    if (handleRecError(e, r, () => { if (listenMode === "ptt") startPTT(pttDictate); }) && rec === r) rec = null;
+  };
+  r.onend = () => {
+    if (rec === r) rec = null;
+    if (listenMode === "ptt") {
+      try { r.start(); rec = r; } catch (_) {}
+      return;
+    }
+    finishPTT();
+  };
+  rec = r;
+  setMode("listening", dictate ? "Dictée… (relâche : j'écris dans ta fenêtre)" : "Je t'écoute… (relâche pour envoyer)");
+  whenVisible(() => {
+    if (rec !== r || listenMode !== "ptt") return;
+    try { r.start(); r._started = true; } catch (_) {}
+  });
+}
+
+function stopPTT() {
+  if (listenMode !== "ptt") return;
+  listenMode = null;
+  if (rec && rec._started) {
+    try { rec.stop(); } catch (_) { finishPTT(); }
+  } else { stopRecognition(); finishPTT(); }
+}
+
+function finishPTT() {
+  const text = (pttBuffer.trim() || pttInterim.trim());
+  pttBuffer = pttInterim = "";
+  interimEl.textContent = "";
+  if (pttDictate) {
+    pttDictate = false;
+    // Always notify the launcher, even without text, so it restores the previous window.
+    fetch("/api/dictation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text ? text + " " : "" }) }).catch(() => {});
+    if (busy) return;
+    setTimeout(startWake, 400);
+    setMode("off", text ? "✓ Écrit dans ta fenêtre : « " + (text.length > 60 ? text.slice(0, 57) + "…" : text) + " »" : STATUS_IDLE);
+    return;
+  }
+  if (text) handleUserText(text);
+  else idle();
+}
+
+function toggleHandsFree() {
+  if (!SR) return unsupported();
+  if (listenMode === "handsfree") {
+    listenMode = null;
+    stopRecognition();
+    speechSynthesis.cancel();
+    interimEl.textContent = "";
+    setMode("off", "Mode mains libres désactivé.");
+    setTimeout(startWake, 400);
+    return;
+  }
+  stopRecognition();
+  listenMode = "handsfree";
+  if (!busy) listenHandsFree();
+}
+
+function listenHandsFree() {
+  if (listenMode !== "handsfree" || busy) return;
+  stopRecognition();
+  const r = new SR();
+  r.lang = "fr-FR";
+  r.continuous = false;
+  r.interimResults = true;
+  r.onresult = (e) => {
+    let interim = "", final = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) final += t; else interim += t;
+    }
+    interimEl.textContent = interim;
+    sphere.kick(0.5);
+    if (final.trim()) {
+      interimEl.textContent = "";
+      stopRecognition();
+      handleUserText(final.trim());
+    }
+  };
+  r.onaudiostart = () => { micRetry = 0; };
+  r.onerror = (e) => handleRecError(e, r, listenHandsFree);
+  r.onend = () => {
+    if (rec === r) rec = null;
+    if (listenMode === "handsfree" && !busy) setTimeout(listenHandsFree, 200);
+  };
+  rec = r;
+  whenVisible(() => {
+    if (rec !== r || listenMode !== "handsfree") return;
+    try { r.start(); } catch (_) {}
+  });
+  setMode("listening", "Mode mains libres : je t'écoute… (Ctrl + Windows pour arrêter)");
+}
+
+const WAKE_RE = /\b(?:hey |ok |dis )?(?:jarvis+e?|jarvi|djarvis|jarvisse|jarviss|jar vis|jervis|charvis)\b(.*)$/;
+function wakeOn() { return !!SR && localStorage.getItem("jarvis.wake") === "1"; }
+function setWakeBadge(on) {
+  const b = $("wake-badge");
+  if (b) b.hidden = !on;
+}
+function startWake() {
+  if (window.isMeetingRecording && window.isMeetingRecording()) { if (rec && rec._wake) stopRecognition(); setWakeBadge(false); return; }
+  if (!wakeOn() || listenMode || busy || rec || isSpeaking()) { if (!rec || !rec._wake) setWakeBadge(false); return; }
+  const r = new SR();
+  r._wake = true;
+  r.lang = "fr-FR";
+  r.continuous = true;
+  r.interimResults = true;
+  let heard = false, waitTimer = null;
+  r.onresult = (e) => {
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const n = normalize(e.results[i][0].transcript);
+      const m = n.match(WAKE_RE);
+      if (!m) continue;
+      const rest = m[1].trim();
+      if (!heard) { heard = true; if (window.showView) window.showView("dialog"); sphere.kick(0.8); setMode("listening", "Oui ? Je t'écoute…"); }
+      interimEl.textContent = rest;
+      clearTimeout(waitTimer);
+      if (e.results[i].isFinal) {
+        if (!rest) { waitTimer = setTimeout(() => { if (rec === r) { stopRecognition(); listenOnce(); } }, 50); return; }
+        interimEl.textContent = "";
+        stopRecognition();
+        setWakeBadge(false);
+        handleUserText(original(e.results[i][0].transcript));
+        return;
+      }
+    }
+  };
+  r.onerror = (e) => {
+    if (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "audio-capture") {
+      if (rec === r) rec = null;
+      setWakeBadge(false);
+      clearTimeout(startWake.t);
+      startWake.t = setTimeout(startWake, 15000);
+    }
+  };
+  r.onend = () => {
+    if (rec === r) {
+      rec = null;
+      if (heard && !busy && !listenMode) idle();
+      clearTimeout(startWake.t);
+      startWake.t = setTimeout(startWake, 300);   // Chrome stops recognition every now and then.
+    }
+  };
+  rec = r;
+  try { r.start(); setWakeBadge(true); } catch (_) { rec = null; setWakeBadge(false); }
+}
+setInterval(startWake, 20000);
+function original(t) {
+  const words = t.trim().split(/\s+/);
+  const i = words.findIndex((w) => /^(jarvis+e?|jarvi|djarvis|jarvisse|jarviss|jervis|charvis)$/.test(normalize(w)));
+  return (i >= 0 ? words.slice(i + 1) : words).join(" ").replace(/^[,.!?;:\s]+/, "").trim() || t.trim();
+}
+function listenOnce() {
+  if (busy || listenMode) return;
+  const r = new SR();
+  r.lang = "fr-FR";
+  r.continuous = false;
+  r.interimResults = true;
+  let got = false;
+  r.onresult = (e) => {
+    let interim = "", final = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) final += e.results[i][0].transcript; else interim += e.results[i][0].transcript;
+    }
+    interimEl.textContent = interim;
+    sphere.kick(0.5);
+    if (final.trim()) { got = true; interimEl.textContent = ""; stopRecognition(); handleUserText(final.trim()); }
+  };
+  r.onerror = () => {};
+  r.onend = () => { if (rec === r) rec = null; if (!got && !busy && !listenMode) idle(); };
+  rec = r;
+  setMode("listening", "Oui ? Je t'écoute…");
+  try { r.start(); } catch (_) { rec = null; idle(); }
+}
+
+function unsupported() {
+  setMode("off", "Ce navigateur ne gère pas la voix : ouvre Jarvis dans Google Chrome ou Microsoft Edge.");
+}
+
+function normalize(t) {
+  return t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+}
+function isScreenRequest(text) {
+  const n = normalize(text);
+  return /\b(mon|l|cet|ce|a l) ?ecran\b/.test(n) && /\b(regarde|vois|lis|lire|voir|montre|affiche|dessus|sur|analyse|explique|resume|aide|corrige|traduis|quoi|qu est)/.test(n)
+    || /\bqu est ce que tu vois\b|\btu vois quoi\b|\bce que je regarde\b|\bcette fenetre\b|\bcette page\b/.test(n);
+}
+function isNewSessionCommand(text) {
+  const n = normalize(text);
+  return /\b(nouvelle|nouvel) (session|conversation|discussion)\b/.test(n) && n.split(" ").length <= 6;
+}
+
+async function newSession({ announce = true } = {}) {
+  persist();
+  session = { id: newId(), messages: [] };
+  localStorage.setItem("jarvis.currentId", session.id);
+  renderSession();
+  addMsg("system", "— Nouvelle session —");
+  if (announce) await say("Nouvelle session. Je t'écoute.", false);
+}
+
+let thinking = null, cancelled = false;
+function pauseJarvis() {
+  if (isSpeaking()) { stopSpeaking(); return true; }
+  if (thinking) { cancelled = true; thinking.abort(); return true; }
+  return false;
+}
+
+async function handleUserText(text, { screen = false } = {}) {
+  if (busy) return;
+  const withScreen = screen || isScreenRequest(text);
+  busy = true;
+  stopRecognition();
+  try {
+    if (window.pendingToolConfirm && /^(oui|ok|okay|confirme|je confirme|vas y|go|d accord|valide|envoie|c est bon)( (oui|vas y|merci|jarvis|confirme))*$/.test(normalize(text))) {
+      addMsg("user", text);
+      await window.pendingToolConfirm();
+      return;
+    }
+    if (isNewSessionCommand(text)) {
+      addMsg("user", text);
+      await newSession();
+      return;
+    }
+    pushMsg("user", text);
+    setMode("thinking", withScreen ? "Je regarde ton écran…" : "Je réfléchis…");
+
+    let reply;
+    thinking = new AbortController();
+    const timer = setTimeout(() => thinking && thinking.abort(), 90000);
+    try {
+      const res = await fetch(withScreen ? "/api/screen" : "/api/chat", {
+        signal: thinking.signal,
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ history: session.messages.map(({ role, text }) => ({ role, text })) }),
+      });
+      reply = await res.json();
+    } catch (_) {
+      reply = cancelled ? { cancelled: true } : { error: "Gemini ne répond pas pour le moment. Réessaie dans un instant." };
+    } finally {
+      clearTimeout(timer);
+      thinking = null;
+    }
+    if (cancelled || reply.cancelled) {
+      cancelled = false;
+      session.messages.pop();
+      persist();
+      addMsg("system", "— Question annulée —");
+      return;
+    }
+
+    if (reply.error) {
+      session.messages.pop();
+      persist();
+      addMsg("error", reply.error);
+      setMode("speaking", "");
+      await speak(reply.error);
+    } else {
+      if (reply.seen) addMsg("memo", "Regardé : " + reply.seen);
+      for (const pr of reply.proposals || []) if (window.showToolProposal) window.showToolProposal(pr);
+      for (const a of reply.actions || []) if (window.handleJarvisAction) window.handleJarvisAction(a);
+      for (const m of reply.memorized || []) addMsg("memo", "Retenu : " + m);
+      for (const m of reply.forgotten || []) addMsg("memo", "Oublié : " + m);
+      await say(reply.text);
+    }
+  } finally {
+    busy = false;
+    if (listenMode === "handsfree") listenHandsFree();
+    else if (listenMode !== "ptt") idle();
+  }
+}
+
+let ignorePttStop = false;
+function connectHotkeys() {
+  const es = new EventSource("/api/events");
+  es.onmessage = (e) => {
+    let msg;
+    try { msg = JSON.parse(e.data); } catch (_) { return; }
+    switch (msg.action) {
+      case "transcript":
+        if (window.onTranscript) window.onTranscript(msg);
+        break;
+      case "focus":
+        if (window.onFocusState) window.onFocusState(msg.state);
+        break;
+      case "meeting":
+        if (window.onMeetingState) window.onMeetingState(msg.state);
+        break;
+      case "ptt-start":
+        if (window.showView) window.showView("dialog");
+        if (listenMode === "handsfree") { toggleHandsFree(); ignorePttStop = true; }
+        else startPTT();
+        break;
+      case "dictate-start":
+        if (listenMode === "handsfree") { toggleHandsFree(); ignorePttStop = true; }
+        else startPTT(true);
+        break;
+      case "ptt-stop":
+        if (ignorePttStop) ignorePttStop = false; else stopPTT();
+        break;
+      case "ctrlwin-tap":
+        if (listenMode === "handsfree") toggleHandsFree();
+        break;
+      case "handsfree-on":
+        if (window.showView) window.showView("dialog");
+        if (listenMode !== "handsfree") toggleHandsFree();
+        break;
+      case "handsfree-toggle":
+        toggleHandsFree();
+        break;
+    }
+  };
+}
+
+{
+  const stage = document.querySelector(".stage");
+  const update = () => stage.classList.toggle("has-conv", !!logEl.querySelector(".msg:not(.system)"));
+  new MutationObserver(update).observe(logEl, { childList: true });
+  update();
+}
+
+sphere.attachDrag($("orb-btn"));
+$("orb-btn").addEventListener("click", () => {
+  if (sphere.consumeDrag()) return;
+  if (pauseJarvis()) return;
+  toggleHandsFree();
+});
+
+$("composer-mic").addEventListener("click", () => {
+  if (pauseJarvis()) return;
+  toggleHandsFree();
+});
+
+async function putSettings(patch) {
+  const r = await fetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch) });
+  if (!r.ok) throw new Error();
+  $("cp-msg").textContent = "✓ Enregistré";
+  clearTimeout(putSettings.t);
+  putSettings.t = setTimeout(() => { $("cp-msg").textContent = ""; }, 1800);
+}
+async function loadComposerPrefs() {
+  try {
+    const s = await (await fetch("/api/settings")).json();
+    const radio = document.querySelector(`input[name="clength"][value="${s.length || "normal"}"]`);
+    if (radio) radio.checked = true;
+    const sel = $("model-select");
+    const { models = [], label, provider, error } = await (await fetch("/api/models")).json().catch(() => ({}));
+    $("model-select").title = provider ? "Modèles " + provider : "";
+    if (error) $("cp-msg").textContent = error;
+    sel.innerHTML = "";
+    const auto = new Option(label ? `Automatique (${label})` : "Automatique (recommandé)", "auto");
+    sel.add(auto);
+    const list = models.slice();
+    if (s.model && s.model !== "auto" && !list.some((m) => m.id === s.model)) list.unshift({ id: s.model, name: s.model });
+    for (const m of list) sel.add(new Option(m.name, m.id));
+    sel.value = s.model || "auto";
+  } catch (_) {}
+}
+$("composer-tune").addEventListener("click", () => {
+  const p = $("composer-panel"), open = p.hidden;
+  p.hidden = !open;
+  $("composer-tune").setAttribute("aria-expanded", String(open));
+  $("composer-tune").classList.toggle("on", open);
+  if (open) loadComposerPrefs();
+});
+document.addEventListener("click", (e) => {
+  if ($("composer-panel").hidden || e.target.closest("#composer-panel, #composer-tune")) return;
+  $("composer-panel").hidden = true;
+  $("composer-tune").setAttribute("aria-expanded", "false");
+  $("composer-tune").classList.remove("on");
+});
+document.querySelectorAll('input[name="clength"]').forEach((r) =>
+  r.addEventListener("change", () => putSettings({ length: r.value }).catch(() => { $("cp-msg").textContent = "Impossible d'enregistrer."; })));
+$("model-select").addEventListener("change", (e) =>
+  putSettings({ model: e.target.value }).catch(() => { $("cp-msg").textContent = "Impossible d'enregistrer."; }));
+
+$("composer-screen").addEventListener("click", () => {
+  if (busy) return;
+  const v = $("text-input").value.trim();
+  $("text-input").value = "";
+  stopSpeaking();
+  handleUserText(v || "Regarde mon écran : qu'est-ce que tu vois, et qu'est-ce qui pourrait m'être utile ?", { screen: true });
+});
+$("text-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = $("text-input").value.trim();
+  if (!v) return;
+  $("text-input").value = "";
+  handleUserText(v);
+});
+
+$("session-label").before($("new-session-btn"));
+
+$("new-session-btn").addEventListener("click", () => {
+  if (busy) return;
+  busy = true;
+  newSession().finally(() => {
+    busy = false;
+    if (listenMode === "handsfree") listenHandsFree(); else idle();
+  });
+});
+
+const drawer = $("drawer"), scrim = $("scrim");
+let viewing = null;
+
+function fmtDate(iso, withDay) {
+  const d = new Date(iso);
+  return d.toLocaleString("fr-FR", withDay ? { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" } : { hour: "2-digit", minute: "2-digit" });
+}
+function dayLabel(iso) {
+  const d = new Date(iso), today = new Date();
+  const y = new Date(); y.setDate(today.getDate() - 1);
+  if (d.toDateString() === today.toDateString()) return "Aujourd'hui";
+  if (d.toDateString() === y.toDateString()) return "Hier";
+  return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: d.getFullYear() === today.getFullYear() ? undefined : "numeric" });
+}
+
+async function openDrawer() {
+  drawer.classList.add("open");
+  drawer.setAttribute("aria-hidden", "false");
+  scrim.hidden = false;
+  showList();
+}
+function closeDrawer() {
+  drawer.classList.remove("open");
+  drawer.setAttribute("aria-hidden", "true");
+  scrim.hidden = true;
+}
+
+async function showList() {
+  $("drawer-title").textContent = "Historique";
+  $("drawer-detail").hidden = true;
+  const list = $("drawer-list");
+  list.hidden = false;
+  list.innerHTML = "";
+  let sessions = [];
+  try { sessions = await (await fetch("/api/sessions")).json(); } catch (_) {}
+  if (!sessions.length) {
+    const p = document.createElement("p");
+    p.className = "empty";
+    p.textContent = "Aucune session pour l'instant. Parlez à Jarvis, vos conversations apparaîtront ici.";
+    list.appendChild(p);
+    return;
+  }
+  let lastDay = "";
+  for (const s of sessions) {
+    const day = dayLabel(s.updatedAt);
+    if (day !== lastDay) {
+      const h = document.createElement("div");
+      h.className = "day";
+      h.textContent = day;
+      list.appendChild(h);
+      lastDay = day;
+    }
+    const b = document.createElement("button");
+    b.className = "sess" + (s.id === session.id ? " current" : "");
+    const title = document.createElement("span");
+    title.className = "sess-title";
+    title.textContent = s.title;
+    const meta = document.createElement("span");
+    meta.className = "sess-meta";
+    meta.textContent = `${fmtDate(s.updatedAt)} · ${s.count} message${s.count > 1 ? "s" : ""}` + (s.id === session.id ? " · en cours" : "");
+    b.append(title, meta);
+    b.addEventListener("click", () => showDetail(s.id));
+    list.appendChild(b);
+  }
+}
+
+async function showDetail(id) {
+  let s;
+  try { s = await (await fetch("/api/sessions/" + encodeURIComponent(id))).json(); } catch (_) { return; }
+  if (!s || !s.messages) return;
+  viewing = s;
+  $("drawer-list").hidden = true;
+  $("drawer-detail").hidden = false;
+  $("drawer-title").textContent = s.title;
+  $("detail-meta").textContent = `Commencée le ${fmtDate(s.startedAt, true)} · ${s.messages.length} messages`;
+  const box = $("detail-log");
+  box.innerHTML = "";
+  for (const m of s.messages) addMsg(m.role, m.text, box);
+  box.scrollTop = 0;
+  $("detail-resume").hidden = s.id === session.id;
+}
+
+$("history-btn").addEventListener("click", openDrawer);
+$("drawer-close").addEventListener("click", closeDrawer);
+scrim.addEventListener("click", () => { closeDrawer(); closeAgenda(); });
+$("detail-back").addEventListener("click", showList);
+$("detail-resume").addEventListener("click", () => {
+  if (!viewing || busy) return;
+  persist();
+  session = { id: viewing.id, messages: viewing.messages };
+  localStorage.setItem("jarvis.currentId", session.id);
+  renderSession();
+  addMsg("system", "— Session reprise —");
+  closeDrawer();
+});
+$("detail-delete").addEventListener("click", async () => {
+  if (!viewing || !confirm("Supprimer définitivement cette session ?")) return;
+  await fetch("/api/sessions/" + encodeURIComponent(viewing.id), { method: "DELETE" }).catch(() => {});
+  if (viewing.id === session.id) {
+    session = { id: newId(), messages: [] };
+    localStorage.setItem("jarvis.currentId", session.id);
+    renderSession();
+  }
+  viewing = null;
+  showList();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { closeDrawer(); closeAgenda(); $("setup").hidden = true; $("focus").hidden = true; }
+});
+
+function showSetupSection(name) {
+  const secs = [...document.querySelectorAll(".set-sec")];
+  if (!secs.some((s) => s.dataset.sec === name)) name = "profil";
+  for (const s of secs) s.hidden = s.dataset.sec !== name;
+  for (const b of document.querySelectorAll("#set-nav button")) b.classList.toggle("on", b.dataset.sec === name);
+  localStorage.setItem("jarvis.setupSection", name);
+  document.querySelector(".set-body").scrollTop = 0;
+  if (name === "syntheses" && window.loadTemplates) window.loadTemplates();
+}
+$("set-nav").addEventListener("click", (e) => { const b = e.target.closest("[data-sec]"); if (b) showSetupSection(b.dataset.sec); });
+function openSetup(msg = "", section = "") {
+  $("key-msg").textContent = msg;
+  $("settings-msg").textContent = "";
+  $("setup").hidden = false;
+  showSetupSection(section || (msg ? "ia" : localStorage.getItem("jarvis.setupSection") || "profil"));
+  refreshVoices();
+  loadSettings();
+}
+window.openSetup = openSetup;
+async function refreshKeyState() {
+  try {
+    const s = await (await fetch("/api/status")).json();
+    $("key-state").textContent = s.hasKey ? "✓ Une clé est enregistrée. Colles-en une autre pour la remplacer." : "Aucune clé enregistrée pour l'instant.";
+    return s.ready !== undefined ? s.ready : s.hasKey;
+  } catch (_) { return true; }
+}
+
+function renderMemories(list) {
+  const ul = $("memory-list");
+  ul.innerHTML = "";
+  if (!list.length) {
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = "Rien pour l'instant.";
+    ul.appendChild(li);
+    $("memory-clear").hidden = true;
+    return;
+  }
+  $("memory-clear").hidden = false;
+  for (const m of list.slice().reverse()) {
+    const li = document.createElement("li");
+    const span = document.createElement("span");
+    span.textContent = m.text;
+    const del = document.createElement("button");
+    del.textContent = "✕";
+    del.title = "Oublier";
+    del.setAttribute("aria-label", "Oublier ce souvenir");
+    del.addEventListener("click", async () => {
+      await fetch("/api/memories/" + encodeURIComponent(m.id), { method: "DELETE" }).catch(() => {});
+      li.remove();
+      if (!$("memory-list").children.length) renderMemories([]);
+    });
+    li.append(span, del);
+    ul.appendChild(li);
+  }
+}
+
+async function loadSettings() {
+  try {
+    const s = await (await fetch("/api/settings")).json();
+    $("profile-input").value = s.profile || "";
+    $("prefs-input").value = s.preferences || "";
+    renderMemories(s.memories || []);
+  } catch (_) {}
+}
+
+$("settings-save").addEventListener("click", async () => {
+  try {
+    await fetch("/api/settings", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ profile: $("profile-input").value, preferences: $("prefs-input").value }),
+    });
+    $("settings-msg").textContent = "✓ Enregistré";
+    setTimeout(() => { $("settings-msg").textContent = ""; }, 2500);
+  } catch (_) {
+    $("settings-msg").textContent = "Impossible d'enregistrer.";
+  }
+});
+
+$("memory-clear").addEventListener("click", async () => {
+  if (!confirm("Effacer tout ce que Jarvis a retenu ?")) return;
+  await fetch("/api/memories", { method: "DELETE" }).catch(() => {});
+  renderMemories([]);
+});
+
+$("settings-btn").addEventListener("click", () => { refreshKeyState(); loadProvider(); loadStartup(); loadConnector(); openSetup(); });
+
+async function nApi(method, url, body) {
+  try { return await (await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined })).json(); }
+  catch (_) { return { error: "Impossible de joindre le moteur de Jarvis." }; }
+}
+function notionMsg(t, warn) { $("notion-msg").className = warn ? "warn" : "ok-msg"; $("notion-msg").textContent = t || ""; }
+function renderNotionFields(st) {
+  const ul = $("notion-fields");
+  ul.innerHTML = "";
+  const fields = st.fields || [];
+  $("notion-fields-box").hidden = !st.meetingsDb || !fields.length;
+  for (const f of fields) {
+    const li = document.createElement("li");
+    const lab = document.createElement("label");
+    const cb = document.createElement("input");
+    cb.type = "checkbox"; cb.checked = f.shown; cb.dataset.name = f.name;
+    cb.disabled = !f.shared;
+    cb.addEventListener("change", saveNotionHidden);
+    const txt = document.createElement("span");
+    txt.textContent = f.name + (f.type === "relation" ? " → " + f.targetName : " (liste de choix)");
+    lab.append(cb, txt);
+    if (!f.shared) {
+      const w = document.createElement("span");
+      w.className = "warn small";
+      w.textContent = " : ajoute « Jarvis » aux connexions de cette base dans Notion";
+      lab.append(w);
+    }
+    li.append(lab);
+    ul.append(li);
+  }
+}
+async function saveNotionHidden() {
+  const hidden = [...$("notion-fields").querySelectorAll("input[type=checkbox]")].filter((c) => !c.checked && !c.disabled).map((c) => c.dataset.name);
+  const r = await nApi("PUT", "/api/notion/config", { hidden });
+  notionMsg(r.error || "✓ Enregistré", !!r.error);
+}
+async function fillNotionDbs(st) {
+  const r = await nApi("GET", "/api/notion/databases");
+  if (r.error) { notionMsg(r.error, true); return; }
+  for (const [id, cur, empty] of [["notion-meetings", st.meetingsDb, "— Choisis ta base de réunions —"], ["notion-tasks", st.tasksDb, "— Aucune —"]]) {
+    const sel = $(id);
+    sel.innerHTML = "";
+    sel.add(new Option(empty, ""));
+    for (const d of r.databases) sel.add(new Option(d.name, d.id));
+    sel.value = r.databases.some((d) => d.id === cur) ? cur : "";
+  }
+  if (!r.databases.length) notionMsg("Aucune base visible : ajoute « Jarvis » aux connexions de ta page dans Notion, puis actualise.", true);
+}
+async function loadConnector() {
+  const st = await nApi("GET", "/api/notion");
+  $("notion-step1").hidden = !!st.connected;
+  $("notion-step2").hidden = !st.connected;
+  $("notion-token").value = "";
+  notionMsg("");
+  if (!st.connected) return;
+  $("notion-state").className = st.ready ? "ok-msg" : "muted small";
+  $("notion-state").textContent = st.ready ? "✓ Notion est branché." : "Notion est branché : choisis maintenant ta base de réunions.";
+  if (st.error) notionMsg(st.error, true);
+  renderNotionFields(st);
+  await fillNotionDbs(st);
+}
+$("notion-connect").addEventListener("click", async () => {
+  const token = $("notion-token").value.trim();
+  if (!token) { notionMsg("Colle d'abord le secret de ton intégration.", true); $("notion-step2").hidden = true; return; }
+  const btn = $("notion-connect");
+  btn.disabled = true;
+  const r = await nApi("PUT", "/api/notion/token", { token });
+  btn.disabled = false;
+  if (r.error) { $("notion-step2").hidden = false; $("notion-state").textContent = ""; notionMsg(r.error, true); return; }
+  await loadConnector();
+});
+for (const [id, key] of [["notion-meetings", "meetingsDb"], ["notion-tasks", "tasksDb"]]) {
+  $(id).addEventListener("change", async () => {
+    notionMsg("Lecture de la base…");
+    const st = await nApi("PUT", "/api/notion/config", { [key]: $(id).value });
+    if (st.error && !st.connected) { notionMsg(st.error, true); return; }
+    $("notion-state").className = st.ready ? "ok-msg" : "muted small";
+    $("notion-state").textContent = st.ready ? "✓ Notion est branché." : "Notion est branché : choisis maintenant ta base de réunions.";
+    renderNotionFields(st);
+    notionMsg(st.error || st.tasksError || "✓ Enregistré", !!(st.error || st.tasksError));
+  });
+}
+$("notion-refresh").addEventListener("click", async () => { notionMsg("Actualisation…"); await loadConnector(); });
+$("notion-remove").addEventListener("click", async (e) => {
+  const b = e.currentTarget;
+  if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Confirmer : débrancher Notion"; return; }
+  b.dataset.armed = ""; b.textContent = "Débrancher Notion";
+  await nApi("DELETE", "/api/notion");
+  loadConnector();
+});
+
+let providerInfo = null;
+async function loadProvider() {
+  try { providerInfo = await (await fetch("/api/provider")).json(); } catch (_) { return; }
+  const sel = $("provider-select");
+  sel.innerHTML = "";
+  for (const p of providerInfo.providers) sel.add(new Option(p.name, p.id));
+  sel.value = providerInfo.provider;
+  $("provider-url").value = providerInfo.baseUrl || "";
+  $("provider-msg").textContent = "";
+  renderProviderFields();
+}
+function renderProviderFields() {
+  if (!providerInfo) return;
+  const id = $("provider-select").value;
+  const p = providerInfo.providers.find((x) => x.id === id) || {};
+  $("provider-fields").hidden = id === "gemini";
+  $("gemini-block").hidden = id !== "gemini";
+  $("provider-check").hidden = !providerInfo.hasKey[id] && !(id === "ollama" && providerInfo.provider === "ollama");
+  $("provider-url-row").hidden = !(p.needsUrl || id === "ollama");
+  $("provider-url").placeholder = p.defaultUrl ? "Adresse (par défaut : " + p.defaultUrl + ")" : "Adresse du service, par exemple https://…/v1";
+  $("provider-key-row").hidden = id === "ollama";
+  $("provider-key").value = "";
+  $("provider-key").placeholder = providerInfo.hasKey[id] ? "Clé enregistrée (colles-en une autre pour la remplacer)" : (p.keyOptional ? "Clé d'API (si le service en demande une)" : "Colle ta clé d'API");
+  const help = $("provider-help");
+  help.innerHTML = "";
+  if (p.keyHelp) {
+    help.append("Ta clé se crée ici : ");
+    const a = document.createElement("a");
+    a.href = p.keyHelp; a.target = "_blank"; a.rel = "noopener"; a.textContent = p.keyHelp.replace(/^https:\/\//, "");
+    help.append(a, ". Elle reste sur ton PC (fichier privé). L'usage est facturé par le fournisseur.");
+  } else if (id === "ollama") help.textContent = "Installe Ollama sur ce PC et télécharge un modèle (par exemple « ollama pull llama3.2 »). Rien ne sort de ton ordinateur.";
+  else if (id === "custom") help.textContent = "Tout service qui accepte le format d'OpenAI (LM Studio, Groq, DeepSeek, un serveur de ton entreprise…).";
+  const active = id === providerInfo.provider;
+  $("provider-save").textContent = active && id !== "gemini" ? "Mettre à jour" : "Utiliser cette IA";
+}
+$("provider-select").addEventListener("change", renderProviderFields);
+$("provider-save").addEventListener("click", async () => {
+  const msg = $("provider-msg");
+  msg.className = "ok-msg";
+  msg.textContent = "Vérification…";
+  try {
+    const r = await (await fetch("/api/provider", {
+      method: "PUT", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ provider: $("provider-select").value, baseUrl: $("provider-url").value.trim(), key: $("provider-key").value.trim() }),
+    })).json();
+    if (r.error) { msg.className = "warn"; msg.textContent = r.error; return; }
+    await loadProvider();
+    msg.textContent = "✓ C'est branché. Le modèle se choisit sous la barre de texte.";
+    if (!$("composer-panel").hidden) loadComposerPrefs();
+  } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Jarvis."; }
+});
+
+async function loadStartup() {
+  try {
+    const s = await (await fetch("/api/startup")).json();
+    $("startup-row").hidden = !s.available;
+    $("startup-na").hidden = !!s.available;
+    const st = await (await fetch("/api/status")).json();
+    $("about-version").textContent = "Jarvis " + (st.version || "") + " · assistant vocal gratuit, tes données restent sur ton PC.";
+    $("startup-check").checked = !!s.enabled;
+  } catch (_) {}
+}
+$("startup-check").addEventListener("change", async (e) => {
+  try {
+    const s = await (await fetch("/api/startup", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled: e.target.checked }) })).json();
+    e.target.checked = !!s.enabled;
+  } catch (_) {}
+});
+$("setup-close").addEventListener("click", () => { $("setup").hidden = true; });
+$("setup-x").addEventListener("click", () => { $("setup").hidden = true; });
+
+let agendaData = { configured: false, events: [], error: "" };
+const dismissedMeetings = new Set(JSON.parse(localStorage.getItem("jarvis.rdvIgnores") || "[]"));
+const tFmt = (iso) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+
+async function loadAgenda(force = false) {
+  try {
+    agendaData = await (await fetch("/api/agenda" + (force ? "?refresh=1" : ""), { signal: AbortSignal.timeout(20000) })).json();
+  } catch (_) {}
+  renderAgenda();
+  refreshAgendaState();
+  checkMeetingStart();
+}
+
+function agendaDay(iso) {
+  const d = new Date(iso), today = new Date();
+  const k = (x) => x.toDateString();
+  const tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1);
+  if (k(d) === k(today)) return "Aujourd'hui";
+  if (k(d) === k(tomorrow)) return "Demain";
+  const s = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+function renderAgenda() {
+  const box = $("agenda-list");
+  box.innerHTML = "";
+  if (!agendaData.configured) {
+    box.innerHTML = '<p class="empty">Aucun agenda relié. Ajoute ton agenda Google dans les réglages (roue dentée), partie « Agenda Google ».</p>';
+    return;
+  }
+  if (agendaData.error) {
+    const p = document.createElement("p");
+    p.className = "empty";
+    p.textContent = "Impossible de lire l'agenda : " + agendaData.error;
+    box.appendChild(p);
+  }
+  const now = Date.now();
+  const list = agendaData.events.filter((e) => Date.parse(e.end) > now - 2 * 3600000);
+  if (!list.length && !agendaData.error) { box.innerHTML = '<p class="empty">Aucun rendez-vous dans les 15 prochains jours.</p>'; return; }
+  let lastDay = "";
+  for (const e of list) {
+    const day = agendaDay(e.start);
+    if (day !== lastDay) {
+      const h = document.createElement("div");
+      h.className = "day";
+      h.textContent = day;
+      box.appendChild(h);
+      lastDay = day;
+    }
+    const s = Date.parse(e.start), en = Date.parse(e.end);
+    const live = !e.allDay && now >= s && now < en;
+    // A link inside a <button> is not clickable.
+    const b = document.createElement("div");
+    b.className = "agenda-item" + (live ? " now" : "") + (en < now ? " past" : "");
+    b.tabIndex = 0;
+    b.setAttribute("role", "button");
+    const time = document.createElement("span");
+    time.className = "agenda-time";
+    time.textContent = e.allDay ? "Toute la journée" : `${tFmt(e.start)} – ${tFmt(e.end)}` + (live ? " · en cours" : "");
+    const title = document.createElement("span");
+    title.className = "agenda-title";
+    title.textContent = e.title;
+    const more = document.createElement("div");
+    more.className = "agenda-more";
+    const who = e.attendees.map((a) => a.name || a.email).filter(Boolean);
+    const lines = [];
+    if (who.length) lines.push("Avec : " + who.join(", "));
+    if (e.location) lines.push("Lieu : " + e.location);
+    if (e.description) lines.push(e.description.replace(/<[^>]+>/g, " ").replace(/[ \t]+\n/g, "\n").trim().slice(0, 400));
+    const det = document.createElement("div");
+    det.className = "agenda-detail";
+    det.textContent = lines.join("\n") || "Pas d'autre détail.";
+    more.appendChild(det);
+    if (e.link) {
+      const a = document.createElement("a");
+      a.className = "agenda-join";
+      a.href = e.link; a.target = "_blank"; a.rel = "noopener";
+      a.textContent = "Rejoindre la réunion ↗";
+      a.addEventListener("click", (ev) => ev.stopPropagation());
+      more.appendChild(a);
+    }
+    if (!e.allDay && en > now && typeof openFromEvent === "function") {
+      const soon = now >= s - 15 * 60000 && !!e.link;
+      const existing = (typeof notesCache !== "undefined" ? notesCache : []).find((n) => n.eventId === e.id);
+      const act = document.createElement("button");
+      act.type = "button";
+      act.className = soon ? "btn-primary small agenda-act" : "btn-ghost agenda-act";
+      act.textContent = existing ? "Ouvrir la note" : soon ? "Rejoindre" : "Préparer";
+      act.title = soon ? "Ouvre la note, lance l'enregistrement et la visio" : "Ouvre la note pour préparer la réunion";
+      act.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        closeAgenda();
+        if (soon && !existing) window.open(e.link, "_blank", "noopener");
+        openFromEvent(e, soon && !existing);
+      });
+      b.append(time, title, act, more);
+    } else b.append(time, title, more);
+    const toggle = () => b.classList.toggle("open");
+    b.addEventListener("click", toggle);
+    b.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && ev.target === b) toggle(); });
+    box.appendChild(b);
+  }
+}
+
+function openAgenda() {
+  $("agenda").classList.add("open");
+  $("agenda").setAttribute("aria-hidden", "false");
+  scrim.hidden = false;
+  loadAgenda();
+}
+function closeAgenda() {
+  $("agenda").classList.remove("open");
+  $("agenda").setAttribute("aria-hidden", "true");
+  if (!drawer.classList.contains("open")) scrim.hidden = true;
+}
+
+let bannerEvent = null;
+function checkMeetingStart() {
+  const now = Date.now();
+  const e = agendaData.events.find((x) => !x.allDay && !dismissedMeetings.has(x.id) &&
+    now >= Date.parse(x.start) - 60000 && now <= Date.parse(x.start) + 10 * 60000);
+  bannerEvent = e || null;
+  $("meeting-banner").hidden = !e;
+  if (e) $("meeting-banner-text").textContent = `Ton rendez-vous « ${e.title} » commence à ${tFmt(e.start)}.`;
+}
+$("meeting-dismiss").addEventListener("click", () => {
+  if (!bannerEvent) return;
+  dismissedMeetings.add(bannerEvent.id);
+  localStorage.setItem("jarvis.rdvIgnores", JSON.stringify([...dismissedMeetings].slice(-100)));
+  checkMeetingStart();
+});
+
+function refreshAgendaState() {
+  const st = $("agenda-state");
+  if (!agendaData.configured) { st.textContent = "Aucun agenda relié pour l'instant."; $("agenda-remove").hidden = true; return; }
+  $("agenda-remove").hidden = false;
+  st.textContent = agendaData.error
+    ? "Agenda relié, mais illisible pour l'instant : " + agendaData.error
+    : `Agenda relié : ${agendaData.events.length} rendez-vous sur les 15 prochains jours. Jarvis peut répondre à tes questions sur ton agenda.`;
+}
+
+$("agenda-btn").addEventListener("click", openAgenda);
+$("agenda-close").addEventListener("click", closeAgenda);
+$("agenda-refresh").addEventListener("click", () => loadAgenda(true));
+$("agenda-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const url = $("agenda-input").value.trim();
+  if (!url) return;
+  $("agenda-msg").textContent = "Lecture de l'agenda…";
+  try {
+    const r = await (await fetch("/api/agenda/url", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url }),
+      signal: AbortSignal.timeout(30000),
+    })).json();
+    if (r.ok) {
+      $("agenda-input").value = "";
+      $("agenda-msg").textContent = "";
+      await loadAgenda();
+    } else $("agenda-msg").textContent = r.error || "Impossible de lire cet agenda.";
+  } catch (_) {
+    $("agenda-msg").textContent = "Impossible de joindre le moteur de Jarvis.";
+  }
+});
+$("agenda-remove").addEventListener("click", async () => {
+  if (!confirm("Retirer l'agenda de Jarvis ?")) return;
+  await fetch("/api/agenda/url", { method: "DELETE" }).catch(() => {});
+  await loadAgenda();
+});
+
+loadAgenda();
+setInterval(() => loadAgenda(), 60000);
+
+
+$("voice-select").addEventListener("change", (e) => {
+  localStorage.setItem("jarvis.voice", e.target.value);
+  voice = pickVoice();
+});
+$("wake-toggle").checked = localStorage.getItem("jarvis.wake") === "1";
+$("wake-toggle").addEventListener("change", (e) => {
+  localStorage.setItem("jarvis.wake", e.target.checked ? "1" : "0");
+  if (e.target.checked) { if (!busy && !listenMode) idle(); }
+  else { if (rec && rec._wake) stopRecognition(); setWakeBadge(false); if (!busy && !listenMode) idle(); }
+});
+$("voice-test").addEventListener("click", () => speak("Salut ! C'est Jarvis. Je suis là si tu as besoin de moi."));
+$("key-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const key = $("key-input").value.trim();
+  if (!key) return;
+  try {
+    const r = await (await fetch("/api/key", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key }),
+    })).json();
+    if (r.ok) {
+      $("key-input").value = "";
+      $("key-msg").textContent = "";
+      refreshKeyState();
+      $("setup").hidden = true;
+      addMsg("system", "Clé Gemini enregistrée.");
+    } else {
+      $("key-msg").textContent = r.error || "Impossible d'enregistrer la clé.";
+    }
+  } catch (_) {
+    $("key-msg").textContent = "Impossible de joindre le moteur de Jarvis.";
+  }
+});
+
+loadCurrentSession();
+connectHotkeys();
+refreshKeyState().then((has) => { if (!has) openSetup(); });
+if (!SR) unsupported(); else idle();
+
+window.fmtMinutes = (m) => (m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : ""));
+let focusDurations = [25, 45, 60, 90], focusDefault = 45;
+function renderFocusChips() {
+  const box = $("set-focus-chips");
+  box.innerHTML = "";
+  for (const m of focusDurations) {
+    const chip = document.createElement("span");
+    chip.className = "dur-chip" + (m === focusDefault ? " on" : "");
+    const pick = document.createElement("button");
+    pick.type = "button"; pick.className = "dur-pick";
+    pick.textContent = (m === focusDefault ? "★ " : "") + window.fmtMinutes(m);
+    pick.title = m === focusDefault ? "Durée par défaut" : "En faire la durée par défaut";
+    pick.addEventListener("click", () => { focusDefault = m; renderFocusChips(); });
+    const x = document.createElement("button");
+    x.type = "button"; x.className = "dur-x"; x.textContent = "×"; x.title = "Retirer"; x.setAttribute("aria-label", "Retirer " + window.fmtMinutes(m));
+    x.addEventListener("click", () => {
+      if (focusDurations.length === 1) { $("set-focus-msg").className = "warn"; $("set-focus-msg").textContent = "Garde au moins une durée."; return; }
+      focusDurations = focusDurations.filter((v) => v !== m);
+      if (focusDefault === m) focusDefault = focusDurations[0];
+      renderFocusChips();
+    });
+    chip.append(pick, x);
+    box.append(chip);
+  }
+}
+function addFocusDuration() {
+  const m = Math.round(Number($("set-focus-add").value));
+  if (!(m >= 5 && m <= 240)) { $("set-focus-msg").className = "warn"; $("set-focus-msg").textContent = "Choisis une durée entre 5 et 240 minutes."; return; }
+  if (!focusDurations.includes(m)) focusDurations = [...focusDurations, m].sort((a, b) => a - b).slice(0, 8);
+  $("set-focus-add").value = "";
+  $("set-focus-msg").textContent = "";
+  renderFocusChips();
+}
+$("set-focus-add-btn").addEventListener("click", addFocusDuration);
+$("set-focus-add").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addFocusDuration(); } });
+async function loadFocusSettings() {
+  try {
+    const d = await (await fetch("/api/focus")).json();
+    focusDurations = d.durations || [25, 45, 60, 90];
+    focusDefault = d.defaultMinutes || focusDurations[0];
+    if (!focusDurations.includes(focusDefault)) focusDurations = [...focusDurations, focusDefault].sort((a, b) => a - b);
+    renderFocusChips();
+    $("set-focus-distract").value = d.distractions || "";
+  } catch (_) {}
+}
+$("set-focus-save").addEventListener("click", async () => {
+  const r = await fetch("/api/focus/settings", {
+    method: "PUT", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ defaultMinutes: focusDefault, durations: focusDurations, distractions: $("set-focus-distract").value }),
+  }).then((x) => x.json()).catch(() => ({ error: "Impossible de joindre le moteur de Jarvis." }));
+  $("set-focus-msg").className = r.error ? "warn" : "ok-msg";
+  $("set-focus-msg").textContent = r.error || "✓ Enregistré";
+  if (!r.error && window.reloadFocusDefaults) window.reloadFocusDefaults();
+});
+loadFocusSettings();

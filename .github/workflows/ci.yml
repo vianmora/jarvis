@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # The launcher and installer use the C# compiler that ships with .NET Framework on Windows.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Refuse committed secrets
+        shell: bash
+        run: |
+          if git ls-files --error-unmatch MES_CLES.txt >/dev/null 2>&1; then
+            echo "MES_CLES.txt must never be committed"; exit 1
+          fi
+          if git grep -nIE 'AIza[0-9A-Za-z_-]{35}|xkeysib-[0-9a-f]{20,}|sk-[A-Za-z0-9]{32,}' -- . ':!*.md'; then
+            echo "Something that looks like an API key is committed"; exit 1
+          fi
+
+      - name: Check JavaScript syntax
+        shell: bash
+        run: npm run check
+
+      - name: Build the installer
+        run: npm run build:installer
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Jarvis-Setup
+          path: dist/Jarvis-Setup.exe
+          retention-days: 14

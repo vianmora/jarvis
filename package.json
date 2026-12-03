@@ -1,0 +1,19 @@
+{
+  "name": "jarvis",
+  "version": "1.15.0",
+  "description": "Free, French-speaking voice assistant for Windows: push-to-talk, meeting notes with live transcription, calendar, focus mode. Powered by Chrome speech recognition and Gemini.",
+  "main": "server.js",
+  "private": true,
+  "license": "MIT",
+  "os": [
+    "win32"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "check": "node -e \"const fs=require('fs'),{execFileSync:x}=require('child_process');for(const f of [...fs.readdirSync('.'),...fs.readdirSync('public').map(f=>'public/'+f)])if(f.endsWith('.js'))x(process.execPath,['--check',f],{stdio:'inherit'})\"",
+    "build:installer": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File installer/build-installer.ps1"
+  }
+}

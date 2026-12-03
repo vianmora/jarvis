@@ -1,0 +1,2062 @@
+// The hook runs alone on its own thread and only records keys: Windows calls it on every
+// keystroke, so any wait there freezes the keyboard.
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
+using System.IO;
+using System.Linq;
+using System.Management;
+using System.Net;
+using System.Net.Sockets;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading;
+using System.Windows.Forms;
+using Microsoft.Win32;
+
+[assembly: System.Reflection.AssemblyTitle("Jarvis")]
+[assembly: System.Reflection.AssemblyProduct("Jarvis")]
+[assembly: System.Reflection.AssemblyVersion("1.15.0.0")]
+
+static class JarvisLauncher
+{
+    public const int Port = 47821;
+    public static readonly string Url = "http://localhost:" + Port;
+    public static readonly string AppDir = AppDomain.CurrentDomain.BaseDirectory;
+    public static readonly string DataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Jarvis");
+    public static readonly string LocalDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Jarvis");
+    public static readonly string ProfileDir = Path.Combine(LocalDir, "Navigateur");
+    const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+
+    [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
+
+    [STAThread]
+    static void Main(string[] args)
+    {
+        if (args.Contains("--uninstall")) { Uninstall(); return; }
+        bool trayOnly = args.Contains("--tray");
+        try { SetProcessDPIAware(); } catch { }
+
+        Directory.CreateDirectory(DataDir);
+        Directory.CreateDirectory(ProfileDir);
+
+        string browser = Win.FindBrowser();
+        if (browser == null)
+        {
+            Fail("Jarvis a besoin de Google Chrome (ou Microsoft Edge) pour vous écouter.\n\nInstallez Chrome puis relancez Jarvis.", "https://www.google.com/chrome/");
+            return;
+        }
+
+        bool firstInstance;
+        using (var mutex = new Mutex(true, @"Local\JarvisAssistant", out firstInstance))
+        {
+            if (!firstInstance)
+            {
+                if (!trayOnly) Win.FocusOrOpen(browser, false);
+                return;
+            }
+            Application.EnableVisualStyles();
+            Application.ThreadException += (s, e) => Log("UI: " + e.Exception);
+            Application.Run(new TrayContext(browser, !trayOnly));
+        }
+    }
+
+    public static void Log(string msg)
+    {
+        try
+        {
+            string f = Path.Combine(DataDir, "jarvis.log");
+            if (File.Exists(f) && new FileInfo(f).Length > 500000) File.Delete(f);
+            File.AppendAllText(f, DateTime.Now.ToString("s") + " " + msg + Environment.NewLine);
+        }
+        catch { }
+    }
+
+    public static bool StartWithWindows
+    {
+        get
+        {
+            using (var k = Registry.CurrentUser.OpenSubKey(RunKey))
+                return k != null && k.GetValue("Jarvis") != null;
+        }
+        set
+        {
+            using (var k = Registry.CurrentUser.CreateSubKey(RunKey))
+            {
+                if (value) k.SetValue("Jarvis", "\"" + Path.Combine(AppDir, "Jarvis.exe") + "\" --tray");
+                else k.DeleteValue("Jarvis", false);
+            }
+        }
+    }
+
+    // Blocking: never call from the UI thread.
+    static readonly object serverLock = new object();
+    static Process server;
+    public static bool EnsureServer()
+    {
+        lock (serverLock)
+        {
+            if (Net.PortOpen()) return true;
+            string node = Win.FindNode();
+            if (node == null)
+            {
+                Fail("Jarvis a besoin de Node.js.\n\nInstallez la version LTS depuis nodejs.org puis relancez Jarvis.", "https://nodejs.org/");
+                return false;
+            }
+            var psi = new ProcessStartInfo(node, "\"" + Path.Combine(AppDir, "server.js") + "\"")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WorkingDirectory = AppDir
+            };
+            psi.EnvironmentVariables["JARVIS_DATA"] = DataDir;
+            server = Process.Start(psi);
+            for (int i = 0; i < 50 && !Net.PortOpen(); i++)
+            {
+                if (server.HasExited) break;
+                Thread.Sleep(200);
+            }
+            bool ok = Net.PortOpen();
+            if (!ok) Log("Le moteur n'a pas démarré.");
+            return ok;
+        }
+    }
+
+    public static void StopServer()
+    {
+        lock (serverLock)
+        {
+            if (server != null && !server.HasExited) { try { server.Kill(); } catch { } }
+        }
+    }
+
+    public static void KillJarvisProcesses(bool includeLaunchers)
+    {
+        int me = Process.GetCurrentProcess().Id;
+        string app = AppDir.TrimEnd('\\').ToLowerInvariant();
+        string local = LocalDir.ToLowerInvariant();
+        try
+        {
+            using (var s = new ManagementObjectSearcher("SELECT ProcessId, Name, ExecutablePath, CommandLine FROM Win32_Process"))
+            {
+                foreach (ManagementObject p in s.Get())
+                {
+                    int pid = Convert.ToInt32(p["ProcessId"]);
+                    if (pid == me) continue;
+                    string name = ((p["Name"] as string) ?? "").ToLowerInvariant();
+                    if (!includeLaunchers && name == "jarvis.exe") continue;
+                    string txt = (((p["ExecutablePath"] as string) ?? "") + " " + ((p["CommandLine"] as string) ?? "")).ToLowerInvariant();
+                    if (txt.Contains(app) || txt.Contains(local))
+                    {
+                        try { Process.GetProcessById(pid).Kill(); } catch { }
+                    }
+                }
+            }
+        }
+        catch { }
+    }
+
+    static void Uninstall()
+    {
+        if (MessageBox.Show("Désinstaller Jarvis ?", "Jarvis", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            return;
+
+        KillJarvisProcesses(true);
+        Thread.Sleep(1000);
+
+        foreach (var dir in new[] { Environment.SpecialFolder.Programs, Environment.SpecialFolder.DesktopDirectory })
+        {
+            try { File.Delete(Path.Combine(Environment.GetFolderPath(dir), "Jarvis.lnk")); } catch { }
+        }
+        try { StartWithWindows = false; } catch { }
+        try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\Jarvis", false); } catch { }
+        try { Directory.Delete(LocalDir, true); } catch { }
+
+        if (MessageBox.Show(
+                "Jarvis est désinstallé.\n\nSupprimer aussi votre clé Gemini et l'historique de vos conversations ?\n(Non = ils seront conservés si vous réinstallez Jarvis.)",
+                "Jarvis", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+        {
+            try { Directory.Delete(DataDir, true); } catch { }
+        }
+
+        Process.Start(new ProcessStartInfo("cmd.exe",
+            "/c ping 127.0.0.1 -n 3 >nul & rmdir /s /q \"" + AppDir.TrimEnd('\\') + "\"")
+        { CreateNoWindow = true, UseShellExecute = false, WorkingDirectory = Path.GetTempPath() });
+    }
+
+    public static void Fail(string message, string link)
+    {
+        MessageBox.Show(message, "Jarvis", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        if (link != null) { try { Process.Start(link); } catch { } }
+    }
+}
+
+class TrayContext : ApplicationContext
+{
+    readonly string browser;
+    readonly NotifyIcon tray;
+    readonly Bubble bubble;
+    readonly ToolStripMenuItem bubbleItem;
+    readonly System.Windows.Forms.Timer visibility = new System.Windows.Forms.Timer { Interval = 700 };
+    readonly string bubbleOffFlag = Path.Combine(JarvisLauncher.DataDir, "bulle-masquee");
+    readonly System.Windows.Forms.Timer autoMin = new System.Windows.Forms.Timer { Interval = 400 };
+    readonly uint myPid = (uint)Process.GetCurrentProcess().Id;
+    IntPtr lastJarvis = IntPtr.Zero;
+    bool jarvisWasActive;
+    DateTime idleSince = DateTime.MaxValue;
+    bool quitting;
+
+    public TrayContext(string browser, bool openWindow)
+    {
+        this.browser = browser;
+
+        bubble = new Bubble();
+        bubble.OpenRequested += () => { bubble.Hide(); OpenWindow(); };
+        bubble.HideRequested += () => SetBubbleEnabled(false);
+        bubble.QuitRequested += Quit;
+        var h = bubble.Handle;
+        FocusMode.Init(bubble, OpenWindow);
+
+        var menu = new ContextMenuStrip();
+        menu.Items.Add("Ouvrir Jarvis", null, (s, e) => OpenWindow());
+        bubbleItem = new ToolStripMenuItem("Afficher la petite sphère") { Checked = !File.Exists(bubbleOffFlag), CheckOnClick = true };
+        bubbleItem.CheckedChanged += (s, e) => SetBubbleEnabled(bubbleItem.Checked);
+        menu.Items.Add(bubbleItem);
+        var startup = new ToolStripMenuItem("Démarrer avec Windows") { Checked = JarvisLauncher.StartWithWindows, CheckOnClick = true };
+        startup.CheckedChanged += (s, e) => { try { JarvisLauncher.StartWithWindows = startup.Checked; } catch { } };
+        menu.Items.Add(startup);
+        menu.Items.Add(new ToolStripSeparator());
+        menu.Items.Add("Quitter Jarvis", null, (s, e) => Quit());
+
+        tray = new NotifyIcon
+        {
+            Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath),
+            Text = "Jarvis — maintenez Ctrl + Windows pour parler",
+            ContextMenuStrip = menu,
+            Visible = true
+        };
+        tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) OpenWindow(); };
+        tray.BalloonTipClicked += (s, e) => OpenWindow();
+
+        new Thread(() =>
+        {
+            var notified = new System.Collections.Generic.HashSet<string>();
+            while (!quitting)
+            {
+                Thread.Sleep(30000);
+                try
+                {
+                    var ev = Net.MeetingStartingNow();
+                    if (ev == null || notified.Contains(ev[0])) continue;
+                    notified.Add(ev[0]);
+                    string text = "« " + ev[1] + " » commence à " + ev[2] + ".\nClique pour ouvrir Jarvis.";
+                    OnUi(() => tray.ShowBalloonTip(10000, "Rendez-vous", text, ToolTipIcon.Info));
+                }
+                catch { }
+            }
+        }) { IsBackground = true, Name = "rendez-vous" }.Start();
+
+        new Thread(() =>
+        {
+            bool ok = JarvisLauncher.EnsureServer();
+            if (ok && openWindow) OnUi(OpenWindow);
+            while (!quitting)
+            {
+                Thread.Sleep(5000);
+                if (!quitting && !Net.PortOpen()) JarvisLauncher.EnsureServer();
+            }
+        }) { IsBackground = true, Name = "moteur" }.Start();
+
+        var hotkeys = new HotkeyWatcher(OpenWindow, OnUi);
+        hotkeys.Start();
+
+        RecorderLink.Start();
+        ScreenGrab.Start();
+
+        visibility.Tick += (s, e) => UpdateBubble();
+        visibility.Start();
+
+        autoMin.Tick += (s, e) => { try { AutoMinimize(); } catch { } };
+        autoMin.Start();
+
+        string flag = Path.Combine(JarvisLauncher.DataDir, ".astuce-vue");
+        if (!File.Exists(flag))
+        {
+            try { File.WriteAllText(flag, "1"); } catch { }
+            tray.ShowBalloonTip(8000, "Jarvis est prêt",
+                "Maintenez Ctrl + Windows pour lui parler.\nCtrl + Windows + Windows : mains libres (Ctrl + Windows pour arrêter).", ToolTipIcon.Info);
+        }
+    }
+
+    void OnUi(Action a)
+    {
+        try { if (bubble.IsHandleCreated) bubble.BeginInvoke(a); } catch { }
+    }
+
+    void OpenWindow() { Win.FocusOrOpen(browser, true); }
+
+    void SetBubbleEnabled(bool on)
+    {
+        try
+        {
+            if (on) File.Delete(bubbleOffFlag);
+            else File.WriteAllText(bubbleOffFlag, "1");
+        }
+        catch { }
+        if (bubbleItem.Checked != on) bubbleItem.Checked = on;
+        UpdateBubble();
+    }
+
+    void AutoMinimize()
+    {
+        IntPtr h = Win.FindJarvisWindow();
+        if (h == IntPtr.Zero || Win.IsIconic(h)) { jarvisWasActive = false; lastJarvis = h; return; }
+        if (h != lastJarvis) { lastJarvis = h; jarvisWasActive = false; }
+
+        bool idle = !Win.WindowTitle(h).Contains("·");  // A "·" in the title means busy (écoute / réfléchit / parle).
+        if (!idle) idleSince = DateTime.MaxValue;
+        else if (idleSince == DateTime.MaxValue) idleSince = DateTime.UtcNow;
+
+        IntPtr fg = Win.GetForegroundWindow();
+        if (fg == IntPtr.Zero) return;
+        uint fgPid = Win.WindowPid(fg);
+        if (fg == h || fgPid == Win.WindowPid(h)) { jarvisWasActive = true; return; }
+        if (!jarvisWasActive) return;
+        if (fgPid == myPid || Win.IsShellWindow(fg)) return;
+        if (!Win.Covers(fg, h)) return;
+        if (!idle || (DateTime.UtcNow - idleSince).TotalMilliseconds < 600) return;
+        Win.Minimize(h);
+        jarvisWasActive = false;
+        UpdateBubble();
+    }
+
+    void UpdateBubble()
+    {
+        IntPtr jw = Win.FindJarvisWindow();
+        bool want = !quitting && bubbleItem.Checked && (jw == IntPtr.Zero || Win.IsIconic(jw)) && !Win.ForegroundIsFullscreen(bubble.Handle);
+        bubble.Spinning = RecorderLink.Recorder.Active;
+        if (want && !bubble.Visible) bubble.ShowBubble();
+        else if (!want && bubble.Visible) bubble.Hide();
+        else if (want) bubble.KeepOnTop();
+    }
+
+    void Quit()
+    {
+        quitting = true;
+        try { RecorderLink.Recorder.Stop(); } catch { }
+        visibility.Stop();
+        autoMin.Stop();
+        bubble.Hide();
+        tray.Visible = false;
+        JarvisLauncher.StopServer();
+        JarvisLauncher.KillJarvisProcesses(false);
+        ExitThread();
+        Environment.Exit(0);
+    }
+}
+
+class Bubble : Form
+{
+    public event Action OpenRequested, HideRequested, QuitRequested;
+    Bitmap background;
+    float angle = 0.6f;
+    bool spinning;
+    readonly System.Windows.Forms.Timer spinTimer = new System.Windows.Forms.Timer { Interval = 40 };
+    readonly ToolTip tip = new ToolTip();
+    readonly string posFile = Path.Combine(JarvisLauncher.DataDir, "bulle-position.txt");
+    readonly float[][] pts;
+    readonly int size;
+    Point downAt, startLoc;
+    bool mouseDown, dragging;
+
+    public Bubble()
+    {
+        FormBorderStyle = FormBorderStyle.None;
+        ShowInTaskbar = false;
+        StartPosition = FormStartPosition.Manual;
+        TopMost = true;
+        Text = "Jarvis";
+        using (var g = CreateGraphics()) size = (int)(92 * g.DpiX / 96f);
+        Size = new Size(size, size);
+
+        int n = 220;
+        pts = new float[n][];
+        double golden = Math.PI * (3 - Math.Sqrt(5));
+        for (int i = 0; i < n; i++)
+        {
+            double y = 1 - (i / (double)(n - 1)) * 2, r = Math.Sqrt(1 - y * y), th = golden * i;
+            pts[i] = new[] { (float)(Math.Cos(th) * r), (float)y, (float)(Math.Sin(th) * r) };
+        }
+
+        var menu = new ContextMenuStrip();
+        menu.Items.Add("Ouvrir Jarvis", null, (s, e) => { if (OpenRequested != null) OpenRequested(); });
+        menu.Items.Add("Masquer la petite sphère", null, (s, e) => { if (HideRequested != null) HideRequested(); });
+        menu.Items.Add(new ToolStripSeparator());
+        menu.Items.Add("Quitter Jarvis", null, (s, e) => { if (QuitRequested != null) QuitRequested(); });
+        ContextMenuStrip = menu;
+        tip.SetToolTip(this, "Jarvis — cliquez pour ouvrir, glissez pour déplacer");
+        spinTimer.Tick += (s, e) =>
+        {
+            if (!Visible) return;
+            angle += 0.045f;
+            if (angle > (float)(Math.PI * 2)) angle -= (float)(Math.PI * 2);
+            Redraw();
+        };
+
+    }
+
+    protected override CreateParams CreateParams
+    {
+        get
+        {
+            var cp = base.CreateParams;
+            cp.ExStyle |= 0x80000 /*LAYERED*/ | 0x80 /*TOOLWINDOW*/ | 0x8 /*TOPMOST*/ | 0x08000000 /*NOACTIVATE*/;
+            return cp;
+        }
+    }
+    protected override bool ShowWithoutActivation { get { return true; } }
+
+    public void ShowBubble()
+    {
+        Location = LoadPosition();
+        Show();
+        KeepOnTop();
+        Render();
+    }
+
+    public new void Hide()
+    {
+        base.Hide();
+    }
+
+    public bool Spinning
+    {
+        get { return spinning; }
+        set
+        {
+            if (value == spinning) return;
+            spinning = value;
+            tip.SetToolTip(this, value ? "Jarvis enregistre la réunion — cliquez pour ouvrir" : "Jarvis — cliquez pour ouvrir, glissez pour déplacer");
+            if (value) spinTimer.Start();
+            else { spinTimer.Stop(); angle = 0.6f; Redraw(); }
+        }
+    }
+
+    void Redraw()
+    {
+        if (!IsHandleCreated || !Visible) return;
+        var old = background;
+        background = MakeBackground();
+        if (old != null) old.Dispose();
+        Win.ApplyLayered(this, background);
+    }
+
+    public void KeepOnTop()
+    {
+        Win.SetWindowPos(Handle, (IntPtr)(-1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010 /*NOSIZE|NOMOVE|NOACTIVATE*/);
+    }
+
+    Point LoadPosition()
+    {
+        Point p;
+        try
+        {
+            var parts = File.ReadAllText(posFile).Split(',');
+            p = new Point(int.Parse(parts[0]), int.Parse(parts[1]));
+        }
+        catch
+        {
+            var wa = Screen.PrimaryScreen.WorkingArea;
+            p = new Point(wa.Right - size - 24, wa.Bottom - size - 24);
+        }
+        return Clamp(p);
+    }
+
+    Point Clamp(Point p)
+    {
+        var wa = Screen.FromPoint(new Point(p.X + size / 2, p.Y + size / 2)).WorkingArea;
+        return new Point(Math.Max(wa.Left, Math.Min(p.X, wa.Right - size)), Math.Max(wa.Top, Math.Min(p.Y, wa.Bottom - size)));
+    }
+
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        if (e.Button != MouseButtons.Left) return;
+        mouseDown = true;
+        dragging = false;
+        downAt = Cursor.Position;
+        startLoc = Location;
+    }
+
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        if (!mouseDown) return;
+        var c = Cursor.Position;
+        if (!dragging && (Math.Abs(c.X - downAt.X) > 4 || Math.Abs(c.Y - downAt.Y) > 4)) dragging = true;
+        if (dragging)
+        {
+            Location = Clamp(new Point(startLoc.X + c.X - downAt.X, startLoc.Y + c.Y - downAt.Y));
+            Render();
+        }
+    }
+
+    protected override void OnMouseUp(MouseEventArgs e)
+    {
+        if (e.Button != MouseButtons.Left || !mouseDown) return;
+        mouseDown = false;
+        if (dragging)
+        {
+            dragging = false;
+            try { File.WriteAllText(posFile, Location.X + "," + Location.Y); } catch { }
+        }
+        else if (OpenRequested != null) OpenRequested();
+    }
+
+    Bitmap MakeBackground()
+    {
+        var bmp = new Bitmap(size, size, PixelFormat.Format32bppArgb);
+        using (var g = Graphics.FromImage(bmp))
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.Clear(Color.Transparent);
+            float s = size;
+            // A nearly invisible disc (alpha 1/255) keeps the space between petals clickable.
+            using (var b = new SolidBrush(Color.FromArgb(1, 255, 255, 255)))
+                g.FillEllipse(b, s * 0.08f, s * 0.08f, s * 0.84f, s * 0.84f);
+
+            float R = s * 0.36f, cx = s / 2, cy = s / 2;
+            float rotY = angle, rotX = 0.38f;
+            float cosY = (float)Math.Cos(rotY), sinY = (float)Math.Sin(rotY), cosX = (float)Math.Cos(rotX), sinX = (float)Math.Sin(rotX);
+            var items = new System.Collections.Generic.List<float[]>();
+            foreach (var p in pts)
+            {
+                float x = p[0], y = p[1], z = p[2];
+                float rx = x * cosY + z * sinY, rz = -x * sinY + z * cosY;
+                float ry = y * cosX - rz * sinX, rz2 = y * sinX + rz * cosX;
+                float persp = 1 / (1 + rz2 / 3.2f);
+                items.Add(new[] { rx * persp, ry * persp, rz2, persp });
+            }
+            items.Sort((a, b) => b[2].CompareTo(a[2]));
+            float petal = R * 0.075f;
+            using (var brush = new SolidBrush(Color.Black))
+                foreach (var it in items)
+                {
+                    float ux = it[0], uy = it[1];
+                    float front = Math.Min(1, Math.Max(0, 0.5f - it[2] / 2));
+                    float rim = Math.Min(1, (float)Math.Sqrt(ux * ux + uy * uy));
+                    float len = petal * it[3] * (0.4f + 0.8f * rim);
+                    float wid = Math.Max(0.6f, len * 0.34f * (0.55f + 0.45f * Math.Abs(it[2])));
+                    int alpha = (int)(255 * (0.12f + 0.88f * front) * (0.25f + 0.75f * rim * rim));
+                    brush.Color = Grad(0.5 + 0.7 * (ux - uy) / 2, Math.Max(0, Math.Min(255, alpha)));
+                    var st = g.Save();
+                    g.TranslateTransform(cx + ux * R, cy + uy * R);
+                    g.RotateTransform((float)(Math.Atan2(uy, ux) * 180 / Math.PI));
+                    g.FillEllipse(brush, -len, -wid, 2 * len, 2 * wid);
+                    g.Restore(st);
+                }
+        }
+        return bmp;
+    }
+
+    void Render()
+    {
+        if (!IsHandleCreated || !Visible) return;
+        if (background == null) background = MakeBackground();
+        Win.ApplyLayered(this, background);
+    }
+
+    static Color Grad(double t, int alpha)
+    {
+        double[] stops = { 0, 0.45, 0.72, 1 };
+        int[,] cols = { { 108, 63, 232 }, { 176, 76, 214 }, { 236, 96, 142 }, { 255, 146, 64 } };
+        t = Math.Max(0, Math.Min(1, t));
+        for (int i = 1; i < 4; i++)
+            if (t <= stops[i])
+            {
+                double k = (t - stops[i - 1]) / (stops[i] - stops[i - 1]);
+                return Color.FromArgb(alpha,
+                    (int)(cols[i - 1, 0] + (cols[i, 0] - cols[i - 1, 0]) * k),
+                    (int)(cols[i - 1, 1] + (cols[i, 1] - cols[i - 1, 1]) * k),
+                    (int)(cols[i - 1, 2] + (cols[i, 2] - cols[i - 1, 2]) * k));
+            }
+        return Color.FromArgb(alpha, 255, 146, 64);
+    }
+}
+
+class HotkeyWatcher
+{
+    const int VK_LWIN = 0x5B, VK_RWIN = 0x5C, VK_CONTROL = 0x11, VK_LCONTROL = 0xA2, VK_RCONTROL = 0xA3;
+    const int HoldDelayMs = 250;
+    const int DoubleTapMs = 450;
+
+    struct KeyEvt { public int Vk; public bool Down; }
+
+    readonly Action openWindow;
+    readonly Action<Action> onUi;
+    readonly BlockingCollection<KeyEvt> keys = new BlockingCollection<KeyEvt>(1024);
+    readonly BlockingCollection<string> outbox = new BlockingCollection<string>();
+    Win.LowLevelKeyboardProc proc;   // Keep a reference, or the garbage collector frees the hook delegate.
+    IntPtr hook = IntPtr.Zero;
+
+    bool winDown, ctrlDown, comboPress, comboUsed, armed, pttActive;
+    DateTime armedAt, lastTapAt = DateTime.MinValue, focusAt = DateTime.MaxValue;
+    DateTime lastEventAt = DateTime.UtcNow, lastSyncAt = DateTime.UtcNow;
+
+    public HotkeyWatcher(Action openWindow, Action<Action> onUi)
+    {
+        this.openWindow = openWindow;
+        this.onUi = onUi;
+    }
+
+    public void Start()
+    {
+        new Thread(() =>
+        {
+            proc = HookProc;
+            InstallHook();
+            if (hook == IntPtr.Zero) JarvisLauncher.Log("Raccourcis indisponibles (hook refusé).");
+            // Windows silently drops the hook (sleep, lock screen, slow PC), so reinstall it regularly.
+            var rearm = new System.Windows.Forms.Timer { Interval = 60000 };
+            rearm.Tick += (s, e) => InstallHook();
+            rearm.Start();
+            Application.Run(); // The hook needs a message loop on its thread.
+        }) { IsBackground = true, Name = "clavier" }.Start();
+
+        new Thread(DecisionLoop) { IsBackground = true, Name = "raccourcis" }.Start();
+
+        new Thread(() =>
+        {
+            foreach (var action in outbox.GetConsumingEnumerable()) Net.PostHotkey(action);
+        }) { IsBackground = true, Name = "envoi" }.Start();
+    }
+
+    void InstallHook()
+    {
+        try
+        {
+            IntPtr fresh;
+            using (var cur = Process.GetCurrentProcess())
+            using (var mod = cur.MainModule)
+                fresh = Win.SetWindowsHookEx(13 /*WH_KEYBOARD_LL*/, proc, Win.GetModuleHandle(mod.ModuleName), 0);
+            if (fresh == IntPtr.Zero) return;
+            IntPtr old = hook;
+            hook = fresh;
+            if (old != IntPtr.Zero) Win.UnhookWindowsHookEx(old);
+        }
+        catch (Exception e) { JarvisLauncher.Log("Raccourcis (réinstallation) : " + e.Message); }
+    }
+
+    IntPtr HookProc(int nCode, IntPtr wParam, IntPtr lParam)
+    {
+        if (nCode >= 0)
+        {
+            try
+            {
+                var kb = (Win.KBDLLHOOKSTRUCT)Marshal.PtrToStructure(lParam, typeof(Win.KBDLLHOOKSTRUCT));
+                if (kb.dwExtraInfo != Win.Marker)
+                {
+                    int msg = wParam.ToInt32();
+                    bool down = msg == 0x100 || msg == 0x104, up = msg == 0x101 || msg == 0x105;
+                    if (down || up) keys.TryAdd(new KeyEvt { Vk = (int)kb.vkCode, Down = down });
+                }
+            }
+            catch { }
+        }
+        return Win.CallNextHookEx(hook, nCode, wParam, lParam);
+    }
+
+    void DecisionLoop()
+    {
+        while (true)
+        {
+            try
+            {
+                KeyEvt ev;
+                var now = DateTime.UtcNow;
+                if (keys.TryTake(out ev, 25))
+                {
+                    lastEventAt = DateTime.UtcNow;
+                    if (ev.Down) OnDown(ev.Vk); else OnUp(ev.Vk);
+                }
+                else if ((now - lastEventAt).TotalMilliseconds > 300 && (now - lastSyncAt).TotalMilliseconds > 150)
+                {
+                    // A key-up can be lost (Win+L, admin window, sleep): read the real key state to avoid a stuck key.
+                    lastSyncAt = now;
+                    if (winDown && !Pressed(VK_LWIN) && !Pressed(VK_RWIN)) OnUp(VK_LWIN);
+                    if (ctrlDown && !Pressed(VK_CONTROL)) OnUp(VK_CONTROL);
+                }
+                now = DateTime.UtcNow;
+                if (armed && winDown && ctrlDown && (now - armedAt).TotalMilliseconds >= HoldDelayMs)
+                {
+                    armed = false;
+                    pttActive = true;
+                    IntPtr target = Dictation.TargetFor(Win.GetForegroundWindow());
+                    if (target != IntPtr.Zero)
+                    {
+                        outbox.Add("dictate-start");
+                        onUi(() => Dictation.Begin(target, openWindow));
+                    }
+                    else
+                    {
+                        outbox.Add("ptt-start");
+                        onUi(openWindow);
+                    }
+                }
+                if (now >= focusAt)
+                {
+                    focusAt = DateTime.MaxValue;
+                    onUi(openWindow);
+                }
+            }
+            catch (Exception e) { JarvisLauncher.Log("Raccourcis : " + e.Message); }
+        }
+    }
+
+    static bool Pressed(int vk) { return (Win.GetAsyncKeyState(vk) & 0x8000) != 0; }
+    static bool IsWin(int vk) { return vk == VK_LWIN || vk == VK_RWIN; }
+    static bool IsCtrl(int vk) { return vk == VK_CONTROL || vk == VK_LCONTROL || vk == VK_RCONTROL; }
+
+    void StartCombo()
+    {
+        comboPress = true;
+        comboUsed = false;
+        Win.SendMaskKey();   // Stops the Start menu from opening when Windows is released.
+        Arm();
+    }
+
+    void OnDown(int vk)
+    {
+        if (IsWin(vk))
+        {
+            if (winDown) return;
+            winDown = true;
+            comboPress = false;
+            if (ctrlDown) StartCombo();
+        }
+        else if (IsCtrl(vk))
+        {
+            if (ctrlDown) return;
+            ctrlDown = true;
+            if (winDown && !comboPress) StartCombo();
+        }
+        else
+        {
+            // Another key means a Windows shortcut (Ctrl+Win+→, Ctrl+Win+D…), not Jarvis.
+            if (winDown) comboUsed = true;
+            armed = false;
+            lastTapAt = DateTime.MinValue;
+            if (pttActive) { pttActive = false; outbox.Add("ptt-stop"); }
+        }
+    }
+
+    void OnUp(int vk)
+    {
+        if (IsWin(vk))
+        {
+            if (!winDown) return;
+            winDown = false;
+            bool wasHold = pttActive;
+            EndHold();
+            if (comboPress && !comboUsed && !wasHold && ctrlDown)
+            {
+                var now = DateTime.UtcNow;
+                outbox.Add("ctrlwin-tap");
+                if ((now - lastTapAt).TotalMilliseconds < DoubleTapMs)
+                {
+                    lastTapAt = DateTime.MinValue;
+                    outbox.Add("handsfree-on");
+                    focusAt = now;
+                }
+                else lastTapAt = now;
+            }
+            else lastTapAt = DateTime.MinValue;
+            comboPress = false;
+        }
+        else if (IsCtrl(vk))
+        {
+            ctrlDown = false;
+            EndHold();
+            lastTapAt = DateTime.MinValue;
+        }
+    }
+
+    void Arm()
+    {
+        if (pttActive || armed) return;
+        armed = true;
+        armedAt = DateTime.UtcNow;
+    }
+
+    void EndHold()
+    {
+        armed = false;
+        if (pttActive) { pttActive = false; outbox.Add("ptt-stop"); }
+    }
+}
+
+// WASAPI loopback captures the speakers without a bot in the call or an external library.
+
+[ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MMDeviceEnumeratorCom { }
+
+[ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IMMDeviceEnumerator
+{
+    [PreserveSig] int EnumAudioEndpoints(int dataFlow, int stateMask, out IntPtr devices);
+    [PreserveSig] int GetDefaultAudioEndpoint(int dataFlow, int role, out IMMDevice device);
+}
+
+[ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IMMDevice
+{
+    [PreserveSig] int Activate(ref Guid iid, int clsCtx, IntPtr activationParams, [MarshalAs(UnmanagedType.IUnknown)] out object iface);
+}
+
+[ComImport, Guid("1CB9AD4C-DBFA-4c32-B178-C2F568A703B2"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IAudioClient
+{
+    [PreserveSig] int Initialize(int shareMode, int streamFlags, long bufferDuration, long periodicity, IntPtr format, IntPtr sessionGuid);
+    [PreserveSig] int GetBufferSize(out uint frames);
+    [PreserveSig] int GetStreamLatency(out long latency);
+    [PreserveSig] int GetCurrentPadding(out uint padding);
+    [PreserveSig] int IsFormatSupported(int shareMode, IntPtr format, out IntPtr closest);
+    [PreserveSig] int GetMixFormat(out IntPtr format);
+    [PreserveSig] int GetDevicePeriod(out long defaultPeriod, out long minimumPeriod);
+    [PreserveSig] int Start();
+    [PreserveSig] int Stop();
+    [PreserveSig] int Reset();
+    [PreserveSig] int SetEventHandle(IntPtr handle);
+    [PreserveSig] int GetService(ref Guid iid, [MarshalAs(UnmanagedType.IUnknown)] out object service);
+}
+
+[ComImport, Guid("C8ADBD64-E71E-48a0-A4DE-185C395CD317"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IAudioCaptureClient
+{
+    [PreserveSig] int GetBuffer(out IntPtr data, out uint frames, out uint flags, out ulong devicePosition, out ulong qpcPosition);
+    [PreserveSig] int ReleaseBuffer(uint frames);
+    [PreserveSig] int GetNextPacketSize(out uint frames);
+}
+
+class AudioTrack
+{
+    public const int Rate = 16000;
+    public readonly string Name;
+    readonly bool loopback;
+    readonly object lk = new object();
+    List<short> buf = new List<short>(Rate * 70);
+    long produced;
+    Thread th;
+    volatile bool stopping;
+    Stopwatch clock;
+    public volatile float Level;
+    public volatile string Error = "";
+
+    public AudioTrack(string name, bool loopback) { Name = name; this.loopback = loopback; }
+
+    public void Start(Stopwatch clock)
+    {
+        this.clock = clock;
+        th = new Thread(Run) { IsBackground = true, Name = "audio-" + Name };
+        th.SetApartmentState(ApartmentState.MTA);
+        th.Start();
+    }
+
+    public void Stop()
+    {
+        stopping = true;
+        if (th != null) th.Join(3000);
+    }
+
+    public short[] Take()
+    {
+        lock (lk)
+        {
+            var a = buf.ToArray();
+            buf.Clear();
+            return a;
+        }
+    }
+
+    static void Check(int hr, string what)
+    {
+        if (hr < 0) throw new Exception(what + " (code 0x" + hr.ToString("X8") + ")");
+    }
+
+    void Run()
+    {
+        IntPtr fmt = IntPtr.Zero;
+        IAudioClient ac = null;
+        try
+        {
+            var en = (IMMDeviceEnumerator)new MMDeviceEnumeratorCom();
+            IMMDevice dev;
+            int hr = en.GetDefaultAudioEndpoint(loopback ? 0 /*speakers*/ : 1 /*mic*/, 0, out dev);
+            if (hr < 0 || dev == null) throw new Exception(loopback ? "aucune sortie audio trouvée" : "aucun micro trouvé");
+            Guid iidClient = new Guid("1CB9AD4C-DBFA-4c32-B178-C2F568A703B2");
+            object o;
+            Check(dev.Activate(ref iidClient, 23 /*CLSCTX_ALL*/, IntPtr.Zero, out o), "activation audio");
+            ac = (IAudioClient)o;
+            Check(ac.GetMixFormat(out fmt), "format audio");
+
+            int tag = Marshal.ReadInt16(fmt, 0) & 0xFFFF;
+            int channels = Marshal.ReadInt16(fmt, 2);
+            int rate = Marshal.ReadInt32(fmt, 4);
+            int blockAlign = Marshal.ReadInt16(fmt, 12);
+            int bits = Marshal.ReadInt16(fmt, 14);
+            bool isFloat = tag == 3;
+            if (tag == 0xFFFE)
+            {
+                var sub = new byte[16];
+                Marshal.Copy(new IntPtr(fmt.ToInt64() + 24), sub, 0, 16);
+                isFloat = new Guid(sub) == new Guid("00000003-0000-0010-8000-00aa00389b71");
+            }
+
+            Check(ac.Initialize(0 /*shared*/, loopback ? 0x00020000 /*LOOPBACK*/ : 0, 10000000 /*1 s*/, 0, fmt, IntPtr.Zero), "ouverture audio");
+            Guid iidCapture = new Guid("C8ADBD64-E71E-48a0-A4DE-185C395CD317");
+            object co;
+            Check(ac.GetService(ref iidCapture, out co), "capture audio");
+            var cc = (IAudioCaptureClient)co;
+            Check(ac.Start(), "démarrage audio");
+
+            double ratio = rate / (double)Rate, nextOut = ratio, srcIndex = 0, acc = 0;
+            int accN = 0;
+            var tmpF = new float[0];
+            var tmpB = new byte[0];
+
+            while (!stopping)
+            {
+                Thread.Sleep(15);
+                uint packet;
+                Check(cc.GetNextPacketSize(out packet), "lecture audio");
+                bool gotData = packet > 0;
+                double sumSq = 0;
+                int outCount = 0;
+                var outBlock = new List<short>(1024);
+                while (packet > 0)
+                {
+                    IntPtr data; uint frames, flags; ulong dp, qp;
+                    Check(cc.GetBuffer(out data, out frames, out flags, out dp, out qp), "lecture audio");
+                    int n = (int)frames * channels;
+                    if (tmpF.Length < n) tmpF = new float[n];
+                    if ((flags & 2) != 0 /*SILENCE*/) Array.Clear(tmpF, 0, n);
+                    else if (isFloat && bits == 32) Marshal.Copy(data, tmpF, 0, n);
+                    else
+                    {
+                        int bytes = (int)frames * blockAlign;
+                        if (tmpB.Length < bytes) tmpB = new byte[bytes];
+                        Marshal.Copy(data, tmpB, 0, bytes);
+                        int bps = bits / 8;
+                        for (int i = 0; i < n; i++)
+                        {
+                            int off = i * bps;
+                            if (bits == 16) tmpF[i] = BitConverter.ToInt16(tmpB, off) / 32768f;
+                            else if (bits == 32) tmpF[i] = BitConverter.ToInt32(tmpB, off) / 2147483648f;
+                            else if (bits == 24) tmpF[i] = ((tmpB[off] | (tmpB[off + 1] << 8) | (tmpB[off + 2] << 16)) << 8) / 2147483648f;
+                            else tmpF[i] = 0;
+                        }
+                    }
+                    cc.ReleaseBuffer(frames);
+                    for (int f = 0; f < frames; f++)
+                    {
+                        float mono = 0;
+                        for (int c = 0; c < channels; c++) mono += tmpF[f * channels + c];
+                        acc += mono / channels;
+                        accN++;
+                        srcIndex++;
+                        if (srcIndex >= nextOut)
+                        {
+                            double v = Math.Max(-1, Math.Min(1, acc / accN));
+                            outBlock.Add((short)(v * 32767));
+                            sumSq += v * v;
+                            outCount++;
+                            acc = 0; accN = 0;
+                            nextOut += ratio;
+                        }
+                    }
+                    Check(cc.GetNextPacketSize(out packet), "lecture audio");
+                }
+
+                // Fill with silence when nothing plays, so both tracks stay in sync with the meeting clock.
+                long expected = (long)(clock.Elapsed.TotalSeconds * Rate);
+                long missing = expected - (produced + outCount) - Rate / 10;
+                if (!gotData && missing > Rate / 5)
+                    for (long i = 0; i < missing; i++) outBlock.Add(0);
+
+                if (outBlock.Count > 0)
+                {
+                    lock (lk) buf.AddRange(outBlock);
+                    produced += outBlock.Count;
+                }
+                float rms = outCount > 0 ? (float)Math.Sqrt(sumSq / outCount) : 0;
+                Level = Math.Max(Level * 0.8f, Math.Min(1f, rms * 5f));
+            }
+            ac.Stop();
+        }
+        catch (Exception e)
+        {
+            Error = e.Message;
+            JarvisLauncher.Log("Audio " + Name + " : " + e.Message);
+        }
+        finally
+        {
+            if (fmt != IntPtr.Zero) Marshal.FreeCoTaskMem(fmt);
+        }
+    }
+}
+
+class MeetingRecorder
+{
+    public const int ChunkSeconds = 60;
+    readonly object lk = new object();
+    string id, dir;
+    AudioTrack mic, sys;
+    Stopwatch clock;
+    int index;
+    double chunkStart;
+    volatile bool active;
+    Thread loop;
+
+    public bool Active { get { return active; } }
+
+    public void Start(string meetingId, string audioDir)
+    {
+        lock (lk)
+        {
+            if (active) StopLocked();
+            // Only accept folders inside the Jarvis data folder.
+            string full = Path.GetFullPath(audioDir);
+            if (!full.StartsWith(Path.GetFullPath(JarvisLauncher.DataDir) + Path.DirectorySeparatorChar)) return;
+            Directory.CreateDirectory(full);
+            id = meetingId; dir = full; index = 1; chunkStart = 0;
+            clock = Stopwatch.StartNew();
+            mic = new AudioTrack("micro", false);
+            sys = new AudioTrack("haut-parleurs", true);
+            mic.Start(clock);
+            sys.Start(clock);
+            active = true;
+            loop = new Thread(Loop) { IsBackground = true, Name = "reunion" };
+            loop.Start();
+        }
+    }
+
+    public void Stop() { lock (lk) StopLocked(); }
+
+    void StopLocked()
+    {
+        if (!active) return;
+        active = false;
+        mic.Stop();
+        sys.Stop();
+        Flush(true);
+        SendStatus(false);
+    }
+
+    void Loop()
+    {
+        while (active)
+        {
+            Thread.Sleep(250);
+            if (!active) break;
+            SendStatus(true);
+            if (clock.Elapsed.TotalSeconds - chunkStart >= ChunkSeconds)
+                lock (lk) { if (active) Flush(false); }
+        }
+    }
+
+    void SendStatus(bool recording)
+    {
+        var d = new Dictionary<string, object>
+        {
+            { "id", id }, { "recording", recording },
+            { "mic", Math.Round(mic.Level, 3) }, { "sys", Math.Round(sys.Level, 3) },
+            { "elapsed", Math.Round(clock.Elapsed.TotalSeconds, 1) },
+            { "micError", mic.Error }, { "sysError", sys.Error }
+        };
+        Net.PostJson("/api/recorder/status", d);
+    }
+
+    void Flush(bool last)
+    {
+        var a = mic.Take();
+        var b = sys.Take();
+        int len = Math.Max(a.Length, b.Length);
+        if (len == 0 && !last) return;
+        double now = clock.Elapsed.TotalSeconds;
+        string micFile = Path.Combine(dir, "mic-" + index.ToString("0000") + ".wav");
+        string sysFile = Path.Combine(dir, "sys-" + index.ToString("0000") + ".wav");
+        try
+        {
+            WriteWav(micFile, a, len);
+            WriteWav(sysFile, b, len);
+        }
+        catch (Exception e) { JarvisLauncher.Log("Écriture audio : " + e.Message); return; }
+        var d = new Dictionary<string, object>
+        {
+            { "id", id }, { "index", index }, { "offset", Math.Round(chunkStart, 2) },
+            { "duration", Math.Round(len / (double)AudioTrack.Rate, 2) },
+            { "micPeak", Peak(a) }, { "sysPeak", Peak(b) },
+            { "mic", micFile }, { "sys", sysFile }, { "last", last }
+        };
+        index++;
+        chunkStart = now;
+        // Send outside the lock so recording is never blocked.
+        ThreadPool.QueueUserWorkItem(_ => Net.PostJson("/api/recorder/chunk", d));
+    }
+
+    static double Peak(short[] s)
+    {
+        if (s.Length == 0) return 0;
+        double sum = 0;
+        for (int i = 0; i < s.Length; i++) { double v = s[i] / 32768.0; sum += v * v; }
+        return Math.Round(Math.Sqrt(sum / s.Length), 4);
+    }
+
+    static void WriteWav(string file, short[] data, int len)
+    {
+        using (var fs = new FileStream(file, FileMode.Create, FileAccess.Write))
+        using (var w = new BinaryWriter(fs))
+        {
+            int bytes = len * 2;
+            w.Write(Encoding.ASCII.GetBytes("RIFF")); w.Write(36 + bytes); w.Write(Encoding.ASCII.GetBytes("WAVE"));
+            w.Write(Encoding.ASCII.GetBytes("fmt ")); w.Write(16); w.Write((short)1); w.Write((short)1);
+            w.Write(AudioTrack.Rate); w.Write(AudioTrack.Rate * 2); w.Write((short)2); w.Write((short)16);
+            w.Write(Encoding.ASCII.GetBytes("data")); w.Write(bytes);
+            for (int i = 0; i < len; i++) w.Write(i < data.Length ? data[i] : (short)0);
+        }
+    }
+}
+
+static class RecorderLink
+{
+    public static readonly MeetingRecorder Recorder = new MeetingRecorder();
+
+    public static void Start()
+    {
+        new Thread(() =>
+        {
+            var json = new System.Web.Script.Serialization.JavaScriptSerializer();
+            while (true)
+            {
+                try
+                {
+                    var req = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + JarvisLauncher.Port + "/api/recorder/events");
+                    req.Proxy = null;
+                    req.Timeout = 5000;
+                    req.ReadWriteTimeout = 60000;
+                    using (var resp = req.GetResponse())
+                    using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                    {
+                        string line;
+                        while ((line = sr.ReadLine()) != null)
+                        {
+                            if (!line.StartsWith("data: ")) continue;
+                            var msg = json.DeserializeObject(line.Substring(6)) as Dictionary<string, object>;
+                            if (msg == null || !msg.ContainsKey("cmd")) continue;
+                            string cmd = Convert.ToString(msg["cmd"]);
+                            if (cmd == "start") Recorder.Start(Convert.ToString(msg["id"]), Convert.ToString(msg["dir"]));
+                            else if (cmd == "stop") ThreadPool.QueueUserWorkItem(_ => Recorder.Stop());
+                            else if (cmd == "screen")
+                            {
+                                string sid = msg.ContainsKey("id") ? Convert.ToString(msg["id"]) : "";
+                                ThreadPool.QueueUserWorkItem(_ => ScreenGrab.Capture(sid));
+                            }
+                            else if (cmd == "focus") FocusMode.Apply(msg.ContainsKey("state") ? msg["state"] as Dictionary<string, object> : null);
+                            else if (cmd == "type")
+                            {
+                                string text = msg.ContainsKey("text") ? Convert.ToString(msg["text"]) : "";
+                                ThreadPool.QueueUserWorkItem(_ => Dictation.Type(text));
+                            }
+                        }
+                    }
+                }
+                catch { }
+                Thread.Sleep(2000);
+            }
+        }) { IsBackground = true, Name = "ordres-moteur" }.Start();
+    }
+}
+
+static class ScreenGrab
+{
+    [DllImport("user32.dll")] static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags);
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RC r);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+    [StructLayout(LayoutKind.Sequential)] struct RC { public int Left, Top, Right, Bottom; }
+
+    static IntPtr last = IntPtr.Zero;
+    static System.Threading.Timer tracker;
+
+    public static void Start()
+    {
+        tracker = new System.Threading.Timer(_ =>
+        {
+            try
+            {
+                IntPtr t = Dictation.TargetFor(Win.GetForegroundWindow());
+                if (t != IntPtr.Zero) last = t;
+            }
+            catch { }
+        }, null, 1000, 400);
+    }
+
+    public static void Capture(string id)
+    {
+        var d = new Dictionary<string, object> { { "id", id } };
+        try
+        {
+            IntPtr h = last;
+            if (h == IntPtr.Zero || !Win.IsWindow(h)) { d["error"] = "Je ne sais pas encore quelle fenêtre regarder : clique sur la fenêtre à me montrer, puis redemande-moi."; Send(d); return; }
+            if (Win.IsIconic(h) || !IsWindowVisible(h)) { d["error"] = "La fenêtre « " + Win.WindowTitle(h) + " » est réduite : affiche-la, puis redemande-moi."; Send(d); return; }
+            RC r;
+            GetWindowRect(h, out r);
+            int w = r.Right - r.Left, ht = r.Bottom - r.Top;
+            if (w < 20 || ht < 20) { d["error"] = "Cette fenêtre est trop petite pour être lue."; Send(d); return; }
+            using (var bmp = new Bitmap(w, ht, PixelFormat.Format32bppArgb))
+            {
+                using (var g = Graphics.FromImage(bmp))
+                {
+                    IntPtr hdc = g.GetHdc();
+                    bool ok = false;
+                    try { ok = PrintWindow(h, hdc, 2); } finally { g.ReleaseHdc(hdc); }
+                    if (!ok || LooksBlank(bmp)) g.CopyFromScreen(r.Left, r.Top, 0, 0, new Size(w, ht));
+                }
+                double k = Math.Min(1.0, Math.Min(1600.0 / w, 1600.0 / ht));
+                int nw = Math.Max(1, (int)(w * k)), nh = Math.Max(1, (int)(ht * k));
+                using (var small = new Bitmap(nw, nh))
+                {
+                    using (var g2 = Graphics.FromImage(small))
+                    {
+                        g2.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                        g2.DrawImage(bmp, 0, 0, nw, nh);
+                    }
+                    d["image"] = Convert.ToBase64String(Jpeg(small, 80));
+                }
+            }
+            d["title"] = Win.WindowTitle(h);
+            try { using (var pr = Process.GetProcessById((int)Win.WindowPid(h))) d["app"] = pr.ProcessName; } catch { }
+        }
+        catch (Exception e) { d["error"] = "La capture d'écran a échoué (" + e.Message + ")."; }
+        Send(d);
+    }
+
+    static bool LooksBlank(Bitmap b)
+    {
+        int dark = 0, n = 0;
+        for (int x = b.Width / 8; x < b.Width; x += Math.Max(1, b.Width / 8))
+            for (int y = b.Height / 8; y < b.Height; y += Math.Max(1, b.Height / 8))
+            {
+                Color c = b.GetPixel(x, y);
+                n++;
+                if (c.R < 6 && c.G < 6 && c.B < 6) dark++;
+            }
+        return n > 0 && dark == n;
+    }
+
+    static byte[] Jpeg(Bitmap b, long quality)
+    {
+        var codec = ImageCodecInfo.GetImageEncoders().First(c => c.FormatID == ImageFormat.Jpeg.Guid);
+        using (var ep = new EncoderParameters(1))
+        using (var ms = new MemoryStream())
+        {
+            ep.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, quality);
+            b.Save(ms, codec, ep);
+            return ms.ToArray();
+        }
+    }
+
+    static void Send(Dictionary<string, object> d)
+    {
+        try
+        {
+            var req = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + JarvisLauncher.Port + "/api/screen/result");
+            req.Method = "POST";
+            req.ContentType = "application/json";
+            req.Proxy = null;
+            req.Timeout = 10000;
+            var ser = new System.Web.Script.Serialization.JavaScriptSerializer();
+            ser.MaxJsonLength = 20000000;
+            var body = Encoding.UTF8.GetBytes(ser.Serialize(d));
+            using (var st = req.GetRequestStream()) st.Write(body, 0, body.Length);
+            using (req.GetResponse()) { }
+        }
+        catch (Exception e) { JarvisLauncher.Log("Capture d'écran : " + e.Message); }
+    }
+}
+
+// Type simulated Unicode keystrokes instead of pasting, so the clipboard is left untouched.
+static class Dictation
+{
+    static IntPtr target = IntPtr.Zero;
+    static bool reMinimize;
+    static readonly uint myPid = (uint)Process.GetCurrentProcess().Id;
+
+    public static IntPtr TargetFor(IntPtr fg)
+    {
+        if (fg == IntPtr.Zero || Win.IsShellWindow(fg)) return IntPtr.Zero;
+        string c = Win.WindowClass(fg);
+        if (c == "Progman" || c == "WorkerW") return IntPtr.Zero;
+        uint pid = Win.WindowPid(fg);
+        if (pid == myPid) return IntPtr.Zero;
+        IntPtr jw = Win.FindJarvisWindow();
+        if (jw != IntPtr.Zero && (fg == jw || pid == Win.WindowPid(jw))) return IntPtr.Zero;
+        return fg;
+    }
+
+    public static void Begin(IntPtr t, Action openWindow)
+    {
+        target = t;
+        IntPtr jw = Win.FindJarvisWindow();
+        if (jw == IntPtr.Zero) { reMinimize = true; openWindow(); }
+        else if (Win.IsIconic(jw)) { reMinimize = true; Win.ShowNoActivate(jw); }
+        else reMinimize = false;
+    }
+
+    public static void Type(string text)
+    {
+        IntPtr t = target;
+        target = IntPtr.Zero;
+        try
+        {
+            if (t != IntPtr.Zero && Win.IsWindow(t) && !string.IsNullOrEmpty(text))
+            {
+                // Wait for modifiers to be released, or the typed text turns into Ctrl + letter shortcuts.
+                for (int i = 0; i < 60 && AnyModifier(); i++) Thread.Sleep(25);
+                if (Win.GetForegroundWindow() != t) { Win.Activate(t); Thread.Sleep(120); }
+                Win.TypeText(text);
+            }
+        }
+        catch (Exception e) { JarvisLauncher.Log("Dictée : " + e.Message); }
+        if (reMinimize)
+        {
+            reMinimize = false;
+            IntPtr jw = Win.FindJarvisWindow();
+            if (jw != IntPtr.Zero && !Win.IsIconic(jw)) Win.MinimizeNoActivate(jw);
+        }
+    }
+
+    static bool AnyModifier()
+    {
+        foreach (int vk in new[] { 0x11, 0x5B, 0x5C, 0x10, 0x12 })
+            if ((Win.GetAsyncKeyState(vk) & 0x8000) != 0) return true;
+        return false;
+    }
+}
+
+static class FocusMode
+{
+    static Control ui;
+    static Action openJarvis;
+    static FocusWidget widget;
+    static FocusOverlay overlay;
+    public static string Task = "";
+    public static string[] Steps = new string[0];
+    public static bool[] Done = new bool[0];
+    public static int Current = -1;
+    public static long EndsAt, StartedAt;
+    public static int Distractions;
+    static string[] patterns = new string[0];
+    static DateTime graceUntil = DateTime.MinValue;
+    static readonly uint myPid = (uint)Process.GetCurrentProcess().Id;
+
+    public static void Init(Control uiControl, Action open) { ui = uiControl; openJarvis = open; }
+
+    public static void Apply(Dictionary<string, object> st)
+    {
+        if (ui == null || st == null) return;
+        try { ui.BeginInvoke((Action)(() => { try { ApplyUi(st); } catch (Exception e) { JarvisLauncher.Log("Focus : " + e.Message); } })); } catch { }
+    }
+
+    static long Num(Dictionary<string, object> d, string k) { try { return d.ContainsKey(k) && d[k] != null ? Convert.ToInt64(Convert.ToDouble(d[k])) : 0; } catch { return 0; } }
+
+    static void ApplyUi(Dictionary<string, object> st)
+    {
+        bool active = st.ContainsKey("active") && Convert.ToBoolean(st["active"]);
+        if (!active)
+        {
+            bool wasOn = widget != null;
+            if (overlay != null) { overlay.Release(); overlay = null; }
+            if (widget != null) { widget.Close(); widget = null; }
+            if (wasOn && st.ContainsKey("ended") && Convert.ToBoolean(st["ended"]) && openJarvis != null) openJarvis();
+            return;
+        }
+        Task = Convert.ToString(st["task"]);
+        StartedAt = Num(st, "startedAt");
+        EndsAt = Num(st, "endsAt");
+        Current = (int)Num(st, "current");
+        Distractions = (int)Num(st, "distractions");
+        var steps = st.ContainsKey("steps") ? st["steps"] as object[] : null;
+        var list = new List<string>(); var done = new List<bool>();
+        if (steps != null) foreach (var o in steps)
+        {
+            var s = o as Dictionary<string, object>;
+            if (s == null) continue;
+            list.Add(Convert.ToString(s["text"]));
+            done.Add(s.ContainsKey("done") && Convert.ToBoolean(s["done"]));
+        }
+        Steps = list.ToArray(); Done = done.ToArray();
+        var pats = st.ContainsKey("patterns") ? st["patterns"] as object[] : null;
+        patterns = pats == null ? new string[0] : pats.Select(p => Convert.ToString(p)).Where(p => p.Length > 0).ToArray();
+        if (widget == null) { widget = new FocusWidget(); widget.Show(); }
+        widget.Invalidate();
+        if (overlay != null) overlay.Invalidate();
+    }
+
+    public static string CurrentStep { get { return Current >= 0 && Current < Steps.Length ? Steps[Current] : "Toutes les étapes sont faites"; } }
+    public static TimeSpan Left { get { long ms = EndsAt - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(); return TimeSpan.FromMilliseconds(Math.Max(0, ms)); } }
+    public static string Clock(TimeSpan t) { return t.TotalHours >= 1 ? string.Format("{0}:{1:00}:{2:00}", (int)t.TotalHours, t.Minutes, t.Seconds) : string.Format("{0}:{1:00}", t.Minutes, t.Seconds); }
+
+    public static void CheckStep()
+    {
+        int i = Current;
+        if (i < 0) return;
+        ThreadPool.QueueUserWorkItem(_ => Net.PostJson("/api/focus/step", new Dictionary<string, object> { { "index", i }, { "done", true } }));
+    }
+    public static void Stop() { ThreadPool.QueueUserWorkItem(_ => Net.PostJson("/api/focus/stop", new Dictionary<string, object>())); }
+    public static void OpenJarvis() { if (openJarvis != null) openJarvis(); }
+
+    public static void Watch()
+    {
+        if (overlay != null || DateTime.Now < graceUntil || patterns.Length == 0) return;
+        IntPtr fg = Win.GetForegroundWindow();
+        if (fg == IntPtr.Zero || Win.WindowPid(fg) == myPid || Win.IsShellWindow(fg) || fg == Win.FindJarvisWindow()) return;
+        string title = Win.WindowTitle(fg);
+        if (title.Length == 0 || title.StartsWith("Jarvis")) return;
+        foreach (var p in patterns)
+        {
+            bool hit = p.StartsWith(" / ") ? title.Contains(p) : title.IndexOf(p, StringComparison.OrdinalIgnoreCase) >= 0;
+            if (!hit) continue;
+            string t = title;
+            ThreadPool.QueueUserWorkItem(_ => Net.PostJson("/api/focus/distracted", new Dictionary<string, object> { { "title", t } }));
+            overlay = new FocusOverlay(fg);
+            overlay.Show();
+            Win.Activate(overlay.Handle);
+            return;
+        }
+    }
+
+    public static void Back(IntPtr distracting)
+    {
+        if (overlay != null) { overlay.Release(); overlay = null; }
+        try { if (Win.IsWindow(distracting)) Win.Minimize(distracting); } catch { }
+        graceUntil = DateTime.Now.AddSeconds(4);
+    }
+
+    public static GraphicsPath Round(RectangleF r, float rad)
+    {
+        var g = new GraphicsPath();
+        float d = rad * 2;
+        g.AddArc(r.X, r.Y, d, d, 180, 90);
+        g.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+        g.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+        g.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+        g.CloseFigure();
+        return g;
+    }
+}
+
+class FocusWidget : Form
+{
+    [DllImport("user32.dll")] static extern bool ReleaseCapture();
+    [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
+    readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer { Interval = 1000 };
+    readonly float k;
+    RectangleF checkBtn, stopBtn, textArea;
+    DateTime stopArmed = DateTime.MinValue;
+    int hover;
+    static readonly Color Ink = Color.FromArgb(33, 27, 51), Mute = Color.FromArgb(128, 120, 150), Accent = Color.FromArgb(124, 77, 255), Lav = Color.FromArgb(240, 235, 253);
+
+    public FocusWidget()
+    {
+        FormBorderStyle = FormBorderStyle.None;
+        ShowInTaskbar = false;
+        TopMost = true;
+        StartPosition = FormStartPosition.Manual;
+        DoubleBuffered = true;
+        BackColor = Color.White;
+        Text = "Jarvis focus";
+        using (var g = CreateGraphics()) k = g.DpiX / 96f;
+        Size = new Size((int)(340 * k), (int)(104 * k));
+        var wa = Screen.PrimaryScreen.WorkingArea;
+        Location = new Point(wa.Right - Width - (int)(18 * k), wa.Bottom - Height - (int)(18 * k));
+        using (var p = FocusMode.Round(new RectangleF(0, 0, Width, Height), 16 * k)) Region = new Region(p);
+        timer.Tick += (s, e) =>
+        {
+            Invalidate();
+            try { FocusMode.Watch(); } catch { }
+            Win.SetWindowPos(Handle, new IntPtr(-1) /*TOPMOST*/, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010 /*NOSIZE|NOMOVE|NOACTIVATE*/);
+        };
+        timer.Start();
+    }
+
+    protected override bool ShowWithoutActivation { get { return true; } }
+    protected override CreateParams CreateParams
+    {
+        get { var cp = base.CreateParams; cp.ExStyle |= 0x80 /*TOOLWINDOW*/ | 0x08000000 /*NOACTIVATE*/ | 0x8 /*TOPMOST*/; return cp; }
+    }
+    protected override void Dispose(bool disposing) { if (disposing) timer.Dispose(); base.Dispose(disposing); }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+        float W = Width, H = Height, pad = 16 * k;
+        using (var bg = new LinearGradientBrush(new RectangleF(0, 0, W, H), Color.White, Color.FromArgb(247, 244, 255), 90f)) g.FillRectangle(bg, 0, 0, W, H);
+        using (var p = FocusMode.Round(new RectangleF(0.5f, 0.5f, W - 1, H - 1), 16 * k)) using (var pen = new Pen(Color.FromArgb(214, 204, 245), 1)) g.DrawPath(pen, p);
+
+        int n = FocusMode.Steps.Length, cur = FocusMode.Current;
+        string head = cur >= 0 ? "Étape " + (cur + 1) + " sur " + n : "Bravo, tout est fait";
+        using (var f = new Font("Segoe UI", 8.5f)) using (var b = new SolidBrush(Mute)) g.DrawString(head + "  ·  focus", f, b, pad, 12 * k);
+        var left = FocusMode.Left;
+        string clock = FocusMode.Clock(left);
+        using (var f = new Font("Segoe UI Semibold", 15f))
+        using (var b = new SolidBrush(left.TotalMinutes < 2 ? Color.FromArgb(200, 70, 60) : Accent))
+        {
+            var sz = g.MeasureString(clock, f);
+            g.DrawString(clock, f, b, W - pad - sz.Width + 4 * k, 5 * k);
+        }
+
+        float bs = 30 * k, by = 40 * k;
+        checkBtn = new RectangleF(W - pad - bs * 2 - 8 * k, by, bs, bs);
+        stopBtn = new RectangleF(W - pad - bs, by, bs, bs);
+        textArea = new RectangleF(pad, by, checkBtn.Left - pad - 8 * k, bs);
+        using (var f = new Font("Segoe UI Semibold", 10.5f)) using (var b = new SolidBrush(Ink))
+        using (var sf = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap, LineAlignment = StringAlignment.Center })
+            g.DrawString(FocusMode.CurrentStep, f, b, textArea, sf);
+
+        using (var br = new SolidBrush(hover == 1 ? Accent : Lav)) g.FillEllipse(br, checkBtn);
+        using (var pen = new Pen(hover == 1 ? Color.White : Accent, 2.2f * k) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+        {
+            float cx = checkBtn.X, cy = checkBtn.Y, s = bs;
+            g.DrawLines(pen, new[] { new PointF(cx + s * .30f, cy + s * .52f), new PointF(cx + s * .44f, cy + s * .66f), new PointF(cx + s * .71f, cy + s * .36f) });
+        }
+        bool armed = DateTime.Now < stopArmed;
+        using (var br = new SolidBrush(armed ? Color.FromArgb(200, 70, 60) : hover == 2 ? Color.FromArgb(250, 228, 226) : Color.FromArgb(244, 242, 248))) g.FillEllipse(br, stopBtn);
+        using (var br = new SolidBrush(armed ? Color.White : Color.FromArgb(120, 112, 140)))
+        {
+            float s = bs * .30f;
+            g.FillRectangle(br, stopBtn.X + (bs - s) / 2, stopBtn.Y + (bs - s) / 2, s, s);
+        }
+        if (armed) using (var f = new Font("Segoe UI", 8f)) using (var b = new SolidBrush(Color.FromArgb(200, 70, 60))) g.DrawString("Clique encore pour terminer", f, b, pad, H - 22 * k);
+        else
+        {
+            double total = Math.Max(1, FocusMode.EndsAt - FocusMode.StartedAt);
+            float frac = (float)Math.Min(1, Math.Max(0, 1 - left.TotalMilliseconds / total));
+            var track = new RectangleF(pad, H - 16 * k, W - pad * 2, 5 * k);
+            using (var p = FocusMode.Round(track, 2.5f * k)) using (var b = new SolidBrush(Color.FromArgb(236, 232, 248))) g.FillPath(b, p);
+            if (frac > 0.01f)
+                using (var p = FocusMode.Round(new RectangleF(track.X, track.Y, Math.Max(track.Height, track.Width * frac), track.Height), 2.5f * k))
+                using (var b = new LinearGradientBrush(track, Color.FromArgb(124, 77, 255), Color.FromArgb(255, 122, 92), 0f)) g.FillPath(b, p);
+        }
+    }
+
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        int h = checkBtn.Contains(e.Location) ? 1 : stopBtn.Contains(e.Location) ? 2 : 0;
+        Cursor = h != 0 ? Cursors.Hand : textArea.Contains(e.Location) ? Cursors.Hand : Cursors.SizeAll;
+        if (h != hover) { hover = h; Invalidate(); }
+    }
+    protected override void OnMouseLeave(EventArgs e) { if (hover != 0) { hover = 0; Invalidate(); } }
+
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        if (e.Button != MouseButtons.Left) return;
+        if (checkBtn.Contains(e.Location)) { FocusMode.CheckStep(); return; }
+        if (stopBtn.Contains(e.Location))
+        {
+            if (DateTime.Now < stopArmed) { stopArmed = DateTime.MinValue; FocusMode.Stop(); }
+            else stopArmed = DateTime.Now.AddSeconds(3);
+            Invalidate();
+            return;
+        }
+        if (textArea.Contains(e.Location)) { FocusMode.OpenJarvis(); return; }
+        ReleaseCapture();
+        SendMessage(Handle, 0xA1 /*WM_NCLBUTTONDOWN*/, (IntPtr)2 /*HTCAPTION*/, IntPtr.Zero);
+    }
+}
+
+class FocusOverlay : Form
+{
+    readonly IntPtr distracting;
+    readonly Button back;
+    readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer { Interval = 1000 };
+    bool released;
+
+    public FocusOverlay(IntPtr distractingWindow)
+    {
+        distracting = distractingWindow;
+        FormBorderStyle = FormBorderStyle.None;
+        ShowInTaskbar = false;
+        TopMost = true;
+        StartPosition = FormStartPosition.Manual;
+        Bounds = Screen.FromHandle(distractingWindow).Bounds;
+        BackColor = Color.FromArgb(24, 20, 42);
+        Opacity = 0.97;
+        DoubleBuffered = true;
+        KeyPreview = true;
+        Text = "Jarvis focus";
+        float k;
+        using (var g = CreateGraphics()) k = g.DpiX / 96f;
+        back = new Button
+        {
+            Text = "Retourner à ma tâche",
+            FlatStyle = FlatStyle.Flat,
+            BackColor = Color.FromArgb(124, 77, 255),
+            ForeColor = Color.White,
+            Font = new Font("Segoe UI Semibold", 13f),
+            Size = new Size((int)(300 * k), (int)(56 * k)),
+            Cursor = Cursors.Hand,
+        };
+        back.FlatAppearance.BorderSize = 0;
+        back.FlatAppearance.MouseOverBackColor = Color.FromArgb(140, 98, 255);
+        back.Click += (s, e) => FocusMode.Back(distracting);
+        Controls.Add(back);
+        Layout += (s, e) => back.Location = new Point((Width - back.Width) / 2, (int)(Height * 0.66));
+        timer.Tick += (s, e) => Invalidate();
+        timer.Start();
+        Shown += (s, e) => back.Focus();
+    }
+
+    public void Release() { released = true; Close(); }
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        if (!released && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; FocusMode.Back(distracting); return; }
+        timer.Dispose();
+        base.OnFormClosing(e);
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+        float W = Width, H = Height;
+        using (var glow = new GraphicsPath())
+        {
+            glow.AddEllipse(W / 2 - W * .35f, H * .1f, W * .7f, H * .7f);
+            using (var b = new PathGradientBrush(glow) { CenterColor = Color.FromArgb(70, 124, 77, 255), SurroundColors = new[] { Color.FromArgb(0, 24, 20, 42) } }) g.FillPath(b, glow);
+        }
+        var center = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Near, Trimming = StringTrimming.EllipsisWord };
+        float colW = Math.Min(W * .8f, 900f), x = (W - colW) / 2;
+        using (var f = new Font("Segoe UI", 14f)) using (var b = new SolidBrush(Color.FromArgb(185, 176, 214)))
+            g.DrawString("Petite pause dans ta distraction. Tu avais décidé de travailler sur :", f, b, new RectangleF(x, H * .22f, colW, 40), center);
+        using (var f = new Font("Segoe UI Semibold", 30f)) using (var b = new SolidBrush(Color.White))
+            g.DrawString(FocusMode.Task, f, b, new RectangleF(x, H * .28f, colW, H * .18f), center);
+        using (var f = new Font("Segoe UI", 15f)) using (var b = new SolidBrush(Color.FromArgb(214, 205, 246)))
+            g.DrawString("Étape en cours : " + FocusMode.CurrentStep, f, b, new RectangleF(x, H * .48f, colW, 60), center);
+        using (var f = new Font("Segoe UI Light", 26f)) using (var b = new SolidBrush(Color.FromArgb(255, 160, 130)))
+            g.DrawString(FocusMode.Clock(FocusMode.Left) + " restantes", f, b, new RectangleF(x, H * .555f, colW, 60), center);
+        using (var f = new Font("Segoe UI", 10.5f)) using (var b = new SolidBrush(Color.FromArgb(130, 122, 160)))
+            g.DrawString("Cette fenêtre sera réduite, rien n'est fermé.", f, b, new RectangleF(x, H * .66f + back.Height + 18, colW, 30), center);
+    }
+}
+
+static class Net
+{
+    public static bool PortOpen()
+    {
+        try
+        {
+            using (var c = new TcpClient())
+            {
+                var r = c.BeginConnect("127.0.0.1", JarvisLauncher.Port, null, null);
+                return r.AsyncWaitHandle.WaitOne(300) && c.Connected;
+            }
+        }
+        catch { return false; }
+    }
+
+    public static string[] MeetingStartingNow()
+    {
+        var req = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + JarvisLauncher.Port + "/api/agenda/now");
+        req.Proxy = null;
+        req.Timeout = 20000;
+        string body;
+        using (var resp = req.GetResponse())
+        using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8)) body = sr.ReadToEnd();
+        var json = new System.Web.Script.Serialization.JavaScriptSerializer().DeserializeObject(body) as System.Collections.Generic.Dictionary<string, object>;
+        if (json == null || !json.ContainsKey("event")) return null;
+        var ev = json["event"] as System.Collections.Generic.Dictionary<string, object>;
+        if (ev == null) return null;
+        string start = Convert.ToString(ev["start"]);
+        string time = DateTime.Parse(start, null, System.Globalization.DateTimeStyles.RoundtripKind).ToLocalTime().ToString("HH:mm");
+        return new[] { Convert.ToString(ev["id"]), Convert.ToString(ev["title"]), time };
+    }
+
+    public static void PostJson(string path, Dictionary<string, object> d)
+    {
+        try
+        {
+            var req = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + JarvisLauncher.Port + path);
+            req.Method = "POST";
+            req.ContentType = "application/json";
+            req.Proxy = null;
+            req.Timeout = 3000;
+            var body = Encoding.UTF8.GetBytes(new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(d));
+            using (var st = req.GetRequestStream()) st.Write(body, 0, body.Length);
+            using (req.GetResponse()) { }
+        }
+        catch { }
+    }
+
+    public static void PostHotkey(string action)
+    {
+        try
+        {
+            var req = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + JarvisLauncher.Port + "/api/hotkey");
+            req.Method = "POST";
+            req.ContentType = "application/json";
+            req.Proxy = null;      // Skipping the proxy lookup avoids a delay on every local request.
+            req.Timeout = 2000;
+            var body = Encoding.UTF8.GetBytes("{\"action\":\"" + action + "\"}");
+            using (var s = req.GetRequestStream()) s.Write(body, 0, body.Length);
+            using (req.GetResponse()) { }
+        }
+        catch { }
+    }
+}
+
+static class Win
+{
+    public static readonly UIntPtr Marker = (UIntPtr)0x4A525653;
+
+    public delegate IntPtr LowLevelKeyboardProc(int nCode, IntPtr wParam, IntPtr lParam);
+    delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct KBDLLHOOKSTRUCT { public uint vkCode, scanCode, flags, time; public UIntPtr dwExtraInfo; }
+    [StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
+    [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; public POINT(int x, int y) { X = x; Y = y; } }
+    [StructLayout(LayoutKind.Sequential)] struct SIZE { public int W, H; public SIZE(int w, int h) { W = w; H = h; } }
+    [StructLayout(LayoutKind.Sequential, Pack = 1)] struct BLENDFUNCTION { public byte Op, Flags, Alpha, Format; }
+
+    [DllImport("user32.dll", SetLastError = true)] public static extern IntPtr SetWindowsHookEx(int idHook, LowLevelKeyboardProc fn, IntPtr hMod, uint threadId);
+    [DllImport("user32.dll")] public static extern bool UnhookWindowsHookEx(IntPtr hhk);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+    [DllImport("user32.dll")] public static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
+    [DllImport("kernel32.dll", CharSet = CharSet.Auto)] public static extern IntPtr GetModuleHandle(string name);
+    [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
+    [DllImport("user32.dll")] static extern bool EnumWindows(EnumWindowsProc fn, IntPtr lParam);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder sb, int max);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder sb, int max);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
+    [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int vk);
+    [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int cmd);
+    [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+    [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
+    [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr h);
+    [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr h, IntPtr dc);
+    [DllImport("gdi32.dll")] static extern IntPtr CreateCompatibleDC(IntPtr dc);
+    [DllImport("gdi32.dll")] static extern bool DeleteDC(IntPtr dc);
+    [DllImport("gdi32.dll")] static extern IntPtr SelectObject(IntPtr dc, IntPtr obj);
+    [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr obj);
+    [DllImport("user32.dll")] static extern bool UpdateLayeredWindow(IntPtr h, IntPtr dst, ref POINT pos, ref SIZE size, IntPtr src, ref POINT srcPos, int key, ref BLENDFUNCTION blend, int flags);
+
+    // A no-op key press hides the Start menu and lets Jarvis take the foreground.
+    public static void SendMaskKey()
+    {
+        keybd_event(0xE8, 0, 0, Marker);
+        keybd_event(0xE8, 0, 2, Marker);
+    }
+
+    public static void ApplyLayered(Form f, Bitmap bmp)
+    {
+        IntPtr screen = GetDC(IntPtr.Zero), mem = CreateCompatibleDC(screen);
+        IntPtr hbmp = bmp.GetHbitmap(Color.FromArgb(0)), old = SelectObject(mem, hbmp);
+        try
+        {
+            var size = new SIZE(bmp.Width, bmp.Height);
+            var src = new POINT(0, 0);
+            var pos = new POINT(f.Left, f.Top);
+            var blend = new BLENDFUNCTION { Op = 0, Flags = 0, Alpha = 255, Format = 1 /*AC_SRC_ALPHA*/ };
+            UpdateLayeredWindow(f.Handle, screen, ref pos, ref size, mem, ref src, 0, ref blend, 2 /*ULW_ALPHA*/);
+        }
+        finally
+        {
+            SelectObject(mem, old);
+            DeleteObject(hbmp);
+            DeleteDC(mem);
+            ReleaseDC(IntPtr.Zero, screen);
+        }
+    }
+
+    // Chrome may prefix the title with the app name ("Jarvis - Jarvis · écoute").
+    static bool IsJarvisTitle(string t)
+    {
+        if (t.StartsWith("Jarvis - ")) t = t.Substring(9);
+        return t == "Jarvis" || t.StartsWith("Jarvis · ");
+    }
+
+    public static string WindowTitle(IntPtr h)
+    {
+        var title = new StringBuilder(128);
+        GetWindowText(h, title, 128);
+        return title.ToString();
+    }
+
+    public static string WindowClass(IntPtr h)
+    {
+        var cls = new StringBuilder(128);
+        GetClassName(h, cls, 128);
+        return cls.ToString();
+    }
+
+    public static IntPtr FindJarvisWindow()
+    {
+        IntPtr found = IntPtr.Zero;
+        EnumWindows((h, l) =>
+        {
+            if (!IsWindowVisible(h)) return true;
+            if (WindowClass(h) != "Chrome_WidgetWin_1") return true;
+            if (IsJarvisTitle(WindowTitle(h))) { found = h; return false; }
+            return true;
+        }, IntPtr.Zero);
+        return found;
+    }
+
+    public static uint WindowPid(IntPtr h)
+    {
+        uint pid;
+        GetWindowThreadProcessId(h, out pid);
+        return pid;
+    }
+
+    public static bool IsShellWindow(IntPtr h)
+    {
+        string c = WindowClass(h);
+        return c == "Shell_TrayWnd" || c == "Shell_SecondaryTrayWnd" || c == "Windows.UI.Core.CoreWindow" ||
+               c == "NotifyIconOverflowWindow" || c == "TopLevelWindowForOverflowXamlIsland" ||
+               c == "XamlExplorerHostIslandWindow" || c == "ForegroundStaging" || c == "MultitaskingViewFrame" ||
+               c == "TaskSwitcherWnd" || c == "#32768" /* context menu */;
+    }
+
+    [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int attr, out RECT r, int size);
+
+    // DWM bounds exclude the invisible borders of Windows 10/11.
+    static bool VisibleRect(IntPtr h, out RECT r)
+    {
+        if (DwmGetWindowAttribute(h, 9 /*DWMWA_EXTENDED_FRAME_BOUNDS*/, out r, Marshal.SizeOf(typeof(RECT))) == 0) return true;
+        return GetWindowRect(h, out r);
+    }
+
+    public static bool Covers(IntPtr top, IntPtr below)
+    {
+        string c = WindowClass(top);
+        if (c == "Progman" || c == "WorkerW") return false;
+        if (IsIconic(top)) return false;
+        RECT a, b;
+        if (!VisibleRect(top, out a) || !VisibleRect(below, out b)) return false;
+        int w = Math.Min(a.Right, b.Right) - Math.Max(a.Left, b.Left);
+        int hgt = Math.Min(a.Bottom, b.Bottom) - Math.Max(a.Top, b.Top);
+        if (w <= 0 || hgt <= 0) return false;
+        double area = Math.Max(1.0, (double)(b.Right - b.Left) * (b.Bottom - b.Top));
+        return (double)w * hgt / area > 0.03;
+    }
+
+    public static void Minimize(IntPtr h) { ShowWindow(h, 6 /*SW_MINIMIZE*/); }
+    public static void ShowNoActivate(IntPtr h) { ShowWindow(h, 4 /*SW_SHOWNOACTIVATE*/); }
+    public static void MinimizeNoActivate(IntPtr h) { ShowWindow(h, 7 /*SW_SHOWMINNOACTIVE*/); }
+    [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
+
+    public static void Activate(IntPtr h)
+    {
+        SendMaskKey();
+        if (IsIconic(h)) ShowWindow(h, 9 /*SW_RESTORE*/);
+        SetForegroundWindow(h);
+    }
+
+    [StructLayout(LayoutKind.Sequential)] struct MOUSEINPUT { public int dx, dy; public uint mouseData, dwFlags, time; public UIntPtr dwExtraInfo; }
+    [StructLayout(LayoutKind.Sequential)] struct KEYBDINPUT { public ushort wVk, wScan; public uint dwFlags, time; public UIntPtr dwExtraInfo; }
+    [StructLayout(LayoutKind.Explicit)] struct InputUnion { [FieldOffset(0)] public MOUSEINPUT mi; [FieldOffset(0)] public KEYBDINPUT ki; }
+    [StructLayout(LayoutKind.Sequential)] struct INPUT { public uint type; public InputUnion u; }
+    [DllImport("user32.dll", SetLastError = true)] static extern uint SendInput(uint n, INPUT[] inputs, int size);
+
+    public static void TypeText(string text)
+    {
+        var list = new List<INPUT>();
+        foreach (char ch in text)
+        {
+            if (ch == '\r') continue;
+            if (ch == '\n')
+            {
+                list.Add(Key(0x0D, (char)0, 0)); list.Add(Key(0x0D, (char)0, 2));
+                continue;
+            }
+            list.Add(Key(0, ch, 4 /*KEYEVENTF_UNICODE*/));
+            list.Add(Key(0, ch, 4 | 2 /*KEYUP*/));
+        }
+        int size = Marshal.SizeOf(typeof(INPUT));
+        for (int i = 0; i < list.Count; i += 100)
+        {
+            var batch = list.Skip(i).Take(100).ToArray();
+            SendInput((uint)batch.Length, batch, size);
+            Thread.Sleep(5);
+        }
+    }
+
+    static INPUT Key(ushort vk, char ch, uint flags)
+    {
+        var inp = new INPUT { type = 1 /*INPUT_KEYBOARD*/ };
+        inp.u.ki = new KEYBDINPUT { wVk = vk, wScan = ch, dwFlags = flags, dwExtraInfo = Marker };
+        return inp;
+    }
+
+    // Pre-grant the mic in Jarvis's own Chrome profile, so Chrome stops asking on every visit.
+    static void EnsureMicPermission()
+    {
+        try
+        {
+            // Chrome must not be running with this profile, or it rewrites the file.
+            string lockFile = Path.Combine(JarvisLauncher.ProfileDir, "lockfile");
+            if (File.Exists(lockFile))
+            {
+                try { using (File.Open(lockFile, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { } }
+                catch { return; }
+            }
+            string dir = Path.Combine(JarvisLauncher.ProfileDir, "Default");
+            string prefsFile = Path.Combine(dir, "Preferences");
+            Directory.CreateDirectory(dir);
+            var json = new System.Web.Script.Serialization.JavaScriptSerializer { MaxJsonLength = int.MaxValue, RecursionLimit = 1000 };
+            var root = File.Exists(prefsFile)
+                ? json.DeserializeObject(File.ReadAllText(prefsFile)) as System.Collections.Generic.Dictionary<string, object>
+                : new System.Collections.Generic.Dictionary<string, object>();
+            if (root == null) return;
+
+            Func<System.Collections.Generic.Dictionary<string, object>, string, System.Collections.Generic.Dictionary<string, object>> child = (d, k) =>
+            {
+                object v;
+                var c = d.TryGetValue(k, out v) ? v as System.Collections.Generic.Dictionary<string, object> : null;
+                if (c == null) { c = new System.Collections.Generic.Dictionary<string, object>(); d[k] = c; }
+                return c;
+            };
+            var mic = child(child(child(child(root, "profile"), "content_settings"), "exceptions"), "media_stream_mic");
+            string key = JarvisLauncher.Url + ",*";
+            object existing;
+            if (mic.TryGetValue(key, out existing))
+            {
+                var e = existing as System.Collections.Generic.Dictionary<string, object>;
+                if (e != null && Convert.ToInt32(e.ContainsKey("setting") ? e["setting"] : 0) == 1 && !e.ContainsKey("expiration"))
+                    return;
+            }
+            mic[key] = new System.Collections.Generic.Dictionary<string, object>
+            {
+                { "last_modified", (DateTime.UtcNow.ToFileTimeUtc() / 10).ToString() },
+                { "setting", 1 }
+            };
+            string tmp = prefsFile + ".jarvis-tmp";
+            File.WriteAllText(tmp, json.Serialize(root));
+            if (File.Exists(prefsFile)) File.Replace(tmp, prefsFile, null);
+            else File.Move(tmp, prefsFile);
+        }
+        catch (Exception e) { JarvisLauncher.Log("Autorisation micro : " + e.Message); }
+    }
+
+    public static bool ForegroundIsFullscreen(IntPtr self)
+    {
+        IntPtr h = GetForegroundWindow();
+        if (h == IntPtr.Zero || h == self) return false;
+        var cls = new StringBuilder(64);
+        GetClassName(h, cls, 64);
+        string c = cls.ToString();
+        if (c == "Progman" || c == "WorkerW" || c == "Shell_TrayWnd" || c == "Shell_SecondaryTrayWnd") return false;
+        RECT r;
+        if (!GetWindowRect(h, out r)) return false;
+        var bounds = Screen.FromHandle(h).Bounds;
+        return r.Left <= bounds.Left && r.Top <= bounds.Top && r.Right >= bounds.Right && r.Bottom >= bounds.Bottom;
+    }
+
+    static void BringToFront(IntPtr h)
+    {
+        SendMaskKey();
+        if (IsIconic(h)) ShowWindow(h, 9 /*SW_RESTORE*/);
+        SetForegroundWindow(h);
+        if (GetForegroundWindow() != h)
+        {
+            // Last resort: minimise then restore, without attaching input to other programs.
+            ShowWindow(h, 6 /*SW_MINIMIZE*/);
+            ShowWindow(h, 9 /*SW_RESTORE*/);
+        }
+    }
+
+    public static void FocusOrOpen(string browser, bool wait)
+    {
+        IntPtr h = FindJarvisWindow();
+        if (h != IntPtr.Zero) { BringToFront(h); return; }
+
+        string args = "--app=" + JarvisLauncher.Url +
+                      " --user-data-dir=\"" + JarvisLauncher.ProfileDir + "\"" +
+                      " --no-first-run --no-default-browser-check --window-size=600,920" +
+                      " --autoplay-policy=no-user-gesture-required" +          // lets Jarvis speak without a prior click
+                      " --disable-features=CalculateNativeWinOcclusion" +       // keeps listening behind other windows
+                      " --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows";
+        EnsureMicPermission();
+        try { Process.Start(new ProcessStartInfo(browser, args) { UseShellExecute = false }); } catch { return; }
+        if (!wait) return;
+
+        var t = new System.Windows.Forms.Timer { Interval = 200 };
+        int tries = 0;
+        t.Tick += (s, e) =>
+        {
+            IntPtr w = FindJarvisWindow();
+            if (w != IntPtr.Zero || ++tries > 40)
+            {
+                t.Stop(); t.Dispose();
+                if (w != IntPtr.Zero) BringToFront(w);
+            }
+        };
+        t.Start();
+    }
+
+    public static string FindNode()
+    {
+        var candidates = (Environment.GetEnvironmentVariable("PATH") ?? "")
+            .Split(';')
+            .Where(d => d.Trim().Length > 0)
+            .Select(d => Path.Combine(d.Trim().Trim('"'), "node.exe"))
+            .ToList();
+        candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "nodejs", "node.exe"));
+        candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "nodejs", "node.exe"));
+        foreach (var c in candidates) { try { if (File.Exists(c)) return c; } catch { } }
+        return null;
+    }
+
+    public static string FindBrowser()
+    {
+        string pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        string pf86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+        string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var candidates = new[]
+        {
+            AppPath("chrome.exe"),
+            Path.Combine(pf, @"Google\Chrome\Application\chrome.exe"),
+            Path.Combine(pf86, @"Google\Chrome\Application\chrome.exe"),
+            Path.Combine(local, @"Google\Chrome\Application\chrome.exe"),
+            AppPath("msedge.exe"),
+            Path.Combine(pf86, @"Microsoft\Edge\Application\msedge.exe"),
+            Path.Combine(pf, @"Microsoft\Edge\Application\msedge.exe"),
+        };
+        return candidates.FirstOrDefault(c => !string.IsNullOrEmpty(c) && File.Exists(c));
+    }
+
+    static string AppPath(string exe)
+    {
+        foreach (var root in new[] { Registry.CurrentUser, Registry.LocalMachine })
+        {
+            try
+            {
+                using (var k = root.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\" + exe))
+                {
+                    var v = k == null ? null : k.GetValue("") as string;
+                    if (!string.IsNullOrEmpty(v)) return v.Trim('"');
+                }
+            }
+            catch { }
+        }
+        return null;
+    }
+}

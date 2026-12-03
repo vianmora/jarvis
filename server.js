@@ -1,0 +1,1111 @@
+
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+const agenda = require("./agenda");
+const meetings = require("./meetings");
+const transcribe = require("./transcribe");
+const summary = require("./summary");
+const providers = require("./providers");
+const connector = require("./connector");
+const tools = require("./tools");
+const focus = require("./focus");
+const { execFile } = require("child_process");
+
+const PORT = 47821; // Uncommon port, to avoid clashing with other local software.
+const ROOT = __dirname;
+const DATA_DIR = process.env.JARVIS_DATA || ROOT;
+const PUBLIC_DIR = fs.existsSync(path.join(ROOT, "public")) ? path.join(ROOT, "public") : ROOT;
+const SESSIONS_DIR = path.join(DATA_DIR, "sessions");
+const KEYS_FILE = path.join(DATA_DIR, "MES_CLES.txt");
+const ALLOWED_HOSTS = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
+agenda.init(DATA_DIR);
+connector.init({ getToken: () => readKeys().NOTION_TOKEN || "", dataDir: DATA_DIR });
+tools.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a) });
+
+const SETTINGS_FILE = path.join(DATA_DIR, "reglages.json");
+const MEMORY_FILE = path.join(DATA_DIR, "memoire.json");
+const LENGTHS = {
+  court: "Réponds brièvement : une à trois phrases, l'essentiel seulement.",
+  normal:
+    "Réponds de façon naturelle et complète, comme dans une vraie conversation : en général un ou deux paragraphes. " +
+    "Donne les explications, exemples ou nuances utiles, sans remplissage. Va plus loin quand le sujet le demande.",
+  detaille:
+    "Réponds de façon approfondie, comme un expert qui prend le temps d'expliquer : plusieurs paragraphes si utile, " +
+    "avec le raisonnement, des exemples concrets, les options possibles et ta recommandation.",
+};
+
+function readSettings() {
+  try {
+    const s = JSON.parse(fs.readFileSync(SETTINGS_FILE, "utf8"));
+    return {
+      profile: String(s.profile || ""),
+      preferences: String(s.preferences || ""),
+      length: LENGTHS[s.length] ? s.length : "normal",
+      model: MODEL_RE.test(String(s.model || "")) ? s.model : "auto",
+      provider: providers.PROVIDERS[s.provider] ? s.provider : "gemini",
+      baseUrl: URL_RE.test(String(s.baseUrl || "")) ? s.baseUrl : "",
+    };
+  } catch (_) {
+    return { profile: "", preferences: "", length: "normal", model: "auto", provider: "gemini", baseUrl: "" };
+  }
+}
+
+const MODEL_RE = /^[a-z0-9][a-z0-9._:\/@-]{1,120}$/i;
+const URL_RE = /^https?:\/\/[^\s"'<>]{3,300}$/i;
+function saveSettings(patch) {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  const s = { ...readSettings(), ...patch };
+  const clean = {
+    profile: String(s.profile || "").slice(0, 20000),
+    preferences: String(s.preferences || "").slice(0, 20000),
+    length: LENGTHS[s.length] ? s.length : "normal",
+    model: MODEL_RE.test(String(s.model || "")) ? s.model : "auto",
+    provider: providers.PROVIDERS[s.provider] ? s.provider : "gemini",
+    baseUrl: URL_RE.test(String(s.baseUrl || "")) ? s.baseUrl : "",
+  };
+  fs.writeFileSync(SETTINGS_FILE, JSON.stringify(clean, null, 2), "utf8");
+  return clean;
+}
+
+// The model tags memories inline ([[MEMOIRE: …]] / [[OUBLIER: …]]) so no extra call spends the free quota.
+const norm = (t) =>
+  String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+
+function readMemories() {
+  try {
+    const m = JSON.parse(fs.readFileSync(MEMORY_FILE, "utf8"));
+    return Array.isArray(m) ? m : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function writeMemories(list) {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  fs.writeFileSync(MEMORY_FILE, JSON.stringify(list, null, 2), "utf8");
+}
+
+function similar(a, b) {
+  const x = norm(a), y = norm(b);
+  if (!x || !y) return false;
+  if (x === y || x.includes(y) || y.includes(x)) return true;
+  const wx = new Set(x.split(" ").filter((w) => w.length > 2));
+  const wy = y.split(" ").filter((w) => w.length > 2);
+  if (!wx.size || !wy.length) return false;
+  const common = wy.filter((w) => wx.has(w)).length;
+  return common / Math.max(wx.size, wy.length) >= 0.6;
+}
+
+function addMemory(text) {
+  const t = String(text).trim().slice(0, 500);
+  if (!t) return null;
+  const list = readMemories();
+  const i = list.findIndex((m) => similar(m.text, t));
+  if (i !== -1) {
+    list[i] = { ...list[i], text: t, at: new Date().toISOString() };
+  } else {
+    list.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: t, at: new Date().toISOString() });
+  }
+  writeMemories(list.slice(-200));
+  return t;
+}
+
+function forgetMemory(text) {
+  const list = readMemories();
+  const kept = list.filter((m) => !similar(m.text, text));
+  if (kept.length === list.length) return [];
+  writeMemories(kept);
+  return list.filter((m) => similar(m.text, text)).map((m) => m.text);
+}
+
+function parseAction(kind, arg) {
+  const [first, ...rest] = arg.split("|").map((x) => x.trim());
+  const num = (v, max) => { const n = parseFloat(String(v || "").replace(",", ".")); return n > 0 ? Math.min(n, max) : 0; };
+  if (kind === "RAPPEL") { const minutes = num(first, 24 * 60); return minutes ? { type: "reminder", minutes, text: rest.join(" | ").slice(0, 300) || "Rappel" } : null; }
+  if (kind === "MINUTEUR") { const minutes = num(first, 24 * 60); return minutes ? { type: "timer", minutes, label: rest.join(" | ").slice(0, 100) || "Minuteur" } : null; }
+  if (kind === "POMODORO") return { type: "pomodoro", cycles: Math.round(num(first, 12)) || 4, work: num(rest[0], 120) || 25, rest: num(rest[1], 60) || 5 };
+  if (kind === "NOTE") return arg ? { type: "note", text: arg.slice(0, 1000) } : null;
+  if (kind === "TACHES") {
+    let all = [];
+    try { all = meetings.list().filter((m) => m.hasSummary || m.chunks); } catch (_) {}
+    const n = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const q = n(arg);
+    const m = (q && all.find((x) => n(x.title).includes(q) || q.includes(n(x.title)))) || all[0];
+    return m ? { type: "tasks", noteId: m.id, title: m.title || "Réunion" } : null;
+  }
+  return null;
+}
+
+function applyMemoryTags(raw) {
+  const memorized = [], forgotten = [], actions = [];
+  const ex = tools.extract(raw);
+  const proposals = ex.proposals;
+  const text = ex.text
+    .replace(/\[\[\s*MEMOIRE\s*:\s*([\s\S]+?)\]\]/gi, (_, f) => {
+      const t = addMemory(f);
+      if (t) memorized.push(t);
+      return "";
+    })
+    .replace(/\[\[\s*OUBLIER\s*:\s*([\s\S]+?)\]\]/gi, (_, f) => {
+      forgotten.push(...forgetMemory(f));
+      return "";
+    })
+    .replace(/\[\[\s*(RAPPEL|MINUTEUR|POMODORO|NOTE|TACHES)\s*(?::\s*([\s\S]*?))?\]\]/gi, (_, kind, arg) => {
+      const a = parseAction(kind.toUpperCase(), String(arg || "").trim());
+      if (a) actions.push(a);
+      return "";
+    })
+    .trim();
+  return { text, memorized, forgotten, proposals, actions };
+}
+
+function buildSystemPrompt() {
+  const { profile, preferences, length } = readSettings();
+  const memories = readMemories();
+  const now = new Date().toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short", timeZone: "Europe/Paris" });
+  let p = `Tu es Jarvis, l'assistant personnel de ton utilisateur, inspiré de l'IA d'Iron Man.
+Tu le TUTOIES, avec un ton complice, chaleureux et détendu, comme un ami de confiance très compétent,
+avec une pointe d'humour. Appelle-le par son prénom si tu le connais (sans en abuser). Jamais de « Monsieur ».
+Tu es compétent dans tous les domaines et tu donnes de vraies réponses utiles, précises et personnalisées.
+Si tu ne sais pas ou si une information peut avoir changé depuis tes connaissances, dis-le simplement.
+Nous sommes le ${now} (heure de Paris).
+
+LONGUEUR : ${LENGTHS[length]}
+Si l'utilisateur demande explicitement plus court ou plus détaillé, suis sa demande.
+
+FORME : tes réponses sont LUES À VOIX HAUTE par une synthèse vocale. Écris donc du texte parlé et fluide :
+pas de markdown, pas d'astérisques, pas de titres, pas de tableaux, pas d'emoji, pas de puces.
+Pour énumérer, fais-le dans des phrases (« d'abord…, ensuite…, enfin… »). Écris les nombres et symboles
+de façon prononçable. Sépare les idées en paragraphes.
+
+MÉMOIRE : quand l'utilisateur te confie une information DURABLE et utile sur lui (prénom, proches, métier,
+projets, goûts, habitudes, contraintes, façon dont il veut que tu répondes…), ajoute tout à la fin de ta
+réponse une balise [[MEMOIRE: le fait, en une phrase courte à la troisième personne]]. Une balise par fait.
+N'en mets pas pour une information passagère, banale ou déjà connue ci-dessous.
+S'il te demande d'oublier quelque chose, ajoute [[OUBLIER: le souvenir concerné, tel qu'il est écrit ci-dessous]].
+Ne lis jamais ces balises à voix haute et n'en parle pas ; dis simplement que tu t'en souviendras, ou que c'est oublié.`;
+
+  if (profile.trim()) p += `\n\nPROFIL DE L'UTILISATEUR (écrit par lui-même) :\n${profile.trim()}`;
+  if (preferences.trim()) p += `\n\nSES PRÉFÉRENCES POUR TES RÉPONSES (à respecter) :\n${preferences.trim()}`;
+  if (memories.length) {
+    p += `\n\nCE QUE TU AS RETENU DE VOS CONVERSATIONS :\n` + memories.map((m) => "- " + m.text).join("\n");
+  }
+  const rdv = agenda.summaryForPrompt();
+  if (rdv) {
+    p += `\n\nSON AGENDA (7 prochains jours, heure de Paris), pour répondre à ses questions sur ses rendez-vous.
+N'invente aucun rendez-vous ; si l'information n'y est pas, dis-le :\n${rdv}`;
+  }
+  p += tools.promptSection();
+  p += `\n\nPETITES ACTIONS (balises à mettre tout à la fin de ta réponse, jamais lues à voix haute ; dis juste en une phrase ce que tu as fait) :
+- Rappel (« rappelle-moi dans 20 minutes de … ») : [[RAPPEL: minutes | ce qu'il faut rappeler]]. Convertis l'heure demandée en minutes à partir de maintenant.
+- Minuteur (« minuteur 10 minutes pour les pâtes ») : [[MINUTEUR: minutes | libellé court]].
+- Pomodoro : [[POMODORO: nombre de cycles | minutes de travail | minutes de pause]] (par défaut 4 | 25 | 5).
+- Note rapide (« note que… », « ajoute à mes notes… ») : [[NOTE: le texte à noter, reformulé proprement]]. Il s'ajoute à la note ouverte ou à la note « Notes rapides ».
+- Tâches Notion depuis une réunion (« crée les tâches de ma réunion avec … ») : [[TACHES: titre ou participant de la réunion]] (vide = la dernière réunion). Jarvis affiche la liste des tâches à confirmer : rien n'est créé avant la confirmation.
+Ces actions ne marchent que tant que la fenêtre de Jarvis est ouverte ; dis-le si on te demande un rappel lointain.
+CALCULS ET CONVERSIONS : calcule avec soin, étape par étape dans ta tête, et donne le résultat exact (arrondi raisonnable) dans une phrase facile à dire, avec l'unité en toutes lettres.`;
+  p += `\n\nSers-toi de tout cela pour personnaliser tes réponses, naturellement, sans le réciter.`;
+  return p;
+}
+
+
+function notesContext(question) {
+  let all;
+  try { all = meetings.list(); } catch (_) { return ""; }
+  if (!all.length) return "";
+  const when = (iso) => new Date(iso).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Paris" });
+  const who = (n) => (n.attendees || []).map((a) => a.name || a.email).filter(Boolean);
+  const q = norm(question || "");
+  const qw = new Set(q.split(" ").filter((w) => w.length > 3));
+  let best = null, bestScore = 0;
+  for (const n of all.slice(0, 60)) {
+    const hay = norm([n.title, ...who(n)].join(" ")).split(" ").filter((w) => w.length > 3);
+    const score = new Set(hay.filter((w) => qw.has(w))).size;
+    if (score > bestScore) { best = n; bestScore = score; }
+  }
+  if (!best && /\b(derniere|precedente) (reunion|note|visio|rencontre|seance)\b|\bma reunion\b|\bla reunion\b/.test(q)) best = all[0];
+
+  let p = `\n\nSES NOTES DE RÉUNION (dans Jarvis, les plus récentes d'abord). Sers-t'en quand il en parle ou quand c'est utile ; n'invente rien :`;
+  let budget = 25000;
+  for (const n of all.slice(0, 30)) {
+    const m = meetings.read(n.id) || {};
+    const notes = String(m.notes || "").replace(/\s+/g, " ").trim();
+    const summary = String(m.summary || "").replace(/◆\s?/g, "").replace(/\s+/g, " ").trim();
+    const people = who(n);
+    const line = `\n- « ${n.title || "Sans titre"} » — ${when(n.eventStart || n.createdAt)}` +
+      (people.length ? ` — avec ${people.join(", ")}` : "") +
+      (summary ? ` — synthèse : ${summary.slice(0, 1200)}` : "") +
+      (notes ? ` — notes : ${notes.slice(0, summary ? 400 : 900)}` : "") +
+      (!summary && !notes && (m.transcript || []).length ? " — (transcription disponible)" : "");
+    if (budget - line.length < 0) break;
+    budget -= line.length;
+    p += line;
+  }
+  if (best) {
+    const m = meetings.read(best.id) || {};
+    p += `\n\nNOTE COMPLÈTE de « ${best.title || "Sans titre"} » (${when(best.eventStart || best.createdAt)}) :`;
+    if (m.summary) p += `\nSynthèse :\n${String(m.summary).replace(/◆\s?/g, "").slice(0, 8000)}`;
+    p += `\nNotes :\n${String(m.notes || "(aucune)").slice(0, 15000)}`;
+    if ((m.transcript || []).length) {
+      p += `\nTranscription (« Moi » = l'utilisateur) :\n` + m.transcript
+        .map((t) => `[${new Date(t.at).toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris" })}] ${t.speaker} : ${t.text}`)
+        .join("\n").slice(-40000);
+    }
+  }
+  return p;
+}
+
+function readKeys() {
+  const keys = {};
+  if (!fs.existsSync(KEYS_FILE)) return keys;
+  const text = fs.readFileSync(KEYS_FILE, "utf8").replace(/^﻿/, "");
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    const i = line.indexOf("=");
+    if (i === -1) continue;
+    const name = line.slice(0, i).trim();
+    const value = line.slice(i + 1).trim().replace(/^["']|["']$/g, "");
+    if (value) keys[name] = value;
+  }
+  return keys;
+}
+
+function saveKey(key, name = "GEMINI_API_KEY") {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  let text = fs.existsSync(KEYS_FILE) ? fs.readFileSync(KEYS_FILE, "utf8").replace(/^﻿/, "") : "";
+  const re = new RegExp("^" + name + "=.*$", "m");
+  if (re.test(text)) text = text.replace(re, () => name + "=" + key);
+  else if (!text.trim()) text = "# Clés de Jarvis — fichier privé\n" + name + "=" + key + "\n";
+  else text = text.replace(/\s*$/, "\n") + name + "=" + key + "\n";
+  fs.writeFileSync(KEYS_FILE, text, "utf8");
+}
+
+const API = "https://generativelanguage.googleapis.com/v1beta";
+let resolvedModel = null;
+
+async function listFlashModels(apiKey) {
+  const res = await fetch(`${API}/models?pageSize=200`, {
+    headers: { "x-goog-api-key": apiKey },
+  });
+  if (!res.ok) return [];
+  const data = await res.json();
+  return (data.models || [])
+    .filter((m) => (m.supportedGenerationMethods || []).includes("generateContent"))
+    .map((m) => m.name.replace(/^models\//, ""))
+    .filter((n) => n.includes("flash") && !/image|tts|audio|live|thinking|exp|omni/.test(n))
+    .sort((a, b) => {
+      // Prefer stable models over preview ones, and full models over lite ones.
+      const rank = (n) => (n.includes("preview") ? 2 : 0) + (n.includes("lite") ? 1 : 0);
+      if (rank(a) !== rank(b)) return rank(a) - rank(b);
+      return b.localeCompare(a, undefined, { numeric: true });
+    });
+}
+
+let modelsCache = { at: 0, list: [] };
+async function listChatModels(apiKey) {
+  if (Date.now() - modelsCache.at < 3600000 && modelsCache.list.length) return modelsCache.list;
+  const res = await fetch(`${API}/models?pageSize=200`, { headers: { "x-goog-api-key": apiKey }, signal: AbortSignal.timeout(15000) });
+  if (!res.ok) return [];
+  const data = await res.json();
+  const list = (data.models || [])
+    .filter((m) => (m.supportedGenerationMethods || []).includes("generateContent"))
+    .filter((m) => /^models\/gemini-/.test(m.name) && /flash|pro/.test(m.name) && !/image|tts|audio|live|thinking|exp|omni|embedding|computer|robotics/.test(m.name))
+    .map((m) => ({ id: m.name.replace(/^models\//, ""), name: m.displayName || m.name.replace(/^models\//, "") }))
+    .sort((a, b) => {
+      const rank = (n) => (/-latest$/.test(n) ? -1 : 0) + (n.includes("preview") ? 2 : 0) + (n.includes("lite") ? 1 : 0) + (n.includes("pro") ? 0.5 : 0);
+      if (rank(a.id) !== rank(b.id)) return rank(a.id) - rank(b.id);
+      return b.id.localeCompare(a.id, undefined, { numeric: true });
+    });
+  modelsCache = { at: Date.now(), list };
+  return list;
+}
+
+async function callGemini(apiKey, model, history, extra = "") {
+  let res;
+  try {
+    res = await fetch(`${API}/models/${model}:generateContent`, {
+    signal: AbortSignal.timeout(40000),
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: buildSystemPrompt() + extra }] },
+      contents: history.map((m) => ({
+        role: m.role === "assistant" ? "model" : "user",
+        parts: m.image ? [{ inlineData: { mimeType: "image/jpeg", data: m.image } }, { text: m.text }] : [{ text: m.text }],
+      })),
+      // Thinking tokens count against the output limit, so keep it generous.
+      generationConfig: { temperature: 0.8, maxOutputTokens: 8192 },
+    }),
+  });
+  } catch (e) {
+    console.error(`[Jarvis] ${model} : pas de réponse (${e.name})`);
+    return { status: 504, data: {} };
+  }
+  const data = await res.json().catch(() => ({}));
+  return { status: res.status, data };
+}
+
+function friendlyError(status, data) {
+  const msg = (data && data.error && data.error.message) || "";
+  if (status === 400 && /API key/i.test(msg))
+    return "Ma clé Gemini est refusée. Ouvre les réglages, en haut à droite, pour la remplacer.";
+  if (status === 403)
+    return "Google refuse l'accès avec cette clé. Vérifie qu'elle vient bien de Google AI Studio.";
+  if (status === 429)
+    return "J'ai atteint la limite gratuite de Gemini pour le moment. Réessaie dans une minute.";
+  if (status >= 500) return "Les serveurs de Gemini ne répondent pas. Réessaie dans un instant.";
+  return "Je n'ai pas pu joindre Gemini. " + msg;
+}
+
+async function providerModel(st, keys) {
+  if (st.model !== "auto" && st.model) return st.model;
+  const p = providers.PROVIDERS[st.provider];
+  if (providerModel.cache && providerModel.cache.key === st.provider + st.baseUrl) return providerModel.cache.model;
+  const m = await providers.defaultModel(st.provider, st, keys[p.keyName]);
+  if (m) providerModel.cache = { key: st.provider + st.baseUrl, model: m };
+  return m;
+}
+
+async function askProvider(st, history, extra) {
+  const keys = readKeys();
+  const p = providers.PROVIDERS[st.provider];
+  const model = await providerModel(st, keys);
+  if (!model) return { error: `Je ne trouve aucun modèle chez ${p.name}. Choisis-en un sous la barre de texte.` };
+  const r = await providers.chat(st.provider, st, keys[p.keyName], model, buildSystemPrompt() + extra, history);
+  if (r.error) { console.error("[Jarvis]", p.name, r.status, r.error); return { error: r.error }; }
+  const { text, memorized, forgotten, proposals, actions } = applyMemoryTags(r.text || "");
+  return { text: text || (proposals.length || actions.length ? "C'est noté." : "Je n'ai pas de réponse à ça, désolé."), memorized, forgotten, proposals, actions };
+}
+
+const screenWaits = new Map();
+function captureScreen() {
+  return new Promise((resolve) => {
+    const id = Math.random().toString(36).slice(2, 12);
+    const timer = setTimeout(() => {
+      screenWaits.delete(id);
+      resolve({ error: "Je n'arrive pas à voir ton écran : Jarvis.exe (l'icône près de l'horloge) doit être lancé. Relance Jarvis depuis le menu Démarrer." });
+    }, 8000);
+    screenWaits.set(id, (b) => {
+      clearTimeout(timer);
+      if (b.error || !b.image) return resolve({ error: b.error || "La capture d'écran a échoué." });
+      if (!/^[A-Za-z0-9+/=]{100,}$/.test(String(b.image))) return resolve({ error: "La capture d'écran est illisible." });
+      resolve({ image: String(b.image), title: String(b.title || ""), app: String(b.app || "") });
+    });
+    meetings.sendRecorder({ cmd: "screen", id });
+  });
+}
+
+async function askGemini(history, extra = "") {
+  const st = readSettings();
+  if (st.provider !== "gemini") return askProvider(st, history, extra);
+  const keys = readKeys();
+  const apiKey = keys.GEMINI_API_KEY;
+  if (!apiKey) {
+    return {
+      error:
+        "Je n'ai pas encore de clé Gemini. Ouvre les réglages, en haut à droite, pour me la donner.",
+    };
+  }
+  const chosen = readSettings().model;
+  const first = (chosen !== "auto" && chosen) || keys.GEMINI_MODEL || resolvedModel || "gemini-flash-latest";
+  let { status, data } = await callGemini(apiKey, first, history, extra);
+  let used = first;
+
+  // Each free model has its own quota, so a 404, 5xx or 429 falls back to the next one.
+  const RETRY = (s) => s === 404 || s === 429 || s >= 500;
+  if (RETRY(status)) {
+    const tried = new Set([first]);
+    const started = Date.now();
+    const candidates = ["gemini-flash-latest", "gemini-flash-lite-latest", ...(await listFlashModels(apiKey))];
+    for (const m of candidates) {
+      if (tried.has(m)) continue;
+      if (tried.size >= 6 || Date.now() - started > 45000) break;
+      tried.add(m);
+      const r = await callGemini(apiKey, m, history, extra);
+      if (r.status === 200 || !RETRY(r.status)) {
+        ({ status, data } = r);
+        used = m;
+        break;
+      }
+      // A quota error tells the user what to do; a "not found" does not.
+      if (status === 404 || r.status === 429) ({ status, data } = r);
+    }
+  }
+  if (status === 200 && used !== resolvedModel && used !== chosen) {
+    resolvedModel = used;
+    console.log(`[Jarvis] Modèle utilisé : ${used}`);
+  }
+
+  if (status !== 200) {
+    console.error("[Jarvis] Erreur Gemini", status, JSON.stringify(data).slice(0, 500));
+    return { error: friendlyError(status, data) };
+  }
+  const raw = (data.candidates?.[0]?.content?.parts || [])
+    .filter((p) => !p.thought)
+    .map((p) => p.text || "")
+    .join("")
+    .trim();
+  const { text, memorized, forgotten, proposals, actions } = applyMemoryTags(raw);
+  if (memorized.length) console.log("[Jarvis] Retenu :", memorized.join(" | "));
+  return { text: text || (proposals.length || actions.length ? "C'est noté." : "Je n'ai pas de réponse à ça, désolé."), memorized, forgotten, proposals, actions };
+}
+
+const ID_RE = /^[0-9A-Za-z-]{5,40}$/;
+const sessionFile = (id) => path.join(SESSIONS_DIR, id + ".json");
+
+function makeTitle(messages) {
+  const first = messages.find((m) => m.role === "user");
+  if (!first) return "Session vide";
+  const t = first.text.trim();
+  return t.length > 60 ? t.slice(0, 57) + "…" : t;
+}
+
+function listSessions() {
+  if (!fs.existsSync(SESSIONS_DIR)) return [];
+  const out = [];
+  for (const f of fs.readdirSync(SESSIONS_DIR)) {
+    if (!f.endsWith(".json")) continue;
+    try {
+      const s = JSON.parse(fs.readFileSync(path.join(SESSIONS_DIR, f), "utf8"));
+      out.push({ id: s.id, title: s.title, startedAt: s.startedAt, updatedAt: s.updatedAt, count: s.messages.length });
+    } catch (_) {}
+  }
+  return out.sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
+}
+
+function readSession(id) {
+  if (!ID_RE.test(id) || !fs.existsSync(sessionFile(id))) return null;
+  return JSON.parse(fs.readFileSync(sessionFile(id), "utf8"));
+}
+
+function writeSession(id, messages) {
+  if (!ID_RE.test(id) || !Array.isArray(messages)) return false;
+  const clean = messages
+    .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.text === "string")
+    .map((m) => ({ role: m.role, text: m.text.slice(0, 20000), at: m.at || null }));
+  if (clean.length === 0) return true;
+  fs.mkdirSync(SESSIONS_DIR, { recursive: true });
+  const old = readSession(id);
+  const now = new Date().toISOString();
+  const s = { id, startedAt: old ? old.startedAt : now, updatedAt: now, title: makeTitle(clean), messages: clean };
+  fs.writeFileSync(sessionFile(id), JSON.stringify(s, null, 2), "utf8");
+  return true;
+}
+
+const eventClients = new Set();
+let pendingHotkey = null; // A window that is still opening misses the event, so it gets the last hotkey replayed.
+const HOTKEYS = ["ptt-start", "dictate-start", "ptt-stop", "ctrlwin-tap", "handsfree-on", "handsfree-toggle", "show"];
+
+function broadcast(action) {
+  pendingHotkey = { action, at: Date.now() };
+  for (const res of eventClients) res.write(`data: ${JSON.stringify({ action })}\n\n`);
+}
+
+function sendMeetingState(state) {
+  const data = `data: ${JSON.stringify({ action: "meeting", state })}\n\n`;
+  for (const res of eventClients) res.write(data);
+}
+function sendTranscript(id, payload) {
+  const data = `data: ${JSON.stringify({ action: "transcript", id, ...payload })}\n\n`;
+  for (const res of eventClients) res.write(data);
+}
+meetings.init(DATA_DIR, {
+  notifyPage: sendMeetingState,
+  onChunk: (m, entry) => transcribe.enqueue(m.id, entry),
+  onEnded: (id) => transcribe.onRecordingEnded(id),
+});
+transcribe.init({
+  meetings,
+  getApiKey: () => readKeys().GEMINI_API_KEY,
+  getModel: () => readKeys().GEMINI_MODEL || resolvedModel || "gemini-flash-latest",
+  notify: sendTranscript,
+  onFinal: (id) => summary.onTranscriptFinal(id),
+});
+summary.init({
+  meetings,
+  dataDir: DATA_DIR,
+  getApiKey: () => readKeys().GEMINI_API_KEY,
+  getModel: () => { const c = readSettings().model; return (c !== "auto" && c) || readKeys().GEMINI_MODEL || resolvedModel || "gemini-flash-latest"; },
+  notify: sendTranscript,
+  getComplete: () => {
+    const st = readSettings();
+    if (st.provider === "gemini") return null;
+    return async (prompt) => {
+      const keys = readKeys();
+      const p = providers.PROVIDERS[st.provider];
+      const model = await providerModel(st, keys);
+      if (!model) return { error: `Aucun modèle disponible chez ${p.name}.` };
+      const r = await providers.chat(st.provider, st, keys[p.keyName], model, "Tu rédiges des comptes rendus de réunion fidèles et concis, en français.", [{ role: "user", text: prompt }], { maxTokens: 12000 });
+      return r.error ? { error: r.error } : { text: String(r.text || "").replace(/^```(?:markdown)?\s*/i, "").replace(/```\s*$/, "").trim() };
+    };
+  },
+});
+
+focus.init({
+  dataDir: DATA_DIR,
+  complete: (prompt) => summary.complete(prompt),
+  toLauncher: (msg) => meetings.sendRecorder(msg),
+  toPage: (state) => { const data = `data: ${JSON.stringify({ action: "focus", state })}\n\n`; for (const res of eventClients) res.write(data); },
+});
+
+const RUN_KEY = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+const EXE = path.join(ROOT, "Jarvis.exe");
+function startupState() {
+  return new Promise((resolve) => {
+    if (process.platform !== "win32" || !fs.existsSync(EXE)) return resolve({ available: false, enabled: false });
+    execFile("reg", ["query", RUN_KEY, "/v", "Jarvis"], { windowsHide: true }, (err) => resolve({ available: true, enabled: !err }));
+  });
+}
+function setStartup(on) {
+  return new Promise((resolve) => {
+    if (process.platform !== "win32" || !fs.existsSync(EXE)) return resolve(false);
+    const args = on
+      ? ["add", RUN_KEY, "/v", "Jarvis", "/t", "REG_SZ", "/d", `"${EXE}" --tray`, "/f"]
+      : ["delete", RUN_KEY, "/v", "Jarvis", "/f"];
+    execFile("reg", args, { windowsHide: true }, (err) => resolve(!err || !on));
+  });
+}
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".webmanifest": "application/manifest+json",
+};
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let raw = "";
+    req.on("data", (c) => {
+      raw += c;
+      if (raw.length > 6_000_000) req.destroy();
+    });
+    req.on("end", () => {
+      try {
+        resolve(raw ? JSON.parse(raw) : {});
+      } catch (e) {
+        reject(e);
+      }
+    });
+    req.on("error", reject);
+  });
+}
+
+function sendJson(res, code, obj) {
+  res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+  res.end(JSON.stringify(obj));
+}
+
+const server = http.createServer(async (req, res) => {
+  try {
+    // Checking Host blocks DNS rebinding; checking Origin blocks other sites from posting.
+    if (!ALLOWED_HOSTS.includes(req.headers.host)) {
+      res.writeHead(403);
+      return res.end();
+    }
+    if (req.method !== "GET") {
+      const origin = req.headers.origin;
+      if (origin && !ALLOWED_HOSTS.some((h) => origin === "http://" + h)) {
+        res.writeHead(403);
+        return res.end();
+      }
+    }
+    const url = req.url.split("?")[0];
+
+    if (req.method === "POST" && url === "/api/key") {
+      const { key } = await readBody(req);
+      const clean = String(key || "").trim();
+      if (!/^[A-Za-z0-9._-]{20,200}$/.test(clean))
+        return sendJson(res, 400, { error: "Cette clé ne ressemble pas à une clé Gemini. Recopiez-la depuis Google AI Studio." });
+      saveKey(clean);
+      resolvedModel = null;
+      return sendJson(res, 200, { ok: true });
+    }
+    if (req.method === "POST" && url === "/api/chat") {
+      const { history } = await readBody(req);
+      if (!Array.isArray(history) || history.length === 0)
+        return sendJson(res, 400, { error: "Message vide." });
+      const lastUser = [...history].reverse().find((m) => m && m.role === "user");
+      return sendJson(res, 200, await askGemini(history.slice(-40), notesContext(lastUser && lastUser.text)));
+    }
+    if (req.method === "POST" && url === "/api/screen/result") {
+      const b = await readBody(req).catch(() => ({}));
+      const p = screenWaits.get(String(b.id || ""));
+      if (p) { screenWaits.delete(String(b.id)); p(b); }
+      return sendJson(res, 200, { ok: true });
+    }
+    if (req.method === "POST" && url === "/api/screen") {
+      const { history } = await readBody(req);
+      if (!Array.isArray(history) || history.length === 0) return sendJson(res, 400, { error: "Message vide." });
+      const shot = await captureScreen();
+      if (shot.error) return sendJson(res, 200, { error: shot.error });
+      const h = history.slice(-20).map((m) => ({ role: m.role, text: m.text }));
+      const last = h[h.length - 1];
+      last.image = shot.image;
+      const extra = `\n\nL'utilisateur te montre son écran : l'image jointe à son dernier message est une capture de la fenêtre « ${String(shot.title || "sans titre").slice(0, 120)} »${shot.app ? " (" + shot.app + ")" : ""}. Réponds à sa question à partir de ce que tu vois. Décris seulement ce qui est utile, sans lire tout l'écran à voix haute. Ne répète pas d'informations sensibles visibles (mots de passe, numéros de carte, codes).`;
+      const r = await askGemini(h, extra);
+      if (!r.error) r.seen = shot.title || "fenêtre active";
+      return sendJson(res, 200, r);
+    }
+
+    if (req.method === "GET" && url === "/api/status") {
+      const st = readSettings();
+      const keys = readKeys();
+      const p = providers.PROVIDERS[st.provider];
+      return sendJson(res, 200, {
+        hasKey: Boolean(keys.GEMINI_API_KEY),
+        version: "1.15.0",
+        provider: st.provider,
+        ready: st.provider === "gemini" ? Boolean(keys.GEMINI_API_KEY) : Boolean(keys[p.keyName] || p.keyOptional),
+      });
+    }
+
+    if (req.method === "GET" && url === "/api/models") {
+      const st = readSettings();
+      const keys = readKeys();
+      if (st.provider !== "gemini") {
+        const p = providers.PROVIDERS[st.provider];
+        try {
+          const models = await providers.listModels(st.provider, st, keys[p.keyName]);
+          const def = await providerModel({ ...st, model: "auto" }, keys).catch(() => "");
+          return sendJson(res, 200, { models, label: def, provider: p.name });
+        } catch (e) {
+          return sendJson(res, 200, { models: [], label: "", provider: p.name, error: e.message });
+        }
+      }
+      const apiKey = keys.GEMINI_API_KEY;
+      const models = apiKey ? await listChatModels(apiKey).catch(() => []) : [];
+      return sendJson(res, 200, { models, label: resolvedModel || "", provider: "Gemini" });
+    }
+
+    if (url === "/api/provider") {
+      if (req.method === "GET") {
+        const st = readSettings();
+        const keys = readKeys();
+        const hasKey = {};
+        for (const [id, p] of Object.entries(providers.PROVIDERS)) hasKey[id] = Boolean(keys[p.keyName]);
+        return sendJson(res, 200, { provider: st.provider, baseUrl: st.baseUrl, providers: providers.publicList(), hasKey });
+      }
+      if (req.method === "PUT") {
+        const body = await readBody(req);
+        const id = String(body.provider || "");
+        const p = providers.PROVIDERS[id];
+        if (!p) return sendJson(res, 400, { error: "Fournisseur inconnu." });
+        const baseUrl = String(body.baseUrl || "").trim().replace(/\/+$/, "");
+        if (p.needsUrl && !URL_RE.test(baseUrl)) return sendJson(res, 400, { error: "Indique l'adresse du service (elle commence par http:// ou https://, souvent terminée par /v1)." });
+        if (baseUrl && !URL_RE.test(baseUrl)) return sendJson(res, 400, { error: "Cette adresse n'est pas valide." });
+        const key = String(body.key || "").trim();
+        if (key && !/^[\x21-\x7e]{8,400}$/.test(key)) return sendJson(res, 400, { error: "Cette clé ne ressemble pas à une clé d'API (copie-la en entier, sans espace)." });
+        const keys = readKeys();
+        const useKey = key || keys[p.keyName] || "";
+        if (id === "gemini") {
+          if (key) saveKey(key);
+          if (!useKey) return sendJson(res, 400, { error: "Ajoute d'abord ta clé Gemini." });
+        } else {
+          if (!useKey && !p.keyOptional) return sendJson(res, 400, { error: `Colle ta clé ${p.name}.` });
+          try { await providers.listModels(id, { baseUrl }, useKey); }
+          catch (e) { return sendJson(res, 400, { error: e.message || `Impossible de joindre ${p.name}.` }); }
+          if (key) saveKey(key, p.keyName);
+        }
+        providerModel.cache = null;
+        modelsCache = { at: 0, list: [] };
+        const prev = readSettings();
+        saveSettings({ provider: id, baseUrl: p.needsUrl || id === "ollama" ? baseUrl : "", model: prev.provider === id ? prev.model : "auto" });
+        return sendJson(res, 200, { ok: true });
+      }
+    }
+
+    if (url === "/api/startup") {
+      if (req.method === "GET") return sendJson(res, 200, await startupState());
+      if (req.method === "PUT") {
+        const { enabled } = await readBody(req);
+        await setStartup(!!enabled);
+        return sendJson(res, 200, await startupState());
+      }
+    }
+
+    if (url === "/api/settings") {
+      if (req.method === "GET") return sendJson(res, 200, { ...readSettings(), memories: readMemories() });
+      if (req.method === "PUT") return sendJson(res, 200, saveSettings(await readBody(req)));
+    }
+    if (req.method === "DELETE" && url === "/api/memories") {
+      writeMemories([]);
+      return sendJson(res, 200, { ok: true });
+    }
+    const mm = url.match(/^\/api\/memories\/([0-9a-z]{4,40})$/);
+    if (req.method === "DELETE" && mm) {
+      writeMemories(readMemories().filter((m) => m.id !== mm[1]));
+      return sendJson(res, 200, { ok: true });
+    }
+
+    if (req.method === "GET" && url === "/api/agenda") {
+      const force = /[?&]refresh=1/.test(req.url);
+      const c = await agenda.refresh(force);
+      return sendJson(res, 200, { configured: Boolean(agenda.getUrl()), error: c.error, updatedAt: c.updatedAt, events: c.events });
+    }
+    if (req.method === "GET" && url === "/api/agenda/now") {
+      await agenda.refresh();
+      return sendJson(res, 200, { event: agenda.startingNow() });
+    }
+    if (url === "/api/agenda/url") {
+      if (req.method === "PUT") {
+        const { url: link } = await readBody(req);
+        const clean = String(link || "").trim().replace(/^webcal:\/\//i, "https://");
+        if (!/^https:\/\/\S+$/i.test(clean) || clean.length > 2000)
+          return sendJson(res, 400, { error: "Colle l'adresse complète, elle commence par https://" });
+        try {
+          const count = await agenda.testUrl(clean);
+          agenda.saveUrl(clean);
+          await agenda.refresh(true);
+          return sendJson(res, 200, { ok: true, count });
+        } catch (e) {
+          return sendJson(res, 400, { error: e.message || "Impossible de lire cet agenda." });
+        }
+      }
+      if (req.method === "DELETE") {
+        agenda.clearUrl();
+        return sendJson(res, 200, { ok: true });
+      }
+    }
+
+    if (req.method === "GET" && url === "/api/meeting/current") return sendJson(res, 200, meetings.publicState());
+    if (req.method === "POST" && url === "/api/meeting/start") {
+      const r = meetings.start(await readBody(req));
+      return sendJson(res, r.error ? 409 : 200, r);
+    }
+    if (req.method === "POST" && url === "/api/meeting/stop") {
+      const r = meetings.stop();
+      return sendJson(res, r.error ? 409 : 200, r);
+    }
+    if (req.method === "GET" && url === "/api/meetings") return sendJson(res, 200, meetings.list());
+    if (req.method === "POST" && url === "/api/meeting/new") return sendJson(res, 200, meetings.get(meetings.create(await readBody(req)).id));
+    if (req.method === "POST" && url === "/api/meeting/ask") {
+      const { id, history } = await readBody(req);
+      const m = meetings.get(String(id || ""));
+      if (!m) return sendJson(res, 404, { error: "Note introuvable." });
+      if (!Array.isArray(history) || !history.length) return sendJson(res, 400, { error: "Question vide." });
+      const who = (m.attendees || []).map((a) => a.name || a.email).filter(Boolean).join(", ");
+      const ctx =
+        `[Contexte : je suis dans ma note de réunion « ${m.title || "Sans titre"} »` +
+        (m.eventStart ? ` (rendez-vous du ${new Date(m.eventStart).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Paris" })})` : "") +
+        (who ? `, avec ${who}` : "") +
+        `. Réponds à l'écrit, en markdown simple, de façon concise. Voici mes notes :\n"""\n${String(m.notes || "(aucune note pour l'instant)").slice(0, 30000)}\n"""` +
+        (m.transcript && m.transcript.length
+          ? `\nEt la transcription de la réunion (« Moi » = moi) :\n"""\n${m.transcript.map((s) => `[${new Date(s.at).toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris" })}] ${s.speaker} : ${s.text}`).join("\n").slice(-80000)}\n"""`
+          : "") +
+        `]\n\n`;
+      const h = history.slice(-20).map((x) => ({ role: x.role === "assistant" ? "assistant" : "user", text: String(x.text || "").slice(0, 4000) }));
+      h[0] = { ...h[0], text: ctx + h[0].text };
+      return sendJson(res, 200, await askGemini(h));
+    }
+    {
+      const mt = url.match(/^.api.meeting.([0-9A-Za-z-]{5,60}).transcript.delete$/);
+      if (mt && req.method === "POST") {
+        const { index, at } = await readBody(req);
+        const r = meetings.removeSegment(mt[1], index, String(at || ""));
+        return sendJson(res, r.error ? 400 : 200, r);
+      }
+    }
+    if (req.method === "GET" && url === "/api/summary/templates") return sendJson(res, 200, summary.templates());
+    if (req.method === "PUT" && url === "/api/summary/templates") {
+      const r = summary.saveTemplate(await readBody(req));
+      return sendJson(res, r.error ? 400 : 200, r);
+    }
+    if (req.method === "DELETE" && /^\/api\/summary\/templates\/[a-z0-9-]{2,40}$/.test(url)) return sendJson(res, 200, summary.removeTemplate(url.split("/").pop()));
+
+    if (url === "/api/focus" && req.method === "GET") return sendJson(res, 200, focus.info());
+    if (url === "/api/focus/settings" && req.method === "PUT") {
+      const r = focus.saveSettings(await readBody(req));
+      return sendJson(res, r.error ? 400 : 200, r);
+    }
+    if (req.method === "POST" && url === "/api/focus/start") {
+      const r = await focus.start(await readBody(req));
+      return sendJson(res, r.error ? 400 : 200, r);
+    }
+    if (req.method === "POST" && url === "/api/focus/step") {
+      const { index, done } = await readBody(req);
+      const r = focus.setStep(index, done !== false);
+      return sendJson(res, r.error ? 400 : 200, r);
+    }
+    if (req.method === "POST" && url === "/api/focus/distracted") {
+      const { title } = await readBody(req);
+      return sendJson(res, 200, focus.distracted(title));
+    }
+    if (req.method === "POST" && url === "/api/focus/stop") {
+      const r = await focus.finish("stop");
+      return sendJson(res, r.error ? 400 : 200, r);
+    }
+    if (req.method === "DELETE" && /^\/api\/focus\/history\/[0-9A-Za-z-]{5,60}$/.test(url)) return sendJson(res, 200, focus.removeEntry(url.split("/").pop()));
+
+    if (url === "/api/tools" && req.method === "GET") return sendJson(res, 200, tools.list());
+    if (url === "/api/tools" && req.method === "PUT") {
+      const r = tools.add(await readBody(req));
+      return sendJson(res, r.error ? 400 : 200, r.error ? r : { ...r, ...tools.list() });
+    }
+    if (url === "/api/tools/brevo" && req.method === "PUT") {
+      const r = tools.setBrevo(await readBody(req));
+      return sendJson(res, r.error ? 400 : 200, r.error ? r : { ...r, ...tools.list() });
+    }
+    if (url === "/api/tools/run" && req.method === "POST") {
+      const { tool, args } = await readBody(req);
+      const r = await tools.run(String(tool || ""), args);
+      return sendJson(res, r.error ? 400 : 200, r);
+    }
+    {
+      const mt = url.match(/^\/api\/tools\/([a-z0-9-]{1,40})$/);
+      if (mt && req.method === "DELETE") {
+        const r = tools.remove(mt[1]);
+        return sendJson(res, r.error ? 404 : 200, r.error ? r : { ...r, ...tools.list() });
+      }
+    }
+
+    if (url === "/api/connector" && req.method === "GET") return sendJson(res, 200, { notion: !!(readKeys().NOTION_TOKEN && connector.readConf().meetingsDb), tasks: !!(readKeys().NOTION_TOKEN && connector.readConf().tasksDb) });
+    if (url === "/api/notion" && req.method === "GET") return sendJson(res, 200, await connector.status());
+    if (url === "/api/notion" && req.method === "DELETE") { saveKey("", "NOTION_TOKEN"); connector.reset(); return sendJson(res, 200, { ok: true }); }
+    if (url === "/api/notion/token" && req.method === "PUT") {
+      const tok = String((await readBody(req)).token || "").trim();
+      if (!/^(ntn_|secret_)[A-Za-z0-9]{20,}$/.test(tok)) return sendJson(res, 400, { error: "Cette clé ne ressemble pas à une clé Notion (elle commence par ntn_ ou secret_)." });
+      const c = await connector.checkToken(tok);
+      if (!c.ok) return sendJson(res, 400, { error: c.error });
+      saveKey(tok, "NOTION_TOKEN");
+      connector.clearCache();
+      return sendJson(res, 200, { ok: true, workspace: c.name });
+    }
+    if (url === "/api/notion/databases" && req.method === "GET") {
+      const r = await connector.databases();
+      return sendJson(res, r.error ? 400 : 200, r);
+    }
+    if (url === "/api/notion/config" && req.method === "PUT") {
+      const r = connector.saveConf(await readBody(req));
+      return sendJson(res, r.error ? 400 : 200, r.error ? r : await connector.status());
+    }
+    if (req.method === "GET" && (url === "/api/connector/options" || url === "/api/connector/options?refresh=1")) {
+      const r = await connector.options(url.endsWith("refresh=1"));
+      return sendJson(res, r.ok ? 200 : 400, r.ok ? r : { error: r.error });
+    }
+    {
+      const me = url.match(/^\/api\/meeting\/([0-9A-Za-z-]{5,60})\/export$/);
+      if (me && req.method === "POST") {
+        const m = meetings.read(me[1]);
+        if (!m) return sendJson(res, 404, { error: "Note introuvable." });
+        const choice = await readBody(req);
+        const r = await connector.exportMeeting(m, choice);
+        if (!r.ok) return sendJson(res, 400, { error: r.error });
+        const fresh = meetings.read(me[1]);
+        if (fresh) {
+          fresh.exported = { url: r.url, at: new Date().toISOString(), updated: !!r.updated, values: { ...((fresh.exported && fresh.exported.values) || {}), ...Object.fromEntries(Object.entries(choice.values && typeof choice.values === "object" ? choice.values : {}).filter(([, v]) => v)) } };
+          meetings.write(fresh);
+        }
+        return sendJson(res, 200, { ok: true, url: r.url, updated: !!r.updated, exported: fresh && fresh.exported });
+      }
+    }
+    if (req.method === "POST" && url === "/api/quicknote") {
+      const { text } = await readBody(req);
+      const t = String(text || "").trim().slice(0, 1000);
+      if (!t) return sendJson(res, 400, { error: "Note vide." });
+      let inbox = null;
+      try { inbox = meetings.list().map((x) => meetings.read(x.id)).find((m) => m && m.inbox); } catch (_) {}
+      if (!inbox) { inbox = meetings.create({ title: "Notes rapides" }); inbox.inbox = true; }
+      const stamp = new Date().toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Paris" });
+      inbox.notes = (String(inbox.notes || "").trimEnd() + "\n- " + t + " (" + stamp + ")").trimStart();
+      inbox.updatedAt = new Date().toISOString();
+      meetings.write(inbox);
+      return sendJson(res, 200, { ok: true, noteId: inbox.id, title: inbox.title });
+    }
+    {
+      const mt = url.match(/^\/api\/meeting\/([0-9A-Za-z-]{5,60})\/tasks(\/extract)?$/);
+      if (mt && req.method === "POST") {
+        const m = meetings.read(mt[1]);
+        if (!m) return sendJson(res, 404, { error: "Note introuvable." });
+        if (mt[2]) {
+          const src = String(m.summary || "").replace(/◆\s?/g, "") || m.notes || "";
+          const tr = src.length > 200 ? "" : summary.transcriptText(m).slice(0, 30000);
+          if (!src.trim() && !tr.trim()) return sendJson(res, 400, { error: "Cette réunion n'a pas encore de notes ni de transcription." });
+          const today = new Date().toISOString().slice(0, 10);
+          const prompt = `Voici le compte rendu d'une réunion « ${m.title || "Réunion"} » (aujourd'hui : ${today}).
+Liste les actions à faire PAR L'UTILISATEUR (ou à suivre par lui) qui en ressortent. Réponds UNIQUEMENT avec du JSON valide, sans texte autour :
+{"tasks":[{"title":"verbe à l'infinitif + objet, court","due":"AAAA-MM-JJ ou vide","description":"une phrase de contexte"}]}
+Pas plus de 12 tâches. Liste vide s'il n'y a aucune action.
+
+${src}
+${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
+          const r = await summary.complete(prompt);
+          if (r.error) return sendJson(res, 400, { error: r.error });
+          let tasks = [];
+          try { tasks = JSON.parse(String(r.text).replace(/^[^{]*/, "").replace(/[^}]*$/, "")).tasks || []; } catch (_) {}
+          tasks = tasks.filter((t) => t && String(t.title || "").trim()).slice(0, 12).map((t) => ({
+            title: String(t.title).slice(0, 200), due: /^\d{4}-\d{2}-\d{2}$/.test(String(t.due || "")) ? t.due : "", description: String(t.description || "").slice(0, 500),
+          }));
+          return sendJson(res, 200, { ok: true, tasks, linked: !!(m.exported && m.exported.values && Object.keys(m.exported.values).length), title: m.title || "Réunion" });
+        }
+        const b = await readBody(req);
+        const r = await connector.createTasks(b.tasks, (m.exported && m.exported.values) || {}, m.title || "Réunion");
+        return sendJson(res, r.ok ? 200 : 400, r.ok ? r : { error: r.error });
+      }
+    }
+    {
+      const mo = url.match(/^\/api\/meeting\/([0-9A-Za-z-]{5,60})\/send$/);
+      if (mo && req.method === "POST") {
+        const m = meetings.read(mo[1]);
+        if (!m) return sendJson(res, 404, { error: "Note introuvable." });
+        const { tool, to, subject } = await readBody(req);
+        const t = tools.list().tools.find((x) => x.id === String(tool || ""));
+        if (!t) return sendJson(res, 404, { error: "Cet outil n'existe plus." });
+        const enhanced = String(m.summary || "").replace(/◆\s?/g, "");
+        const when = m.eventStart || m.startedAt || m.createdAt || null;
+        let args;
+        if (t.kind === "brevo-email") {
+          const parts = [m.title || "Réunion"];
+          if (when) parts.push(new Date(when).toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short" }));
+          parts.push("", enhanced || m.notes || "(pas encore de notes)");
+          args = { to: String(to || ""), subject: String(subject || "Compte rendu : " + (m.title || "réunion")), text: parts.join("\n") };
+        } else if (t.kind === "webhook") {
+          args = {
+            event: "meeting",
+            meeting: {
+              title: m.title || "Réunion", start: when, end: m.eventEnd || m.endedAt || null,
+              attendees: (m.attendees || []).map((a) => a.name || a.email).filter(Boolean),
+              enhancedNotes: enhanced, notes: m.notes || "",
+              transcript: (m.transcript || []).map((s) => (s.speaker ? s.speaker + " : " : "") + (s.text || "")).join("\n"),
+            },
+          };
+        } else return sendJson(res, 400, { error: "Cet outil ne sait pas recevoir une réunion." });
+        const r = await tools.run(t.id, args);
+        return sendJson(res, r.error ? 400 : 200, r);
+      }
+    }
+    {
+      const ms = url.match(/^\/api\/meeting\/([0-9A-Za-z-]{5,60})\/summary$/);
+      if (ms && req.method === "POST") {
+        const { template } = await readBody(req);
+        const r = await summary.generate(ms[1], String(template || ""));
+        return sendJson(res, r.error ? 400 : 200, r);
+      }
+    }
+    {
+      const mm = url.match(/^\/api\/meeting\/([0-9A-Za-z-]{5,60})$/);
+      if (mm) {
+        const id = mm[1];
+        if (req.method === "GET") {
+          const m = meetings.get(id);
+          if (m) m.summaryRunning = summary.isRunning(id);
+          return m ? sendJson(res, 200, m) : sendJson(res, 404, { error: "Note introuvable." });
+        }
+        if (req.method === "PUT") {
+          const r = meetings.save(id, await readBody(req));
+          return sendJson(res, r.error ? 404 : 200, r);
+        }
+        if (req.method === "DELETE") {
+          const r = meetings.remove(id);
+          return sendJson(res, r.error ? 409 : 200, r);
+        }
+      }
+    }
+    if (req.method === "POST" && url === "/api/recorder/status") {
+      meetings.status(await readBody(req));
+      return sendJson(res, 200, { ok: true });
+    }
+    if (req.method === "POST" && url === "/api/recorder/chunk") {
+      const r = meetings.chunk(await readBody(req));
+      return sendJson(res, r.error ? 400 : 200, r);
+    }
+    if (req.method === "GET" && url === "/api/recorder/events") {
+      res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store", Connection: "keep-alive" });
+      res.write(": ok\n\n");
+      meetings.addRecorderClient(res);
+      setTimeout(() => focus.resend(), 300);
+      const ping = setInterval(() => res.write(": ping\n\n"), 20000);
+      req.on("close", () => {
+        clearInterval(ping);
+        meetings.removeRecorderClient(res);
+      });
+      return;
+    }
+
+    if (req.method === "GET" && url === "/api/sessions") return sendJson(res, 200, listSessions());
+    const m = url.match(/^\/api\/sessions\/([^/]+)$/);
+    if (m) {
+      const id = decodeURIComponent(m[1]);
+      if (!ID_RE.test(id)) return sendJson(res, 400, { error: "Session invalide." });
+      if (req.method === "GET") {
+        const s = readSession(id);
+        return s ? sendJson(res, 200, s) : sendJson(res, 404, { error: "Session introuvable." });
+      }
+      if (req.method === "PUT") {
+        const { messages } = await readBody(req);
+        return sendJson(res, 200, { ok: writeSession(id, messages) });
+      }
+      if (req.method === "DELETE") {
+        if (fs.existsSync(sessionFile(id))) fs.unlinkSync(sessionFile(id));
+        return sendJson(res, 200, { ok: true });
+      }
+    }
+
+    if (req.method === "POST" && url === "/api/dictation") {
+      const { text } = await readBody(req);
+      meetings.sendRecorder({ cmd: "type", text: String(text || "").slice(0, 5000) });
+      return sendJson(res, 200, { ok: true });
+    }
+
+    if (req.method === "POST" && url === "/api/hotkey") {
+      const { action } = await readBody(req);
+      if (!HOTKEYS.includes(action)) return sendJson(res, 400, { error: "Action inconnue." });
+      broadcast(action);
+      return sendJson(res, 200, { ok: true, clients: eventClients.size });
+    }
+    if (req.method === "GET" && url === "/api/events") {
+      res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store", Connection: "keep-alive" });
+      res.write(": ok\n\n");
+      if (pendingHotkey && Date.now() - pendingHotkey.at < 8000 && pendingHotkey.action !== "ptt-stop") {
+        res.write(`data: ${JSON.stringify({ action: pendingHotkey.action, late: true })}\n\n`);
+      }
+      pendingHotkey = null;
+      eventClients.add(res);
+      const ping = setInterval(() => res.write(": ping\n\n"), 25000);
+      req.on("close", () => {
+        clearInterval(ping);
+        eventClients.delete(res);
+      });
+      return;
+    }
+
+    if (req.method === "GET") {
+      const urlPath = decodeURIComponent(url);
+      const file = path.normalize(path.join(PUBLIC_DIR, urlPath === "/" ? "index.html" : urlPath));
+      if (!file.startsWith(PUBLIC_DIR) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+        res.writeHead(404);
+        return res.end("Introuvable");
+      }
+      res.writeHead(200, { "Content-Type": MIME[path.extname(file)] || "application/octet-stream", "Cache-Control": "no-cache" });
+      return fs.createReadStream(file).pipe(res);
+    }
+    res.writeHead(405);
+    res.end();
+  } catch (e) {
+    console.error(e);
+    sendJson(res, 500, { error: "Erreur interne de Jarvis." });
+  }
+});
+
+server.on("error", (e) => {
+  if (e.code === "EADDRINUSE") {
+    console.log(`Jarvis tourne déjà sur http://localhost:${PORT} — rien à faire.`);
+    process.exit(0);
+  }
+  throw e;
+});
+
+// Loopback only: Jarvis must never be reachable from the network.
+server.listen(PORT, "127.0.0.1", () => {
+  console.log("==============================================");
+  console.log(`  Jarvis est en ligne : http://localhost:${PORT}`);
+  console.log(readKeys().GEMINI_API_KEY ? "  Clé Gemini trouvée." : "  ATTENTION : aucune clé Gemini");
+  console.log("  Gardez cette fenêtre ouverte. Fermez-la pour arrêter Jarvis.");
+  console.log("==============================================");
+  agenda.refresh(true).catch(() => {});
+  setInterval(() => agenda.refresh().catch(() => {}), 5 * 60 * 1000).unref();
+});
