@@ -65,6 +65,7 @@ Installed-Size: $SIZE
 Section: utils
 Priority: optional
 Homepage: https://github.com/vianmora/jarvis
+Recommends: pulseaudio-utils
 Suggests: google-chrome-stable
 Description: Free voice assistant
  Talk to Jarvis and it answers out loud: questions, meeting notes with live

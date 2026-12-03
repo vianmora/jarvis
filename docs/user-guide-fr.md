@@ -94,7 +94,7 @@ Ces informations sont enregistrées sur ton PC (`%APPDATA%\Jarvis`), mais elles 
 - Dans une note liée à un rendez-vous avec visio, « Rejoindre la visio » apparaît au-dessus de la barre d'écriture tant que la réunion n'est pas finie.
 - Les notes s'écrivent en markdown, mis en forme en direct : `# ` titre, `## ` sous-titre, `- ` liste, `1. ` liste numérotée, `> ` citation, `**gras**`, `*italique*`, `` `code` ``. Tab / Maj+Tab pour décaler un point de liste. Tout est enregistré automatiquement.
 - En bas : la pastille d'enregistrement (les points bougent avec le son ; la flèche montre les niveaux « Toi » et « Les autres » ; le carré arrête ; le micro relance), et « Pose une question sur cette réunion… » (l'IA choisie répond à partir de tes notes).
-- L'enregistrement est fait par Jarvis.exe (icône près de l'horloge), même si la fenêtre est fermée : la petite sphère tourne tant que ça enregistre.
+- Sous Windows, l'enregistrement est fait par Jarvis.exe (icône près de l'horloge), même si la fenêtre est fermée : la petite sphère tourne tant que ça enregistre. Sur Mac et Linux, c'est le moteur de Jarvis qui enregistre (voir [macOS et Linux](#macos-et-linux)).
 - **Transcription en direct** : chaque minute d'audio est envoyée à Gemini, qui la transcrit en séparant « Moi » (ton micro) et les autres (« Interlocuteur 1 », « Interlocuteur 2 »…). Le texte apparaît environ une minute après avoir été dit, dans le panneau de la pastille (clic sur la flèche). L'audio de chaque minute est effacé dès qu'elle est transcrite : seul le texte reste. Si la limite gratuite de Gemini est atteinte, l'audio est gardé et la transcription reprend toute seule plus tard.
 - Les questions posées depuis une note utilisent aussi la transcription.
 - Survole un bloc de la transcription : la petite poubelle le retire (deux clics pour confirmer).
@@ -200,7 +200,11 @@ Pour mettre à jour, installe la nouvelle version de la même façon : ta clé e
 | Désinstaller | Mac : glisse Jarvis d'Applications à la Corbeille. Ubuntu/Debian : `sudo apt remove jarvis`. Installation par le zip : `sh install.sh --uninstall`. Ta clé et tes notes sont gardées : supprime le dossier de données ci-dessous pour les effacer. |
 | Essayer sans installer | `sh start.sh` dans le dossier (sur Mac, double-clique sur `start.command`) : clés et notes restent alors dans ce dossier. |
 
-**Pas encore disponible** sur macOS et Linux : le raccourci Ctrl + Windows, la dictée dans une autre appli, l'enregistrement des réunions (tu peux quand même écrire tes notes et en tirer une synthèse), le partage d'écran, la petite sphère flottante et le blocage des sites qui distraient en mode focus.
+**Enregistrer une réunion** marche comme sous Windows : ton micro (« Moi ») et le son de l'ordinateur (« Les autres ») sont transcrits minute par minute.
+- **Mac** : au premier enregistrement, macOS demande deux autorisations pour Jarvis : le **micro**, et l'**enregistrement de l'écran**. Accepte les deux. L'écran sert seulement à entendre les autres participants : Jarvis ne filme rien. Si tu as refusé, ouvre **Réglages Système > Confidentialité et sécurité**, active Jarvis dans **Micro** et dans **Enregistrement de l'écran**, puis relance l'enregistrement. Le son de l'ordinateur demande macOS 13 ou plus récent ; avant, seul le micro est enregistré.
+- **Linux** : Jarvis utilise le paquet `pulseaudio-utils` (installé avec le paquet Ubuntu/Debian ; sinon `sudo apt install pulseaudio-utils`, ou l'équivalent de ta distribution). Il marche aussi avec PipeWire, le son des distributions récentes. Jarvis enregistre le micro et la sortie son choisis dans les réglages de ton système.
+
+**Pas encore disponible** sur macOS et Linux : le raccourci Ctrl + Windows, la dictée dans une autre appli, le partage d'écran, la petite sphère flottante et le blocage des sites qui distraient en mode focus.
 
 **La voix a besoin de Google Chrome** (ou Microsoft Edge). Chromium, Brave et Firefox ne savent pas faire de reconnaissance vocale : Jarvis propose alors de télécharger Chrome, s'ouvre dans ton navigateur par défaut, et tu peux toujours écrire.
 Sous Linux, si tu n'entends pas Jarvis, installe le paquet `speech-dispatcher` (Chrome s'en sert pour les voix).

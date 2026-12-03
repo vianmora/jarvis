@@ -5,6 +5,7 @@ const path = require("path");
 const agenda = require("./agenda");
 const meetings = require("./meetings");
 const transcribe = require("./transcribe");
+const recorder = require("./recorder");
 const stt = require("./stt");
 const machine = require("./machine");
 const summary = require("./summary");
@@ -412,13 +413,13 @@ async function askProvider(st, history, extra) {
   return { text: text || (proposals.length || actions.length ? "C'est noté." : "Je n'ai pas de réponse à ça, désolé."), memorized, forgotten, proposals, actions };
 }
 
-// Recording meetings and seeing the screen go through Jarvis.exe, which only exists on Windows for now.
+// Seeing the screen goes through Jarvis.exe, which only exists on Windows for now; meetings are recorded by recorder.js elsewhere.
 function windowsOnly(what) {
-  if (process.platform === "win32" || meetings.publicState().recorderReady) return "";
+  if (process.platform === "win32") return "";
   // French like the other engine messages: the page translates them into the chosen language
-  return what === "screen"
-    ? "Montrer ton écran à Jarvis n'est disponible que sur Windows pour l'instant."
-    : "L'enregistrement des réunions n'est disponible que sur Windows pour l'instant. Tu peux quand même écrire tes notes ici.";
+  if (what === "screen") return "Montrer ton écran à Jarvis n'est disponible que sur Windows pour l'instant.";
+  if (meetings.publicState().recorderReady) return "";
+  return recorder.unavailableMessage() || "L'enregistrement des réunions n'est disponible que sur Windows pour l'instant. Tu peux quand même écrire tes notes ici.";
 }
 
 const screenWaits = new Map();
@@ -560,6 +561,7 @@ meetings.init(DATA_DIR, {
   onChunk: (m, entry) => transcribe.enqueue(m.id, entry),
   onEnded: (id) => transcribe.onRecordingEnded(id),
 });
+recorder.init({ meetings, dataDir: DATA_DIR });
 stt.configure({
   dataDir: DATA_DIR,
   getSettings: () => readSettings(),
@@ -1055,6 +1057,7 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req);
       const unavailable = windowsOnly("meeting");
       const r = unavailable ? { error: unavailable } : meetings.start(body);
+      if (!r.error) r.notice = recorder.firstUseNotice();
       return sendJson(res, r.error ? 409 : 200, r);
     }
     if (req.method === "POST" && url === "/api/meeting/stop") {
