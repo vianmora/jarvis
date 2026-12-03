@@ -1113,6 +1113,8 @@ class MeetingRecorder
         string sysFile = Path.Combine(dir, "sys-" + index.ToString("0000") + ".wav");
         try
         {
+            // The server may have removed the folder once its chunks were transcribed.
+            Directory.CreateDirectory(dir);
             WriteWav(micFile, a, len);
             WriteWav(sysFile, b, len);
         }

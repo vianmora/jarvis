@@ -73,8 +73,9 @@ Every engine returns the same segments (`speaker`, `start_time`, `end_time`, `te
 Gemini hears both tracks of a minute at once and tells the voices apart. The other engines transcribe each track on its own:
 the mic is "Moi", the PC sound "Les autres", and a mic segment that repeats the PC track at the same moment is dropped as echo.
 
-The local engine downloads the official whisper.cpp build for Windows x64 or Linux x64/arm64 (macOS uses Homebrew's `whisper-cpp`),
-then a multilingual model chosen by the user (82 MB to 574 MB). Both are checked against the SHA-256 written in `stt.js`, and `whisper-server`
+The local engine downloads the official whisper.cpp build for Windows x64 or Linux x64/arm64. whisper.cpp ships none for macOS:
+the manual workflow [whisper-macos.yml](.github/workflows/whisper-macos.yml) builds `whisper-server` into the `whisper-<version>` release, and Homebrew's `whisper-cpp` is used until its SHA-256 are in `stt.js`.
+It then downloads a multilingual model chosen by the user (82 MB to 574 MB). Both are checked against the SHA-256 written in `stt.js`, and `whisper-server`
 runs on `127.0.0.1` only while it is used. To move to a newer whisper.cpp, change `WHISPER.version` and the sums of the same files.
 
 ## Run from source

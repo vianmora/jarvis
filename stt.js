@@ -257,17 +257,23 @@ function isReady(kind, settings = cfg.getSettings(), keys = cfg.getKeys()) {
 
 // Local engine: whisper.cpp's whisper-server, downloaded on first use and run on 127.0.0.1 only.
 
-// Official whisper.cpp builds, checked against these SHA-256 before use (macOS has none: Homebrew's whisper-cpp is used).
-// v1.9.2 is the latest release that ships them; to update, change the version and the sums of the same files.
+// whisper.cpp builds, checked against these SHA-256 before use. Windows and Linux use the official ones;
+// whisper.cpp publishes none for macOS, so .github/workflows/whisper-macos.yml builds them into Jarvis's "whisper-<version>" release.
+// A build with an empty sum is not offered yet: the Mac then falls back to Homebrew's whisper-cpp.
+// v1.9.2 is the latest official release that ships Windows and Linux builds; to update, change the version and every sum.
 const WHISPER = {
   version: "v1.9.2",
-  url: (v, f) => `https://github.com/ggml-org/whisper.cpp/releases/download/${v}/${f}`,
+  official: (f) => `https://github.com/ggml-org/whisper.cpp/releases/download/${WHISPER.version}/${f}`,
+  ours: (f) => `https://github.com/vianmora/jarvis/releases/download/whisper-${WHISPER.version}/${f}`,
   builds: {
     "win32-x64": { file: "whisper-bin-x64.zip", sha256: "49dcc16de826f20bd53d44f947a1ae49dfa81f86cad67a64d80820cb192d674a" },
     "linux-x64": { file: "whisper-bin-ubuntu-x64.tar.gz", sha256: "46811a3ecf584307480a220b9ef5ff81b7b22dc41577cbc274ce3afc61f753b1" },
     "linux-arm64": { file: "whisper-bin-ubuntu-arm64.tar.gz", sha256: "7e26fa6a36d9174d5c0bf033ccbc026c3b5e569e2ee787058241346ef5392719" },
+    "darwin-arm64": { file: "whisper-bin-macos-arm64.tar.gz", ours: true, sha256: "" },
+    "darwin-x64": { file: "whisper-bin-macos-x64.tar.gz", ours: true, sha256: "" },
   },
 };
+const whisperBuild = (key) => { const b = WHISPER.builds[key]; return b && b.sha256 ? b : null; };
 // Multilingual models, pinned to one commit of the whisper.cpp model repository.
 const MODEL_URL = (f) => `https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/${f}`;
 const LOCAL_MODELS = [
@@ -322,7 +328,7 @@ const local = (() => {
 
   function status() {
     const m = chosenModel();
-    const supported = !!WHISPER.builds[platformKey()] || process.platform === "darwin";
+    const supported = !!whisperBuild(platformKey()) || process.platform === "darwin";
     return {
       installed: !!(m && serverBinary()),
       running: !!st.proc,
@@ -362,13 +368,13 @@ const local = (() => {
 
   async function installBinary(onProgress) {
     if (serverBinary()) return;
-    const b = WHISPER.builds[platformKey()];
+    const b = whisperBuild(platformKey());
     if (!b) {
       if (process.platform === "darwin") throw new Error("sur Mac, installe d'abord le programme whisper-cpp avec Homebrew (commande : brew install whisper-cpp), puis réessaie");
       throw new Error("la transcription sur ce PC n'est pas disponible pour ce type d'ordinateur");
     }
     const tmp = path.join(root(), b.file);
-    await download(WHISPER.url(WHISPER.version, b.file), tmp, b.sha256, (got, total) => onProgress("program", got, total));
+    await download(b.ours ? WHISPER.ours(b.file) : WHISPER.official(b.file), tmp, b.sha256, (got, total) => onProgress("program", got, total));
     fs.mkdirSync(binDir(), { recursive: true });
     // tar ships with Windows 10 and later and reads .zip files too.
     await run("tar", ["-xf", tmp, "-C", binDir()]);
