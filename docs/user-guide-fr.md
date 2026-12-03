@@ -137,6 +137,31 @@ Jarvis vous demande si vous voulez aussi effacer votre clé et vos conversations
 | Un raccourci ne répond plus | Attendez une minute (Jarvis relance sa surveillance du clavier toutes les minutes) ou appuyez une fois sur Ctrl puis sur Windows. Si ça persiste : Quitter Jarvis puis relancez-le. |
 | Jarvis a besoin de Chrome / Node.js | Le message s'accompagne du lien de téléchargement. |
 
+## macOS et Linux
+Jarvis marche aussi sur macOS et Linux, avec la même page que sous Windows. Il manque seulement, pour l'instant, ce que fait le lanceur Windows (`Jarvis.exe`).
+
+**Installer** : installez [Google Chrome](https://www.google.com/chrome/) et [Node.js](https://nodejs.org) 18 ou plus récent, [téléchargez Jarvis](https://github.com/vianmora/jarvis/archive/refs/heads/main.zip), dézippez-le, ouvrez un terminal dans le dossier et tapez `sh install.sh`.
+Ouvrez ensuite **Jarvis** depuis le Launchpad / Spotlight (Mac) ou le menu des applications (Linux). Pour mettre à jour, téléchargez-le à nouveau et relancez `sh install.sh` : votre clé et vos notes sont conservées.
+
+| Quoi | Comment |
+|---|---|
+| Lancer Jarvis à l'ouverture de session | `sh install.sh --autostart` |
+| Parler | Cliquez sur la sphère, ou activez le mode mains libres et dites « Jarvis ». |
+| Mode mains libres depuis n'importe où | Dans les réglages clavier de votre système, créez un raccourci qui lance `~/.local/bin/jarvis --toggle`. |
+| Quitter Jarvis | `~/.local/bin/jarvis --stop` (sous Linux, aussi dans le menu clic droit de l'icône Jarvis) |
+| Désinstaller | `sh install.sh --uninstall` (votre clé et vos notes sont gardées : supprimez le dossier de données ci-dessous pour les effacer) |
+| Essayer sans installer | `sh start.sh` dans le dossier (sur Mac, double-cliquez sur `start.command`) : clés et notes restent alors dans ce dossier. |
+
+**Pas encore disponible** sur macOS et Linux : le raccourci Ctrl + Windows, la dictée dans une autre appli, l'enregistrement des réunions (vous pouvez quand même écrire vos notes et en tirer une synthèse), le partage d'écran, la petite sphère flottante et le blocage des sites qui distraient en mode focus.
+
+**La voix a besoin de Google Chrome** (ou Microsoft Edge). Chromium, Brave et Firefox ne savent pas faire de reconnaissance vocale : Jarvis s'ouvre alors dans votre navigateur par défaut et vous pouvez toujours écrire.
+
+| Quoi | macOS | Linux |
+|---|---|---|
+| L'application | `~/Library/Application Support/Jarvis/app` et `~/Applications/Jarvis.app` | `~/.local/share/jarvis/app` |
+| Votre clé, conversations, notes, journal | `~/Library/Application Support/Jarvis/data` | `~/.local/share/jarvis/data` |
+| La commande | `~/.local/bin/jarvis` | `~/.local/bin/jarvis` |
+
 ## Pour faire évoluer Jarvis (partie « développeur »)
 Voir [CONTRIBUTING.md](../CONTRIBUTING.md) (en anglais) : le fonctionnement interne de Jarvis, le lancement depuis le code et la fabrication de l'installeur.
 

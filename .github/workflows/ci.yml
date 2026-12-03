@@ -41,3 +41,34 @@ jobs:
           name: Jarvis-Setup
           path: dist/Jarvis-Setup.exe
           retention-days: 14
+
+  unix:
+    # Linux and macOS have no launcher to build: check the scripts, install Jarvis and start its engine.
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Check JavaScript syntax
+        run: npm run check
+
+      - name: Check shell scripts
+        run: for f in jarvis.sh install.sh start.sh start.command; do sh -n "$f"; done
+
+      - name: Install, start, stop and uninstall
+        run: |
+          sh install.sh --autostart
+          BIN="$HOME/.local/bin/jarvis"
+          "$BIN" --background
+          curl -fsS http://localhost:47821/ | grep -qi "<html"
+          curl -sS -X POST -H "Content-Type: application/json" -d '{"id":"x"}' http://localhost:47821/api/meeting/start | grep -q "Windows"
+          "$BIN" --stop
+          if curl -fsS http://localhost:47821/ >/dev/null 2>&1; then echo "The engine is still running"; exit 1; fi
+          sh install.sh --uninstall
+          test ! -e "$BIN"

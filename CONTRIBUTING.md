@@ -44,7 +44,7 @@ flowchart LR
 
 ### Where data lives
 
-The installed app keeps everything in `%APPDATA%\Jarvis`; in dev mode, next to `server.js` (git-ignored).
+The installed app keeps everything in `%APPDATA%\Jarvis` (Windows), `~/Library/Application Support/Jarvis/data` (macOS) or `~/.local/share/jarvis/data` (Linux); in dev mode, next to `server.js` (git-ignored).
 
 | File | Content |
 |---|---|
@@ -58,7 +58,7 @@ These names are in French because existing installs rely on them.
 
 ## Run from source
 
-You need Windows 10 or 11, Chrome and [Node.js](https://nodejs.org) 18 or later.
+You need Windows 10 or 11, macOS or Linux, Chrome and [Node.js](https://nodejs.org) 18 or later.
 
 ```powershell
 git clone https://github.com/vianmora/jarvis.git
@@ -73,6 +73,14 @@ Jarvis asks for a Gemini key on first launch, or copy `MES_CLES.example.txt` to 
 npm run check             # syntax check of every JavaScript file
 npm run build:installer   # builds dist\Jarvis-Setup.exe with the C# compiler that ships with Windows
 ```
+
+### macOS and Linux
+
+`sh start.sh` (or double-click `start.command` on a Mac) runs the server from the folder and opens the Jarvis window in Chrome.
+`sh install.sh` installs it for the current user; [jarvis.sh](jarvis.sh) is the launcher it installs (start, `--background`, `--toggle`, `--stop`).
+There is no tray program there yet, so whatever `Jarvis.exe` does (global hotkey, typing dictation, meeting audio capture, screenshots,
+floating sphere, focus blocking) is Windows-only; the server answers with a clear message when one of those is asked for.
+CI installs, starts and stops Jarvis on Ubuntu and macOS.
 
 Never commit `MES_CLES.txt` or anything from your data folder.
 

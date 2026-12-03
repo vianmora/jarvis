@@ -1,12 +1,14 @@
 {
   "name": "jarvis",
   "version": "1.16.0",
-  "description": "Free, French-speaking voice assistant for Windows: push-to-talk, meeting notes with live transcription, calendar, focus mode. Powered by Chrome speech recognition and Gemini.",
+  "description": "Free, French-speaking voice assistant for Windows, macOS and Linux: push-to-talk, meeting notes with live transcription, calendar, focus mode. Powered by Chrome speech recognition and Gemini.",
   "main": "server.js",
   "private": true,
   "license": "MIT",
   "os": [
-    "win32"
+    "win32",
+    "darwin",
+    "linux"
   ],
   "engines": {
     "node": ">=18"
@@ -14,6 +16,7 @@
   "scripts": {
     "start": "node server.js",
     "check": "node -e \"const fs=require('fs'),{execFileSync:x}=require('child_process');for(const f of [...fs.readdirSync('.'),...fs.readdirSync('public').map(f=>'public/'+f)])if(f.endsWith('.js'))x(process.execPath,['--check',f],{stdio:'inherit'})\"",
+    "install:unix": "sh install.sh",
     "build:installer": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File installer/build-installer.ps1"
   }
 }
