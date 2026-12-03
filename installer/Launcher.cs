@@ -1113,6 +1113,9 @@ class MeetingRecorder
         string sysFile = Path.Combine(dir, "sys-" + index.ToString("0000") + ".wav");
         try
         {
+            // Jarvis removes empty audio folders after transcribing a chunk, so
+            // this one may be gone since Start: recreate it before each write.
+            Directory.CreateDirectory(dir);
             WriteWav(micFile, a, len);
             WriteWav(sysFile, b, len);
         }

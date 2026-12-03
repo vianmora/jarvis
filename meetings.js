@@ -104,8 +104,8 @@ function newId() {
 
 function publicState() {
   if (!current) return { active: false, recorderReady: recorderClients.size > 0 };
-  const { id, title, startedAt, recording, stopping, mic, sys, elapsed, error, micError, sysError } = current;
-  return { active: true, id, title, startedAt, recording, stopping, mic, sys, elapsed, error, micError, sysError, recorderReady: recorderClients.size > 0 };
+  const { id, rec, title, startedAt, recording, stopping, mic, sys, elapsed, error, micError, sysError } = current;
+  return { active: true, id, rec, title, startedAt, recording, stopping, mic, sys, elapsed, error, micError, sysError, recorderReady: recorderClients.size > 0 };
 }
 const push = () => notifyPage(publicState());
 

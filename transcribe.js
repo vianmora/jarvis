@@ -80,10 +80,13 @@ function cleanupAudio(m, c) {
   const dir = path.join(meetings.dirOf(m.id), "audio");
   for (const rel of [c.mic, c.sys]) if (rel) try { fs.unlinkSync(path.join(dir, rel)); } catch (_) {}
   c.audio = false; c.mic = null; c.sys = null;
+  // Keep the folder of the recording in progress: the recorder writes its next chunk there.
+  const st = meetings.publicState();
+  const live = st.active && st.id === m.id && (st.recording || st.stopping) ? "r" + st.rec : null;
   try {
     for (const sub of fs.readdirSync(dir)) {
       const p = path.join(dir, sub);
-      if (fs.statSync(p).isDirectory() && !fs.readdirSync(p).length) fs.rmdirSync(p);
+      if (sub !== live && fs.statSync(p).isDirectory() && !fs.readdirSync(p).length) fs.rmdirSync(p);
     }
     if (!fs.readdirSync(dir).length) fs.rmdirSync(dir);
   } catch (_) {}
