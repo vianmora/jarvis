@@ -208,6 +208,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Je transcris…": "Transcribing…",
     "La reconnaissance vocale n'a pas répondu.": "Speech recognition didn't respond.",
     "Le serveur de Jarvis ne répond pas.": "The Jarvis server isn't responding.",
+    "Ouvrir les réglages de l'IA": "Open AI settings",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "Dictation… (release: I'll type in your window)",
     "Je t'écoute… (relâche pour envoyer)": "Listening… (release to send)",
     "Mode mains libres désactivé.": "Hands-free mode off.", "Mode mains libres : je t'écoute… (Ctrl + Windows pour arrêter)": "Hands-free mode: listening… (Ctrl + Windows to stop)",

@@ -203,6 +203,7 @@ I18N_PACKS.ja = {
     "Je transcris…": "文字起こし中…",
     "La reconnaissance vocale n'a pas répondu.": "音声認識が応答しませんでした。",
     "Le serveur de Jarvis ne répond pas.": "Jarvis のサーバーが応答しません。",
+    "Ouvrir les réglages de l'IA": "AI の設定を開く",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "音声入力中…（離すと、あなたのウィンドウに入力します）",
     "Je t'écoute… (relâche pour envoyer)": "聞いています…（離すと送信）",
     "Mode mains libres désactivé.": "ハンズフリーモードをオフにしました。",

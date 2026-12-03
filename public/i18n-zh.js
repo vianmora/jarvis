@@ -203,6 +203,7 @@ I18N_PACKS.zh = {
     "Je transcris…": "正在转写…",
     "La reconnaissance vocale n'a pas répondu.": "语音识别没有响应。",
     "Le serveur de Jarvis ne répond pas.": "Jarvis 服务器没有响应。",
+    "Ouvrir les réglages de l'IA": "打开 AI 设置",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "听写中…（松开：我会输入到你的窗口）",
     "Je t'écoute… (relâche pour envoyer)": "正在聆听…（松开即发送）",
     "Mode mains libres désactivé.": "免提模式已关闭。",

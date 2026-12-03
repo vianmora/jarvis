@@ -203,6 +203,7 @@ I18N_PACKS.bn = {
     "Je transcris…": "লিখে নিচ্ছি…",
     "La reconnaissance vocale n'a pas répondu.": "কণ্ঠস্বর শনাক্তকরণ সাড়া দেয়নি।",
     "Le serveur de Jarvis ne répond pas.": "Jarvis সার্ভার সাড়া দিচ্ছে না।",
+    "Ouvrir les réglages de l'IA": "AI সেটিংস খুলুন",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "ডিক্টেশন… (ছেড়ে দিন: আমি আপনার উইন্ডোতে লিখে দেব)",
     "Je t'écoute… (relâche pour envoyer)": "শুনছি… (পাঠাতে ছেড়ে দিন)",
     "Mode mains libres désactivé.": "হ্যান্ডস-ফ্রি মোড বন্ধ।",

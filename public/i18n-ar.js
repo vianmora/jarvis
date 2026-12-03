@@ -203,6 +203,7 @@ I18N_PACKS.ar = {
     "Je transcris…": "جارٍ التفريغ…",
     "La reconnaissance vocale n'a pas répondu.": "لم يستجب التعرّف على الكلام.",
     "Le serveur de Jarvis ne répond pas.": "خادم Jarvis لا يستجيب.",
+    "Ouvrir les réglages de l'IA": "فتح إعدادات الذكاء الاصطناعي",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "إملاء… (اترك المفتاح: سأكتب في نافذتك)",
     "Je t'écoute… (relâche pour envoyer)": "أستمع… (اترك المفتاح للإرسال)",
     "Mode mains libres désactivé.": "تم إيقاف وضع بدون استخدام اليدين.",
