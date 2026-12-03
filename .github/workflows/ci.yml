@@ -13,11 +13,11 @@ jobs:
     # The launcher and installer use the C# compiler that ships with .NET Framework on Windows.
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
 
       - name: Refuse committed secrets
         shell: bash
@@ -36,7 +36,7 @@ jobs:
       - name: Build the installer
         run: npm run build:installer
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Jarvis-Setup
           path: dist/Jarvis-Setup.exe

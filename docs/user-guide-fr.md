@@ -1,6 +1,8 @@
-# Jarvis
+# Guide d'utilisation de Jarvis
 
 Assistant vocal personnel, gratuit : la voix passe par Google Chrome, la réflexion par Gemini (clé gratuite Google AI Studio).
+
+[Read in English](user-guide.md)
 
 ## Installer Jarvis
 1. Téléchargez **`Jarvis-Setup.exe`** depuis la page [Releases](https://github.com/vianmora/jarvis/releases/latest), puis double-cliquez dessus.
@@ -15,7 +17,7 @@ Il faut que **Google Chrome** (ou Microsoft Edge) et **Node.js** soient install�
 1. Lancez **Jarvis** depuis le Bureau ou le menu Démarrer : une fenêtre Jarvis s'ouvre.
 2. S'il n'a pas encore de clé, une fenêtre vous la demande :
    - ouvrez https://aistudio.google.com/apikey et connectez-vous avec votre compte Google ;
-   - cliquez sur **Create API key** et copiez la clé (elle commence par `AIza`) ;
+   - cliquez sur **Create API key** et copiez la clé (elle commence par `AIza` ou `AQ.`) ;
    - collez-la dans Jarvis et cliquez sur **Enregistrer**.
 3. Parlez-lui une première fois (voir ci-dessous). Jarvis autorise lui-même son micro ; si Chrome pose quand même la question, choisissez **Autoriser à chaque visite** (pas « Autoriser cette fois », sinon la question revient).
 
@@ -130,9 +132,7 @@ Jarvis vous demande si vous voulez aussi effacer votre clé et vos conversations
 | Jarvis a besoin de Chrome / Node.js | Le message s'accompagne du lien de téléchargement. |
 
 ## Pour faire évoluer Jarvis (partie « développeur »)
-Voir le [README](../README.md) (en anglais) et le [guide de contribution](../CONTRIBUTING.md).
-- `npm start` (ou `start-dev.bat`) : lance la version de développement (utilise le `MES_CLES.txt` de ce dossier).
-- `npm run build:installer` (ou `build-installer.bat`) : refabrique `dist\Jarvis-Setup.exe`. Relancez ensuite l'installeur pour mettre à jour l'app (vos données sont conservées).
+Voir [CONTRIBUTING.md](../CONTRIBUTING.md) (en anglais) : le fonctionnement interne de Jarvis, le lancement depuis le code et la fabrication de l'installeur.
 
 ## Confidentialité
 - Votre clé est privée : ne partagez pas `MES_CLES.txt`.
