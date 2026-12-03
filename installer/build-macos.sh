@@ -61,8 +61,30 @@ for s in 16 32 128 256 512; do
 done
 iconutil -c icns "$ICONSET" -o "$RES/Jarvis.icns"
 
+if [ -n "${JARVIS_SIGN_IDENTITY:-}" ]; then
+  echo "Signing Jarvis.app…"
+  # Notarization needs the hardened runtime on every program; V8 still needs to write and run JIT code under it.
+  ENTITLEMENTS="$BUILD/node.entitlements"
+  cat >"$ENTITLEMENTS" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>com.apple.security.cs.allow-jit</key><true/>
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key><true/>
+</dict>
+</plist>
+EOF
+  for node in "$RES/node/node-arm64" "$RES/node/node-x64"; do
+    codesign --force --options runtime --timestamp --entitlements "$ENTITLEMENTS" --sign "$JARVIS_SIGN_IDENTITY" "$node"
+  done
+  codesign --force --options runtime --timestamp --sign "$JARVIS_SIGN_IDENTITY" "$APP"
+  codesign --verify --strict --verbose=2 "$APP"
+fi
+
 echo "4/4 Jarvis-macOS.dmg…"
 ln -s /Applications "$BUILD/dmg/Applications"
 rm -f "$OUT"
 hdiutil create -volname "Jarvis" -srcfolder "$BUILD/dmg" -ov -format UDZO "$OUT" >/dev/null
+[ -z "${JARVIS_SIGN_IDENTITY:-}" ] || codesign --force --timestamp --sign "$JARVIS_SIGN_IDENTITY" "$OUT"
 echo "Done: $OUT"
