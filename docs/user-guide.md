@@ -23,8 +23,17 @@ For voice it uses **Google Chrome** (or Microsoft Edge, already on every Windows
 ## First launch
 Open **Jarvis**: a Jarvis window opens with a short guide in four steps.
 1. **Your language**: Jarvis picks your computer's language; change it here if needed. Its screens, voice, answers and notes follow.
-2. **Your free key**: open the Google AI Studio keys page (link in the guide, https://aistudio.google.com/apikey), sign in with your Google account,
-   click **Create API key**, copy the key and paste it into Jarvis, then click **Check**. Jarvis asks Google whether the key works before saving it.
+2. **Your AI**: choose where Jarvis's artificial intelligence runs. It does three things: understanding your voice, answering you and transcribing your meetings.
+   - **Free, with Google**: open the Google AI Studio keys page (link in the guide, https://aistudio.google.com/apikey), sign in with your Google account,
+     click **Create API key**, copy the key and paste it into Jarvis, then click **Check**. Jarvis asks Google whether the key works before saving it.
+   - **Private, on your computer**: nothing leaves your home. Jarvis looks at your computer's memory and free space and picks the right model; click **Download** and follow the progress bar.
+     To answer you, it relies on Ollama (free): the guide links to its installer, then downloads the conversation model for you, with no terminal.
+   - **Private, hosted in France**: a single key from Scaleway (data centres in Paris) or Mistral (servers in Europe), for all three uses. Pay as you go.
+   - **I already have a key**: OpenAI, Claude, Mistral, OpenRouter or any other OpenAI-compatible service.
+   - **Customise**: a different choice for dictation, conversation and meeting transcription.
+
+   The **Where your data goes** box says, for each use, whether your data stays on your computer, goes to France or to Google.
+   A preset only shows up once your version of Jarvis can run it.
    **Later** skips this step: Jarvis asks again in Settings > Artificial intelligence.
 3. **Your microphone**: click **Allow the microphone**, then **Allow** in the browser. Speak: the bar moves when Jarvis hears you.
    If it doesn't, the guide says what to check (a blocked microphone, another app using it, no microphone found).
@@ -52,7 +61,7 @@ Jarvis starts with Windows and waits quietly (icon next to the clock).
 **Personalise Jarvis** (gear button at the top right, **Réglages**):
 - **Ton profil** (Your profile): who you are (first name, job, projects, family, habits…).
 - **Tes préférences** (Your preferences): how it should answer you.
-- **Intelligence artificielle** (AI): Gemini (free) by default. You can plug in OpenAI, Claude, Mistral, OpenRouter, Ollama (local AI) or any other OpenAI-compatible service with your own key. Meeting transcription stays on Gemini.
+- **Intelligence artificielle** (AI): the same choices as in the getting-started guide (free with Google, private on your computer, private hosted in France, your own key, or one choice per use), with the "Where your data goes" summary. A ✓ marks the mode in use. Each note carries a badge saying where its audio was transcribed: locally, in France, in Europe or at Google.
 - **Notion** (Réglages > Connecteurs et outils, Connectors and tools):
   1. At notion.so/profile/integrations, create an internal integration called "Jarvis" and copy its Secret (`ntn_…`).
   2. Paste it into Jarvis and click **Brancher** (Connect).

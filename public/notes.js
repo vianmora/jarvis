@@ -331,6 +331,8 @@ function renderNotesList() {
       tag: rec ? "Enregistrement" : "",
       meta: [n.chunks ? "Enregistrée" : "Note", n.preview].filter(Boolean).join(" · "),
     });
+    const badge = rec ? null : aiBadge(n);
+    if (badge) row.querySelector(".home-title").appendChild(badge);
     row.classList.add("clickable");
     row.tabIndex = 0;
     row.addEventListener("click", () => openNoteById(n.id));
@@ -405,7 +407,26 @@ function showNote(note) {
   const chip = $("chip-people");
   chip.lastElementChild.textContent = who.length ? "Moi, " + who.slice(0, 2).join(", ") + (who.length > 2 ? ` +${who.length - 2}` : "") : "Moi";
   chip.title = who.length ? "Participants : Moi, " + who.join(", ") : "";
+  renderAiBadge(note);
   renderRecBar();
+}
+
+function aiBadge(note) {
+  const b = window.AiSetup && window.AiSetup.noteBadge(note);
+  if (!b) return null;
+  const el = document.createElement("span");
+  el.className = "ai-badge z-" + b.zone;
+  el.title = "Où l'audio de cette réunion a été transcrit";
+  el.textContent = b.label;
+  return el;
+}
+function renderAiBadge(note) {
+  const b = window.AiSetup && window.AiSetup.noteBadge(note);
+  const chip = $("chip-ai");
+  chip.hidden = !b;
+  if (!b) return;
+  chip.className = "chip ai-chip z-" + b.zone;
+  chip.lastElementChild.textContent = b.label;
 }
 
 $("note-back").addEventListener("click", showHome);
@@ -1022,13 +1043,13 @@ async function copyNote(kind) {
     refill();
   }
   const mode = () => (document.querySelector('input[name="np-mode"]:checked') || {}).value || "new";
-  function setMode(v) {
+  function setExportMode(v) {
     const r = document.querySelector(`input[name="np-mode"][value="${v}"]`);
     if (r) r.checked = true;
     $("np-existing").hidden = v !== "existing";
     $("np-send").textContent = v === "existing" ? "Compléter la réunion" : "Envoyer";
   }
-  document.querySelectorAll('input[name="np-mode"]').forEach((r) => r.addEventListener("change", () => setMode(mode())));
+  document.querySelectorAll('input[name="np-mode"]').forEach((r) => r.addEventListener("change", () => setExportMode(mode())));
   function guess(n) {
     const prev = (n.exported && n.exported.values) || {};
     const hay = ((n.title || "") + " " + (n.attendees || []).map((a) => a.name || a.email || "").join(" ")).toLowerCase();
@@ -1063,7 +1084,7 @@ async function copyNote(kind) {
     const match = (opts.meetings || []).find((x) => day(x.date) === when && [...words(x.name)].some((w) => tw.has(w)));
     $("np-url").value = "";
     $("np-meeting").value = match ? match.id : "";
-    setMode((n.exported && n.exported.updated) || match ? "existing" : "new");
+    setExportMode((n.exported && n.exported.updated) || match ? "existing" : "new");
   }
   function showExported(n) {
     msg.innerHTML = "";

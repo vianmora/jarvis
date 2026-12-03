@@ -1,13 +1,10 @@
 
 const fs = require("fs");
 const path = require("path");
-const { languageName } = require("./languages");
+const stt = require("./stt");
 
-const API = "https://generativelanguage.googleapis.com/v1beta";
 const SILENCE = 0.002;
 let meetings = null;
-let getApiKey = () => null;
-let getModel = () => "gemini-flash-latest";
 let notify = () => {};
 let onFinal = () => {};
 let getLanguage = () => "fr";
@@ -17,8 +14,6 @@ let pauseUntil = 0;
 
 function init(opts) {
   meetings = opts.meetings;
-  if (opts.getApiKey) getApiKey = opts.getApiKey;
-  if (opts.getModel) getModel = opts.getModel;
   if (opts.notify) notify = opts.notify;
   if (opts.getLanguage) getLanguage = opts.getLanguage;
   if (opts.onFinal) onFinal = opts.onFinal;
@@ -70,10 +65,10 @@ async function pump() {
   }
 }
 
-function wavB64(dir, rel) {
+function wav(dir, rel) {
   if (!rel) return null;
   const f = path.join(dir, rel);
-  return fs.existsSync(f) ? fs.readFileSync(f).toString("base64") : null;
+  return fs.existsSync(f) ? fs.readFileSync(f) : null;
 }
 
 function cleanupAudio(m, c) {
@@ -89,80 +84,6 @@ function cleanupAudio(m, c) {
   } catch (_) {}
 }
 
-const SCHEMA = {
-  type: "OBJECT",
-  properties: {
-    segments: {
-      type: "ARRAY",
-      items: {
-        type: "OBJECT",
-        properties: {
-          track: { type: "STRING", enum: ["micro", "pc"] },
-          speaker: { type: "STRING" },
-          start: { type: "NUMBER" },
-          end: { type: "NUMBER" },
-          text: { type: "STRING" },
-        },
-        required: ["track", "start", "text"],
-      },
-    },
-  },
-  required: ["segments"],
-};
-
-async function callGemini(parts) {
-  const apiKey = getApiKey();
-  if (!apiKey) return { retry: true, error: "Pas de clé Gemini." };
-  const models = [...new Set([getModel(), "gemini-flash-latest", "gemini-flash-lite-latest"])];
-  let last = { retry: true, error: "" };
-  for (const model of models) {
-    let res, data;
-    try {
-      res = await fetch(`${API}/models/${model}:generateContent`, {
-        signal: AbortSignal.timeout(120000),
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts }],
-          generationConfig: { temperature: 0, maxOutputTokens: 16384, responseMimeType: "application/json", responseSchema: SCHEMA },
-        }),
-      });
-      data = await res.json().catch(() => ({}));
-    } catch (e) {
-      last = { retry: true, error: "Gemini ne répond pas (" + e.name + ")." };
-      continue;
-    }
-    if (res.status === 200) {
-      const txt = (data.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("");
-      try { return { segments: JSON.parse(txt).segments || [] }; }
-      catch (_) { last = { retry: true, error: "Réponse de Gemini illisible." }; continue; }
-    }
-    const msg = (data.error && data.error.message) || "";
-    if (res.status === 429) return { retry: true, error: "Limite gratuite de Gemini atteinte : la transcription reprendra toute seule." };
-    if (res.status === 404 || res.status >= 500) { last = { retry: true, error: `Gemini (${res.status}) ${msg}`.trim() }; continue; }
-    return { retry: true, error: `Gemini refuse la transcription (${res.status}) ${msg}`.trim() };
-  }
-  return last;
-}
-
-function promptFor(m, hasMic, hasPc) {
-  const who = (m.attendees || []).map((a) => a.name || a.email).filter(Boolean);
-  return [
-    `Tu transcris une minute d'une réunion (le plus souvent en ${languageName(getLanguage() || "fr")} ; transcris chaque phrase dans la langue où elle est dite).`,
-    hasMic && hasPc
-      ? "Tu reçois deux pistes audio de la même minute, synchronisées : la piste 1 « micro » est le micro de l'utilisateur (c'est lui, « Moi ») ; la piste 2 « pc » est le son de son ordinateur (les autres participants de la visio)."
-      : hasMic
-        ? "Tu reçois une seule piste audio : « micro », le micro de l'utilisateur (« Moi »). Le son de l'ordinateur était muet."
-        : "Tu reçois une seule piste audio : « pc », le son de l'ordinateur de l'utilisateur (les autres participants). Son micro était muet.",
-    "Transcris fidèlement, mot à mot, en ponctuant correctement. N'invente rien, ne résume pas, ne traduis pas.",
-    "Découpe en phrases ou groupes de phrases (un segment toutes les 5 à 20 secondes environ), avec start et end en secondes depuis le début de la minute.",
-    "track = la piste où la parole est enregistrée. Le micro capte parfois aussi le haut-parleur : si une même phrase s'entend sur les deux pistes, garde-la une seule fois, dans la piste où elle est la plus nette (en général « pc » pour les autres).",
-    "speaker : pour la piste micro, mets « Moi ». Pour la piste pc, distingue les voix : « Interlocuteur 1 », « Interlocuteur 2 »… (garde le même numéro pour une même voix)" +
-      (who.length ? `. Participants prévus : ${who.join(", ")} ; utilise un prénom seulement si la personne est clairement identifiable (elle se présente ou on l'appelle par son nom).` : "."),
-    "Ignore les silences, bruits, musiques. S'il n'y a aucune parole, renvoie une liste vide.",
-  ].join("\n");
-}
-
 async function handle(j) {
   const m = meetings.read(j.id);
   if (!m) return;
@@ -170,17 +91,16 @@ async function handle(j) {
   if (!c || c.transcribed) return;
   const dir = path.join(meetings.dirOf(m.id), "audio");
   const hasMic = c.micPeak >= SILENCE, hasPc = c.sysPeak >= SILENCE;
-  const mic = hasMic ? wavB64(dir, c.mic) : null;
-  const pc = hasPc ? wavB64(dir, c.sys) : null;
+  const mic = hasMic ? wav(dir, c.mic) : null;
+  const pc = hasPc ? wav(dir, c.sys) : null;
   let segments = [];
   if (mic || pc) {
-    const parts = [{ text: promptFor(m, !!mic, !!pc) }];
-    if (mic) parts.push({ text: "Piste « micro » :" }, { inlineData: { mimeType: "audio/wav", data: mic } });
-    if (pc) parts.push({ text: "Piste « pc » :" }, { inlineData: { mimeType: "audio/wav", data: pc } });
-    const r = await callGemini(parts);
+    const r = await stt.transcribeChunk({ mic, pc }, { language: getLanguage() || "fr", attendees: m.attendees || [], duration: c.duration || 60 });
     if (r.retry) return r;
     segments = r.segments;
   }
+  const engine = stt.currentEngine();
+  const host = stt.transcriptionHost();
   // The user or another chunk may have changed the note during the call.
   const fresh = meetings.read(j.id);
   if (!fresh) return;
@@ -191,9 +111,9 @@ async function handle(j) {
   const added = segments
     .filter((s) => s && String(s.text || "").trim())
     .map((s, i) => {
-      const me = s.track === "micro";
-      const start = Math.max(0, Math.min(+s.start || 0, fc.duration || 60));
-      const end = Math.max(start, Math.min(+s.end || start, fc.duration || 60));
+      const me = s.track === "mic";
+      const start = Math.max(0, Math.min(+s.start_time || 0, fc.duration || 60));
+      const end = Math.max(start, Math.min(+s.end_time || start, fc.duration || 60));
       return {
         id: `${j.rec}-${j.index}-${i}`,
         rec: j.rec,
@@ -212,6 +132,9 @@ async function handle(j) {
     .concat(added)
     .sort((a, b) => a.at.localeCompare(b.at));
   fc.transcribed = true;
+  fc.engine = engine;
+  fresh.engines = [...new Set([...(fresh.engines || []), engine])];
+  if (host) fresh.engineHosts = [...new Set([...(fresh.engineHosts || []), host])];
   cleanupAudio(fresh, fc);
   const final = finalPass(fresh);
   meetings.write(fresh);
@@ -244,4 +167,4 @@ function onRecordingEnded(id) {
   if (final) { notify(id, { segments: m.transcript, pending: 0, error: "" }); onFinal(id); }
 }
 
-module.exports = { init, enqueue, pendingCount, onRecordingEnded, _test: { promptFor, finalPass } };
+module.exports = { init, enqueue, pendingCount, onRecordingEnded, _test: { finalPass } };
