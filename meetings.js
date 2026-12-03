@@ -235,7 +235,7 @@ function list() {
     .filter(Boolean)
     .map((m) => ({
       id: m.id, title: m.title, eventId: m.eventId, createdAt: m.createdAt || m.startedAt, startedAt: m.startedAt, endedAt: m.endedAt,
-      status: m.status, chunks: m.chunks.length, hasSummary: !!m.summary, attendees: m.attendees || [], eventStart: m.eventStart,
+      status: m.status, engines: m.engines || [], engineHosts: m.engineHosts || [], chunks: m.chunks.length, hasSummary: !!m.summary, attendees: m.attendees || [], eventStart: m.eventStart,
       preview: String(m.notes || "").replace(/[#*`>_-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 120),
     }))
     .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));

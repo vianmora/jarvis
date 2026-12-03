@@ -100,6 +100,7 @@ async function handle(j) {
     segments = r.segments;
   }
   const engine = stt.currentEngine();
+  const host = stt.transcriptionHost();
   // The user or another chunk may have changed the note during the call.
   const fresh = meetings.read(j.id);
   if (!fresh) return;
@@ -133,6 +134,7 @@ async function handle(j) {
   fc.transcribed = true;
   fc.engine = engine;
   fresh.engines = [...new Set([...(fresh.engines || []), engine])];
+  if (host) fresh.engineHosts = [...new Set([...(fresh.engineHosts || []), host])];
   cleanupAudio(fresh, fc);
   const final = finalPass(fresh);
   meetings.write(fresh);

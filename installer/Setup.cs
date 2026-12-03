@@ -58,6 +58,8 @@ static class JarvisSetup
         { "i18n-ar.js", @"public\i18n-ar.js" },
         { "languages.js", "languages.js" },
         { "mailer.js", "mailer.js" },
+        { "machine.js", "machine.js" },
+        { "ai-setup.js", @"public\ai-setup.js" },
         { "manifest.webmanifest", @"public\manifest.webmanifest" },
         { "icon-192.png", @"public\icon-192.png" },
         { "icon-512.png", @"public\icon-512.png" },

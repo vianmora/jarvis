@@ -767,11 +767,11 @@ function showSetupSection(name) {
   if (name === "syntheses" && window.loadTemplates) window.loadTemplates();
 }
 $("set-nav").addEventListener("click", (e) => { const b = e.target.closest("[data-sec]"); if (b) showSetupSection(b.dataset.sec); });
-function openSetup(msg = "", section = "") {
-  $("key-msg").textContent = msg;
+function openSetup(_msg = "", section = "") {
   $("settings-msg").textContent = "";
   $("setup").hidden = false;
-  showSetupSection(section || (msg ? "ia" : localStorage.getItem("jarvis.setupSection") || "profil"));
+  if (section === "ia") loadProvider();
+  showSetupSection(section || localStorage.getItem("jarvis.setupSection") || "profil");
   refreshVoices();
   loadSettings();
 }
@@ -779,7 +779,6 @@ window.openSetup = openSetup;
 async function refreshKeyState() {
   try {
     const s = await (await fetch("/api/status")).json();
-    $("key-state").textContent = s.hasKey ? "✓ Une clé est enregistrée. Colles-en une autre pour la remplacer." : "Aucune clé enregistrée pour l'instant.";
     return s.ready !== undefined ? s.ready : s.hasKey;
   } catch (_) { return true; }
 }
@@ -991,57 +990,12 @@ $("mail-remove").addEventListener("click", async (e) => {
   loadMail();
 });
 
-let providerInfo = null;
-async function loadProvider() {
-  try { providerInfo = await (await fetch("/api/provider")).json(); } catch (_) { return; }
-  const sel = $("provider-select");
-  sel.innerHTML = "";
-  for (const p of providerInfo.providers) sel.add(new Option(p.name, p.id));
-  sel.value = providerInfo.provider;
-  $("provider-url").value = providerInfo.baseUrl || "";
-  $("provider-msg").textContent = "";
-  renderProviderFields();
+// Settings > AI reuses the first-launch picker (ai-setup.js).
+let aiSettings = null;
+function loadProvider() {
+  if (!aiSettings) aiSettings = AiSetup.mount($("set-ai"), { onChange: () => { if (!$("composer-panel").hidden) loadComposerPrefs(); } });
+  else aiSettings.refresh();
 }
-function renderProviderFields() {
-  if (!providerInfo) return;
-  const id = $("provider-select").value;
-  const p = providerInfo.providers.find((x) => x.id === id) || {};
-  $("provider-fields").hidden = id === "gemini";
-  $("gemini-block").hidden = id !== "gemini";
-  $("provider-check").hidden = !providerInfo.hasKey[id] && !(id === "ollama" && providerInfo.provider === "ollama");
-  $("provider-url-row").hidden = !(p.needsUrl || id === "ollama");
-  $("provider-url").placeholder = p.defaultUrl ? "Adresse (par défaut : " + p.defaultUrl + ")" : "Adresse du service, par exemple https://…/v1";
-  $("provider-key-row").hidden = id === "ollama";
-  $("provider-key").value = "";
-  $("provider-key").placeholder = providerInfo.hasKey[id] ? "Clé enregistrée (colles-en une autre pour la remplacer)" : (p.keyOptional ? "Clé d'API (si le service en demande une)" : "Colle ta clé d'API");
-  const help = $("provider-help");
-  help.innerHTML = "";
-  if (p.keyHelp) {
-    help.append("Ta clé se crée ici : ");
-    const a = document.createElement("a");
-    a.href = p.keyHelp; a.target = "_blank"; a.rel = "noopener"; a.textContent = p.keyHelp.replace(/^https:\/\//, "");
-    help.append(a, ". Elle reste sur ton PC (fichier privé). L'usage est facturé par le fournisseur.");
-  } else if (id === "ollama") help.textContent = "Installe Ollama sur ce PC et télécharge un modèle (par exemple « ollama pull llama3.2 »). Rien ne sort de ton ordinateur.";
-  else if (id === "custom") help.textContent = "Tout service qui accepte le format d'OpenAI (LM Studio, Groq, DeepSeek, un serveur de ton entreprise…).";
-  const active = id === providerInfo.provider;
-  $("provider-save").textContent = active && id !== "gemini" ? "Mettre à jour" : "Utiliser cette IA";
-}
-$("provider-select").addEventListener("change", renderProviderFields);
-$("provider-save").addEventListener("click", async () => {
-  const msg = $("provider-msg");
-  msg.className = "ok-msg";
-  msg.textContent = "Vérification…";
-  try {
-    const r = await (await fetch("/api/provider", {
-      method: "PUT", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ provider: $("provider-select").value, baseUrl: $("provider-url").value.trim(), key: $("provider-key").value.trim() }),
-    })).json();
-    if (r.error) { msg.className = "warn"; msg.textContent = r.error; return; }
-    await loadProvider();
-    msg.textContent = "✓ C'est branché. Le modèle se choisit sous la barre de texte.";
-    if (!$("composer-panel").hidden) loadComposerPrefs();
-  } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Jarvis."; }
-});
 
 async function loadStartup() {
   try {
@@ -1306,34 +1260,10 @@ $("wake-toggle").addEventListener("change", (e) => {
   else { if (rec && rec._wake) stopRecognition(); setWakeBadge(false); if (!busy && !listenMode) idle(); }
 });
 $("voice-test").addEventListener("click", () => speak("Salut ! C'est Jarvis. Je suis là si tu as besoin de moi."));
-$("key-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const key = $("key-input").value.trim();
-  if (!key) return;
-  try {
-    const r = await (await fetch("/api/key", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ key }),
-    })).json();
-    if (r.ok) {
-      $("key-input").value = "";
-      $("key-msg").textContent = "";
-      refreshKeyState();
-      $("setup").hidden = true;
-      addMsg("system", "Clé Gemini enregistrée.");
-    } else {
-      $("key-msg").textContent = r.error || "Impossible d'enregistrer la clé.";
-    }
-  } catch (_) {
-    $("key-msg").textContent = "Impossible de joindre le moteur de Jarvis.";
-  }
-});
-
 loadCurrentSession();
 connectHotkeys();
 // a fresh install gets the guided first launch (welcome.js) instead of the bare settings
-refreshKeyState().then((has) => { if (!has && localStorage.getItem("jarvis.welcome") === "done") openSetup(); });
+refreshKeyState().then((has) => { if (!has && localStorage.getItem("jarvis.welcome") === "done") openSetup("", "ia"); });
 if (!SR) unsupported(); else idle();
 
 window.fmtMinutes = (m) => (m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : ""));

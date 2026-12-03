@@ -6,6 +6,7 @@ const agenda = require("./agenda");
 const meetings = require("./meetings");
 const transcribe = require("./transcribe");
 const stt = require("./stt");
+const machine = require("./machine");
 const summary = require("./summary");
 const providers = require("./providers");
 const connector = require("./connector");
@@ -914,6 +915,11 @@ const server = http.createServer(async (req, res) => {
       const first = await Promise.race([r, new Promise((ok) => setTimeout(() => ok(null), 300))]);
       if (first && first.error) return sendJson(res, 400, first);
       return sendJson(res, 200, { ok: true, local: stt.local.status() });
+    }
+    if (req.method === "GET" && url === "/api/machine") return sendJson(res, 200, await machine.info(DATA_DIR));
+    if (req.method === "POST" && url === "/api/ollama/pull") {
+      const r = await machine.ollamaPull(String((await readBody(req)).model || ""));
+      return sendJson(res, r.error ? 400 : 200, r);
     }
     if (req.method === "POST" && url === "/api/stt/clip") {
       const buf = await readRaw(req);
