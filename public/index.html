@@ -487,6 +487,41 @@
         </div>
       </div>
 
+      <h3>E-mail</h3>
+      <p class="muted">Pour envoyer tes notes améliorées par e-mail depuis une note (« Envoyer vers » &gt; « E-mail »), Jarvis passe par ta propre boîte mail. Indique ici son serveur d'envoi.</p>
+      <div class="sub-block" id="mail-block">
+        <div class="field">
+          <span class="field-label">Ta messagerie</span>
+          <select id="mail-preset" class="soft-select">
+            <option value="">— Choisis pour pré-remplir —</option>
+            <option value="smtp.gmail.com|587|starttls">Gmail</option>
+            <option value="smtp.office365.com|587|starttls">Outlook / Microsoft 365</option>
+            <option value="smtp-mail.outlook.com|587|starttls">Outlook.com / Hotmail</option>
+            <option value="ssl0.ovh.net|587|starttls">OVH</option>
+            <option value="smtp.ionos.fr|587|starttls">IONOS</option>
+            <option value="smtp.orange.fr|465|ssl">Orange</option>
+            <option value="smtp-relay.brevo.com|587|starttls">Brevo (SMTP)</option>
+            <option value="other">Autre</option>
+          </select>
+          <p id="mail-hint" class="muted small"></p>
+        </div>
+        <div class="mail-grid">
+          <label class="mg-wide">Serveur d'envoi<input id="mail-host" type="text" placeholder="smtp.exemple.fr" autocomplete="off" /></label>
+          <label>Port<input id="mail-port" type="number" min="1" max="65535" placeholder="587" /></label>
+          <label>Sécurité<select id="mail-security"><option value="ssl">SSL/TLS</option><option value="starttls">STARTTLS</option><option value="none">Aucune</option></select></label>
+          <label class="mg-half">Identifiant<input id="mail-user" type="text" placeholder="souvent ton adresse e-mail" autocomplete="off" /></label>
+          <label class="mg-half">Mot de passe<input id="mail-pass" type="password" placeholder="Mot de passe" autocomplete="new-password" /></label>
+          <label class="mg-half">Adresse d'expéditeur<input id="mail-from" type="email" placeholder="toi@exemple.fr" autocomplete="off" /></label>
+          <label class="mg-half">Nom affiché<input id="mail-name" type="text" placeholder="ex. Vianney" autocomplete="off" /></label>
+        </div>
+        <div class="row save-row">
+          <button type="button" id="mail-remove" class="link-btn danger-link" hidden>Retirer</button>
+          <span id="mail-msg" class="ok-msg"></span>
+          <button type="button" id="mail-test" class="pill-btn" hidden>Envoyer un test</button>
+          <button type="button" id="mail-save" class="pill-btn primary">Enregistrer</button>
+        </div>
+      </div>
+
       <h3>Outils</h3>
       <p class="muted">Branche des outils que Jarvis peut utiliser pour toi : un workflow n8n (webhook), Brevo… Jarvis te <strong>propose</strong> l'action dans la discussion ; rien ne part tant que tu n'as pas cliqué sur « Confirmer ».</p>
       <ul id="tools-list" class="tools-list"></ul>
@@ -523,6 +558,15 @@
       </div>
       </section>
       <section class="set-sec" data-sec="general" hidden>
+      <h3>Langue</h3>
+      <p class="muted">La langue de l'interface, de la voix de Jarvis, de ses réponses et de tes notes améliorées.</p>
+      <div class="row">
+        <select id="set-language" data-noi18n>
+          <option value="fr">Français</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+
       <h3>Démarrage</h3>
       <p id="startup-na" class="muted small" hidden>Disponible dans l'application installée.</p>
       <label id="startup-row" class="check-row" hidden><input type="checkbox" id="startup-check" /> <span>Lancer Jarvis au démarrage de Windows (discret, dans la barre des tâches)</span></label>
@@ -541,11 +585,13 @@
     </div>
   </div>
 
+  <script src="/i18n.js"></script>
   <script src="/sphere.js"></script>
   <script src="/app.js"></script>
   <script src="/notes.js"></script>
   <script src="/focus-ui.js"></script>
   <script src="/templates-ui.js"></script>
   <script src="/tools-ui.js"></script>
+  <script src="/mail-ui.js"></script>
 </body>
 </html>

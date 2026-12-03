@@ -74,7 +74,7 @@
       top.className = "fh-top";
       const t = document.createElement("b"); t.textContent = h.task;
       const when = document.createElement("span");
-      when.textContent = new Date(h.startedAt).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }) + " · " + dur(h.realMinutes);
+      when.textContent = new Date(h.startedAt).toLocaleDateString(LOCALE, { weekday: "short", day: "numeric", month: "short" }) + " · " + dur(h.realMinutes);
       top.append(t, when);
       const meta = document.createElement("div");
       meta.className = "fh-meta";

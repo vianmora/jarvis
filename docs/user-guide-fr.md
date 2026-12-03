@@ -46,6 +46,11 @@ Jarvis démarre avec Windows et attend discrètement (icône près de l'horloge)
   2. Colle-le dans Jarvis et clique « Brancher ».
   3. Dans Notion, sur la page qui contient tes bases : ⋯ > Connexions > ajoute « Jarvis ».
   4. Dans Jarvis, choisis ta base de réunions et ta base de tâches, puis coche les champs à proposer à l'envoi (Jarvis les lit dans ta base : client, projet, type de réunion…).
+- **E-mail** (Réglages > Connecteurs et outils) : le serveur d'envoi de ta boîte mail, pour envoyer tes notes depuis une note (« Envoyer vers » > « E-mail »). Choisis ta messagerie dans la liste pour pré-remplir, puis indique ton adresse et ton mot de passe, et clique « Envoyer un test ».
+  - **Gmail** : il faut un « mot de passe d'application » (myaccount.google.com/apppasswords, avec la validation en deux étapes activée), pas ton mot de passe habituel.
+  - Si ton antivirus analyse les e-mails (Avast, AVG…), garde **STARTTLS, port 587**.
+  - Le mot de passe reste dans `MES_CLES.txt` et n'est jamais réaffiché.
+- **Langue** (Réglages > Général) : Français ou English. Ça change l'interface, la voix de Jarvis, ses réponses, les notes améliorées et la petite fenêtre du mode focus. Le menu de l'icône près de l'horloge suit au prochain lancement de Jarvis.
 - **Démarrage** : lancer Jarvis au démarrage de Windows.
 - La **longueur des réponses** (Court, Normal, Détaillé) se règle désormais sous la barre de texte (bouton curseurs). Tu peux aussi lui dire « fais plus court » ou « développe ».
 - **Ce que Jarvis a retenu** : quand tu lui confies quelque chose d'important, il s'en souvient tout seul (un petit message « Retenu : … » s'affiche). Tu peux effacer un souvenir dans cette liste, ou lui dire « oublie que… ».
@@ -78,6 +83,7 @@ Ces informations restent sur ton PC (`%APPDATA%\Jarvis`), mais elles sont envoy�
 - En haut des notes, « Mes notes » / « Améliorées » bascule entre tes notes (modifiables) et la version améliorée : les lignes qui viennent de tes notes sont foncées, ce qui vient de la transcription est en gris.
 - **Modèles** : Réglages > Modèles de synthèse. Modifie le plan des modèles de Jarvis (« Rétablir l'original » pour revenir en arrière) ou crée les tiens.
 - Les icônes à droite de la date et des participants : **copier** (notes améliorées, transcription, tes notes ou tout : la mise en forme se garde en collant dans Notion), **envoyer vers**, **supprimer** (avec confirmation).
+- **E-mail** (dans « Envoyer vers ») : ouvre une petite fenêtre déplaçable avec les destinataires (tape une adresse puis Entrée ou virgule), l'objet et le texte déjà rédigé à partir de tes notes améliorées. Tu peux le retoucher (gras, titres, listes, liens) et choisir d'envoyer les notes améliorées, tes notes ou les deux. Si tu fermes la fenêtre, le brouillon est gardé.
 - **Envoyer vers** : la liste montre seulement ce que tu as branché dans les réglages : Notion, Tâches Notion, tes webhooks (Slack, Teams, HubSpot, Zapier, Make, n8n…) et l'e-mail Brevo (destinataire et objet à remplir). Rien ne part avant que tu cliques « Envoyer ».
 - **Tâches Notion** : Jarvis relit la réunion et propose les actions à faire ; décoche ou corrige, puis « Créer les tâches ». Elles arrivent dans la base de tâches choisie dans les réglages, liées aux mêmes pages que la réunion quand ta base de tâches a un champ qui s'y prête (un enjeu, un projet…).
 - **Notion** : « Nouvelle page » crée la réunion dans ta base Réunions ; « Réunion déjà préparée » complète une réunion qui existe déjà (choisis-la dans la liste ou colle son lien Notion) : Jarvis y ajoute le compte rendu à la fin et remplit les champs choisis. Les champs proposés viennent de ta base de réunions ; choisir un client réduit les listes suivantes (ses projets, ses enjeux…). À brancher d'abord dans les réglages.

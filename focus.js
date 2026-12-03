@@ -13,7 +13,8 @@ const DEFAULT_DISTRACTIONS = "YouTube, Instagram, Facebook, TikTok, X, Twitter, 
 
 function init(opts) {
   FILE = path.join(opts.dataDir, "focus.json");
-  complete = opts.complete;
+  // prompts are French; in English mode the model is told to answer in English
+  complete = (prompt) => opts.complete(opts.getLanguage && opts.getLanguage() === "en" ? prompt + "\n\nIMPORTANT : écris tous les textes (étapes, bilan) en anglais (English)." : prompt);
   toLauncher = opts.toLauncher;
   toPage = opts.toPage;
   const d = load();

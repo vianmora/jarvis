@@ -8,6 +8,7 @@ const transcribe = require("./transcribe");
 const summary = require("./summary");
 const providers = require("./providers");
 const connector = require("./connector");
+const mailer = require("./mailer");
 const tools = require("./tools");
 const focus = require("./focus");
 const { execFile } = require("child_process");
@@ -21,6 +22,8 @@ const KEYS_FILE = path.join(DATA_DIR, "MES_CLES.txt");
 const ALLOWED_HOSTS = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
 agenda.init(DATA_DIR);
 connector.init({ getToken: () => readKeys().NOTION_TOKEN || "", dataDir: DATA_DIR });
+// the SMTP password is stored base64-encoded so that any character survives in MES_CLES.txt
+mailer.init({ dataDir: DATA_DIR, getPassword: () => { const v = readKeys().SMTP_PASSWORD || ""; return v.startsWith("b64:") ? Buffer.from(v.slice(4), "base64").toString("utf8") : v; } });
 tools.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a) });
 
 const SETTINGS_FILE = path.join(DATA_DIR, "reglages.json");
@@ -35,6 +38,10 @@ const LENGTHS = {
     "avec le raisonnement, des exemples concrets, les options possibles et ta recommandation.",
 };
 
+// language of Jarvis (interface, voice, answers, notes)
+const LANGS = { fr: "français", en: "English" };
+const langLine = () => (readSettings().language === "en" ? "\n\nLANGUE : l'utilisateur a choisi l'ANGLAIS. Réponds et rédige TOUJOURS en anglais (English), même si ces instructions sont en français." : "");
+
 function readSettings() {
   try {
     const s = JSON.parse(fs.readFileSync(SETTINGS_FILE, "utf8"));
@@ -45,9 +52,10 @@ function readSettings() {
       model: MODEL_RE.test(String(s.model || "")) ? s.model : "auto",
       provider: providers.PROVIDERS[s.provider] ? s.provider : "gemini",
       baseUrl: URL_RE.test(String(s.baseUrl || "")) ? s.baseUrl : "",
+      language: LANGS[s.language] ? s.language : "fr",
     };
   } catch (_) {
-    return { profile: "", preferences: "", length: "normal", model: "auto", provider: "gemini", baseUrl: "" };
+    return { profile: "", preferences: "", length: "normal", model: "auto", provider: "gemini", baseUrl: "", language: "fr" };
   }
 }
 
@@ -63,6 +71,7 @@ function saveSettings(patch) {
     model: MODEL_RE.test(String(s.model || "")) ? s.model : "auto",
     provider: providers.PROVIDERS[s.provider] ? s.provider : "gemini",
     baseUrl: URL_RE.test(String(s.baseUrl || "")) ? s.baseUrl : "",
+    language: LANGS[s.language] ? s.language : "fr",
   };
   fs.writeFileSync(SETTINGS_FILE, JSON.stringify(clean, null, 2), "utf8");
   return clean;
@@ -206,6 +215,7 @@ N'invente aucun rendez-vous ; si l'information n'y est pas, dis-le :\n${rdv}`;
 Ces actions ne marchent que tant que la fenêtre de Jarvis est ouverte ; dis-le si on te demande un rappel lointain.
 CALCULS ET CONVERSIONS : calcule avec soin, étape par étape dans ta tête, et donne le résultat exact (arrondi raisonnable) dans une phrase facile à dire, avec l'unité en toutes lettres.`;
   p += `\n\nSers-toi de tout cela pour personnaliser tes réponses, naturellement, sans le réciter.`;
+  p += langLine();
   return p;
 }
 
@@ -525,6 +535,7 @@ transcribe.init({
 });
 summary.init({
   meetings,
+  getLanguage: () => readSettings().language,
   dataDir: DATA_DIR,
   getApiKey: () => readKeys().GEMINI_API_KEY,
   getModel: () => { const c = readSettings().model; return (c !== "auto" && c) || readKeys().GEMINI_MODEL || resolvedModel || "gemini-flash-latest"; },
@@ -546,6 +557,7 @@ summary.init({
 focus.init({
   dataDir: DATA_DIR,
   complete: (prompt) => summary.complete(prompt),
+  getLanguage: () => readSettings().language,
   toLauncher: (msg) => meetings.sendRecorder(msg),
   toPage: (state) => { const data = `data: ${JSON.stringify({ action: "focus", state })}\n\n`; for (const res of eventClients) res.write(data); },
 });
@@ -658,7 +670,7 @@ const server = http.createServer(async (req, res) => {
       const p = providers.PROVIDERS[st.provider];
       return sendJson(res, 200, {
         hasKey: Boolean(keys.GEMINI_API_KEY),
-        version: "1.15.0",
+        version: "1.16.0",
         provider: st.provider,
         ready: st.provider === "gemini" ? Boolean(keys.GEMINI_API_KEY) : Boolean(keys[p.keyName] || p.keyOptional),
       });
@@ -903,6 +915,28 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, { ok: true, url: r.url, updated: !!r.updated, exported: fresh && fresh.exported });
       }
     }
+    if (url === "/api/mail" && req.method === "GET") return sendJson(res, 200, mailer.status());
+    if (url === "/api/mail" && req.method === "PUT") {
+      const b = await readBody(req);
+      const r = mailer.saveConf(b);
+      if (r.error) return sendJson(res, 400, r);
+      if (typeof b.password === "string" && b.password) saveKey("b64:" + Buffer.from(b.password.slice(0, 500), "utf8").toString("base64"), "SMTP_PASSWORD");
+      return sendJson(res, 200, { ok: true, ...mailer.status() });
+    }
+    if (url === "/api/mail" && req.method === "DELETE") { mailer.reset(); saveKey("", "SMTP_PASSWORD"); return sendJson(res, 200, { ok: true, ...mailer.status() }); }
+    if (url === "/api/mail/test" && req.method === "POST") {
+      const c = mailer.readConf();
+      const r = await mailer.send({ to: [c.fromEmail], subject: "Test d'envoi depuis Jarvis", html: "<p>Bonjour,</p><p>Si tu lis ce message, Jarvis sait envoyer des e-mails. 🎉</p>" });
+      return sendJson(res, r.error ? 400 : 200, r.error ? r : { ok: true, message: "E-mail de test envoyé à " + c.fromEmail + " : vérifie ta boîte." });
+    }
+    {
+      const mm = url.match(/^\/api\/meeting\/([0-9A-Za-z-]{5,60})\/email$/);
+      if (mm && req.method === "POST") {
+        if (!meetings.read(mm[1])) return sendJson(res, 404, { error: "Note introuvable." });
+        const r = await mailer.send(await readBody(req));
+        return sendJson(res, r.error ? 400 : 200, r);
+      }
+    }
     if (req.method === "POST" && url === "/api/quicknote") {
       const { text } = await readBody(req);
       const t = String(text || "").trim().slice(0, 1000);
@@ -929,7 +963,7 @@ const server = http.createServer(async (req, res) => {
           const prompt = `Voici le compte rendu d'une réunion « ${m.title || "Réunion"} » (aujourd'hui : ${today}).
 Liste les actions à faire PAR L'UTILISATEUR (ou à suivre par lui) qui en ressortent. Réponds UNIQUEMENT avec du JSON valide, sans texte autour :
 {"tasks":[{"title":"verbe à l'infinitif + objet, court","due":"AAAA-MM-JJ ou vide","description":"une phrase de contexte"}]}
-Pas plus de 12 tâches. Liste vide s'il n'y a aucune action.
+Pas plus de 12 tâches. Liste vide s'il n'y a aucune action.${langLine() ? " Écris les titres et descriptions en anglais." : ""}
 
 ${src}
 ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;

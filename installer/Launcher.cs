@@ -20,7 +20,7 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("Jarvis")]
 [assembly: System.Reflection.AssemblyProduct("Jarvis")]
-[assembly: System.Reflection.AssemblyVersion("1.15.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.16.0.0")]
 
 static class JarvisLauncher
 {
@@ -29,6 +29,23 @@ static class JarvisLauncher
     public static readonly string AppDir = AppDomain.CurrentDomain.BaseDirectory;
     public static readonly string DataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Jarvis");
     public static readonly string LocalDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Jarvis");
+
+    // Language chosen in Jarvis's settings (French or English), re-read at most every 5 seconds.
+    static bool english;
+    static DateTime langChecked = DateTime.MinValue;
+    public static bool English
+    {
+        get
+        {
+            if ((DateTime.Now - langChecked).TotalSeconds > 5)
+            {
+                langChecked = DateTime.Now;
+                try { english = System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(Path.Combine(DataDir, "reglages.json")), "\"language\"\\s*:\\s*\"en\""); } catch { }
+            }
+            return english;
+        }
+    }
+    public static string L(string fr, string en) { return English ? en : fr; }
     public static readonly string ProfileDir = Path.Combine(LocalDir, "Navigateur");
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
@@ -47,7 +64,7 @@ static class JarvisLauncher
         string browser = Win.FindBrowser();
         if (browser == null)
         {
-            Fail("Jarvis a besoin de Google Chrome (ou Microsoft Edge) pour vous écouter.\n\nInstallez Chrome puis relancez Jarvis.", "https://www.google.com/chrome/");
+            Fail(JarvisLauncher.L("Jarvis a besoin de Google Chrome (ou Microsoft Edge) pour vous écouter.\n\nInstallez Chrome puis relancez Jarvis.", "Jarvis needs Google Chrome (or Microsoft Edge) to hear you.\n\nInstall Chrome, then start Jarvis again."), "https://www.google.com/chrome/");
             return;
         }
 
@@ -121,7 +138,7 @@ static class JarvisLauncher
                 Thread.Sleep(200);
             }
             bool ok = Net.PortOpen();
-            if (!ok) Log("Le moteur n'a pas démarré.");
+            if (!ok) Log(JarvisLauncher.L("Le moteur n'a pas démarré.", "The engine didn't start."));
             return ok;
         }
     }
@@ -162,7 +179,7 @@ static class JarvisLauncher
 
     static void Uninstall()
     {
-        if (MessageBox.Show("Désinstaller Jarvis ?", "Jarvis", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+        if (MessageBox.Show(JarvisLauncher.L("Désinstaller Jarvis ?", "Uninstall Jarvis?"), "Jarvis", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
             return;
 
         KillJarvisProcesses(true);
@@ -177,7 +194,7 @@ static class JarvisLauncher
         try { Directory.Delete(LocalDir, true); } catch { }
 
         if (MessageBox.Show(
-                "Jarvis est désinstallé.\n\nSupprimer aussi votre clé Gemini et l'historique de vos conversations ?\n(Non = ils seront conservés si vous réinstallez Jarvis.)",
+                JarvisLauncher.L("Jarvis est désinstallé.\n\nSupprimer aussi votre clé Gemini et l'historique de vos conversations ?\n(Non = ils seront conservés si vous réinstallez Jarvis.)", "Jarvis is uninstalled.\n\nAlso delete your Gemini key and your conversation history?\n(No = they are kept if you reinstall Jarvis.)"),
                 "Jarvis", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
         {
             try { Directory.Delete(DataDir, true); } catch { }
@@ -222,20 +239,20 @@ class TrayContext : ApplicationContext
         FocusMode.Init(bubble, OpenWindow);
 
         var menu = new ContextMenuStrip();
-        menu.Items.Add("Ouvrir Jarvis", null, (s, e) => OpenWindow());
-        bubbleItem = new ToolStripMenuItem("Afficher la petite sphère") { Checked = !File.Exists(bubbleOffFlag), CheckOnClick = true };
+        menu.Items.Add(JarvisLauncher.L("Ouvrir Jarvis", "Open Jarvis"), null, (s, e) => OpenWindow());
+        bubbleItem = new ToolStripMenuItem(JarvisLauncher.L("Afficher la petite sphère", "Show the small sphere")) { Checked = !File.Exists(bubbleOffFlag), CheckOnClick = true };
         bubbleItem.CheckedChanged += (s, e) => SetBubbleEnabled(bubbleItem.Checked);
         menu.Items.Add(bubbleItem);
-        var startup = new ToolStripMenuItem("Démarrer avec Windows") { Checked = JarvisLauncher.StartWithWindows, CheckOnClick = true };
+        var startup = new ToolStripMenuItem(JarvisLauncher.L("Démarrer avec Windows", "Start with Windows")) { Checked = JarvisLauncher.StartWithWindows, CheckOnClick = true };
         startup.CheckedChanged += (s, e) => { try { JarvisLauncher.StartWithWindows = startup.Checked; } catch { } };
         menu.Items.Add(startup);
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Quitter Jarvis", null, (s, e) => Quit());
+        menu.Items.Add(JarvisLauncher.L("Quitter Jarvis", "Quit Jarvis"), null, (s, e) => Quit());
 
         tray = new NotifyIcon
         {
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath),
-            Text = "Jarvis — maintenez Ctrl + Windows pour parler",
+            Text = JarvisLauncher.L("Jarvis — maintenez Ctrl + Windows pour parler", "Jarvis — hold Ctrl + Windows to talk"),
             ContextMenuStrip = menu,
             Visible = true
         };
@@ -253,8 +270,8 @@ class TrayContext : ApplicationContext
                     var ev = Net.MeetingStartingNow();
                     if (ev == null || notified.Contains(ev[0])) continue;
                     notified.Add(ev[0]);
-                    string text = "« " + ev[1] + " » commence à " + ev[2] + ".\nClique pour ouvrir Jarvis.";
-                    OnUi(() => tray.ShowBalloonTip(10000, "Rendez-vous", text, ToolTipIcon.Info));
+                    string text = JarvisLauncher.English ? "“" + ev[1] + "” starts at " + ev[2] + ".\nClick to open Jarvis." : "« " + ev[1] + " » commence à " + ev[2] + ".\nClique pour ouvrir Jarvis.";
+                    OnUi(() => tray.ShowBalloonTip(10000, JarvisLauncher.L("Rendez-vous", "Appointment"), text, ToolTipIcon.Info));
                 }
                 catch { }
             }
@@ -287,8 +304,8 @@ class TrayContext : ApplicationContext
         if (!File.Exists(flag))
         {
             try { File.WriteAllText(flag, "1"); } catch { }
-            tray.ShowBalloonTip(8000, "Jarvis est prêt",
-                "Maintenez Ctrl + Windows pour lui parler.\nCtrl + Windows + Windows : mains libres (Ctrl + Windows pour arrêter).", ToolTipIcon.Info);
+            tray.ShowBalloonTip(8000, JarvisLauncher.L("Jarvis est prêt", "Jarvis is ready"),
+                JarvisLauncher.L("Maintenez Ctrl + Windows pour lui parler.\nCtrl + Windows + Windows : mains libres (Ctrl + Windows pour arrêter).", "Hold Ctrl + Windows to talk to it.\nCtrl + Windows + Windows: hands-free (Ctrl + Windows to stop)."), ToolTipIcon.Info);
         }
     }
 
@@ -393,12 +410,12 @@ class Bubble : Form
         }
 
         var menu = new ContextMenuStrip();
-        menu.Items.Add("Ouvrir Jarvis", null, (s, e) => { if (OpenRequested != null) OpenRequested(); });
-        menu.Items.Add("Masquer la petite sphère", null, (s, e) => { if (HideRequested != null) HideRequested(); });
+        menu.Items.Add(JarvisLauncher.L("Ouvrir Jarvis", "Open Jarvis"), null, (s, e) => { if (OpenRequested != null) OpenRequested(); });
+        menu.Items.Add(JarvisLauncher.L("Masquer la petite sphère", "Hide the small sphere"), null, (s, e) => { if (HideRequested != null) HideRequested(); });
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Quitter Jarvis", null, (s, e) => { if (QuitRequested != null) QuitRequested(); });
+        menu.Items.Add(JarvisLauncher.L("Quitter Jarvis", "Quit Jarvis"), null, (s, e) => { if (QuitRequested != null) QuitRequested(); });
         ContextMenuStrip = menu;
-        tip.SetToolTip(this, "Jarvis — cliquez pour ouvrir, glissez pour déplacer");
+        tip.SetToolTip(this, JarvisLauncher.L("Jarvis — cliquez pour ouvrir, glissez pour déplacer", "Jarvis — click to open, drag to move"));
         spinTimer.Tick += (s, e) =>
         {
             if (!Visible) return;
@@ -440,7 +457,7 @@ class Bubble : Form
         {
             if (value == spinning) return;
             spinning = value;
-            tip.SetToolTip(this, value ? "Jarvis enregistre la réunion — cliquez pour ouvrir" : "Jarvis — cliquez pour ouvrir, glissez pour déplacer");
+            tip.SetToolTip(this, value ? JarvisLauncher.L("Jarvis enregistre la réunion — cliquez pour ouvrir", "Jarvis is recording the meeting — click to open") : JarvisLauncher.L("Jarvis — cliquez pour ouvrir, glissez pour déplacer", "Jarvis — click to open, drag to move"));
             if (value) spinTimer.Start();
             else { spinTimer.Stop(); angle = 0.6f; Redraw(); }
         }
@@ -1207,12 +1224,12 @@ static class ScreenGrab
         try
         {
             IntPtr h = last;
-            if (h == IntPtr.Zero || !Win.IsWindow(h)) { d["error"] = "Je ne sais pas encore quelle fenêtre regarder : clique sur la fenêtre à me montrer, puis redemande-moi."; Send(d); return; }
-            if (Win.IsIconic(h) || !IsWindowVisible(h)) { d["error"] = "La fenêtre « " + Win.WindowTitle(h) + " » est réduite : affiche-la, puis redemande-moi."; Send(d); return; }
+            if (h == IntPtr.Zero || !Win.IsWindow(h)) { d["error"] = JarvisLauncher.L("Je ne sais pas encore quelle fenêtre regarder : clique sur la fenêtre à me montrer, puis redemande-moi.", "I don't know which window to look at yet: click the window to show me, then ask again."); Send(d); return; }
+            if (Win.IsIconic(h) || !IsWindowVisible(h)) { d["error"] = JarvisLauncher.English ? "The window “" + Win.WindowTitle(h) + "” is minimised: bring it back, then ask again." : "La fenêtre « " + Win.WindowTitle(h) + " » est réduite : affiche-la, puis redemande-moi."; Send(d); return; }
             RC r;
             GetWindowRect(h, out r);
             int w = r.Right - r.Left, ht = r.Bottom - r.Top;
-            if (w < 20 || ht < 20) { d["error"] = "Cette fenêtre est trop petite pour être lue."; Send(d); return; }
+            if (w < 20 || ht < 20) { d["error"] = JarvisLauncher.L("Cette fenêtre est trop petite pour être lue.", "This window is too small to read."); Send(d); return; }
             using (var bmp = new Bitmap(w, ht, PixelFormat.Format32bppArgb))
             {
                 using (var g = Graphics.FromImage(bmp))
@@ -1237,7 +1254,7 @@ static class ScreenGrab
             d["title"] = Win.WindowTitle(h);
             try { using (var pr = Process.GetProcessById((int)Win.WindowPid(h))) d["app"] = pr.ProcessName; } catch { }
         }
-        catch (Exception e) { d["error"] = "La capture d'écran a échoué (" + e.Message + ")."; }
+        catch (Exception e) { d["error"] = JarvisLauncher.L("La capture d'écran a échoué (", "The screenshot failed (") + e.Message + ")."; }
         Send(d);
     }
 
@@ -1403,7 +1420,7 @@ static class FocusMode
         if (overlay != null) overlay.Invalidate();
     }
 
-    public static string CurrentStep { get { return Current >= 0 && Current < Steps.Length ? Steps[Current] : "Toutes les étapes sont faites"; } }
+    public static string CurrentStep { get { return Current >= 0 && Current < Steps.Length ? Steps[Current] : JarvisLauncher.L("Toutes les étapes sont faites", "All steps are done"); } }
     public static TimeSpan Left { get { long ms = EndsAt - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(); return TimeSpan.FromMilliseconds(Math.Max(0, ms)); } }
     public static string Clock(TimeSpan t) { return t.TotalHours >= 1 ? string.Format("{0}:{1:00}:{2:00}", (int)t.TotalHours, t.Minutes, t.Seconds) : string.Format("{0}:{1:00}", t.Minutes, t.Seconds); }
 
@@ -1507,7 +1524,7 @@ class FocusWidget : Form
         using (var p = FocusMode.Round(new RectangleF(0.5f, 0.5f, W - 1, H - 1), 16 * k)) using (var pen = new Pen(Color.FromArgb(214, 204, 245), 1)) g.DrawPath(pen, p);
 
         int n = FocusMode.Steps.Length, cur = FocusMode.Current;
-        string head = cur >= 0 ? "Étape " + (cur + 1) + " sur " + n : "Bravo, tout est fait";
+        string head = cur >= 0 ? (JarvisLauncher.English ? "Step " + (cur + 1) + " of " + n : "Étape " + (cur + 1) + " sur " + n) : JarvisLauncher.L("Bravo, tout est fait", "Well done, everything is done");
         using (var f = new Font("Segoe UI", 8.5f)) using (var b = new SolidBrush(Mute)) g.DrawString(head + "  ·  focus", f, b, pad, 12 * k);
         var left = FocusMode.Left;
         string clock = FocusMode.Clock(left);
@@ -1539,7 +1556,7 @@ class FocusWidget : Form
             float s = bs * .30f;
             g.FillRectangle(br, stopBtn.X + (bs - s) / 2, stopBtn.Y + (bs - s) / 2, s, s);
         }
-        if (armed) using (var f = new Font("Segoe UI", 8f)) using (var b = new SolidBrush(Color.FromArgb(200, 70, 60))) g.DrawString("Clique encore pour terminer", f, b, pad, H - 22 * k);
+        if (armed) using (var f = new Font("Segoe UI", 8f)) using (var b = new SolidBrush(Color.FromArgb(200, 70, 60))) g.DrawString(JarvisLauncher.L("Clique encore pour terminer", "Click again to finish"), f, b, pad, H - 22 * k);
         else
         {
             double total = Math.Max(1, FocusMode.EndsAt - FocusMode.StartedAt);
@@ -1601,7 +1618,7 @@ class FocusOverlay : Form
         using (var g = CreateGraphics()) k = g.DpiX / 96f;
         back = new Button
         {
-            Text = "Retourner à ma tâche",
+            Text = JarvisLauncher.L("Retourner à ma tâche", "Back to my task"),
             FlatStyle = FlatStyle.Flat,
             BackColor = Color.FromArgb(124, 77, 255),
             ForeColor = Color.White,
@@ -1641,15 +1658,15 @@ class FocusOverlay : Form
         var center = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Near, Trimming = StringTrimming.EllipsisWord };
         float colW = Math.Min(W * .8f, 900f), x = (W - colW) / 2;
         using (var f = new Font("Segoe UI", 14f)) using (var b = new SolidBrush(Color.FromArgb(185, 176, 214)))
-            g.DrawString("Petite pause dans ta distraction. Tu avais décidé de travailler sur :", f, b, new RectangleF(x, H * .22f, colW, 40), center);
+            g.DrawString(JarvisLauncher.L("Petite pause dans ta distraction. Tu avais décidé de travailler sur :", "A short break from your distraction. You decided to work on:"), f, b, new RectangleF(x, H * .22f, colW, 40), center);
         using (var f = new Font("Segoe UI Semibold", 30f)) using (var b = new SolidBrush(Color.White))
             g.DrawString(FocusMode.Task, f, b, new RectangleF(x, H * .28f, colW, H * .18f), center);
         using (var f = new Font("Segoe UI", 15f)) using (var b = new SolidBrush(Color.FromArgb(214, 205, 246)))
-            g.DrawString("Étape en cours : " + FocusMode.CurrentStep, f, b, new RectangleF(x, H * .48f, colW, 60), center);
+            g.DrawString(JarvisLauncher.L("Étape en cours : ", "Current step: ") + FocusMode.CurrentStep, f, b, new RectangleF(x, H * .48f, colW, 60), center);
         using (var f = new Font("Segoe UI Light", 26f)) using (var b = new SolidBrush(Color.FromArgb(255, 160, 130)))
-            g.DrawString(FocusMode.Clock(FocusMode.Left) + " restantes", f, b, new RectangleF(x, H * .555f, colW, 60), center);
+            g.DrawString(FocusMode.Clock(FocusMode.Left) + JarvisLauncher.L(" restantes", " left"), f, b, new RectangleF(x, H * .555f, colW, 60), center);
         using (var f = new Font("Segoe UI", 10.5f)) using (var b = new SolidBrush(Color.FromArgb(130, 122, 160)))
-            g.DrawString("Cette fenêtre sera réduite, rien n'est fermé.", f, b, new RectangleF(x, H * .66f + back.Height + 18, colW, 30), center);
+            g.DrawString(JarvisLauncher.L("Cette fenêtre sera réduite, rien n'est fermé.", "This window will be minimised, nothing is closed."), f, b, new RectangleF(x, H * .66f + back.Height + 18, colW, 30), center);
     }
 }
 
