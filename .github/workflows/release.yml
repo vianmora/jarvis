@@ -3,6 +3,8 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  # Run by hand to build and sign every installer without publishing a release.
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -124,6 +126,7 @@ jobs:
 
   publish:
     needs: [windows, macos, linux]
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

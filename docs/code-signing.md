@@ -154,9 +154,10 @@ Si le certificat est présent mais pas la clé API, le `.dmg` est signé sans ê
 5. **Ouvrir un profil GitHub Sponsors** avec un objectif « signature macOS, 99 USD par an » (vérifier au passage que la France figure parmi les pays où l'on peut recevoir des fonds).
 6. **S'inscrire à l'Apple Developer Program** en individuel, avec un identifiant Apple protégé par la double authentification, et payer l'adhésion.
 7. **Créer le certificat « Developer ID Application »** dans le compte Apple, l'exporter en `.p12`, puis **créer une clé API App Store Connect**. Encoder les deux en base64 (`base64 -i fichier`) et créer les secrets `MACOS_*` et `APPLE_*`.
-8. **Publier une release** et vérifier sur un Windows 11 et un Mac récents, de préférence vierges : signature valide, éditeur affiché, comportement de SmartScreen et de Gatekeeper. Chaque release attendra ton approbation dans SignPath (le workflow patiente une heure).
-9. **Retirer les instructions de contournement des README** seulement quand les deux plateformes s'installent sans alerte.
-10. Facultatif : candidature NLnet avant le **3 janvier 2027, midi CET**, si tu veux financer un chantier plus large.
+8. **Tester sans publier** : dans GitHub, *Actions > Release > Run workflow*. Le workflow construit tous les installateurs et signe ceux de Windows et macOS, sans créer de release ; les fichiers signés sont dans les artefacts `release-windows` et `release-macos` de l'exécution. Un secret manquant ou faux se voit à l'étape correspondante.
+9. **Publier une release** et vérifier sur un Windows 11 et un Mac récents, de préférence vierges : signature valide, éditeur affiché, comportement de SmartScreen et de Gatekeeper. Chaque release attendra ton approbation dans SignPath (le workflow patiente une heure).
+10. **Retirer les instructions de contournement des README** seulement quand les deux plateformes s'installent sans alerte.
+11. Facultatif : candidature NLnet avant le **3 janvier 2027, midi CET**, si tu veux financer un chantier plus large.
 
 ## Questions ouvertes
 
