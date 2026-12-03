@@ -81,7 +81,7 @@ This information stays on your PC (`%APPDATA%\Jarvis`), but it is sent to the ch
 - In a note linked to an appointment with a video call, **Rejoindre la visio** (Join the call) appears above the text bar until the meeting is over.
 - Notes are written in markdown, formatted as you type: `# ` heading, `## ` subheading, `- ` list, `1. ` numbered list, `> ` quote, `**bold**`, `*italic*`, `` `code` ``. Tab / Shift+Tab to indent a list item. Everything is saved automatically.
 - At the bottom: the recording pill (the dots move with the sound; the arrow shows the levels of "Toi" (you) and "Les autres" (the others); the square stops; the microphone restarts), and **Pose une question sur cette réunion…** (Ask a question about this meeting: Gemini answers from your notes).
-- Recording is done by Jarvis.exe (icon next to the clock), even when the window is closed: the small sphere spins while it records.
+- On Windows, recording is done by Jarvis.exe (icon next to the clock), even when the window is closed: the small sphere spins while it records. On a Mac or Linux, the Jarvis engine records (see [macOS and Linux](#macos-and-linux)).
 - **Live transcript**: each minute of audio is sent to Gemini, which transcribes it, telling apart "Moi" (your microphone) and the others ("Interlocuteur 1", "Interlocuteur 2"…). The text appears about a minute after it was said, in the pill's panel (click the arrow). The audio of each minute is deleted as soon as it is transcribed: only the text remains. If Gemini's free limit is reached, the audio is kept and transcription resumes on its own later.
 - Questions asked from a note use the transcript too.
 - Hover a transcript block: the small bin removes it (two clicks to confirm).
@@ -186,7 +186,11 @@ To update, install the new version the same way: your key and notes are kept. Th
 | Uninstall | Mac: drag Jarvis from Applications to the Bin. Ubuntu/Debian: `sudo apt remove jarvis`. Zip install: `sh install.sh --uninstall`. Your key and notes are kept: delete the data folder below to erase them. |
 | Try it without installing | `sh start.sh` in the folder (on a Mac, double-click `start.command`): keys and notes then stay in that folder. |
 
-**Not available yet** on macOS and Linux: the Ctrl + Windows shortcut, dictating into another app, recording a meeting (you can still write notes and generate a summary from them), showing your screen, the small floating sphere, and blocking distracting sites in focus mode.
+**Recording a meeting** works as on Windows: your microphone ("Me") and the computer sound ("the others") are transcribed minute by minute.
+- **Mac**: the first time you record, macOS asks for two permissions for Jarvis: the **microphone** and **screen recording**. Accept both. The screen is only used to hear the other participants: Jarvis doesn't film anything. If you said no, open **System Settings > Privacy & Security**, turn on Jarvis under **Microphone** and **Screen Recording**, then start the recording again. The computer sound needs macOS 13 or later; before that, only the microphone is recorded.
+- **Linux**: Jarvis uses the `pulseaudio-utils` package (installed with the Ubuntu/Debian package; otherwise `sudo apt install pulseaudio-utils`, or your distribution's equivalent). It also works with PipeWire, the sound system of recent distributions. Jarvis records the microphone and sound output chosen in your system settings.
+
+**Not available yet** on macOS and Linux: the Ctrl + Windows shortcut, dictating into another app, showing your screen, the small floating sphere, and blocking distracting sites in focus mode.
 
 **Voice needs Google Chrome** (or Microsoft Edge). Chromium, Brave and Firefox can't do speech recognition: Jarvis then offers to download Chrome, opens in your default browser, and you can still type.
 On Linux, if you can't hear Jarvis, install the `speech-dispatcher` package (Chrome uses it for voices).

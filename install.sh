@@ -76,6 +76,15 @@ cp "$SRC"/*.js "$SRC/package.json" "$SRC/jarvis.sh" "$SRC/LICENSE" "$SRC/MES_CLE
 cp -R "$SRC/public" "$APP_DIR/public"
 chmod +x "$APP_DIR/jarvis.sh"
 
+# Meeting recording: a small program built here on a Mac, the system's sound tools on Linux.
+if [ "$OS" = mac ]; then
+  echo "Building the meeting recorder…"
+  sh "$SRC/installer/macos/build-audio.sh" "$APP_DIR/jarvis-audio" >/dev/null 2>&1 ||
+    echo "(Meeting recording needs Apple's command line tools: run xcode-select --install, then this installer again. Or install Jarvis-macOS.dmg instead.)"
+elif ! command -v parec >/dev/null 2>&1 && ! command -v pw-record >/dev/null 2>&1; then
+  echo "(To record the computer sound in meetings, install pulseaudio-utils, e.g. sudo apt install pulseaudio-utils.)"
+fi
+
 # Keys and notes of a dev copy (start.sh) are brought over on the first install only.
 if [ ! -f "$DATA_DIR/MES_CLES.txt" ] && [ -f "$SRC/MES_CLES.txt" ]; then
   cp "$SRC/MES_CLES.txt" "$DATA_DIR/MES_CLES.txt"
@@ -140,6 +149,7 @@ EOF
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>LSUIElement</key><true/>
+  <key>NSMicrophoneUsageDescription</key><string>Jarvis records your microphone during the meetings you choose to record, to transcribe them.</string>
 </dict>
 </plist>
 EOF

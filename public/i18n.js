@@ -339,6 +339,19 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     // features that need Jarvis.exe (Windows only for now)
     "Montrer ton écran à Jarvis n'est disponible que sur Windows pour l'instant.": "Showing your screen to Jarvis is only available on Windows for now.",
     "L'enregistrement des réunions n'est disponible que sur Windows pour l'instant. Tu peux quand même écrire tes notes ici.": "Recording a meeting is only available on Windows for now. You can still type your notes here.",
+    // meeting recording on macOS and Linux (recorder.js)
+    "Pour enregistrer les réunions, Jarvis a besoin du paquet « pulseaudio-utils ». Installe-le (sudo apt install pulseaudio-utils), puis réessaie.": "To record meetings, Jarvis needs the “pulseaudio-utils” package. Install it (sudo apt install pulseaudio-utils), then try again.",
+    "Pour enregistrer les réunions sur Mac, installe Jarvis avec le fichier Jarvis-macOS.dmg.": "To record meetings on a Mac, install Jarvis with the Jarvis-macOS.dmg file.",
+    "Jarvis n'a pas le droit d'utiliser le micro. Ouvre Réglages Système > Confidentialité et sécurité > Micro, active Jarvis, puis relance l'enregistrement.": "Jarvis isn't allowed to use the microphone. Open System Settings > Privacy & Security > Microphone, turn on Jarvis, then start the recording again.",
+    "Pour entendre les autres, autorise Jarvis dans Réglages Système > Confidentialité et sécurité > Enregistrement de l'écran, puis relance l'enregistrement. En attendant, seul ton micro est enregistré.": "To hear the others, allow Jarvis in System Settings > Privacy & Security > Screen Recording, then start the recording again. Meanwhile, only your microphone is recorded.",
+    "Le son de l'ordinateur ne s'enregistre qu'à partir de macOS 13. Seul ton micro est enregistré.": "The computer sound can only be recorded on macOS 13 or later. Only your microphone is recorded.",
+    "Aucun micro trouvé. Branche un micro, puis relance l'enregistrement.": "No microphone found. Plug one in, then start the recording again.",
+    "Jarvis n'arrive pas à utiliser le micro.": "Jarvis can't use the microphone.",
+    "Jarvis n'arrive pas à capter le son de l'ordinateur. Seul ton micro est enregistré.": "Jarvis can't pick up the computer sound. Only your microphone is recorded.",
+    "Jarvis n'arrive pas à capter le son de l'ordinateur.": "Jarvis can't pick up the computer sound.",
+    "macOS va te demander deux autorisations pour Jarvis : le micro, et l'enregistrement de l'écran. Accepte les deux : l'écran sert seulement à entendre les autres, Jarvis ne filme rien.": "macOS will ask you for two permissions for Jarvis: the microphone, and screen recording. Accept both: the screen is only used to hear the others, Jarvis doesn't film anything.",
+    "Micro": "Microphone",
+    "Son de l'ordinateur": "Computer sound",
     // new version available (issue #20)
     "Nouvelle version de Jarvis": "New version of Jarvis",
     "Plus tard": "Later",
