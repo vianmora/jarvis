@@ -579,6 +579,20 @@
         </select>
       </div>
 
+      <h3>Dossier de tes notes</h3>
+      <p class="muted">Tes notes de réunion (texte, transcription et audio) sont enregistrées sur ton ordinateur, dans ce dossier. Un sous-dossier par note.</p>
+      <div class="row">
+        <input type="text" id="notes-dir" data-noi18n spellcheck="false" autocomplete="off" style="flex:1" />
+        <button type="button" id="notes-dir-pick" class="pill-btn">Parcourir…</button>
+      </div>
+      <label class="check-row"><input type="checkbox" id="notes-dir-move" checked /> <span>Déplacer mes notes existantes dans le nouveau dossier</span></label>
+      <div class="row">
+        <button type="button" id="notes-dir-save" class="pill-btn primary">Utiliser ce dossier</button>
+        <button type="button" id="notes-dir-open" class="pill-btn">Ouvrir le dossier</button>
+        <button type="button" id="notes-dir-reset" class="pill-btn" hidden>Revenir au dossier par défaut</button>
+      </div>
+      <p id="notes-dir-msg" class="ok-msg"></p>
+
       <h3>Démarrage</h3>
       <p id="startup-na" class="muted small" hidden>Disponible dans l'application installée.</p>
       <label id="startup-row" class="check-row" hidden><input type="checkbox" id="startup-check" /> <span>Lancer Jarvis au démarrage de Windows (discret, dans la barre des tâches)</span></label>

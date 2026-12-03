@@ -9,7 +9,7 @@ Maintiens deux touches, parle, relâche : Jarvis te répond à voix haute.
 
 <a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20T%C3%A9l%C3%A9charger%20pour%20Windows-6c3fe8?style=for-the-badge" alt="Télécharger pour Windows" height="44"></a>
 
-Windows 10 ou 11 · gratuit · tes données restent sur ton PC
+Windows 10 ou 11 · aussi sur [macOS et Linux](#sur-macos-ou-linux) · gratuit · tes données restent sur ton PC
 
 [Read in English](README.md)
 
@@ -66,6 +66,23 @@ et te ramène gentiment à ta tâche si YouTube ou les réseaux sociaux passent 
 
 C'est tout. Jarvis démarre maintenant avec Windows et attend discrètement près de l'horloge.
 Tout ce que Jarvis sait faire, pas à pas, est dans le [guide d'utilisation](docs/user-guide-fr.md).
+
+## Sur macOS ou Linux
+
+Jarvis marche aussi sur Mac ou sur un PC Linux, sans les extras Windows pour l'instant (voir plus bas).
+
+1. **Installe** [Google Chrome](https://www.google.com/chrome/) et [Node.js](https://nodejs.org) 18 ou plus récent.
+2. **[Télécharge Jarvis](https://github.com/vianmora/jarvis/archive/refs/heads/main.zip)**, dézippe-le, ouvre un terminal dans le dossier et tape :
+   ```sh
+   sh install.sh
+   ```
+3. **Ouvre Jarvis** depuis le Launchpad / Spotlight (Mac) ou le menu des applications (Linux), puis colle ta clé gratuite.
+
+Ajoute `--autostart` pour que Jarvis démarre discrètement à l'ouverture de ta session ; `sh install.sh --uninstall` le désinstalle (tes notes sont gardées).
+Parle en cliquant sur la sphère ou en disant « Jarvis ». Notes, agenda, mode focus, synthèses et discussion marchent.
+Pas encore là : le raccourci **Ctrl + Windows**, la dictée dans les autres applis, l'enregistrement des réunions et le partage d'écran,
+qui passent par le lanceur Windows. Pour activer ou couper le mode mains libres depuis n'importe où,
+donne à un raccourci clavier de ton système la commande `~/.local/bin/jarvis --toggle`. Détails dans le [guide d'utilisation](docs/user-guide-fr.md#macos-et-linux).
 
 ## Questions
 
