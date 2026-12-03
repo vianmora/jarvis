@@ -7,7 +7,7 @@
 **A free voice assistant for your computer.**
 Hold two keys, talk, let go: Jarvis answers out loud.
 
-<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Windows-6c3fe8?style=for-the-badge" alt="Download for Windows" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/archive/refs/heads/main.zip"><img src="https://img.shields.io/badge/%E2%AC%87%20macOS-6c3fe8?style=for-the-badge" alt="Download for macOS" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/archive/refs/heads/main.zip"><img src="https://img.shields.io/badge/%E2%AC%87%20Linux-6c3fe8?style=for-the-badge" alt="Download for Linux" height="44"></a>
+<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Windows-6c3fe8?style=for-the-badge" alt="Download for Windows" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/archive/refs/heads/main.zip"><img src="https://img.shields.io/badge/%E2%AC%87%20macOS%20%2F%20Linux-6c3fe8?style=for-the-badge" alt="Download for macOS or Linux" height="44"></a>
 
 Windows 10 or 11, macOS, Linux ([install steps](#on-macos-or-linux)) · free · your data stays on your computer
 
