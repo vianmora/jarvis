@@ -873,7 +873,7 @@ ol.steps a { color: #6c3fe8; }
 [dir="rtl"] .drawer { left: auto; right: 0; border-right: none; border-left: 1px solid var(--line); box-shadow: -10px 0 40px rgba(90, 47, 214, 0.12); transform: translateX(105%); }
 [dir="rtl"] .drawer-right { right: auto; left: 0; border-left: none; border-right: 1px solid var(--line); box-shadow: 10px 0 40px rgba(90, 47, 214, 0.12); transform: translateX(-105%); }
 [dir="rtl"] .drawer.open { transform: none; }
-[dir="rtl"] .sess, [dir="rtl"] .agenda-item, [dir="rtl"] .note-item, [dir="rtl"] .copy-pop button, [dir="rtl"] .set-nav button, [dir="rtl"] .sv-item, [dir="rtl"] .tseg, [dir="rtl"] .tseg-text { text-align: right; }
+[dir="rtl"] .sess, [dir="rtl"] .kind-card, [dir="rtl"] .agenda-item, [dir="rtl"] .note-item, [dir="rtl"] .copy-pop button, [dir="rtl"] .set-nav button, [dir="rtl"] .sv-item, [dir="rtl"] .tseg, [dir="rtl"] .tseg-text { text-align: right; }
 [dir="rtl"] .sess.current { box-shadow: inset -3px 0 0 var(--accent); }
 [dir="rtl"] .detail-log { padding-right: 0; padding-left: 4px; }
 [dir="rtl"] .modal-x { float: left; margin: -4px 0 0 -8px; }
