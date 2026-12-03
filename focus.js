@@ -1,6 +1,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { languageName } = require("./languages");
 
 let FILE = "";
 let complete = async () => ({ error: "IA indisponible." });
@@ -13,8 +14,11 @@ const DEFAULT_DISTRACTIONS = "YouTube, Instagram, Facebook, TikTok, X, Twitter, 
 
 function init(opts) {
   FILE = path.join(opts.dataDir, "focus.json");
-  // prompts are French; in English mode the model is told to answer in English
-  complete = (prompt) => opts.complete(opts.getLanguage && opts.getLanguage() === "en" ? prompt + "\n\nIMPORTANT : écris tous les textes (étapes, bilan) en anglais (English)." : prompt);
+  // prompts are French; in another language the model is told to write in that language
+  complete = (prompt) => {
+    const l = opts.getLanguage ? opts.getLanguage() : "fr";
+    return opts.complete(l && l !== "fr" ? prompt + `\n\nIMPORTANT : écris tous les textes (étapes, bilan) en ${languageName(l)}, et non en français.` : prompt);
+  };
   toLauncher = opts.toLauncher;
   toPage = opts.toPage;
   const d = load();

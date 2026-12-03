@@ -1,8 +1,28 @@
-// The page is written in French; in English mode each interface string is swapped for its translation as it appears.
-// The user's own content (notes, transcript, chat, Notion lists) is never touched.
-var LANG = localStorage.getItem("jarvis.lang") === "en" ? "en" : "fr";
-var LOCALE = LANG === "en" ? "en-GB" : "fr-FR";
+// The page is written in French; in any other language each interface string is swapped for its translation as it appears.
+// English lives in this file; the other languages live in public/i18n-<code>.js, loaded only when chosen.
+// A string missing from a language falls back to English. The user's own content (notes, transcript, chat, Notion lists) is never touched.
+var LANGS = {
+  fr: { name: "Français", locale: "fr-FR" },
+  en: { name: "English", locale: "en-GB" },
+  es: { name: "Español", locale: "es-ES" },
+  pt: { name: "Português", locale: "pt-BR" },
+  ru: { name: "Русский", locale: "ru-RU" },
+  zh: { name: "中文（简体）", locale: "zh-CN" },
+  ja: { name: "日本語", locale: "ja-JP" },
+  hi: { name: "हिन्दी", locale: "hi-IN" },
+  bn: { name: "বাংলা", locale: "bn-IN" },
+  // ar-SA would show dates in the Hijri calendar: dates use ar-EG, speech recognition ar-SA
+  ar: { name: "العربية", locale: "ar-EG", speech: "ar-SA", dir: "rtl" },
+};
+var LANG = (function () { const l = localStorage.getItem("jarvis.lang"); return l && Object.prototype.hasOwnProperty.call(LANGS, l) ? l : "fr"; })();
+var LOCALE = LANGS[LANG].locale;
+var SPEECH_LOCALE = LANGS[LANG].speech || LOCALE;
 document.documentElement.lang = LANG;
+document.documentElement.dir = LANGS[LANG].dir || "ltr";
+// language packs register themselves here: I18N_PACKS.es = { strings: { "<French>": "…" }, rules: { "<source of a French pattern in RULES>": replacement } }
+var I18N_PACKS = {};
+// loaded synchronously, so every later script and the first paint already see it
+if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG + '.js"></script>');
 
 (function () {
   const EN = {
@@ -252,6 +272,8 @@ document.documentElement.lang = LANG;
     "Session introuvable.": "Session not found.", "Session invalide.": "Invalid session.", "Trop de destinataires (50 au maximum).": "Too many recipients (50 at most).", "Type d'outil inconnu.": "Unknown tool type.",
     "Une clé API Brevo commence par « xkeysib- » (Brevo → SMTP & API → Clés API).": "A Brevo API key starts with “xkeysib-” (Brevo → SMTP & API → API keys).",
     "Une session de focus est déjà en cours.": "A focus session is already in progress.", "Étape inconnue.": "Unknown step.",
+    // e-mail sent with a meeting report
+    "Bonjour,": "Hello,", "Bonne journée,": "Best regards,", "Compte rendu": "Report", "(pas encore de notes)": "(no notes yet)",
     // notes folder (Settings > General)
     "Dossier de tes notes": "Your notes folder",
     "Tes notes de réunion (texte, transcription et audio) sont enregistrées sur ton ordinateur, dans ce dossier. Un sous-dossier par note.": "Your meeting notes (text, transcript and audio) are saved on your computer, in this folder. One subfolder per note.",
@@ -264,6 +286,9 @@ document.documentElement.lang = LANG;
     "Indique le chemin complet du dossier.": "Enter the full path of the folder.",
     "Jarvis ne peut pas écrire dans ce dossier. Choisis-en un autre.": "Jarvis can't write to this folder. Choose another one.",
     "Impossible d'enregistrer ce réglage.": "Couldn't save this setting.",
+    // features that need Jarvis.exe (Windows only for now)
+    "Montrer ton écran à Jarvis n'est disponible que sur Windows pour l'instant.": "Showing your screen to Jarvis is only available on Windows for now.",
+    "L'enregistrement des réunions n'est disponible que sur Windows pour l'instant. Tu peux quand même écrire tes notes ici.": "Recording a meeting is only available on Windows for now. You can still type your notes here.",
   };
   // sentences with a variable part
   const RULES = [
@@ -289,7 +314,10 @@ document.documentElement.lang = LANG;
     [/^Commencée le (.+) · (\d+) messages$/, "Started on $1 · $2 messages"], [/^Décroché (\d+) fois$/, "Distracted $1 times"],
     [/^(\d+)\/(\d+) étapes · (\d+) décrochages?$/, (m, a, b, c) => a + "/" + b + " steps · " + c + " distraction" + (c > 1 ? "s" : "")],
     [/^Ta clé se crée ici : (.+)$/, "Create your key here: $1"], [/^Adresse \(par défaut : (.+)\)$/, "Address (default: $1)"],
-    [/^Compte rendu : (.+)$/, "Report: $1"], [/^Transcription en cours…(.*)$/, "Transcribing…$1"],
+    [/^Compte rendu : (.+)$/, "Report: $1"],
+    [/^Voici le compte rendu de notre réunion « (.+) » du (.+)\.$/, "Here is the report of our meeting “$1” on $2."],
+    [/^Voici le compte rendu de notre réunion « (.+) »\.$/, "Here is the report of our meeting “$1”."],
+    [/^Transcription en cours…(.*)$/, "Transcribing…$1"],
     [/^Enregistrement en cours : (.+?)\. L'audio est découpé en morceaux d'une minute\.$/, "Recording: $1. Audio is split into one-minute chunks."],
     [/^Outil ajouté, mais (.+)$/, "Tool added, but $1"], [/^E-mail de test envoyé à (.+) : vérifie ta boîte\.$/, "Test e-mail sent to $1: check your inbox."],
     [/^Enregistré · (.+)$/, "Saved · $1"],
@@ -306,16 +334,21 @@ document.documentElement.lang = LANG;
   ];
   // French month/day names in dates built by the page are already localised through LOCALE.
   function tr(s) {
-    if (LANG !== "en" || !s) return s;
+    if (LANG === "fr" || !s) return s;
     const m = s.match(/^(\s*)([\s\S]*?)(\s*)$/);
     const core = m[2];
     if (!core) return s;
-    if (Object.prototype.hasOwnProperty.call(EN, core)) return m[1] + EN[core] + m[3];
-    for (const [re, rep] of RULES) if (re.test(core)) return m[1] + core.replace(re, rep) + m[3];
+    const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
+    const pack = LANG !== "en" ? I18N_PACKS[LANG] : null;
+    if (pack && own(pack.strings, core)) return m[1] + pack.strings[core] + m[3];
+    // missing in this language: English
+    if (own(EN, core)) return m[1] + EN[core] + m[3];
+    // a pack's rules are keyed by the French pattern's source, so the patterns live only here
+    for (const [re, rep] of RULES) if (re.test(core)) return m[1] + core.replace(re, pack && own(pack.rules, re.source) ? pack.rules[re.source] : rep) + m[3];
     return s;
   }
   window.tr = tr;
-  if (LANG !== "en") return;
+  if (LANG === "fr") return;
 
   // never translate the user's own content
   const SKIP = '[contenteditable], [data-noi18n], textarea, script, style, .msg.user, .msg.assistant, .home-title-text, .home-meta, #note-summary, #summary-body, #transcript, #memory-list, #drawer-list, #np-fields, #notion-fields, #notion-meetings, #notion-tasks, #tools-list .tool-item strong, #tools-list .tool-item div, #sv-items .sv-item, #note-answers-list, .agenda-item .agenda-title, #focus-task, .chip-mail, #tpl-list .tpl-name, #session-label';

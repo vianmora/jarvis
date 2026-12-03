@@ -866,3 +866,47 @@ ol.steps a { color: #6c3fe8; }
 .mail-grid .mg-wide { grid-column: span 2; }
 .mail-grid .mg-half { grid-column: span 2; }
 .mail-grid input, .mail-grid select { font: inherit; font-weight: 400; font-size: .92rem; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 10px 14px; min-width: 0; width: 100%; box-sizing: border-box; }
+
+/* Right-to-left languages (Arabic): flex rows already follow the direction; these rules mirror what is placed with left/right. */
+[dir="rtl"] body { font-family: "Segoe UI", Tahoma, "Arial", sans-serif; }
+[dir="rtl"] .brand-name { padding-left: 0; padding-right: 0.5em; }
+[dir="rtl"] .drawer { left: auto; right: 0; border-right: none; border-left: 1px solid var(--line); box-shadow: -10px 0 40px rgba(90, 47, 214, 0.12); transform: translateX(105%); }
+[dir="rtl"] .drawer-right { right: auto; left: 0; border-left: none; border-right: 1px solid var(--line); box-shadow: 10px 0 40px rgba(90, 47, 214, 0.12); transform: translateX(-105%); }
+[dir="rtl"] .drawer.open { transform: none; }
+[dir="rtl"] .sess, [dir="rtl"] .kind-card, [dir="rtl"] .agenda-item, [dir="rtl"] .note-item, [dir="rtl"] .copy-pop button, [dir="rtl"] .set-nav button, [dir="rtl"] .sv-item, [dir="rtl"] .tseg, [dir="rtl"] .tseg-text { text-align: right; }
+[dir="rtl"] .sess.current { box-shadow: inset -3px 0 0 var(--accent); }
+[dir="rtl"] .detail-log { padding-right: 0; padding-left: 4px; }
+[dir="rtl"] .modal-x { float: left; margin: -4px 0 0 -8px; }
+[dir="rtl"] .set-box > .modal-x, [dir="rtl"] .card-x, [dir="rtl"] .tseg-del { right: auto; left: 12px; }
+[dir="rtl"] .tseg-del { left: 6px; }
+[dir="rtl"] .ok-msg, [dir="rtl"] .summary-title, [dir="rtl"] .tool-status, [dir="rtl"] #mail-block .save-row #mail-msg, [dir="rtl"] .mailer-status { margin-right: 0; margin-left: auto; }
+[dir="rtl"] .copy-menu, [dir="rtl"] .note-actions, [dir="rtl"] .tpl-item .tpl-tag, [dir="rtl"] .summary-legend, [dir="rtl"] #mailer-src { margin-left: 0; margin-right: auto; }
+[dir="rtl"] .copy-menu { margin-left: 8px; }
+[dir="rtl"] .notion-menu { margin-right: 0; margin-left: 8px; }
+[dir="rtl"] .note-actions .note-saved { margin-right: 0; margin-left: 6px; }
+[dir="rtl"] .copy-pop, [dir="rtl"] .notion-pop, [dir="rtl"] .del-pop { right: auto; left: 0; }
+[dir="rtl"] .agenda-item, [dir="rtl"] .note-item.event { border-left: 1px solid var(--line); border-right: 3px solid var(--accent); }
+[dir="rtl"] .agenda-item.now, [dir="rtl"] .note-item.event.live { border-right-color: var(--accent-2); }
+[dir="rtl"] .home-row.live::before { left: auto; right: 0; border-radius: 3px 0 0 3px; }
+[dir="rtl"] .view-switch .rec-dot, [dir="rtl"] .focus-dot { right: auto; left: 5px; }
+[dir="rtl"] .md-editor { margin-left: 0; margin-right: 142px; }
+[dir="rtl"] .md-editor ul, [dir="rtl"] .md-editor ol, [dir="rtl"] .md ul, [dir="rtl"] .md ol, [dir="rtl"] .summary-body ul, [dir="rtl"] .summary-body ol,
+[dir="rtl"] .set-sec ol, [dir="rtl"] ol.steps { padding-left: 0; padding-right: 24px; }
+[dir="rtl"] .md-editor li { padding-left: 0; padding-right: 4px; }
+[dir="rtl"] .md-editor blockquote, [dir="rtl"] .md blockquote { border-left: none; border-right: 3px solid var(--coral); }
+[dir="rtl"] .summary-card { border-left: none; border-right: 3px solid #d9cdfb; padding: 2px 16px 2px 0; }
+[dir="rtl"] #np-existing { border-left: none; border-right: 2px solid rgba(124, 92, 255, 0.35); padding-left: 0; padding-right: 10px; }
+[dir="rtl"] .msg.user { border-bottom-right-radius: 20px; }
+[dir="rtl"] .msg.assistant { margin-left: 0; margin-right: 54px; }
+[dir="rtl"] .msg.assistant::before { left: auto; right: -54px; }
+[dir="rtl"] .tseg.me, [dir="rtl"] .tseg.me .tseg-head { text-align: left; }
+[dir="rtl"] #note-answers-list { padding-right: 0; padding-left: 40px; }
+[dir="rtl"] .set-nav { border-right: none; border-left: 1px solid var(--line); }
+[dir="rtl"] .timers { right: auto; left: 16px; align-items: flex-start; }
+[dir="rtl"] .mailer { right: auto; left: 24px; }
+[dir="rtl"] .synth-more { left: auto; right: calc(100% - 18px); padding: 0 18px 0 0; border-left: 1px solid #e2d9fb; border-right: none; border-radius: 999px 0 0 999px; }
+[dir="rtl"] .synth-pill:hover .synth-more, [dir="rtl"] .synth-pill:focus-within .synth-more { padding-right: 18px; padding-left: 4px; }
+/* the user's own words keep their own direction (a French note stays left-to-right in the Arabic interface) */
+[dir="rtl"] .msg, [dir="rtl"] .tseg-text, [dir="rtl"] .md-editor, [dir="rtl"] .summary-body, [dir="rtl"] textarea, [dir="rtl"] input[type="text"] { unicode-bidi: plaintext; }
+@media (max-width: 720px) { [dir="rtl"] .md-editor { margin-right: 0; } }
+@media (max-width: 680px) { [dir="rtl"] .set-nav { border-left: none; } }

@@ -1,6 +1,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { languageName } = require("./languages");
 
 const API = "https://generativelanguage.googleapis.com/v1beta";
 const SILENCE = 0.002;
@@ -9,6 +10,7 @@ let getApiKey = () => null;
 let getModel = () => "gemini-flash-latest";
 let notify = () => {};
 let onFinal = () => {};
+let getLanguage = () => "fr";
 const queue = [];
 let running = false;
 let pauseUntil = 0;
@@ -18,6 +20,7 @@ function init(opts) {
   if (opts.getApiKey) getApiKey = opts.getApiKey;
   if (opts.getModel) getModel = opts.getModel;
   if (opts.notify) notify = opts.notify;
+  if (opts.getLanguage) getLanguage = opts.getLanguage;
   if (opts.onFinal) onFinal = opts.onFinal;
   setTimeout(resumePending, 5000);
   setInterval(resumePending, 5 * 60000).unref();
@@ -145,7 +148,7 @@ async function callGemini(parts) {
 function promptFor(m, hasMic, hasPc) {
   const who = (m.attendees || []).map((a) => a.name || a.email).filter(Boolean);
   return [
-    "Tu transcris une minute d'une réunion (le plus souvent en français).",
+    `Tu transcris une minute d'une réunion (le plus souvent en ${languageName(getLanguage() || "fr")} ; transcris chaque phrase dans la langue où elle est dite).`,
     hasMic && hasPc
       ? "Tu reçois deux pistes audio de la même minute, synchronisées : la piste 1 « micro » est le micro de l'utilisateur (c'est lui, « Moi ») ; la piste 2 « pc » est le son de son ordinateur (les autres participants de la visio)."
       : hasMic

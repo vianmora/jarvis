@@ -92,6 +92,7 @@ The README's download button always points to the latest one. Bump the version i
 ## Code style
 
 - Code, names and comments are in English. User-facing text and AI prompts stay in French.
+- Interface text is translated by its exact French wording: English in `public/i18n.js`, other languages in `public/i18n-<code>.js` (a missing string shows in English). When you add or change a French string, add it to each of these files. Engine languages are listed in `languages.js`.
 - Comments are rare. A clear name beats a comment.
 - Comment only a non-obvious *why*: an external constraint, a workaround, a trap, a required order.
   - Good: `// Chrome drops queued utterances it holds no reference to.`

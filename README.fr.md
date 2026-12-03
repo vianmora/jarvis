@@ -15,6 +15,9 @@ Windows 10 ou 11 · aussi sur [macOS et Linux](#sur-macos-ou-linux) · gratuit �
 
 </div>
 
+> Jarvis parle **10 langues** : français, anglais, espagnol, portugais, russe, chinois mandarin, japonais, hindi, bengali et arabe (écrans de droite à gauche).
+> Choisis-la dans Réglages > Général. Ses écrans, sa voix, ses réponses et tes notes de réunion suivent.
+
 ## Parle-lui comme à quelqu'un
 
 Maintiens **Ctrl + Windows**, pose ta question, relâche. Jarvis répond à voix haute, et par écrit.
