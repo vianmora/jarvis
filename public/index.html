@@ -523,18 +523,29 @@
       </div>
 
       <h3>Outils</h3>
-      <p class="muted">Branche des outils que Jarvis peut utiliser pour toi : un workflow n8n (webhook), Brevo… Jarvis te <strong>propose</strong> l'action dans la discussion ; rien ne part tant que tu n'as pas cliqué sur « Confirmer ».</p>
+      <p class="muted">Des actions que Jarvis peut faire pour toi pendant la discussion : publier un message sur Slack ou Teams, envoyer un e-mail, créer une tâche Notion, lancer un scénario n8n… Jarvis te <strong>propose</strong> l'action dans la discussion ; rien ne part tant que tu n'as pas cliqué sur « Confirmer ».</p>
       <ul id="tools-list" class="tools-list"></ul>
       <div class="tool-add-bar"><button type="button" id="tool-add-open" class="pill-btn">+ Ajouter un outil</button></div>
       <div id="tool-add" class="tool-add card-form" hidden>
-        <h4>Nouvel outil</h4>
-        <div class="field"><span class="field-label">Type</span><div class="row"><select id="tool-kind"></select></div></div>
-        <div class="field"><span class="field-label">Nom</span><div class="row"><input id="tool-name" type="text" maxlength="60" placeholder="Exemple : Ajouter une tâche" /></div></div>
-        <div class="field"><span class="field-label">Quand Jarvis doit-il s'en servir ? <span class="muted small">(et quelles informations envoyer)</span></span><textarea id="tool-desc" rows="3" placeholder="Exemple : quand je demande d'ajouter une tâche. Champs : titre, échéance (AAAA-MM-JJ), projet."></textarea></div>
-        <div id="tool-hook-fields">
-          <div class="field"><span class="field-label">Adresse du webhook <span class="muted small">(gardée dans MES_CLES.txt)</span></span><div class="row"><input id="tool-url" type="password" autocomplete="off" placeholder="https://…/webhook/…" /></div></div>
-          <div class="field"><span class="field-label">Méthode</span><div class="row"><select id="tool-method"><option value="POST">POST (les informations dans le corps, en JSON)</option><option value="GET">GET (les informations dans l'adresse)</option></select></div></div>
+        <div id="tool-pick">
+          <h4>Que doit pouvoir faire Jarvis ?</h4>
+          <div id="tool-kinds" class="kind-groups"></div>
         </div>
+        <div id="tool-form" hidden>
+          <div class="kind-head"><h4 id="tool-kind-title"></h4><button type="button" id="tool-kind-change" class="link-btn">‹ Changer de type</button></div>
+          <p id="tool-kind-desc" class="muted"></p>
+          <div class="sub-block kind-help">
+            <strong class="small">Comment le brancher</strong>
+            <ol id="tool-steps" class="steps"></ol>
+            <p id="tool-link-row" class="small" hidden><a id="tool-link" href="#" target="_blank" rel="noopener">Ouvrir la page ↗</a></p>
+            <p id="tool-ready" class="small" hidden></p>
+          </div>
+          <div class="field"><span class="field-label">Nom</span><div class="row"><input id="tool-name" type="text" maxlength="60" placeholder="Exemple : Ajouter une tâche" /></div></div>
+          <div id="tool-hook-fields">
+            <div class="field"><span class="field-label"><span id="tool-url-label">Adresse du webhook</span> <span class="muted small">(gardée dans MES_CLES.txt)</span></span><div class="row"><input id="tool-url" type="password" autocomplete="off" placeholder="https://…/webhook/…" /></div></div>
+            <div class="field" id="tool-method-field"><span class="field-label">Méthode</span><div class="row"><select id="tool-method"><option value="POST">POST (les informations dans le corps, en JSON)</option><option value="GET">GET (les informations dans l'adresse)</option></select></div></div>
+          </div>
+          <div class="field"><span class="field-label"><span id="tool-desc-label">Quand Jarvis doit-il s'en servir ?</span> <span class="muted small" id="tool-desc-hint">(et quelles informations envoyer)</span></span><textarea id="tool-desc" rows="3" placeholder="Exemple : quand je demande d'ajouter une tâche. Champs : titre, échéance (AAAA-MM-JJ), projet."></textarea></div>
           <div id="brevo-block" class="sub-block" hidden>
             <h4>Compte Brevo</h4>
             <p class="muted small">Clé API (Brevo → SMTP &amp; API → Clés API, elle commence par <code>xkeysib-</code>) et expéditeur des e-mails (une adresse validée dans Brevo). Partagés par tous tes outils Brevo.</p>
@@ -543,6 +554,7 @@
             <div class="row field-row"><input id="brevo-sender" type="email" placeholder="Adresse d'expéditeur" /><input id="brevo-sender-name" type="text" placeholder="Nom affiché" /></div>
             <div class="row"><span id="brevo-msg" class="ok-msg"></span><button type="button" id="brevo-save" class="pill-btn">Enregistrer le compte Brevo</button></div>
           </div>
+        </div>
         <div class="row save-row"><span id="tool-msg" class="warn"></span><button type="button" id="tool-cancel" class="link-btn">Annuler</button><button type="button" id="tool-save" class="pill-btn primary">Ajouter l'outil</button></div>
       </div>
 
