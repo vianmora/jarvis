@@ -68,6 +68,20 @@ Pour toutes celles et ceux dont les journées sont faites de rendez-vous :
 </tr>
 </table>
 
+## Exemple : tes rendez-vous clients deviennent ton contenu
+
+Camille est coach. Elle enchaîne les séances et lance une note Jarvis à chaque rendez-vous.
+
+- **Pendant la séance**, elle écoute vraiment, sans écrire. Jarvis garde tout, mot pour mot.
+- **Après**, elle a créé son propre modèle de synthèse avec une rubrique **« Verbatims »** : à chaque compte rendu, Jarvis relève les phrases exactes de sa cliente,
+  ses mots pour dire ce qui la bloque, ce qu'elle veut, ce qui a changé.
+- **En fin de mois**, elle demande à Jarvis : « Quels mots mes clientes utilisent-elles pour parler de leur manque de confiance ? »
+  Il les retrouve dans ses réunions, et elle s'en sert pour écrire ses posts LinkedIn et Instagram, avec les mots de ses clientes plutôt que son jargon.
+
+Ses clientes se reconnaissent dans ses posts, parce que ce sont leurs propres mots.
+Le même principe marche pour une page de vente, une newsletter ou un argumentaire commercial.
+*(Garde les verbatims anonymes, et demande l'accord de tes clients avant de les citer.)*
+
 ## Sans robot, mais pas en cachette
 
 Jarvis n'apparaît pas dans la liste des participants. C'est plus confortable pour tout le monde, mais ça veut dire que c'est à toi de prévenir.
@@ -85,7 +99,7 @@ Entre deux réunions, Jarvis reste à portée de voix :
 - **Prépare tes réunions** : connecte ton agenda Google, il te prévient quand un rendez-vous commence et ouvre la note au bon moment.
 - **Retrouve tout** : « qu'est-ce qu'on a décidé à ma dernière réunion avec Marc ? »
 - **Dicte n'importe où** : dans un e-mail, Notion, Word…
-- **Reste concentré** : le mode focus découpe ta tâche en petites étapes, avec un minuteur.
+- **Bonus, le mode focus** : dis sur quoi tu veux travailler, Jarvis découpe la tâche en petites étapes et lance un minuteur.
 
 <table>
 <tr>

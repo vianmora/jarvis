@@ -68,6 +68,20 @@ Anyone whose days are made of meetings:
 </tr>
 </table>
 
+## Example: your client meetings become your content
+
+Camille is a coach. She runs session after session and starts a Jarvis note for each one.
+
+- **During the session**, she really listens, without writing. Jarvis keeps everything, word for word.
+- **Afterwards**, she has made her own summary template with a **"Verbatims"** section: in every recap, Jarvis picks out her client's exact words,
+  how she describes what holds her back, what she wants, what has changed.
+- **At the end of the month**, she asks Jarvis: "What words do my clients use to talk about their lack of confidence?"
+  It finds them in her meetings, and she uses them to write her LinkedIn and Instagram posts, in her clients' words rather than her own jargon.
+
+Her clients see themselves in her posts, because those are their own words.
+The same idea works for a sales page, a newsletter or a sales pitch.
+*(Keep the verbatims anonymous, and ask your clients before quoting them.)*
+
 ## No bot, but no secrets
 
 Jarvis doesn't show up in the participant list. That's more comfortable for everyone, but it means telling people is up to you.
@@ -85,7 +99,7 @@ Between meetings, Jarvis stays within earshot:
 - **Get ready for meetings**: connect your Google Calendar, it tells you when a meeting starts and opens the note at the right time.
 - **Find anything**: "what did we decide at my last meeting with Marc?"
 - **Dictate anywhere**: into an e-mail, Notion, Word…
-- **Stay focused**: focus mode splits your task into small steps, with a timer.
+- **Bonus, focus mode**: say what you want to work on, and Jarvis splits the task into small steps and starts a timer.
 
 <table>
 <tr>
