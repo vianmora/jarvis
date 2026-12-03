@@ -14,6 +14,8 @@ const tools = require("./tools");
 const focus = require("./focus");
 const { execFile } = require("child_process");
 
+// keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
+const VERSION = "1.16.0";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -53,12 +55,15 @@ function readSettings() {
       provider: providers.PROVIDERS[s.provider] ? s.provider : "gemini",
       baseUrl: URL_RE.test(String(s.baseUrl || "")) ? s.baseUrl : "",
       language: languages.isLanguage(s.language) ? s.language : "fr",
+      updateCheck: s.updateCheck !== false,
+      skipVersion: SEMVER_RE.test(String(s.skipVersion || "")) ? s.skipVersion : "",
     };
   } catch (_) {
-    return { profile: "", preferences: "", length: "normal", model: "auto", provider: "gemini", baseUrl: "", language: "fr" };
+    return { profile: "", preferences: "", length: "normal", model: "auto", provider: "gemini", baseUrl: "", language: "fr", updateCheck: true, skipVersion: "" };
   }
 }
 
+const SEMVER_RE = /^\d{1,5}\.\d{1,5}\.\d{1,5}$/;
 const MODEL_RE = /^[a-z0-9][a-z0-9._:\/@-]{1,120}$/i;
 const URL_RE = /^https?:\/\/[^\s"'<>]{3,300}$/i;
 function saveSettings(patch) {
@@ -72,6 +77,8 @@ function saveSettings(patch) {
     provider: providers.PROVIDERS[s.provider] ? s.provider : "gemini",
     baseUrl: URL_RE.test(String(s.baseUrl || "")) ? s.baseUrl : "",
     language: languages.isLanguage(s.language) ? s.language : "fr",
+    updateCheck: s.updateCheck !== false,
+    skipVersion: SEMVER_RE.test(String(s.skipVersion || "")) ? s.skipVersion : "",
   };
   fs.writeFileSync(SETTINGS_FILE, JSON.stringify(clean, null, 2), "utf8");
   return clean;
@@ -597,6 +604,98 @@ function openFolder(dir) {
   const cmd = process.platform === "win32" ? "explorer.exe" : process.platform === "darwin" ? "open" : "xdg-open";
   execFile(cmd, [dir], { windowsHide: true }, () => {});   // explorer.exe exits with code 1 even when it worked
 }
+// ---- new version available? (issue #20) ----
+// Asks GitHub for the latest release at startup, then every 12 hours at most. Nothing about the user is sent
+// (a plain anonymous request), the answer is cached in mise-a-jour.json, and any failure (offline…) is silent.
+const RELEASES_API = "https://api.github.com/repos/vianmora/jarvis/releases/latest";
+const RELEASES_PAGE = "https://github.com/vianmora/jarvis/releases/";
+const ASSET_PREFIX = "https://github.com/vianmora/jarvis/releases/download/";
+const UPDATE_FILE = path.join(DATA_DIR, "mise-a-jour.json");
+const UPDATE_EVERY = 12 * 60 * 60 * 1000;
+const parseVersion = (v) => { const m = String(v || "").trim().match(/^v?(\d{1,5})\.(\d{1,5})\.(\d{1,5})$/); return m ? m.slice(1).map(Number) : null; };
+function newerThan(a, b) {   // is version a strictly above version b?
+  const x = parseVersion(a), y = parseVersion(b);
+  if (!x || !y) return false;
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
+  return false;
+}
+function readUpdateCache() {
+  try { const c = JSON.parse(fs.readFileSync(UPDATE_FILE, "utf8")); return c && typeof c === "object" ? c : {}; } catch (_) { return {}; }
+}
+let updateRunning = null;
+function checkForUpdate(force) {
+  if (!force && !readSettings().updateCheck) return Promise.resolve(readUpdateCache());
+  const cache = readUpdateCache();
+  if (!force && cache.checkedAt && Date.now() - Date.parse(cache.checkedAt) < UPDATE_EVERY) return Promise.resolve(cache);
+  if (updateRunning) return updateRunning;
+  updateRunning = (async () => {
+    try {
+      const res = await fetch(RELEASES_API, {
+        headers: { Accept: "application/vnd.github+json", "User-Agent": "Jarvis-update-check" },
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const r = await res.json();
+      const version = parseVersion(r.tag_name) ? r.tag_name.replace(/^v/, "") : "";
+      if (!version || r.draft || r.prerelease) throw new Error("no usable release");
+      const asset = (r.assets || []).find((a) => a && a.name === "Jarvis-Setup.exe" && String(a.browser_download_url || "").startsWith(ASSET_PREFIX));
+      const page = String(r.html_url || "");
+      const latest = {
+        version,
+        name: String(r.name || "").slice(0, 200),
+        notes: String(r.body || "").slice(0, 6000),
+        url: page.startsWith(RELEASES_PAGE) ? page : RELEASES_PAGE + "latest",
+        setupUrl: asset ? asset.browser_download_url : "",
+        publishedAt: String(r.published_at || ""),
+      };
+      const next = { checkedAt: new Date().toISOString(), latest };
+      try { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(UPDATE_FILE, JSON.stringify(next, null, 2), "utf8"); } catch (_) {}
+      return next;
+    } catch (_) {
+      return cache;   // offline or GitHub unreachable: keep what we knew, say nothing
+    } finally {
+      updateRunning = null;
+    }
+  })();
+  return updateRunning;
+}
+// one-click update: only for the installed Windows app (Jarvis.exe next to server.js) and the official installer
+const canSelfUpdate = () => process.platform === "win32" && fs.existsSync(EXE);
+function updateState(cache) {
+  const st = readSettings();
+  const latest = cache.latest && parseVersion(cache.latest.version) ? cache.latest : null;
+  const available = !!latest && newerThan(latest.version, VERSION);
+  return {
+    current: VERSION,
+    enabled: st.updateCheck,
+    checkedAt: cache.checkedAt || "",
+    available,
+    skipped: available && st.skipVersion === latest.version,
+    latest: available ? { version: latest.version, name: latest.name, notes: latest.notes, url: latest.url, publishedAt: latest.publishedAt } : null,
+    platform: process.platform,
+    oneClick: available && !!latest.setupUrl && canSelfUpdate(),
+  };
+}
+async function installUpdate() {
+  const cache = readUpdateCache();
+  const latest = cache.latest;
+  if (!canSelfUpdate()) return { error: "La mise à jour en un clic n'est disponible que dans l'application Windows installée." };
+  if (!latest || !newerThan(latest.version, VERSION) || !String(latest.setupUrl || "").startsWith(ASSET_PREFIX))
+    return { error: "Aucune mise à jour à installer." };
+  const res = await fetch(latest.setupUrl, { headers: { "User-Agent": "Jarvis-update-check" }, signal: AbortSignal.timeout(5 * 60 * 1000) }).catch(() => null);
+  // GitHub sends the file from its own download servers
+  const host = res ? new URL(res.url).hostname : "";
+  if (!res || !res.ok || !/(^|\.)(github\.com|githubusercontent\.com)$/.test(host)) return { error: "Téléchargement impossible : vérifie ta connexion." };
+  const buf = Buffer.from(await res.arrayBuffer());
+  if (buf.length < 100 * 1024 || buf[0] !== 0x4d || buf[1] !== 0x5a) return { error: "Le fichier téléchargé n'est pas valide." };   // "MZ": a Windows program
+  const file = path.join(require("os").tmpdir(), `Jarvis-Setup-${latest.version}.exe`);
+  fs.writeFileSync(file, buf);
+  // the installer stops this Jarvis, replaces the files and starts the new one: it must outlive us
+  const { spawn } = require("child_process");
+  spawn(file, [], { detached: true, stdio: "ignore", windowsHide: false }).unref();
+  return { ok: true };
+}
+
 // native "choose a folder" window (Windows only: elsewhere the page asks for the path in a text box)
 function pickFolder(start, title) {
   return new Promise((resolve) => {
@@ -708,7 +807,7 @@ const server = http.createServer(async (req, res) => {
       const p = providers.PROVIDERS[st.provider];
       return sendJson(res, 200, {
         hasKey: Boolean(keys.GEMINI_API_KEY),
-        version: "1.16.0",
+        version: VERSION,
         provider: st.provider,
         ready: st.provider === "gemini" ? Boolean(keys.GEMINI_API_KEY) : Boolean(keys[p.keyName] || p.keyOptional),
       });
@@ -792,6 +891,26 @@ const server = http.createServer(async (req, res) => {
         await setStartup(!!enabled);
         return sendJson(res, 200, await startupState());
       }
+    }
+
+    // new version available? (issue #20)
+    if (req.method === "GET" && url === "/api/update") {
+      const force = /[?&]refresh=1/.test(req.url);
+      return sendJson(res, 200, updateState(await checkForUpdate(force)));
+    }
+    if (req.method === "PUT" && url === "/api/update/settings") {
+      const { enabled } = await readBody(req);
+      saveSettings({ updateCheck: !!enabled });
+      return sendJson(res, 200, updateState(enabled ? await checkForUpdate(false) : readUpdateCache()));
+    }
+    if (req.method === "POST" && url === "/api/update/skip") {
+      const { version } = await readBody(req);
+      saveSettings({ skipVersion: SEMVER_RE.test(String(version || "")) ? String(version) : "" });
+      return sendJson(res, 200, updateState(readUpdateCache()));
+    }
+    if (req.method === "POST" && url === "/api/update/install") {
+      const r = await installUpdate();
+      return sendJson(res, r.error ? 400 : 200, r);
     }
 
     if (url === "/api/settings") {
@@ -1201,4 +1320,7 @@ server.listen(PORT, "127.0.0.1", () => {
   console.log("==============================================");
   agenda.refresh(true).catch(() => {});
   setInterval(() => agenda.refresh().catch(() => {}), 5 * 60 * 1000).unref();
+  // new version? a few seconds after startup, then the 12-hour cache decides (checked every hour)
+  setTimeout(() => checkForUpdate(false).catch(() => {}), 15 * 1000).unref();
+  setInterval(() => checkForUpdate(false).catch(() => {}), 60 * 60 * 1000).unref();
 });

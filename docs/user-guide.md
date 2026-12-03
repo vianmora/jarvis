@@ -128,6 +128,14 @@ When you ask, Jarvis **proposes** the action in the chat with what it will send:
 
 The usual Windows shortcuts (Ctrl + Windows + arrow, Ctrl + Windows + D…) keep working: Jarvis ignores them.
 
+## Updates
+When a new version of Jarvis is out, a small card appears in the top-left corner with the version number. **See what's new** shows the release notes.
+- **Windows** (installed app): **Mettre à jour** (Update) downloads the new installer and opens it; follow its steps and Jarvis restarts on its own, with your key, settings and notes kept.
+- **macOS and Linux**: **Open the download page**, download "Source code (zip)", unzip it and run `sh install.sh` again in that folder (see [macOS and Linux](#macos-and-linux)).
+
+The **×** hides the card until you next open Jarvis; **Skip this version** hides it until an even newer version comes out.
+To turn the check off, or check right away: **Settings > General > Updates**. Jarvis asks GitHub for the latest version at startup, then every 12 hours at most; nothing about you is sent, and without internet it just says nothing.
+
 ## Uninstall
 **Windows Settings > Apps > Installed apps > Jarvis > Uninstall.**
 Jarvis asks whether you also want to erase your key and your conversations.
@@ -167,7 +175,7 @@ If macOS asks whether Chrome may use the microphone, click **OK**.
 **Other Linux distributions**: [download the zip](https://github.com/vianmora/jarvis/archive/refs/heads/main.zip), unzip it, open a terminal in the folder and type `sh install.sh`.
 If your computer has no Node.js 18 or later, the installer downloads its own copy from nodejs.org and checks it.
 
-To update, install the new version the same way: your key and notes are kept. Then open **Jarvis** from Launchpad / Spotlight (Mac) or your applications menu (Linux).
+To update, install the new version the same way: your key and notes are kept. Then open **Jarvis** from Launchpad / Spotlight (Mac) or your applications menu (Linux). Jarvis tells you when a new version is out (see [Updates](#updates)).
 
 | What | How |
 |---|---|
@@ -194,6 +202,7 @@ See [CONTRIBUTING.md](../CONTRIBUTING.md): how Jarvis works inside, how to run i
 
 ## Privacy
 - Your key is private: do not share `MES_CLES.txt`.
+- The update check is an anonymous request to GitHub (no key, no notes, no identifier). You can turn it off in Settings > General > Updates.
 - With the free key, Google may use your Gemini conversations to improve its products. Chrome's voice recognition goes through Google's servers. Avoid saying very sensitive information.
 - With **Appeler Jarvis par son nom** (Call Jarvis by name), the microphone stays open while the window is open, and the sound goes to Google to spot the word "Jarvis".
 - **Read the screen** sends a capture of the window to the chosen AI: avoid it on a window showing passwords or sensitive data.

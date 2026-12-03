@@ -339,6 +339,27 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     // features that need Jarvis.exe (Windows only for now)
     "Montrer ton écran à Jarvis n'est disponible que sur Windows pour l'instant.": "Showing your screen to Jarvis is only available on Windows for now.",
     "L'enregistrement des réunions n'est disponible que sur Windows pour l'instant. Tu peux quand même écrire tes notes ici.": "Recording a meeting is only available on Windows for now. You can still type your notes here.",
+    // new version available (issue #20)
+    "Nouvelle version de Jarvis": "New version of Jarvis",
+    "Plus tard": "Later",
+    "Voir les nouveautés": "See what's new",
+    "Masquer les nouveautés": "Hide what's new",
+    "Télécharge la nouvelle version (« Source code (zip) » en bas de la page), décompresse-la, ouvre un terminal dans le dossier et tape sh install.sh. Ta clé et tes notes sont conservées.": "Download the new version (“Source code (zip)” at the bottom of the page), unzip it, open a terminal in the folder and type sh install.sh. Your key and notes are kept.",
+    "Ignorer cette version": "Skip this version",
+    "Ouvrir la page de téléchargement": "Open the download page",
+    "Téléchargement de la mise à jour…": "Downloading the update…",
+    "L'installation s'ouvre : suis ses étapes, Jarvis redémarre tout seul.": "The installer is opening: follow its steps, Jarvis restarts on its own.",
+    "Mises à jour": "Updates",
+    "Me prévenir quand une nouvelle version de Jarvis sort": "Tell me when a new version of Jarvis is out",
+    "Jarvis demande à GitHub quelle est la dernière version, au démarrage puis toutes les 12 heures. Rien d'autre n'est envoyé.": "Jarvis asks GitHub for the latest version at startup, then every 12 hours. Nothing else is sent.",
+    "Vérifier maintenant": "Check now",
+    "Une nouvelle version est disponible.": "A new version is available.",
+    "✓ Jarvis est à jour.": "✓ Jarvis is up to date.",
+    "Impossible de vérifier pour l'instant (pas de connexion ?).": "Couldn't check for now (no connection?).",
+    "La mise à jour en un clic n'est disponible que dans l'application Windows installée.": "One-click update is only available in the installed Windows app.",
+    "Aucune mise à jour à installer.": "No update to install.",
+    "Téléchargement impossible : vérifie ta connexion.": "Download failed: check your connection.",
+    "Le fichier téléchargé n'est pas valide.": "The downloaded file isn't valid.",
   };
   // sentences with a variable part
   const RULES = [

@@ -16,6 +16,7 @@
     if (!STEPS.includes(step)) step = "lang";
     store(step);
     box.hidden = false;
+    document.documentElement.classList.add("welcoming");   // the update card waits until the guide is closed
     for (const s of box.querySelectorAll(".wel-step")) s.hidden = s.dataset.step !== step;
     box.querySelectorAll(".wel-dots li").forEach((li, i) => li.classList.toggle("on", i <= STEPS.indexOf(step)));
     if (step !== "mic") stopMic();
@@ -27,6 +28,7 @@
     if (testRec) { try { testRec.abort(); } catch (_) {} testRec = null; }
     store("done");
     box.hidden = true;
+    document.documentElement.classList.remove("welcoming");
   }
   box.addEventListener("click", (e) => {
     const b = e.target.closest("[data-go]");
