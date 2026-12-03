@@ -148,7 +148,7 @@ Si le certificat est présent mais pas la clé API, le `.dmg` est signé sans ê
 ## Démarches à faire par Vianney, dans l'ordre
 
 1. ~~Activer l'authentification à deux facteurs sur GitHub~~ : fait.
-2. **Lier la page [Code signing policy](code-signing-policy.md)** depuis le README et la page de téléchargement (SignPath exige ce terme exact sur les deux). La page est prête dans ce dépôt ; le lien dans le README est à ajouter une fois le chantier README (#31) fusionné, pour éviter un conflit. À faire avant la candidature : la fondation la vérifie.
+2. ~~Lier la page [Code signing policy](code-signing-policy.md) depuis les README~~ : fait (section « Code signing » en bas des deux README).
 3. **Candidater à SignPath Foundation** sur [signpath.org/apply](https://signpath.org/apply).
 4. **Une fois accepté** : dans SignPath, créer le projet, l'artifact configuration ci-dessus, une politique de signature avec approbation manuelle, relier le dépôt GitHub comme « trusted build system », créer un utilisateur CI et son jeton. Puis créer les secrets et variables `SIGNPATH_*` dans GitHub.
 5. **Ouvrir un profil GitHub Sponsors** avec un objectif « signature macOS, 99 USD par an » (vérifier au passage que la France figure parmi les pays où l'on peut recevoir des fonds).
