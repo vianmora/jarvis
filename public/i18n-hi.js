@@ -1,6 +1,24 @@
 // हिन्दी (hi) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.hi = {
   strings: {
+    // meeting transcription engines (stt.js)
+    "Transcription des réunions": "मीटिंग का ट्रांसक्रिप्शन",
+    "Choisis qui transforme l'audio de tes réunions en texte.": "चुनें कि आपकी मीटिंग की आवाज़ को टेक्स्ट में कौन बदले।",
+    "Gemini (gratuit, chez Google)": "Gemini (मुफ़्त, Google का)",
+    "Un service en ligne de ton choix (OpenAI, Mistral, Scaleway…)": "आपकी पसंद की ऑनलाइन सेवा (OpenAI, Mistral, Scaleway…)",
+    "Sur ce PC (rien ne sort de ton ordinateur)": "इसी PC पर (कुछ भी आपके कंप्यूटर से बाहर नहीं जाता)",
+    "Adresse du service, par exemple https://api.openai.com/v1": "सेवा का पता, जैसे https://api.openai.com/v1",
+    "Modèle, par exemple whisper-1": "मॉडल, जैसे whisper-1",
+    "Clé d'API du service": "सेवा की API कुंजी",
+    "Rapide : léger, pour les petits PC (82 Mo)": "तेज़: हल्का, साधारण PC के लिए (82 MB)",
+    "Équilibré : un bon compromis (265 Mo)": "संतुलित: अच्छा बीच का रास्ता (265 MB)",
+    "Précis : pour les PC puissants (574 Mo)": "सटीक: शक्तिशाली PC के लिए (574 MB)",
+    "Le modèle se télécharge une seule fois. Ensuite, tout se passe sur ton ordinateur, même sans Internet.": "मॉडल सिर्फ़ एक बार डाउनलोड होता है। उसके बाद सब कुछ आपके कंप्यूटर पर होता है, इंटरनेट के बिना भी।",
+    "Téléchargement du programme…": "प्रोग्राम डाउनलोड हो रहा है…",
+    "Téléchargement du modèle…": "मॉडल डाउनलोड हो रहा है…",
+    "✓ Prêt : tes réunions sont transcrites sur ce PC.": "✓ तैयार: आपकी मीटिंग इसी PC पर ट्रांसक्राइब होती हैं।",
+    "Indique l'adresse du service de transcription (par exemple https://api.openai.com/v1).": "ट्रांसक्रिप्शन सेवा का पता डालें (जैसे https://api.openai.com/v1)।",
+    "La transcription sur ce PC n'est pas encore installée : ouvre les réglages pour l'installer.": "इस PC पर ट्रांसक्रिप्शन अभी इंस्टॉल नहीं है: इसे इंस्टॉल करने के लिए सेटिंग्स खोलें।",
     // guided first launch (welcome.js)
     "Bienvenue !": "स्वागत है!",
     "Quatre petites étapes et Jarvis est prêt à te répondre.": "चार छोटे कदम, और Jarvis आपको जवाब देने के लिए तैयार है।",
@@ -311,7 +329,7 @@ I18N_PACKS.hi = {
     "Choisis une durée entre 5 et 240 minutes.": "5 से 240 मिनट के बीच की अवधि चुनें।",
     "Ce qui te distrait": "आपका ध्यान क्या भटकाता है",
     "Sites et applis repérés dans le titre de la fenêtre au premier plan, séparés par des virgules.": "सामने वाली विंडो के शीर्षक में पहचानी गई साइटें और ऐप, कॉमा से अलग।",
-    "Par défaut, Jarvis utilise Gemini (gratuit). Tu peux brancher une autre IA avec ta propre clé d'API : elle répondra dans la discussion, aux questions sur tes notes et rédigera les synthèses. La transcription des réunions passe toujours par Gemini.": "डिफ़ॉल्ट रूप से Jarvis Gemini (मुफ़्त) का इस्तेमाल करता है। आप अपनी API कुंजी से कोई दूसरा AI जोड़ सकते हैं: वह बातचीत में और आपके नोट्स से जुड़े सवालों के जवाब देगा, और सारांश लिखेगा। मीटिंग का ट्रांसक्रिप्शन हमेशा Gemini से होता है।",
+    "Par défaut, Jarvis utilise Gemini (gratuit). Tu peux brancher une autre IA avec ta propre clé d'API : elle répondra dans la discussion, aux questions sur tes notes et rédigera les synthèses.": "डिफ़ॉल्ट रूप से Jarvis Gemini (मुफ़्त) का इस्तेमाल करता है। आप अपनी API कुंजी से कोई दूसरा AI जोड़ सकते हैं: वह बातचीत में और आपके नोट्स से जुड़े सवालों के जवाब देगा, और सारांश लिखेगा।",
     "Fournisseur d'IA": "AI प्रदाता",
     "Déjà paramétré": "पहले से सेट",
     "Clé Gemini": "Gemini कुंजी",

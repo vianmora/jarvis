@@ -482,7 +482,7 @@
       </section>
       <section class="set-sec" data-sec="ia" hidden>
       <h3>Intelligence artificielle</h3>
-      <p class="muted">Par défaut, Jarvis utilise Gemini (gratuit). Tu peux brancher une autre IA avec ta propre clé d'API : elle répondra dans la discussion, aux questions sur tes notes et rédigera les synthèses. La transcription des réunions passe toujours par Gemini.</p>
+      <p class="muted">Par défaut, Jarvis utilise Gemini (gratuit). Tu peux brancher une autre IA avec ta propre clé d'API : elle répondra dans la discussion, aux questions sur tes notes et rédigera les synthèses.</p>
       <div class="row field-row">
         <select id="provider-select" aria-label="Fournisseur d'IA"></select>
         <span id="provider-check" class="cfg-check" title="Déjà paramétré" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
@@ -514,6 +514,36 @@
       <div class="row">
         <button type="button" id="provider-save" class="pill-btn primary">Utiliser cette IA</button>
         <span id="provider-msg" class="ok-msg"></span>
+      </div>
+      <div id="stt-block" class="sub-block">
+      <h4>Transcription des réunions</h4>
+      <p class="muted">Choisis qui transforme l'audio de tes réunions en texte.</p>
+      <div class="row field-row">
+        <select id="stt-engine" aria-label="Transcription des réunions">
+          <option value="gemini">Gemini (gratuit, chez Google)</option>
+          <option value="openai">Un service en ligne de ton choix (OpenAI, Mistral, Scaleway…)</option>
+          <option value="local">Sur ce PC (rien ne sort de ton ordinateur)</option>
+        </select>
+      </div>
+      <div id="stt-openai" hidden>
+        <div class="row"><input id="stt-url" type="text" placeholder="Adresse du service, par exemple https://api.openai.com/v1" autocomplete="off" /></div>
+        <div class="row"><input id="stt-model" type="text" placeholder="Modèle, par exemple whisper-1" autocomplete="off" /></div>
+        <div class="row"><input id="stt-key" type="password" placeholder="Clé d'API du service" autocomplete="off" /></div>
+      </div>
+      <div id="stt-local" hidden>
+        <div class="row field-row">
+          <select id="stt-local-model" aria-label="Modèle">
+            <option value="base">Rapide : léger, pour les petits PC (82 Mo)</option>
+            <option value="small">Équilibré : un bon compromis (265 Mo)</option>
+            <option value="large-v3-turbo">Précis : pour les PC puissants (574 Mo)</option>
+          </select>
+        </div>
+        <p class="muted small">Le modèle se télécharge une seule fois. Ensuite, tout se passe sur ton ordinateur, même sans Internet.</p>
+      </div>
+      <div class="row">
+        <button type="button" id="stt-save" class="pill-btn primary">Enregistrer</button>
+        <span id="stt-msg" class="ok-msg"></span><span id="stt-pct" class="ok-msg" data-noi18n></span>
+      </div>
       </div>
 
       </section>

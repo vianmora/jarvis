@@ -1,6 +1,24 @@
 // Русский (ru) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ru = {
   strings: {
+    // meeting transcription engines (stt.js)
+    "Transcription des réunions": "Расшифровка встреч",
+    "Choisis qui transforme l'audio de tes réunions en texte.": "Выберите, кто превращает звук ваших встреч в текст.",
+    "Gemini (gratuit, chez Google)": "Gemini (бесплатно, от Google)",
+    "Un service en ligne de ton choix (OpenAI, Mistral, Scaleway…)": "Онлайн-сервис на ваш выбор (OpenAI, Mistral, Scaleway…)",
+    "Sur ce PC (rien ne sort de ton ordinateur)": "На этом ПК (ничего не покидает ваш компьютер)",
+    "Adresse du service, par exemple https://api.openai.com/v1": "Адрес сервиса, например https://api.openai.com/v1",
+    "Modèle, par exemple whisper-1": "Модель, например whisper-1",
+    "Clé d'API du service": "API-ключ сервиса",
+    "Rapide : léger, pour les petits PC (82 Mo)": "Быстрая: лёгкая, для слабых ПК (82 МБ)",
+    "Équilibré : un bon compromis (265 Mo)": "Сбалансированная: хороший компромисс (265 МБ)",
+    "Précis : pour les PC puissants (574 Mo)": "Точная: для мощных ПК (574 МБ)",
+    "Le modèle se télécharge une seule fois. Ensuite, tout se passe sur ton ordinateur, même sans Internet.": "Модель скачивается один раз. Дальше всё происходит на вашем компьютере, даже без Интернета.",
+    "Téléchargement du programme…": "Скачивание программы…",
+    "Téléchargement du modèle…": "Скачивание модели…",
+    "✓ Prêt : tes réunions sont transcrites sur ce PC.": "✓ Готово: ваши встречи расшифровываются на этом ПК.",
+    "Indique l'adresse du service de transcription (par exemple https://api.openai.com/v1).": "Укажите адрес сервиса расшифровки (например https://api.openai.com/v1).",
+    "La transcription sur ce PC n'est pas encore installée : ouvre les réglages pour l'installer.": "Расшифровка на этом ПК ещё не установлена: откройте настройки, чтобы установить её.",
     // guided first launch (welcome.js)
     "Bienvenue !": "Добро пожаловать!",
     "Quatre petites étapes et Jarvis est prêt à te répondre.": "Четыре коротких шага — и Jarvis готов вам отвечать.",
@@ -311,7 +329,7 @@ I18N_PACKS.ru = {
     "Choisis une durée entre 5 et 240 minutes.": "Выберите длительность от 5 до 240 минут.",
     "Ce qui te distrait": "Что вас отвлекает",
     "Sites et applis repérés dans le titre de la fenêtre au premier plan, séparés par des virgules.": "Сайты и приложения, замеченные в заголовке активного окна, через запятую.",
-    "Par défaut, Jarvis utilise Gemini (gratuit). Tu peux brancher une autre IA avec ta propre clé d'API : elle répondra dans la discussion, aux questions sur tes notes et rédigera les synthèses. La transcription des réunions passe toujours par Gemini.": "По умолчанию Jarvis использует Gemini (бесплатно). Можно подключить другой ИИ со своим ключом API: он будет отвечать в чате и на вопросы о ваших заметках и писать резюме. Расшифровка встреч всегда идёт через Gemini.",
+    "Par défaut, Jarvis utilise Gemini (gratuit). Tu peux brancher une autre IA avec ta propre clé d'API : elle répondra dans la discussion, aux questions sur tes notes et rédigera les synthèses.": "По умолчанию Jarvis использует Gemini (бесплатно). Можно подключить другой ИИ со своим ключом API: он будет отвечать в чате и на вопросы о ваших заметках и писать резюме.",
     "Fournisseur d'IA": "Поставщик ИИ",
     "Déjà paramétré": "Уже настроено",
     "Clé Gemini": "Ключ Gemini",

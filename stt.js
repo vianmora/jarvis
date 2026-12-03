@@ -9,7 +9,7 @@ const TRANSCRIPTION_ENGINES = ["gemini", "openai", "local"];
 const DICTATION_ENGINES = ["chrome", "openai", "local"];
 
 let cfg = { dataDir: __dirname, getSettings: () => ({}), getKeys: () => ({}), getGeminiModel: () => "", getProviderKey: () => "" };
-function configure(opts) { cfg = { ...cfg, ...opts }; local.configure(cfg); }
+function configure(opts) { cfg = { ...cfg, ...opts }; }
 
 const ctx = (o = {}) => ({ settings: o.settings || cfg.getSettings(), keys: o.keys || cfg.getKeys(), language: o.language || (o.settings || cfg.getSettings()).language || "fr" });
 const toBuffer = (x) => (Buffer.isBuffer(x) ? x : x && fs.existsSync(x) ? fs.readFileSync(x) : null);
@@ -22,7 +22,6 @@ function apiKeyFor(kind, settings, keys) {
   return base ? cfg.getProviderKey(base) || "" : "";
 }
 
-// ---- Gemini
 
 const SCHEMA = {
   type: "OBJECT",
@@ -116,7 +115,7 @@ async function geminiClip(buf, { mime, language, keys }) {
   return r.retry ? { error: r.error } : { text: String(r.text || "").trim() };
 }
 
-// ---- OpenAI-compatible /audio/transcriptions (OpenAI, Mistral Voxtral, Scaleway, a local whisper-server…)
+// OpenAI-compatible /audio/transcriptions: OpenAI, Mistral Voxtral, Scaleway, and the local whisper-server.
 
 const EXT = { "audio/wav": "wav", "audio/x-wav": "wav", "audio/webm": "webm", "audio/ogg": "ogg", "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/flac": "flac" };
 
@@ -183,7 +182,6 @@ async function perTrack(tracks, run) {
   return { segments: mic.concat(pc).sort((a, b) => a.start_time - b.start_time) };
 }
 
-// ---- Public interface
 
 function normaliseTracks(input, track) {
   if (Buffer.isBuffer(input) || typeof input === "string") return { [track === "pc" ? "pc" : "mic"]: toBuffer(input) };
@@ -251,10 +249,209 @@ function isReady(kind, settings = cfg.getSettings(), keys = cfg.getKeys()) {
   return Boolean(keys.GEMINI_API_KEY);
 }
 
-const local = require("./stt-local");
+// Local engine: whisper.cpp's whisper-server, downloaded on first use and run on 127.0.0.1 only.
+
+// Official whisper.cpp builds, checked against these SHA-256 before use (macOS has none: Homebrew's whisper-cpp is used).
+// v1.9.2 is the latest release that ships them; to update, change the version and the sums of the same files.
+const WHISPER = {
+  version: "v1.9.2",
+  url: (v, f) => `https://github.com/ggml-org/whisper.cpp/releases/download/${v}/${f}`,
+  builds: {
+    "win32-x64": { file: "whisper-bin-x64.zip", sha256: "49dcc16de826f20bd53d44f947a1ae49dfa81f86cad67a64d80820cb192d674a" },
+    "linux-x64": { file: "whisper-bin-ubuntu-x64.tar.gz", sha256: "46811a3ecf584307480a220b9ef5ff81b7b22dc41577cbc274ce3afc61f753b1" },
+    "linux-arm64": { file: "whisper-bin-ubuntu-arm64.tar.gz", sha256: "7e26fa6a36d9174d5c0bf033ccbc026c3b5e569e2ee787058241346ef5392719" },
+  },
+};
+// Multilingual models, pinned to one commit of the whisper.cpp model repository.
+const MODEL_URL = (f) => `https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/${f}`;
+const LOCAL_MODELS = [
+  { id: "base", name: "Rapide", file: "ggml-base-q8_0.bin", sizeMb: 82, minRamGb: 0, sha256: "c577b9a86e7e048a0b7eada054f4dd79a56bbfa911fbdacf900ac5b567cbb7d9" },
+  { id: "small", name: "Équilibré", file: "ggml-small-q8_0.bin", sizeMb: 265, minRamGb: 8, sha256: "49c8fb02b65e6049d5fa6c04f81f53b867b5ec9540406812c643f177317f779f" },
+  { id: "large-v3-turbo", name: "Précis", file: "ggml-large-v3-turbo-q5_0.bin", sizeMb: 574, minRamGb: 16, sha256: "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2" },
+];
+const IDLE_STOP = 10 * 60000;
+
+const local = (() => {
+  const os = require("os");
+  const crypto = require("crypto");
+  const net = require("net");
+  const { spawn, execFile } = require("child_process");
+  const st = { progress: null, error: "", installing: null, proc: null, port: 0, model: "", starting: null, idle: null };
+
+  const root = () => path.join(cfg.dataDir, "whisper");
+  const binDir = () => path.join(root(), WHISPER.version);
+  const modelPath = (m) => path.join(root(), "models", m.file);
+  const platformKey = () => `${process.platform}-${process.arch}`;
+  const exeName = process.platform === "win32" ? "whisper-server.exe" : "whisper-server";
+
+  function findIn(dir) {
+    if (!fs.existsSync(dir)) return "";
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isFile() && e.name === exeName) return p;
+      if (e.isDirectory()) { const f = findIn(p); if (f) return f; }
+    }
+    return "";
+  }
+  function serverBinary() {
+    const own = findIn(binDir());
+    if (own) return own;
+    if (process.platform === "darwin") {
+      for (const d of ["/opt/homebrew/bin", "/usr/local/bin", ...String(process.env.PATH || "").split(":")])
+        if (d && fs.existsSync(path.join(d, "whisper-server"))) return path.join(d, "whisper-server");
+    }
+    return "";
+  }
+
+  function recommended() {
+    const ram = os.totalmem() / 2 ** 30, cores = os.cpus().length;
+    if (ram >= 15 && cores >= 8) return "large-v3-turbo";
+    return ram >= 7.5 ? "small" : "base";
+  }
+  function chosenModel() {
+    const want = cfg.getSettings().localModel;
+    const ok = LOCAL_MODELS.filter((m) => fs.existsSync(modelPath(m)));
+    return ok.find((m) => m.id === want) || ok[ok.length - 1] || null;
+  }
+
+  function status() {
+    const m = chosenModel();
+    const supported = !!WHISPER.builds[platformKey()] || process.platform === "darwin";
+    return {
+      installed: !!(m && serverBinary()),
+      running: !!st.proc,
+      model: m ? m.id : "",
+      sizeMb: m ? m.sizeMb : 0,
+      progress: st.progress,
+      error: st.error,
+      supported,
+      recommended: recommended(),
+      models: LOCAL_MODELS.map((x) => ({ id: x.id, name: x.name, sizeMb: x.sizeMb, minRamGb: x.minRamGb, installed: fs.existsSync(modelPath(x)) })),
+    };
+  }
+
+  async function download(url, dest, sha256, onBytes) {
+    const res = await fetch(url, { signal: AbortSignal.timeout(60 * 60000) });
+    if (!res.ok || !res.body) throw new Error(`téléchargement refusé (${res.status})`);
+    const total = +res.headers.get("content-length") || 0;
+    const hash = crypto.createHash("sha256");
+    const part = dest + ".part";
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    const out = fs.createWriteStream(part);
+    let got = 0;
+    try {
+      for await (const chunk of res.body) {
+        hash.update(chunk);
+        got += chunk.length;
+        if (!out.write(chunk)) await new Promise((r) => out.once("drain", r));
+        onBytes(got, total);
+      }
+      await new Promise((r, j) => out.end((e) => (e ? j(e) : r())));
+    } catch (e) { out.destroy(); try { fs.unlinkSync(part); } catch (_) {} throw e; }
+    if (hash.digest("hex") !== sha256) { fs.unlinkSync(part); throw new Error("le fichier reçu est abîmé ou a été modifié"); }
+    fs.renameSync(part, dest);
+  }
+
+  const run = (cmd, args) => new Promise((ok, ko) => execFile(cmd, args, { windowsHide: true }, (e, _o, err) => (e ? ko(new Error(String(err || e.message).trim())) : ok())));
+
+  async function installBinary(onProgress) {
+    if (serverBinary()) return;
+    const b = WHISPER.builds[platformKey()];
+    if (!b) {
+      if (process.platform === "darwin") throw new Error("sur Mac, installe d'abord le programme whisper-cpp avec Homebrew (commande : brew install whisper-cpp), puis réessaie");
+      throw new Error("la transcription sur ce PC n'est pas disponible pour ce type d'ordinateur");
+    }
+    const tmp = path.join(root(), b.file);
+    await download(WHISPER.url(WHISPER.version, b.file), tmp, b.sha256, (got, total) => onProgress("program", got, total));
+    fs.mkdirSync(binDir(), { recursive: true });
+    // tar ships with Windows 10 and later and reads .zip files too.
+    await run("tar", ["-xf", tmp, "-C", binDir()]);
+    fs.unlinkSync(tmp);
+    const exe = serverBinary();
+    if (!exe) throw new Error("le programme téléchargé est incomplet");
+    if (process.platform !== "win32") fs.chmodSync(exe, 0o755);
+  }
+
+  function install(modelId, onProgress = () => {}) {
+    if (st.installing) return st.installing;
+    const m = LOCAL_MODELS.find((x) => x.id === (modelId || recommended()));
+    if (!m) return Promise.resolve({ error: "Modèle inconnu." });
+    st.error = "";
+    const report = (step, got, total) => {
+      st.progress = { step, model: m.id, received: got, total, percent: total ? Math.round((got / total) * 100) : null };
+      onProgress(st.progress);
+    };
+    report("program", 0, 0);
+    st.installing = (async () => {
+      try {
+        await installBinary(report);
+        if (!fs.existsSync(modelPath(m))) await download(MODEL_URL(m.file), modelPath(m), m.sha256, (got, total) => report("model", got, total));
+        st.progress = null;
+        if (cfg.saveSettings) cfg.saveSettings({ localModel: m.id });
+        if (st.proc && st.model !== m.id) stop();
+        return { ok: true };
+      } catch (e) {
+        st.progress = null;
+        st.error = "Installation impossible : " + (e.name === "TimeoutError" ? "le téléchargement a pris trop de temps" : e.message) + ".";
+        return { error: st.error };
+      } finally { st.installing = null; }
+    })();
+    return st.installing;
+  }
+
+  const freePort = () => new Promise((ok, ko) => {
+    const s = net.createServer().once("error", ko);
+    s.listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => ok(p)); });
+  });
+
+  function touch() {
+    clearTimeout(st.idle);
+    st.idle = setTimeout(stop, IDLE_STOP);
+    st.idle.unref();
+  }
+
+  async function start() {
+    const m = chosenModel(), exe = serverBinary();
+    if (!m || !exe) return { error: "La transcription sur ce PC n'est pas encore installée : ouvre les réglages pour l'installer." };
+    const port = await freePort();
+    const threads = String(Math.max(1, Math.min(8, os.cpus().length - 1)));
+    const proc = spawn(exe, ["-m", modelPath(m), "--host", "127.0.0.1", "--port", String(port), "--inference-path", "/v1/audio/transcriptions", "-t", threads],
+      { cwd: path.dirname(exe), windowsHide: true, stdio: ["ignore", "ignore", "pipe"] });
+    let log = "";
+    proc.stderr.on("data", (d) => { log = (log + d).slice(-2000); });
+    proc.on("exit", () => { if (st.proc === proc) { st.proc = null; clearTimeout(st.idle); } });
+    st.proc = proc; st.port = port; st.model = m.id;
+    const until = Date.now() + 120000;
+    while (Date.now() < until) {
+      if (proc.exitCode !== null || proc.signalCode) break;
+      const ok = await fetch(`http://127.0.0.1:${port}/health`, { signal: AbortSignal.timeout(2000) }).then((r) => r.ok, () => false);
+      if (ok) { touch(); return { baseUrl: `http://127.0.0.1:${port}/v1` }; }
+      await new Promise((r) => setTimeout(r, 500));
+    }
+    console.error("[Jarvis] whisper-server :", log.trim().split("\n").slice(-5).join(" | "));
+    stop();
+    return { error: "La transcription sur ce PC n'a pas pu démarrer. Essaie un modèle plus léger dans les réglages." };
+  }
+
+  async function ensureRunning() {
+    if (st.proc && st.port) { touch(); return { baseUrl: `http://127.0.0.1:${st.port}/v1` }; }
+    if (!st.starting) st.starting = start().finally(() => { st.starting = null; });
+    return st.starting;
+  }
+
+  function stop() {
+    clearTimeout(st.idle);
+    if (st.proc) { try { st.proc.kill(); } catch (_) {} }
+    st.proc = null; st.port = 0;
+  }
+  process.on("exit", stop);
+
+  return { status, install, ensureRunning, stop, recommended };
+})();
 
 module.exports = {
   configure, transcribeChunk, transcribeClip, isReady, currentEngine, local,
   TRANSCRIPTION_ENGINES, DICTATION_ENGINES,
+  LOCAL_MODELS,
   _test: { geminiPrompt, segmentsFrom, dropEcho, isHallucination },
 };

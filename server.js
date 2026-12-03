@@ -563,6 +563,7 @@ stt.configure({
   dataDir: DATA_DIR,
   getSettings: () => readSettings(),
   getKeys: () => readKeys(),
+  saveSettings: (patch) => saveSettings(patch),
   getGeminiModel: () => resolvedModel || "gemini-flash-latest",
   getProviderKey: (base) => {
     const st = readSettings();

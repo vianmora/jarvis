@@ -993,7 +993,7 @@ $("memory-clear").addEventListener("click", async () => {
   renderMemories([]);
 });
 
-$("settings-btn").addEventListener("click", () => { refreshKeyState(); loadProvider(); loadStartup(); loadUpdateSettings(); loadNotesFolder(); loadConnector(); loadMail(); openSetup(); });
+$("settings-btn").addEventListener("click", () => { refreshKeyState(); loadProvider(); loadEngines(); loadStartup(); loadUpdateSettings(); loadNotesFolder(); loadConnector(); loadMail(); openSetup(); });
 
 async function nApi(method, url, body) {
   try { return await (await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined })).json(); }
@@ -1190,6 +1190,65 @@ $("provider-save").addEventListener("click", async () => {
     await loadProvider();
     msg.textContent = "✓ C'est branché. Le modèle se choisit sous la barre de texte.";
     if (!$("composer-panel").hidden) loadComposerPrefs();
+  } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Jarvis."; }
+});
+
+let enginesInfo = null;
+async function loadEngines() {
+  try { enginesInfo = await (await fetch("/api/engines")).json(); } catch (_) { return; }
+  const t = enginesInfo.transcription, l = enginesInfo.local;
+  $("stt-engine").value = t.engine;
+  $("stt-url").value = t.baseUrl || "";
+  $("stt-model").value = t.model || "";
+  $("stt-key").value = "";
+  $("stt-key").placeholder = t.hasKey ? "Clé enregistrée (colles-en une autre pour la remplacer)" : "Clé d'API du service";
+  $("stt-local-model").value = l.model || l.recommended || "small";
+  renderEngineFields();
+  if (l.progress) watchLocalInstall();
+}
+function renderEngineFields() {
+  const e = $("stt-engine").value;
+  $("stt-openai").hidden = e !== "openai";
+  $("stt-local").hidden = e !== "local";
+}
+$("stt-engine").addEventListener("change", () => { $("stt-msg").textContent = ""; renderEngineFields(); });
+let localWatch = null;
+function watchLocalInstall() {
+  clearInterval(localWatch);
+  const msg = $("stt-msg"), pct = $("stt-pct");
+  localWatch = setInterval(async () => {
+    let e;
+    try { e = await (await fetch("/api/engines")).json(); } catch (_) { return; }
+    const p = e.local.progress;
+    if (p) {
+      msg.className = "ok-msg";
+      msg.textContent = p.step === "model" ? "Téléchargement du modèle…" : "Téléchargement du programme…";
+      pct.textContent = p.percent != null ? " " + p.percent + " %" : "";
+      return;
+    }
+    clearInterval(localWatch);
+    pct.textContent = "";
+    if (e.local.error) { msg.className = "warn"; msg.textContent = e.local.error; }
+    else { msg.className = "ok-msg"; msg.textContent = "✓ Prêt : tes réunions sont transcrites sur ce PC."; }
+  }, 1000);
+}
+$("stt-save").addEventListener("click", async () => {
+  const msg = $("stt-msg");
+  const engine = $("stt-engine").value;
+  msg.className = "ok-msg";
+  msg.textContent = "";
+  const body = { transcription: { engine } };
+  if (engine === "openai") Object.assign(body.transcription, { baseUrl: $("stt-url").value.trim(), model: $("stt-model").value.trim(), key: $("stt-key").value.trim() });
+  try {
+    const r = await (await fetch("/api/engines", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
+    if (r.error) { msg.className = "warn"; msg.textContent = r.error; return; }
+    if (engine === "local") {
+      const i = await (await fetch("/api/local-engine/install", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: $("stt-local-model").value }) })).json();
+      if (i.error) { msg.className = "warn"; msg.textContent = i.error; return; }
+      return watchLocalInstall();
+    }
+    msg.textContent = "✓ Enregistré";
+    $("stt-key").value = "";
   } catch (_) { msg.className = "warn"; msg.textContent = "Impossible de joindre le moteur de Jarvis."; }
 });
 
