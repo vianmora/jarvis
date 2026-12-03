@@ -90,6 +90,10 @@ I18N_PACKS.ja = {
     "Micro refusé : clique sur l'icône à gauche de l'adresse, autorise le micro, puis recharge (F5).": "マイクがブロックされています：アドレスの左のアイコンをクリックしてマイクを許可し、再読み込み（F5）してください。",
     "Aucun micro détecté. Branches-en un, puis réessaie.": "マイクが見つかりません。接続してからもう一度お試しください。",
     "La reconnaissance vocale a besoin d'Internet.": "音声認識にはインターネット接続が必要です。",
+    "Le micro ne répond pas. Réessaie dans un instant.": "マイクが応答しません。少し待ってからもう一度お試しください。",
+    "Je transcris…": "文字起こし中…",
+    "La reconnaissance vocale n'a pas répondu.": "音声認識が応答しませんでした。",
+    "Le serveur de Jarvis ne répond pas.": "Jarvis のサーバーが応答しません。",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "音声入力中…（離すと、あなたのウィンドウに入力します）",
     "Je t'écoute… (relâche pour envoyer)": "聞いています…（離すと送信）",
     "Mode mains libres désactivé.": "ハンズフリーモードをオフにしました。",
@@ -710,5 +714,6 @@ I18N_PACKS.ja = {
     "^✓ Dossier enregistré · (\\d+) note\\(s\\) déplacée\\(s\\)(?:, (\\d+) laissée\\(s\\) à l'ancien endroit)?$": (m, a, b) => "✓ フォルダーを保存しました · " + a + " 件のノートを移動" + (b ? "、" + b + " 件は元の場所に残っています" : ""),
     "^Modèles (.+)$": "$1 のモデル",
     "^Automatique \\((.+)\\)$": "自動（$1）",
+    "^✓ Écrit dans ta fenêtre : « (.+) »$": "✓ ウィンドウに入力しました：「$1」",
   },
 };

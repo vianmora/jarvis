@@ -90,6 +90,10 @@ I18N_PACKS.pt = {
     "Micro refusé : clique sur l'icône à gauche de l'adresse, autorise le micro, puis recharge (F5).": "Microfone bloqueado: clique no ícone à esquerda do endereço, permita o microfone e recarregue (F5).",
     "Aucun micro détecté. Branches-en un, puis réessaie.": "Nenhum microfone encontrado. Conecte um e tente de novo.",
     "La reconnaissance vocale a besoin d'Internet.": "O reconhecimento de voz precisa de Internet.",
+    "Le micro ne répond pas. Réessaie dans un instant.": "O microfone não está respondendo. Tente de novo em instantes.",
+    "Je transcris…": "Transcrevendo…",
+    "La reconnaissance vocale n'a pas répondu.": "O reconhecimento de voz não respondeu.",
+    "Le serveur de Jarvis ne répond pas.": "O servidor do Jarvis não está respondendo.",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "Ditado… (solte: eu digito na sua janela)",
     "Je t'écoute… (relâche pour envoyer)": "Ouvindo… (solte para enviar)",
     "Mode mains libres désactivé.": "Modo mãos livres desativado.",
@@ -710,5 +714,6 @@ I18N_PACKS.pt = {
     "^✓ Dossier enregistré · (\\d+) note\\(s\\) déplacée\\(s\\)(?:, (\\d+) laissée\\(s\\) à l'ancien endroit)?$": (m, a, b) => "✓ Pasta salva · " + a + " nota(s) movida(s)" + (b ? ", " + b + " deixada(s) no local antigo" : ""),
     "^Modèles (.+)$": "Modelos $1",
     "^Automatique \\((.+)\\)$": "Automático ($1)",
+    "^✓ Écrit dans ta fenêtre : « (.+) »$": "✓ Escrito na sua janela: “$1”",
   },
 };

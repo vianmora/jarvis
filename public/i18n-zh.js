@@ -90,6 +90,10 @@ I18N_PACKS.zh = {
     "Micro refusé : clique sur l'icône à gauche de l'adresse, autorise le micro, puis recharge (F5).": "麦克风被阻止：点击地址栏左侧的图标，允许使用麦克风，然后刷新（F5）。",
     "Aucun micro détecté. Branches-en un, puis réessaie.": "未找到麦克风。请连接一个后重试。",
     "La reconnaissance vocale a besoin d'Internet.": "语音识别需要连接互联网。",
+    "Le micro ne répond pas. Réessaie dans un instant.": "麦克风没有响应。请稍后再试。",
+    "Je transcris…": "正在转写…",
+    "La reconnaissance vocale n'a pas répondu.": "语音识别没有响应。",
+    "Le serveur de Jarvis ne répond pas.": "Jarvis 服务器没有响应。",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "听写中…（松开：我会输入到你的窗口）",
     "Je t'écoute… (relâche pour envoyer)": "正在聆听…（松开即发送）",
     "Mode mains libres désactivé.": "免提模式已关闭。",
@@ -710,5 +714,6 @@ I18N_PACKS.zh = {
     "^✓ Dossier enregistré · (\\d+) note\\(s\\) déplacée\\(s\\)(?:, (\\d+) laissée\\(s\\) à l'ancien endroit)?$": (m, a, b) => "✓ 文件夹已保存 · 已移动 " + a + " 条笔记" + (b ? "，" + b + " 条留在原位置" : ""),
     "^Modèles (.+)$": "$1 模型",
     "^Automatique \\((.+)\\)$": "自动（$1）",
+    "^✓ Écrit dans ta fenêtre : « (.+) »$": "✓ 已写入你的窗口：“$1”",
   },
 };

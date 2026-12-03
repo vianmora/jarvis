@@ -90,6 +90,10 @@ I18N_PACKS.bn = {
     "Micro refusé : clique sur l'icône à gauche de l'adresse, autorise le micro, puis recharge (F5).": "মাইক্রোফোন ব্লক করা: ঠিকানার বাঁ দিকের আইকনে ক্লিক করুন, মাইক্রোফোনের অনুমতি দিন, তারপর রিলোড করুন (F5)।",
     "Aucun micro détecté. Branches-en un, puis réessaie.": "কোনো মাইক্রোফোন পাওয়া যায়নি। একটি লাগিয়ে আবার চেষ্টা করুন।",
     "La reconnaissance vocale a besoin d'Internet.": "কণ্ঠস্বর শনাক্তকরণের জন্য ইন্টারনেট দরকার।",
+    "Le micro ne répond pas. Réessaie dans un instant.": "মাইক সাড়া দিচ্ছে না। একটু পরে আবার চেষ্টা করুন।",
+    "Je transcris…": "লিখে নিচ্ছি…",
+    "La reconnaissance vocale n'a pas répondu.": "কণ্ঠস্বর শনাক্তকরণ সাড়া দেয়নি।",
+    "Le serveur de Jarvis ne répond pas.": "Jarvis সার্ভার সাড়া দিচ্ছে না।",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "ডিক্টেশন… (ছেড়ে দিন: আমি আপনার উইন্ডোতে লিখে দেব)",
     "Je t'écoute… (relâche pour envoyer)": "শুনছি… (পাঠাতে ছেড়ে দিন)",
     "Mode mains libres désactivé.": "হ্যান্ডস-ফ্রি মোড বন্ধ।",
@@ -710,5 +714,6 @@ I18N_PACKS.bn = {
     "^✓ Dossier enregistré · (\\d+) note\\(s\\) déplacée\\(s\\)(?:, (\\d+) laissée\\(s\\) à l'ancien endroit)?$": (m, a, b) => "✓ ফোল্ডার সংরক্ষিত · " + a + "টি নোট সরানো হয়েছে" + (b ? ", " + b + "টি পুরোনো জায়গায় রয়ে গেছে" : ""),
     "^Modèles (.+)$": "$1 মডেল",
     "^Automatique \\((.+)\\)$": "স্বয়ংক্রিয় ($1)",
+    "^✓ Écrit dans ta fenêtre : « (.+) »$": "✓ আপনার উইন্ডোতে লেখা হয়েছে: “$1”",
   },
 };
