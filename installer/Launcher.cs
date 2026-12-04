@@ -187,7 +187,7 @@ static class JarvisLauncher
 
     static void Uninstall()
     {
-        if (MessageBox.Show(JarvisLauncher.L("Désinstaller Jarvis ?", "Uninstall Jarvis?"), "Jarvis", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+        if (JarvisBox.Show(null, JarvisLauncher.L("Désinstaller Jarvis ?", "Uninstall Jarvis?"), JarvisBoxKind.Question, true, false) != DialogResult.Yes)
             return;
 
         KillJarvisProcesses(true);
@@ -201,9 +201,9 @@ static class JarvisLauncher
         try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\Jarvis", false); } catch { }
         try { Directory.Delete(LocalDir, true); } catch { }
 
-        if (MessageBox.Show(
+        if (JarvisBox.Show(null,
                 JarvisLauncher.L("Jarvis est désinstallé.\n\nSupprimer aussi votre clé Gemini et l'historique de vos conversations ?\n(Non = ils seront conservés si vous réinstallez Jarvis.)", "Jarvis is uninstalled.\n\nAlso delete your Gemini key and your conversation history?\n(No = they are kept if you reinstall Jarvis.)"),
-                "Jarvis", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+                JarvisBoxKind.Question, true, true) == DialogResult.Yes)
         {
             try { Directory.Delete(DataDir, true); } catch { }
         }
@@ -215,7 +215,7 @@ static class JarvisLauncher
 
     public static void Fail(string message, string link)
     {
-        MessageBox.Show(message, "Jarvis", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        JarvisBox.Show(null, message, JarvisBoxKind.Warning, false, false);
         if (link != null) { try { Process.Start(link); } catch { } }
     }
 }
