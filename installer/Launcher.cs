@@ -225,6 +225,7 @@ class TrayContext : ApplicationContext
     readonly string browser;
     readonly NotifyIcon tray;
     readonly Bubble bubble;
+    readonly HotkeyWatcher hotkeys;
     readonly ToolStripMenuItem bubbleItem;
     readonly System.Windows.Forms.Timer visibility = new System.Windows.Forms.Timer { Interval = 700 };
     readonly string bubbleOffFlag = Path.Combine(JarvisLauncher.DataDir, "bulle-masquee");
@@ -296,7 +297,7 @@ class TrayContext : ApplicationContext
             }
         }) { IsBackground = true, Name = "moteur" }.Start();
 
-        var hotkeys = new HotkeyWatcher(OpenWindow, OnUi);
+        hotkeys = new HotkeyWatcher(OpenWindow, OnUi);
         hotkeys.Start();
 
         RecorderLink.Start();
@@ -364,6 +365,10 @@ class TrayContext : ApplicationContext
         IntPtr jw = Win.FindJarvisWindow();
         bool want = !quitting && bubbleItem.Checked && (jw == IntPtr.Zero || Win.IsIconic(jw)) && !Win.ForegroundIsFullscreen(bubble.Handle);
         bubble.Spinning = RecorderLink.Recorder.Active;
+        bubble.Dictating = HotkeyWatcher.ContinuousActive;
+        if (hotkeys != null) hotkeys.Watchdog();
+        // During continuous dictation the Jarvis window is open behind the active app: the bubble still shows the state.
+        want |= !quitting && bubbleItem.Checked && HotkeyWatcher.ContinuousActive && !Win.ForegroundIsFullscreen(bubble.Handle);
         if (want && !bubble.Visible) bubble.ShowBubble();
         else if (!want && bubble.Visible) bubble.Hide();
         else if (want) bubble.KeepOnTop();
@@ -389,7 +394,7 @@ class Bubble : Form
     public event Action OpenRequested, HideRequested, QuitRequested;
     Bitmap background;
     float angle = 0.6f;
-    bool spinning;
+    bool spinning, dictating;
     readonly System.Windows.Forms.Timer spinTimer = new System.Windows.Forms.Timer { Interval = 40 };
     readonly ToolTip tip = new ToolTip();
     readonly string posFile = Path.Combine(JarvisLauncher.DataDir, "bulle-position.txt");
@@ -465,10 +470,30 @@ class Bubble : Form
         {
             if (value == spinning) return;
             spinning = value;
-            tip.SetToolTip(this, value ? JarvisLauncher.L("Jarvis enregistre la réunion — cliquez pour ouvrir", "Jarvis is recording the meeting — click to open") : JarvisLauncher.L("Jarvis — cliquez pour ouvrir, glissez pour déplacer", "Jarvis — click to open, drag to move"));
-            if (value) spinTimer.Start();
-            else { spinTimer.Stop(); angle = 0.6f; Redraw(); }
+            Sync();
         }
+    }
+
+    // Continuous dictation: other colours and a pulsing ring, so the user can tell the mic is open.
+    public bool Dictating
+    {
+        get { return dictating; }
+        set
+        {
+            if (value == dictating) return;
+            dictating = value;
+            Sync();
+        }
+    }
+
+    void Sync()
+    {
+        string txt = dictating ? JarvisLauncher.L("Dictée continue — appuyez sur Ctrl + Windows pour arrêter", "Continuous dictation — press Ctrl + Windows to stop")
+            : spinning ? JarvisLauncher.L("Jarvis enregistre la réunion — cliquez pour ouvrir", "Jarvis is recording the meeting — click to open")
+            : JarvisLauncher.L("Jarvis — cliquez pour ouvrir, glissez pour déplacer", "Jarvis — click to open, drag to move");
+        tip.SetToolTip(this, txt);
+        if (spinning || dictating) spinTimer.Start();
+        else { spinTimer.Stop(); angle = 0.6f; Redraw(); }
     }
 
     void Redraw()
@@ -553,6 +578,12 @@ class Bubble : Form
                 g.FillEllipse(b, s * 0.08f, s * 0.08f, s * 0.84f, s * 0.84f);
 
             float R = s * 0.36f, cx = s / 2, cy = s / 2;
+            if (dictating)
+            {
+                float pulse = 0.5f + 0.5f * (float)Math.Sin(angle * 6);
+                using (var pen = new Pen(Color.FromArgb((int)(90 + 140 * pulse), 38, 198, 160), Math.Max(2f, s * 0.035f)))
+                    g.DrawEllipse(pen, s * 0.04f, s * 0.04f, s * 0.92f, s * 0.92f);
+            }
             float rotY = angle, rotX = 0.38f;
             float cosY = (float)Math.Cos(rotY), sinY = (float)Math.Sin(rotY), cosX = (float)Math.Cos(rotX), sinX = (float)Math.Sin(rotX);
             var items = new System.Collections.Generic.List<float[]>();
@@ -575,7 +606,7 @@ class Bubble : Form
                     float len = petal * it[3] * (0.4f + 0.8f * rim);
                     float wid = Math.Max(0.6f, len * 0.34f * (0.55f + 0.45f * Math.Abs(it[2])));
                     int alpha = (int)(255 * (0.12f + 0.88f * front) * (0.25f + 0.75f * rim * rim));
-                    brush.Color = Grad(0.5 + 0.7 * (ux - uy) / 2, Math.Max(0, Math.Min(255, alpha)));
+                    brush.Color = Grad(0.5 + 0.7 * (ux - uy) / 2, Math.Max(0, Math.Min(255, alpha)), dictating);
                     var st = g.Save();
                     g.TranslateTransform(cx + ux * R, cy + uy * R);
                     g.RotateTransform((float)(Math.Atan2(uy, ux) * 180 / Math.PI));
@@ -593,10 +624,11 @@ class Bubble : Form
         Win.ApplyLayered(this, background);
     }
 
-    static Color Grad(double t, int alpha)
+    static Color Grad(double t, int alpha, bool green = false)
     {
         double[] stops = { 0, 0.45, 0.72, 1 };
         int[,] cols = { { 108, 63, 232 }, { 176, 76, 214 }, { 236, 96, 142 }, { 255, 146, 64 } };
+        if (green) cols = new int[,] { { 20, 120, 150 }, { 30, 170, 170 }, { 38, 198, 160 }, { 150, 230, 120 } };
         t = Math.Max(0, Math.Min(1, t));
         for (int i = 1; i < 4; i++)
             if (t <= stops[i])
@@ -627,6 +659,13 @@ class HotkeyWatcher
     IntPtr hook = IntPtr.Zero;
 
     bool winDown, ctrlDown, comboPress, comboUsed, armed, pttActive;
+    DateTime continuousSince = DateTime.MinValue;
+
+    // State shared with the bubble and the server events. "continuous-dictation-on/off" go out on every change.
+    // Continuous dictation: started by a double press outside Dialog, stopped only by the next Ctrl + Windows press.
+    public static volatile bool ContinuousActive;
+    // The view the page shows ("dialog" or "notes"), pushed by the server: the launcher cannot see inside the page.
+    public static volatile string PageView = "dialog";
     DateTime armedAt, lastTapAt = DateTime.MinValue, focusAt = DateTime.MaxValue;
     DateTime lastEventAt = DateTime.UtcNow, lastSyncAt = DateTime.UtcNow;
 
@@ -718,11 +757,18 @@ class HotkeyWatcher
                 {
                     armed = false;
                     pttActive = true;
-                    IntPtr target = Dictation.TargetFor(Win.GetForegroundWindow());
+                    IntPtr fg = Win.GetForegroundWindow();
+                    IntPtr target = Dictation.TargetFor(fg);
                     if (target != IntPtr.Zero)
                     {
                         outbox.Add("dictate-start");
                         onUi(() => Dictation.Begin(target, openWindow));
+                    }
+                    else if (PageView == "notes" && Dictation.IsJarvisWindow(fg))
+                    {
+                        // Jarvis is in Notes: dictation stays dictation, the page types into the open note.
+                        outbox.Add("dictate-note");
+                        outbox.Add("dictate-start");
                     }
                     else
                     {
@@ -749,6 +795,13 @@ class HotkeyWatcher
         comboPress = true;
         comboUsed = false;
         Win.SendMaskKey();   // Stops the Start menu from opening when Windows is released.
+        // A new press ends continuous dictation; this press is neither a hold nor a tap.
+        if (ContinuousActive)
+        {
+            SetContinuous(false);
+            comboUsed = true;
+            return;
+        }
         Arm();
     }
 
@@ -773,6 +826,7 @@ class HotkeyWatcher
             if (winDown) comboUsed = true;
             armed = false;
             lastTapAt = DateTime.MinValue;
+            // Continuous dictation is deliberately not stopped here: the user may type or correct while dictating.
             if (pttActive) { pttActive = false; outbox.Add("ptt-stop"); }
         }
     }
@@ -792,8 +846,30 @@ class HotkeyWatcher
                 if ((now - lastTapAt).TotalMilliseconds < DoubleTapMs)
                 {
                     lastTapAt = DateTime.MinValue;
-                    outbox.Add("handsfree-on");
-                    focusAt = now;
+                    IntPtr fg = Win.GetForegroundWindow();
+                    bool inJarvis = Dictation.IsJarvisWindow(fg);
+                    if (inJarvis && PageView != "notes")
+                    {
+                        // Double press while Dialog is in front: hands-free, as before.
+                        outbox.Add("handsfree-on");
+                        focusAt = now;
+                    }
+                    else if (inJarvis)
+                    {
+                        // Notes in front: continuous dictation into the open note.
+                        outbox.Add("dictate-note");
+                        SetContinuous(true);
+                    }
+                    else
+                    {
+                        // Any other window: continuous dictation typed into it. Never opens Dialog.
+                        IntPtr target = Dictation.TargetFor(fg);
+                        if (target != IntPtr.Zero)
+                        {
+                            SetContinuous(true);
+                            onUi(() => Dictation.Begin(target, openWindow));
+                        }
+                    }
                 }
                 else lastTapAt = now;
             }
@@ -806,6 +882,32 @@ class HotkeyWatcher
             EndHold();
             lastTapAt = DateTime.MinValue;
         }
+    }
+
+    void SetContinuous(bool on)
+    {
+        if (ContinuousActive == on) return;
+        ContinuousActive = on;
+        continuousSince = DateTime.UtcNow;
+        outbox.Add(on ? "continuous-dictation-on" : "continuous-dictation-off");
+    }
+
+    // Called every second or so: clears a state that would stay on if the page was closed or crashed.
+    public void Watchdog()
+    {
+        if (ContinuousActive && (DateTime.UtcNow - continuousSince).TotalSeconds > 20 && Win.FindJarvisWindow() == IntPtr.Zero)
+        {
+            SetContinuous(false);
+            ThreadPool.QueueUserWorkItem(_ => Dictation.Type("", false));
+        }
+    }
+
+    // The page says it stopped (reload, closed, engine error): clear the state and give the window back.
+    public static void PageStopped()
+    {
+        if (!ContinuousActive) return;
+        ContinuousActive = false;
+        ThreadPool.QueueUserWorkItem(_ => Dictation.Type("", false));
     }
 
     void Arm()
@@ -1193,8 +1295,11 @@ static class RecorderLink
                             else if (cmd == "type")
                             {
                                 string text = msg.ContainsKey("text") ? Convert.ToString(msg["text"]) : "";
-                                ThreadPool.QueueUserWorkItem(_ => Dictation.Type(text));
+                                bool more = msg.ContainsKey("more") && msg["more"] is bool && (bool)msg["more"];
+                                ThreadPool.QueueUserWorkItem(_ => Dictation.Type(text, more));
                             }
+                            else if (cmd == "view") HotkeyWatcher.PageView = Convert.ToString(msg.ContainsKey("view") ? msg["view"] : "") == "notes" ? "notes" : "dialog";
+                            else if (cmd == "dictation-state") { if (!(msg.ContainsKey("on") && msg["on"] is bool && (bool)msg["on"])) HotkeyWatcher.PageStopped(); }
                         }
                     }
                 }
@@ -1319,6 +1424,14 @@ static class Dictation
     static bool reMinimize;
     static readonly uint myPid = (uint)Process.GetCurrentProcess().Id;
 
+    static readonly object typeLock = new object();
+
+    public static bool IsJarvisWindow(IntPtr fg)
+    {
+        IntPtr jw = Win.FindJarvisWindow();
+        return jw != IntPtr.Zero && fg != IntPtr.Zero && (fg == jw || Win.WindowPid(fg) == Win.WindowPid(jw));
+    }
+
     public static IntPtr TargetFor(IntPtr fg)
     {
         if (fg == IntPtr.Zero || Win.IsShellWindow(fg)) return IntPtr.Zero;
@@ -1340,10 +1453,22 @@ static class Dictation
         else reMinimize = false;
     }
 
-    public static void Type(string text)
+    // more = true during continuous dictation: the target and the Jarvis window are kept for the next phrase,
+    // and the text goes to whichever window is in front now (the user may have switched).
+    public static void Type(string text, bool more)
+    {
+        lock (typeLock) TypeLocked(text, more);
+    }
+
+    static void TypeLocked(string text, bool more)
     {
         IntPtr t = target;
-        target = IntPtr.Zero;
+        if (more)
+        {
+            IntPtr fg = TargetFor(Win.GetForegroundWindow());
+            if (fg != IntPtr.Zero) t = target = fg;
+        }
+        else target = IntPtr.Zero;
         try
         {
             if (t != IntPtr.Zero && Win.IsWindow(t) && !string.IsNullOrEmpty(text))
@@ -1355,7 +1480,7 @@ static class Dictation
             }
         }
         catch (Exception e) { JarvisLauncher.Log("Dictée : " + e.Message); }
-        if (reMinimize)
+        if (reMinimize && !more)
         {
             reMinimize = false;
             IntPtr jw = Win.FindJarvisWindow();

@@ -236,6 +236,8 @@ I18N_PACKS.hi = {
     "Le serveur de Jarvis ne répond pas.": "Jarvis सर्वर जवाब नहीं दे रहा।",
     "Ouvrir les réglages de l'IA": "AI सेटिंग्स खोलें",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "डिक्टेशन… (छोड़ें: मैं आपकी विंडो में लिख दूँगा)",
+    "Dictée continue dans la note… (Ctrl + Windows pour arrêter)": "नोट में निरंतर डिक्टेशन… (रोकने के लिए Ctrl + Windows)", "Dictée continue… (Ctrl + Windows pour arrêter)": "निरंतर डिक्टेशन… (रोकने के लिए Ctrl + Windows)", "Dictée dans la note… (relâche pour arrêter)": "नोट में डिक्टेशन… (रोकने के लिए छोड़ें)",
+    "Ouvre une note pour dicter dedans.": "डिक्टेट करने के लिए पहले कोई नोट खोलें।", "Micro refusé : la dictée continue est arrêtée.": "माइक्रोफ़ोन अस्वीकृत: निरंतर डिक्टेशन रुक गया।", "Aucun micro détecté : la dictée continue est arrêtée.": "कोई माइक्रोफ़ोन नहीं मिला: निरंतर डिक्टेशन रुक गया।", "Le micro ne répond pas : la dictée continue est arrêtée.": "माइक्रोफ़ोन जवाब नहीं दे रहा: निरंतर डिक्टेशन रुक गया।", "La dictée continue s'est arrêtée : la reconnaissance vocale a échoué.": "निरंतर डिक्टेशन रुक गया: वाक् पहचान विफल रही।",
     "Je t'écoute… (relâche pour envoyer)": "सुन रहा हूँ… (भेजने के लिए छोड़ें)",
     "Mode mains libres désactivé.": "हैंड्स-फ़्री मोड बंद।",
     "Mode mains libres : je t'écoute… (Ctrl + Windows pour arrêter)": "हैंड्स-फ़्री मोड: सुन रहा हूँ… (रोकने के लिए Ctrl + Windows)",
@@ -901,5 +903,6 @@ I18N_PACKS.hi = {
     "^Modèles (.+)$": "$1 मॉडल",
     "^Automatique \\((.+)\\)$": "स्वचालित ($1)",
     "^✓ Écrit dans ta fenêtre : « (.+) »$": "✓ आपकी विंडो में लिखा गया: “$1”",
+    "^✓ Écrit dans la note : « (.+) »$": "✓ नोट में लिखा गया: “$1”",
   },
 };

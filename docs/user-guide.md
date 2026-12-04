@@ -49,13 +49,15 @@ Jarvis starts with Windows and waits quietly (icon next to the clock).
 | To… | Do… |
 |---|---|
 | Talk once | **Hold Ctrl + Windows**, speak, then let go: Jarvis opens, listens, and answers when you let go. |
-| Turn on hands-free mode | **Hold Ctrl and press Windows twice**: Jarvis keeps listening. |
-| Turn off hands-free mode | **Ctrl + Windows** (a single press). |
+| Continuous dictation | **Hold Ctrl and press Windows twice** in another app, or in Jarvis while it shows Notes: the text is written phrase by phrase, in the app or in the open note, until you press Ctrl + Windows again. It never opens Dialog. You can type or correct while it listens: only a new Ctrl + Windows press stops it. While it is on, the small sphere turns green with a pulsing ring. |
+| Turn on hands-free mode | **Hold Ctrl and press Windows twice** while Jarvis shows Dialog, or say "Jarvis" if you turned that on: Jarvis keeps listening. |
+| Turn off hands-free or continuous dictation | **Ctrl + Windows** (a single press). |
 | Start over | Say **"nouvelle session"** (new session), or click **+ Nouvelle session**. |
 | Interrupt Jarvis | Click the sphere while it speaks (or hold Ctrl + Windows to answer it). |
 | See a past conversation | **☰** button at the top left: history, with **Reprendre** (Resume) or **Supprimer** (Delete). |
 | Change the key or the voice | **Settings** button (gear) at the top right. |
-| Dictate into another app (Notion, e-mail…) | Click in the app, **hold Ctrl + Windows**, speak, let go: the text is typed where your cursor is. If the Jarvis window is active, the sentence goes to Jarvis instead. |
+| Dictate into another app (Notion, e-mail…) | Click in the app, **hold Ctrl + Windows**, speak, let go: the text is typed where your cursor is. If the Jarvis window is active, the sentence goes to Jarvis instead. Alternatively, **hold Ctrl and press Windows twice** to dictate continuously. |
+| Dictate into a note | In Notes, with a note open, **hold Ctrl + Windows**: the text is inserted where the cursor is (or over the selected text) when you let go, with no switch to Dialog. With no note open, Jarvis says so and does nothing. |
 | Stop Jarvis talking or thinking | **Pause** button in the text bar (or click the sphere). |
 | Answer length, AI model | **Sliders** button in the text bar. |
 
@@ -105,7 +107,7 @@ This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the
 - **Notion tasks**: Jarvis rereads the meeting and suggests the action items; untick or correct them, then **Créer les tâches** (Create the tasks). They go into the tasks database chosen in the settings, linked to the same pages as the meeting when your tasks database has a suitable field (a topic, a project…).
 - **Notion**: **Nouvelle page** (New page) creates the meeting in your Meetings database; **Réunion déjà préparée** (Meeting already prepared) completes an existing meeting (pick it from the list or paste its Notion link): Jarvis adds the report at the end and fills in the chosen fields. The fields offered come from your meetings database; picking a client narrows the next lists (its projects, its topics…). Connect Notion in the settings first.
 - In Dialogue mode, Jarvis knows your notes: ask it "qu'est-ce qu'on a décidé à ma dernière réunion avec … ?" (what did we decide at my last meeting with …?).
-- In Notes mode, hands-free mode turns off (otherwise Jarvis would answer the meeting). Ctrl + Windows takes you back to Dialogue mode.
+- In Notes mode, hands-free mode turns off (otherwise Jarvis would answer the meeting). Holding Ctrl + Windows in Notes dictates into the open note instead of switching to Dialogue mode; hold it while Dialogue is showing to talk to Jarvis.
 
 **Call Jarvis by name**: Réglages > **Voix** (Voice) > tick **Appeler Jarvis par son nom** (Call Jarvis by name). With the window open, say "Jarvis, …" followed by your question (or "Jarvis", then your question). A small **Dis « Jarvis »** (Say "Jarvis") pill shows it is listening. It pauses automatically while a meeting is being recorded.
 

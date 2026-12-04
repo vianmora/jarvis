@@ -236,6 +236,8 @@ I18N_PACKS.bn = {
     "Le serveur de Jarvis ne répond pas.": "Jarvis সার্ভার সাড়া দিচ্ছে না।",
     "Ouvrir les réglages de l'IA": "AI সেটিংস খুলুন",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "ডিক্টেশন… (ছেড়ে দিন: আমি আপনার উইন্ডোতে লিখে দেব)",
+    "Dictée continue dans la note… (Ctrl + Windows pour arrêter)": "নোটে ক্রমাগত ডিক্টেশন… (থামাতে Ctrl + Windows)", "Dictée continue… (Ctrl + Windows pour arrêter)": "ক্রমাগত ডিক্টেশন… (থামাতে Ctrl + Windows)", "Dictée dans la note… (relâche pour arrêter)": "নোটে ডিক্টেশন… (থামাতে ছেড়ে দিন)",
+    "Ouvre une note pour dicter dedans.": "ডিক্টেট করতে আগে একটি নোট খুলুন।", "Micro refusé : la dictée continue est arrêtée.": "মাইক্রোফোন প্রত্যাখ্যাত: ক্রমাগত ডিক্টেশন বন্ধ হয়েছে।", "Aucun micro détecté : la dictée continue est arrêtée.": "কোনো মাইক্রোফোন পাওয়া যায়নি: ক্রমাগত ডিক্টেশন বন্ধ হয়েছে।", "Le micro ne répond pas : la dictée continue est arrêtée.": "মাইক্রোফোন সাড়া দিচ্ছে না: ক্রমাগত ডিক্টেশন বন্ধ হয়েছে।", "La dictée continue s'est arrêtée : la reconnaissance vocale a échoué.": "ক্রমাগত ডিক্টেশন বন্ধ হয়েছে: বাক্ শনাক্তকরণ ব্যর্থ হয়েছে।",
     "Je t'écoute… (relâche pour envoyer)": "শুনছি… (পাঠাতে ছেড়ে দিন)",
     "Mode mains libres désactivé.": "হ্যান্ডস-ফ্রি মোড বন্ধ।",
     "Mode mains libres : je t'écoute… (Ctrl + Windows pour arrêter)": "হ্যান্ডস-ফ্রি মোড: শুনছি… (থামাতে Ctrl + Windows)",
@@ -901,5 +903,6 @@ I18N_PACKS.bn = {
     "^Modèles (.+)$": "$1 মডেল",
     "^Automatique \\((.+)\\)$": "স্বয়ংক্রিয় ($1)",
     "^✓ Écrit dans ta fenêtre : « (.+) »$": "✓ আপনার উইন্ডোতে লেখা হয়েছে: “$1”",
+    "^✓ Écrit dans la note : « (.+) »$": "✓ নোটে লেখা হয়েছে: “$1”",
   },
 };

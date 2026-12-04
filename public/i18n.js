@@ -241,6 +241,8 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Le serveur de Jarvis ne répond pas.": "The Jarvis server isn't responding.",
     "Ouvrir les réglages de l'IA": "Open AI settings",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "Dictation… (release: I'll type in your window)",
+    "Dictée continue dans la note… (Ctrl + Windows pour arrêter)": "Continuous dictation in the note… (Ctrl + Windows to stop)", "Dictée continue… (Ctrl + Windows pour arrêter)": "Continuous dictation… (Ctrl + Windows to stop)", "Dictée dans la note… (relâche pour arrêter)": "Dictating in the note… (release to stop)",
+    "Ouvre une note pour dicter dedans.": "Open a note to dictate into it.", "Micro refusé : la dictée continue est arrêtée.": "Microphone refused: continuous dictation stopped.", "Aucun micro détecté : la dictée continue est arrêtée.": "No microphone found: continuous dictation stopped.", "Le micro ne répond pas : la dictée continue est arrêtée.": "The microphone isn't responding: continuous dictation stopped.", "La dictée continue s'est arrêtée : la reconnaissance vocale a échoué.": "Continuous dictation stopped: speech recognition failed.",
     "Je t'écoute… (relâche pour envoyer)": "Listening… (release to send)",
     "Mode mains libres désactivé.": "Hands-free mode off.", "Mode mains libres : je t'écoute… (Ctrl + Windows pour arrêter)": "Hands-free mode: listening… (Ctrl + Windows to stop)",
     "Oui ? Je t'écoute…": "Yes? I'm listening…", "Ce navigateur ne gère pas la voix : ouvre Jarvis dans Google Chrome ou Microsoft Edge.": "This browser doesn't support voice: open Jarvis in Google Chrome or Microsoft Edge.",
@@ -595,6 +597,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     [/^✓ Dossier enregistré · (\d+) note\(s\) déplacée\(s\)(?:, (\d+) laissée\(s\) à l'ancien endroit)?$/, (m, a, b) => "✓ Folder saved · " + a + " note(s) moved" + (b ? ", " + b + " left in the old place" : "")],
     [/^Modèles (.+)$/, "$1 models"], [/^Automatique \((.+)\)$/, "Automatic ($1)"],
     [/^✓ Écrit dans ta fenêtre : « (.+) »$/, "✓ Typed in your window: “$1”"],
+    [/^✓ Écrit dans la note : « (.+) »$/, "✓ Typed in the note: “$1”"],
   ];
   // French month/day names in dates built by the page are already localised through LOCALE.
   function tr(s) {

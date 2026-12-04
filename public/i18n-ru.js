@@ -236,6 +236,8 @@ I18N_PACKS.ru = {
     "Le serveur de Jarvis ne répond pas.": "Сервер Jarvis не отвечает.",
     "Ouvrir les réglages de l'IA": "Открыть настройки ИИ",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "Диктовка… (отпустите: я напечатаю в вашем окне)",
+    "Dictée continue dans la note… (Ctrl + Windows pour arrêter)": "Непрерывная диктовка в заметку… (Ctrl + Windows для остановки)", "Dictée continue… (Ctrl + Windows pour arrêter)": "Непрерывная диктовка… (Ctrl + Windows для остановки)", "Dictée dans la note… (relâche pour arrêter)": "Диктовка в заметку… (отпустите для остановки)",
+    "Ouvre une note pour dicter dedans.": "Откройте заметку, чтобы диктовать в неё.", "Micro refusé : la dictée continue est arrêtée.": "Микрофон заблокирован: непрерывная диктовка остановлена.", "Aucun micro détecté : la dictée continue est arrêtée.": "Микрофон не найден: непрерывная диктовка остановлена.", "Le micro ne répond pas : la dictée continue est arrêtée.": "Микрофон не отвечает: непрерывная диктовка остановлена.", "La dictée continue s'est arrêtée : la reconnaissance vocale a échoué.": "Непрерывная диктовка остановлена: сбой распознавания речи.",
     "Je t'écoute… (relâche pour envoyer)": "Слушаю… (отпустите, чтобы отправить)",
     "Mode mains libres désactivé.": "Режим «свободные руки» выключен.",
     "Mode mains libres : je t'écoute… (Ctrl + Windows pour arrêter)": "Режим «свободные руки»: слушаю… (Ctrl + Windows, чтобы остановить)",
@@ -901,5 +903,6 @@ I18N_PACKS.ru = {
     "^Modèles (.+)$": "Модели $1",
     "^Automatique \\((.+)\\)$": "Автоматически ($1)",
     "^✓ Écrit dans ta fenêtre : « (.+) »$": "✓ Напечатано в вашем окне: «$1»",
+    "^✓ Écrit dans la note : « (.+) »$": "✓ Напечатано в заметке: «$1»",
   },
 };

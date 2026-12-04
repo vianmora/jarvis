@@ -236,6 +236,8 @@ I18N_PACKS.zh = {
     "Le serveur de Jarvis ne répond pas.": "Jarvis 服务器没有响应。",
     "Ouvrir les réglages de l'IA": "打开 AI 设置",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "听写中…（松开：我会输入到你的窗口）",
+    "Dictée continue dans la note… (Ctrl + Windows pour arrêter)": "正在连续听写到笔记…（按 Ctrl + Windows 停止）", "Dictée continue… (Ctrl + Windows pour arrêter)": "连续听写…（按 Ctrl + Windows 停止）", "Dictée dans la note… (relâche pour arrêter)": "正在听写到笔记…（松开停止）",
+    "Ouvre une note pour dicter dedans.": "请先打开一条笔记再听写。", "Micro refusé : la dictée continue est arrêtée.": "麦克风被拒绝：连续听写已停止。", "Aucun micro détecté : la dictée continue est arrêtée.": "未检测到麦克风：连续听写已停止。", "Le micro ne répond pas : la dictée continue est arrêtée.": "麦克风无响应：连续听写已停止。", "La dictée continue s'est arrêtée : la reconnaissance vocale a échoué.": "连续听写已停止：语音识别失败。",
     "Je t'écoute… (relâche pour envoyer)": "正在聆听…（松开即发送）",
     "Mode mains libres désactivé.": "免提模式已关闭。",
     "Mode mains libres : je t'écoute… (Ctrl + Windows pour arrêter)": "免提模式：正在聆听…（Ctrl + Windows 停止）",
@@ -901,5 +903,6 @@ I18N_PACKS.zh = {
     "^Modèles (.+)$": "$1 模型",
     "^Automatique \\((.+)\\)$": "自动（$1）",
     "^✓ Écrit dans ta fenêtre : « (.+) »$": "✓ 已写入你的窗口：“$1”",
+    "^✓ Écrit dans la note : « (.+) »$": "✓ 已写入笔记：“$1”",
   },
 };
