@@ -1502,18 +1502,18 @@ loadFocusSettings();
 // The server asks GitHub (at startup, then every 12 hours) and caches the answer; the page only reads it.
 let updateInfo = null;
 const updateDismissKey = "jarvis.updateLater";   // "Later" hides the card until Jarvis is opened again
+// The Settings > Updates button follows availability only; the card also honours "Later" / "Skip this version",
+// and stays hidden after a manual check from the Settings, which already show the button (issue #46).
 function showUpdateCard(u, force) {
   updateInfo = u;
   const card = $("update-card");
-  const hide = !u || !u.available || !u.latest || (!force && (!u.enabled || u.skipped || sessionStorage.getItem(updateDismissKey) === u.latest.version));
-  if (hide) {
-    card.hidden = true;
-    $("update-install").hidden = true;
-    $("update-notes-settings-toggle").hidden = true;
-    $("update-notes-settings").hidden = true;
-    $("update-msg-settings").textContent = "";
-    return;
-  }
+  const avail = !!(u && u.available && u.latest);
+  $("update-install").hidden = !avail;
+  $("update-notes-settings-toggle").hidden = true;
+  $("update-notes-settings").hidden = true;
+  $("update-msg-settings").textContent = "";
+  const hide = !avail || force || (!u.enabled || u.skipped || sessionStorage.getItem(updateDismissKey) === u.latest.version);
+  if (!avail) { card.hidden = true; return; }
   $("update-version").textContent = u.latest.version;
   const notes = String(u.latest.notes || "").replace(/\r/g, "").trim();
   $("update-notes").textContent = notes;
@@ -1521,7 +1521,6 @@ function showUpdateCard(u, force) {
   $("update-notes-toggle").hidden = !notes;
   $("update-notes-toggle").textContent = "Voir les nouveautés";
   $("update-notes-settings").textContent = notes;
-  $("update-notes-settings").hidden = true;
   $("update-notes-settings-toggle").hidden = !notes;
   $("update-notes-settings-toggle").textContent = "Voir les nouveautés";
   $("update-howto").hidden = !(u.platform === "darwin" || u.platform === "linux");
@@ -1531,9 +1530,7 @@ function showUpdateCard(u, force) {
   $("update-go").disabled = false;
   $("update-install").disabled = false;
   $("update-msg").textContent = "";
-  $("update-msg-settings").textContent = "";
-  card.hidden = false;
-  $("update-install").hidden = false;
+  card.hidden = hide;
 }
 async function refreshUpdate(force) {
   try { const u = await (await fetch("/api/update" + (force ? "?refresh=1" : ""))).json(); showUpdateCard(u, force); return u; }
