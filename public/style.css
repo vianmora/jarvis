@@ -1018,7 +1018,13 @@ html.welcoming .update-card, html.welcoming .update-chip { display: none; }
 .tip-x { margin-left: auto; background: none; border: none; color: var(--muted); font-size: 1.2rem; line-height: 1; cursor: pointer; padding: 0 2px; }
 .tip-x:hover { color: var(--ink); }
 .tip-text { margin: 0; line-height: 1.4; }
-.tip-banner .link-btn { align-self: flex-start; font-size: 0.8rem; color: var(--muted); }
+.tip-banner .link-btn { font-size: 0.8rem; color: var(--muted); }
+.tip-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tip-votes { display: flex; gap: 2px; }
+.tip-vote { background: none; border: none; color: var(--muted); cursor: pointer; padding: 3px 5px; border-radius: 8px; line-height: 0; }
+.tip-vote:hover { color: var(--ink); background: var(--line); }
+.tip-vote[aria-pressed="true"] { color: var(--deep); }
+.tip-vote[aria-pressed="true"] svg { fill: currentColor; fill-opacity: .18; }
 [dir="rtl"] .tip-banner { left: auto; right: 16px; }
 [dir="rtl"] .tip-x { margin-left: 0; margin-right: auto; }
 html.welcoming .tip-banner, html.tutorial .tip-banner { display: none; }
