@@ -809,6 +809,12 @@ I18N_PACKS.ru = {
     "Aucune mise à jour à installer.": "Нет обновлений для установки.",
     "Téléchargement impossible : vérifie ta connexion.": "Не удалось скачать: проверь подключение.",
     "Le fichier téléchargé n'est pas valide.": "Скачанный файл повреждён.",
+    "La transcription est bloquée.": "Транскрипция заблокирована.",
+    "minute à récupérer": "минута к восстановлению",
+    "minutes à récupérer": "мин. к восстановлению",
+    "La transcription a échoué. Vérifie les réglages de l'IA, puis réessaie.": "Не удалось выполнить транскрипцию. Проверьте настройки ИИ и повторите попытку.",
+    "Réessayer les morceaux en échec": "Повторить неудавшиеся фрагменты",
+    "non transcrite": "не расшифровано",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

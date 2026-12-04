@@ -809,6 +809,12 @@ I18N_PACKS.hi = {
     "Aucune mise à jour à installer.": "इंस्टॉल करने के लिए कोई अपडेट नहीं है।",
     "Téléchargement impossible : vérifie ta connexion.": "डाउनलोड नहीं हो सका: अपना कनेक्शन जाँचें।",
     "Le fichier téléchargé n'est pas valide.": "डाउनलोड की गई फ़ाइल मान्य नहीं है।",
+    "La transcription est bloquée.": "ट्रांसक्रिप्शन रुका हुआ है।",
+    "minute à récupérer": "मिनट वापस पाना बाकी",
+    "minutes à récupérer": "मिनट वापस पाने बाकी",
+    "La transcription a échoué. Vérifie les réglages de l'IA, puis réessaie.": "ट्रांसक्रिप्शन विफल रहा। AI की सेटिंग जाँचें, फिर दोबारा कोशिश करें।",
+    "Réessayer les morceaux en échec": "विफल हिस्सों को दोबारा आज़माएँ",
+    "non transcrite": "ट्रांसक्राइब नहीं हुआ",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

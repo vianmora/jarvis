@@ -556,6 +556,10 @@ function sendTranscript(id, payload) {
   const data = `data: ${JSON.stringify({ action: "transcript", id, ...payload })}\n\n`;
   for (const res of eventClients) res.write(data);
 }
+function sendTranscriptionHealth(list) {
+  const data = `data: ${JSON.stringify({ action: "transcription", health: list })}\n\n`;
+  for (const res of eventClients) res.write(data);
+}
 meetings.init(DATA_DIR, {
   notifyPage: sendMeetingState,
   onChunk: (m, entry) => transcribe.enqueue(m.id, entry),
@@ -578,6 +582,7 @@ transcribe.init({
   meetings,
   getLanguage: () => readSettings().language,
   notify: sendTranscript,
+  onHealth: sendTranscriptionHealth,
   onFinal: (id) => summary.onTranscriptFinal(id),
 });
 summary.init({
@@ -1052,7 +1057,7 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
-    if (req.method === "GET" && url === "/api/meeting/current") return sendJson(res, 200, meetings.publicState());
+    if (req.method === "GET" && url === "/api/meeting/current") return sendJson(res, 200, { ...meetings.publicState(), transcription: transcribe.health() });
     if (req.method === "POST" && url === "/api/meeting/start") {
       const body = await readBody(req);
       const unavailable = windowsOnly("meeting");
@@ -1092,6 +1097,12 @@ const server = http.createServer(async (req, res) => {
         const r = meetings.removeSegment(mt[1], index, String(at || ""));
         return sendJson(res, r.error ? 400 : 200, r);
       }
+    }
+    if (req.method === "POST" && url === "/api/meeting/retry-transcription") {
+      const { id } = await readBody(req);
+      if (id && !meetings.ID_RE.test(String(id))) return sendJson(res, 400, { error: "Identifiant invalide." });
+      const queued = transcribe.retry(id ? String(id) : "");
+      return sendJson(res, 200, { ok: true, queued });
     }
     if (req.method === "GET" && url === "/api/summary/templates") return sendJson(res, 200, summary.templates());
     if (req.method === "PUT" && url === "/api/summary/templates") {

@@ -38,6 +38,15 @@
     </div>
   </header>
 
+  <div id="tr-health" class="tr-health" role="alert" hidden>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+    <div class="tr-health-text"><b>La transcription est bloquée.</b><span id="tr-health-msg"></span><small id="tr-health-count"></small></div>
+    <div class="tr-health-actions">
+      <button type="button" id="tr-health-settings" class="btn-ghost small">Ouvrir les réglages de l'IA</button>
+      <button type="button" id="tr-health-retry" class="btn-ghost small">Réessayer les morceaux en échec</button>
+    </div>
+  </div>
+
   <main class="stage">
     <div id="meeting-banner" class="meeting-banner" hidden>
       <span id="meeting-banner-text"></span>
@@ -95,22 +104,6 @@
       <span><kbd>Ctrl</kbd> + <kbd>⊞ Win</kbd> <kbd>⊞ Win</kbd> : mains libres · <kbd>Ctrl</kbd> + <kbd>⊞ Win</kbd> : arrêter</span>
       <span>« nouvelle session » : repartir de zéro</span>
     </footer>
-    <!-- a new version is out (issue #20) -->
-    <aside id="update-card" class="update-card" hidden aria-live="polite">
-      <div class="update-head">
-        <strong>Nouvelle version de Jarvis</strong>
-        <span id="update-version" class="update-version" data-noi18n></span>
-        <button type="button" id="update-close" class="update-x" title="Plus tard" aria-label="Plus tard">×</button>
-      </div>
-      <button type="button" id="update-notes-toggle" class="link-btn">Voir les nouveautés</button>
-      <div id="update-notes" class="update-notes" dir="auto" data-noi18n hidden></div>
-      <p id="update-howto" class="muted small" hidden>Télécharge la nouvelle version (« Source code (zip) » en bas de la page), décompresse-la, ouvre un terminal dans le dossier et tape sh install.sh. Ta clé et tes notes sont conservées.</p>
-      <p id="update-msg" class="muted small"></p>
-      <div class="update-actions">
-        <button type="button" id="update-go" class="pill-btn primary">Mettre à jour</button>
-        <button type="button" id="update-skip" class="link-btn">Ignorer cette version</button>
-      </div>
-    </aside>
   </main>
 
   <section id="notes" class="notes" hidden>
@@ -652,8 +645,12 @@
       <p class="muted small">Jarvis demande à GitHub quelle est la dernière version, au démarrage puis toutes les 12 heures. Rien d'autre n'est envoyé.</p>
       <div class="row">
         <button type="button" id="update-now" class="pill-btn">Vérifier maintenant</button>
+        <button type="button" id="update-install" class="pill-btn primary" hidden>Mettre à jour</button>
         <span id="update-state" class="ok-msg"></span>
       </div>
+      <button type="button" id="update-notes-settings-toggle" class="link-btn" hidden>Voir les nouveautés</button>
+      <div id="update-notes-settings" class="update-notes-settings muted small" dir="auto" data-noi18n hidden></div>
+      <p id="update-msg-settings" class="update-msg-settings muted small"></p>
 
       <p class="muted small">Ton profil, tes préférences, les souvenirs de Jarvis, tes rendez-vous des 7 prochains jours et tes notes de réunion restent sur ton PC, mais ils sont envoyés à l'IA choisie (Gemini par défaut) à chaque question pour qu'il puisse s'en servir. N'y mets rien de très sensible.</p>
 
@@ -839,6 +836,24 @@
     </div>
   </template>
   <script src="/rich-select.js"></script>
+
+  <!-- a new version is out (issue #20, #46) -->
+  <aside id="update-card" class="update-card" hidden aria-live="polite">
+    <div class="update-head">
+      <strong>Nouvelle version de Jarvis</strong>
+      <span id="update-version" class="update-version" data-noi18n></span>
+      <button type="button" id="update-close" class="update-x" title="Plus tard" aria-label="Plus tard">×</button>
+    </div>
+    <button type="button" id="update-notes-toggle" class="link-btn">Voir les nouveautés</button>
+    <div id="update-notes" class="update-notes" dir="auto" data-noi18n hidden></div>
+    <p id="update-howto" class="muted small" hidden>Télécharge la nouvelle version (« Source code (zip) » en bas de la page), décompresse-la, ouvre un terminal dans le dossier et tape sh install.sh. Ta clé et tes notes sont conservées.</p>
+    <p id="update-msg" class="muted small"></p>
+    <div class="update-actions">
+      <button type="button" id="update-go" class="pill-btn primary">Mettre à jour</button>
+      <button type="button" id="update-skip" class="link-btn">Ignorer cette version</button>
+    </div>
+  </aside>
+
   <script src="/ai-setup.js"></script>
   <script src="/welcome.js"></script>
 </body>

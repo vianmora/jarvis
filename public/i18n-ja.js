@@ -809,6 +809,12 @@ I18N_PACKS.ja = {
     "Aucune mise à jour à installer.": "インストールするアップデートはありません。",
     "Téléchargement impossible : vérifie ta connexion.": "ダウンロードできませんでした。接続を確認してください。",
     "Le fichier téléchargé n'est pas valide.": "ダウンロードしたファイルが正しくありません。",
+    "La transcription est bloquée.": "文字起こしが止まっています。",
+    "minute à récupérer": "分を復旧待ち",
+    "minutes à récupérer": "分を復旧待ち",
+    "La transcription a échoué. Vérifie les réglages de l'IA, puis réessaie.": "文字起こしに失敗しました。AI の設定を確認して、もう一度お試しください。",
+    "Réessayer les morceaux en échec": "失敗した部分を再試行",
+    "non transcrite": "未文字起こし",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
