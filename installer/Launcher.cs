@@ -1588,7 +1588,10 @@ class MeetingRecorder
     const int FrameSamples = AudioTrack.Rate / 10;
     const double SpeechRms = 0.01;              // frame loudness above this (about -40 dBFS) = someone speaks on that track
     const int SwitchFrames = 3;                 // 300 ms of speech on one track only = that track has the floor
-    const double QuietRms = 0.003;              // chunk dropped (never sent to transcription) when no frame reaches this on either track
+    // Chunk dropped (never sent to the server) when no 100 ms frame reaches this on either track: about -60 dBFS.
+    // Kept low because some mics measure only 0.0005 to 0.0024 over a whole chunk of real speech; anything louder
+    // goes to the server, whose own SILENCE check (0.0005 over the whole chunk) marks the passage as skipped.
+    const double QuietRms = 0.001;
     readonly object lk = new object();
     string id, dir;
     AudioTrack mic, sys;
