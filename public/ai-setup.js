@@ -104,7 +104,7 @@
     const rich = [];
     function enrich(sel, isConfigured, descriptions) {
       if (typeof window.richSelect !== "function" || sel._richSelect) return;
-      rich.push(window.richSelect(sel, { isConfigured, descriptions }));
+      rich.push(window.richSelect(sel, { brand: true, isConfigured, descriptions }));
     }
 
     async function refresh() {
