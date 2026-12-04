@@ -174,41 +174,39 @@ static class JarvisSetup
     }
 }
 
-class SetupForm : Form
+class SetupForm : JarvisForm
 {
     readonly Label info = new Label();
-    readonly CheckBox desktop = new CheckBox();
-    readonly CheckBox launch = new CheckBox();
-    readonly Button action = new Button();
+    readonly JarvisCheck desktop = new JarvisCheck();
+    readonly JarvisCheck launch = new JarvisCheck();
+    readonly JarvisButton action = new JarvisButton();
     bool done;
 
     public SetupForm()
     {
         Text = JarvisSetup.L("Installation de Jarvis", "Install Jarvis");
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        FormBorderStyle = FormBorderStyle.FixedDialog;
-        MaximizeBox = false;
-        StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(460, 250);
-        BackColor = Color.FromArgb(10, 22, 30);
-        ForeColor = Color.FromArgb(214, 246, 255);
-        Font = new Font("Segoe UI", 10f);
 
         var logo = new PictureBox
         {
             Image = new Icon(Icon, 64, 64).ToBitmap(),
             SizeMode = PictureBoxSizeMode.CenterImage,
-            Bounds = new Rectangle(20, 20, 72, 72)
+            BackColor = JarvisTheme.Bg,
+            Bounds = new Rectangle(20, 24, 72, 72)
         };
         var title = new Label
         {
-            Text = "J.A.R.V.I.S.",
-            Font = new Font("Segoe UI Light", 20f),
-            ForeColor = Color.FromArgb(56, 217, 255),
+            Text = "Jarvis",
+            Font = new Font("Segoe UI Light", 22f),
+            ForeColor = JarvisTheme.Ink,
+            BackColor = JarvisTheme.Bg,
             Bounds = new Rectangle(108, 20, 330, 40)
         };
         info.Text = JarvisSetup.L("Votre assistant vocal personnel.\nInstallé pour vous seul, il démarrera avec Windows.\nRien d'autre à installer.", "Your personal voice assistant.\nInstalled for you only, it will start with Windows.\nNothing else to install.");
-        info.Bounds = new Rectangle(110, 62, 330, 60);
+        info.ForeColor = JarvisTheme.Ink;
+        info.BackColor = JarvisTheme.Bg;
+        info.Bounds = new Rectangle(110, 66, 330, 56);
 
         desktop.Text = JarvisSetup.L("Créer un raccourci sur le Bureau", "Create a desktop shortcut");
         desktop.Checked = true;
@@ -219,8 +217,6 @@ class SetupForm : Form
 
         action.Text = JarvisSetup.L("Installer", "Install");
         action.Bounds = new Rectangle(330, 198, 110, 34);
-        action.FlatStyle = FlatStyle.Flat;
-        action.BackColor = Color.FromArgb(19, 98, 122);
         action.Click += OnAction;
         AcceptButton = action;
 
@@ -248,7 +244,7 @@ class SetupForm : Form
         catch (Exception ex)
         {
             info.Text = JarvisSetup.L("L'installation a échoué.", "The installation failed.");
-            MessageBox.Show(this, ex.Message, "Jarvis", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            JarvisBox.Show(this, ex.Message, JarvisBoxKind.Error, false, false);
             action.Text = JarvisSetup.L("Fermer", "Close");
             action.Enabled = true;
             done = true;
