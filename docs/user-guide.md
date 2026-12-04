@@ -80,6 +80,8 @@ This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the
 - Click it to reopen Jarvis, drag it to move it (its position is remembered).
 - Right-click: hide it, or quit Jarvis. To show it again: right-click the Jarvis icon next to the clock > **Afficher la petite sphère** (Show the small sphere).
 
+**The sphere near the cursor**: while you dictate into another app (holding Ctrl + Windows, or continuous dictation), a small sphere follows the text cursor. It reacts to your voice, turns while the text is being transcribed, and disappears as soon as the text is written. It never takes the focus: you keep typing in your app. If the app does not say where its cursor is, the sphere stays near the mouse. If dictation fails, it shows a short message: click it to open the AI settings. To turn it off: right-click the Jarvis icon next to the clock > **Sphère près du curseur pendant la dictée** (Sphere near the cursor while dictating).
+
 **Calendar** (calendar button at the top right):
 - Connect your Google Calendar once: Réglages > **Agenda Google**, and paste the **secret address in iCal format** (Google Calendar > Settings > your calendar > "Integrate calendar"). This link is private: do not share it.
 - The calendar panel shows your appointments for the next 15 days; click one to see the guests, the place and the video-call link.

@@ -229,6 +229,7 @@ class TrayContext : ApplicationContext
     readonly ToolStripMenuItem bubbleItem;
     readonly System.Windows.Forms.Timer visibility = new System.Windows.Forms.Timer { Interval = 700 };
     readonly string bubbleOffFlag = Path.Combine(JarvisLauncher.DataDir, "bulle-masquee");
+    readonly string caretOffFlag = Path.Combine(JarvisLauncher.DataDir, "sphere-curseur-masquee");
     readonly System.Windows.Forms.Timer autoMin = new System.Windows.Forms.Timer { Interval = 400 };
     readonly uint myPid = (uint)Process.GetCurrentProcess().Id;
     IntPtr lastJarvis = IntPtr.Zero;
@@ -247,11 +248,34 @@ class TrayContext : ApplicationContext
         var h = bubble.Handle;
         FocusMode.Init(bubble, OpenWindow);
 
+        var caret = new CaretSphere();
+        var ch = caret.Handle;
+        caret.ErrorClicked += kind =>
+        {
+            if (kind == "ai") ThreadPool.QueueUserWorkItem(_ => Net.PostHotkey("open-ai-settings"));
+            OpenWindow();
+        };
+        CaretUi.Instance = caret;
+        CaretUi.Enabled = !File.Exists(caretOffFlag);
+
         var menu = new ContextMenuStrip();
         menu.Items.Add(JarvisLauncher.L("Ouvrir Jarvis", "Open Jarvis"), null, (s, e) => OpenWindow());
         bubbleItem = new ToolStripMenuItem(JarvisLauncher.L("Afficher la petite sphère", "Show the small sphere")) { Checked = !File.Exists(bubbleOffFlag), CheckOnClick = true };
         bubbleItem.CheckedChanged += (s, e) => SetBubbleEnabled(bubbleItem.Checked);
         menu.Items.Add(bubbleItem);
+        var caretItem = new ToolStripMenuItem(JarvisLauncher.L("Sphère près du curseur pendant la dictée", "Sphere near the cursor while dictating")) { Checked = CaretUi.Enabled, CheckOnClick = true };
+        caretItem.CheckedChanged += (s, e) =>
+        {
+            CaretUi.Enabled = caretItem.Checked;
+            try
+            {
+                if (caretItem.Checked) File.Delete(caretOffFlag);
+                else File.WriteAllText(caretOffFlag, "1");
+            }
+            catch { }
+            if (!caretItem.Checked) caret.Post(caret.HideNow);
+        };
+        menu.Items.Add(caretItem);
         var startup = new ToolStripMenuItem(JarvisLauncher.L("Démarrer avec Windows", "Start with Windows")) { Checked = JarvisLauncher.StartWithWindows, CheckOnClick = true };
         startup.CheckedChanged += (s, e) => { try { JarvisLauncher.StartWithWindows = startup.Checked; } catch { } };
         menu.Items.Add(startup);
@@ -398,7 +422,6 @@ class Bubble : Form
     readonly System.Windows.Forms.Timer spinTimer = new System.Windows.Forms.Timer { Interval = 40 };
     readonly ToolTip tip = new ToolTip();
     readonly string posFile = Path.Combine(JarvisLauncher.DataDir, "bulle-position.txt");
-    readonly float[][] pts;
     readonly int size;
     Point downAt, startLoc;
     bool mouseDown, dragging;
@@ -412,15 +435,6 @@ class Bubble : Form
         Text = "Jarvis";
         using (var g = CreateGraphics()) size = (int)(92 * g.DpiX / 96f);
         Size = new Size(size, size);
-
-        int n = 220;
-        pts = new float[n][];
-        double golden = Math.PI * (3 - Math.Sqrt(5));
-        for (int i = 0; i < n; i++)
-        {
-            double y = 1 - (i / (double)(n - 1)) * 2, r = Math.Sqrt(1 - y * y), th = golden * i;
-            pts[i] = new[] { (float)(Math.Cos(th) * r), (float)y, (float)(Math.Sin(th) * r) };
-        }
 
         var menu = new ContextMenuStrip();
         menu.Items.Add(JarvisLauncher.L("Ouvrir Jarvis", "Open Jarvis"), null, (s, e) => { if (OpenRequested != null) OpenRequested(); });
@@ -567,6 +581,40 @@ class Bubble : Form
 
     Bitmap MakeBackground()
     {
+        return SphereArt.Make(size, angle, dictating ? SphereArt.Continuous : SphereArt.Normal, 0);
+    }
+
+    void Render()
+    {
+        if (!IsHandleCreated || !Visible) return;
+        if (background == null) background = MakeBackground();
+        Win.ApplyLayered(this, background);
+    }
+}
+
+// The sphere drawing shared by the floating bubble and the sphere next to the text cursor.
+static class SphereArt
+{
+    public const int Normal = 0, Continuous = 1, Transcribing = 2, Error = 3;
+    static readonly float[][] pts = Build();
+
+    static float[][] Build()
+    {
+        int n = 220;
+        var p = new float[n][];
+        double golden = Math.PI * (3 - Math.Sqrt(5));
+        for (int i = 0; i < n; i++)
+        {
+            double y = 1 - (i / (double)(n - 1)) * 2, r = Math.Sqrt(1 - y * y), th = golden * i;
+            p[i] = new[] { (float)(Math.Cos(th) * r), (float)y, (float)(Math.Sin(th) * r) };
+        }
+        return p;
+    }
+
+    // look: Normal, Continuous (green, pulsing ring), Transcribing (turning arc) or Error (red).
+    // level (0 to 1) swells the sphere and its ring with the voice.
+    public static Bitmap Make(int size, float angle, int look, float level)
+    {
         var bmp = new Bitmap(size, size, PixelFormat.Format32bppArgb);
         using (var g = Graphics.FromImage(bmp))
         {
@@ -577,12 +625,28 @@ class Bubble : Form
             using (var b = new SolidBrush(Color.FromArgb(1, 255, 255, 255)))
                 g.FillEllipse(b, s * 0.08f, s * 0.08f, s * 0.84f, s * 0.84f);
 
-            float R = s * 0.36f, cx = s / 2, cy = s / 2;
-            if (dictating)
+            float R = s * (0.36f - 0.06f * level), cx = s / 2, cy = s / 2;
+            float ringW = Math.Max(2f, s * 0.035f);
+            if (look == Continuous)
             {
                 float pulse = 0.5f + 0.5f * (float)Math.Sin(angle * 6);
-                using (var pen = new Pen(Color.FromArgb((int)(90 + 140 * pulse), 38, 198, 160), Math.Max(2f, s * 0.035f)))
+                using (var pen = new Pen(Color.FromArgb((int)(90 + 140 * pulse), 38, 198, 160), ringW))
                     g.DrawEllipse(pen, s * 0.04f, s * 0.04f, s * 0.92f, s * 0.92f);
+            }
+            else if (look == Transcribing)
+            {
+                using (var pen = new Pen(Color.FromArgb(220, 176, 76, 214), ringW))
+                    g.DrawArc(pen, s * 0.04f, s * 0.04f, s * 0.92f, s * 0.92f, angle * 180f / (float)Math.PI * 4, 100);
+            }
+            else if (look == Error)
+            {
+                using (var pen = new Pen(Color.FromArgb(230, 226, 60, 60), ringW))
+                    g.DrawEllipse(pen, s * 0.04f, s * 0.04f, s * 0.92f, s * 0.92f);
+            }
+            else if (level > 0.02f)
+            {
+                using (var pen = new Pen(Color.FromArgb((int)(60 + 160 * level), 176, 76, 214), ringW * (0.6f + level)))
+                    g.DrawEllipse(pen, s * 0.04f + s * 0.03f * (1 - level), s * 0.04f + s * 0.03f * (1 - level), s * (0.92f - 0.06f * (1 - level)), s * (0.92f - 0.06f * (1 - level)));
             }
             float rotY = angle, rotX = 0.38f;
             float cosY = (float)Math.Cos(rotY), sinY = (float)Math.Sin(rotY), cosX = (float)Math.Cos(rotX), sinX = (float)Math.Sin(rotX);
@@ -596,7 +660,7 @@ class Bubble : Form
                 items.Add(new[] { rx * persp, ry * persp, rz2, persp });
             }
             items.Sort((a, b) => b[2].CompareTo(a[2]));
-            float petal = R * 0.075f;
+            float petal = R * 0.075f * (1 + 0.5f * level);
             using (var brush = new SolidBrush(Color.Black))
                 foreach (var it in items)
                 {
@@ -606,7 +670,7 @@ class Bubble : Form
                     float len = petal * it[3] * (0.4f + 0.8f * rim);
                     float wid = Math.Max(0.6f, len * 0.34f * (0.55f + 0.45f * Math.Abs(it[2])));
                     int alpha = (int)(255 * (0.12f + 0.88f * front) * (0.25f + 0.75f * rim * rim));
-                    brush.Color = Grad(0.5 + 0.7 * (ux - uy) / 2, Math.Max(0, Math.Min(255, alpha)), dictating);
+                    brush.Color = Grad(0.5 + 0.7 * (ux - uy) / 2, Math.Max(0, Math.Min(255, alpha)), look);
                     var st = g.Save();
                     g.TranslateTransform(cx + ux * R, cy + uy * R);
                     g.RotateTransform((float)(Math.Atan2(uy, ux) * 180 / Math.PI));
@@ -617,18 +681,12 @@ class Bubble : Form
         return bmp;
     }
 
-    void Render()
-    {
-        if (!IsHandleCreated || !Visible) return;
-        if (background == null) background = MakeBackground();
-        Win.ApplyLayered(this, background);
-    }
-
-    static Color Grad(double t, int alpha, bool green = false)
+    static Color Grad(double t, int alpha, int look)
     {
         double[] stops = { 0, 0.45, 0.72, 1 };
         int[,] cols = { { 108, 63, 232 }, { 176, 76, 214 }, { 236, 96, 142 }, { 255, 146, 64 } };
-        if (green) cols = new int[,] { { 20, 120, 150 }, { 30, 170, 170 }, { 38, 198, 160 }, { 150, 230, 120 } };
+        if (look == Continuous) cols = new int[,] { { 20, 120, 150 }, { 30, 170, 170 }, { 38, 198, 160 }, { 150, 230, 120 } };
+        else if (look == Error) cols = new int[,] { { 150, 30, 50 }, { 200, 50, 60 }, { 230, 80, 70 }, { 255, 140, 90 } };
         t = Math.Max(0, Math.Min(1, t));
         for (int i = 1; i < 4; i++)
             if (t <= stops[i])
@@ -640,6 +698,373 @@ class Bubble : Form
                     (int)(cols[i - 1, 2] + (cols[i, 2] - cols[i - 1, 2]) * k));
             }
         return Color.FromArgb(alpha, 255, 146, 64);
+    }
+}
+
+// Entry points for the sphere next to the text cursor: safe from any thread, silent when the option is off.
+static class CaretUi
+{
+    public static volatile bool Enabled = true;
+    public static CaretSphere Instance;
+
+    static void Run(Action<CaretSphere> a)
+    {
+        var s = Instance;
+        if (!Enabled || s == null) return;
+        s.Post(() => a(s));
+    }
+
+    public static void Begin(bool continuous) { Run(s => s.Begin(continuous)); }
+    public static void Release() { Run(s => s.Release()); }
+    public static void Done() { Run(s => s.Done()); }
+    public static void Fail(string kind) { Run(s => s.Fail(kind)); }
+
+    public static void Level(object v)
+    {
+        var s = Instance;
+        if (!Enabled || s == null) return;
+        try { s.SetLevel(Convert.ToSingle(v)); } catch { }
+    }
+}
+
+// A small sphere that follows the text cursor of the app receiving the dictation. It never takes the focus:
+// no-activate and click-through styles, shown without activation, moved with SWP_NOACTIVATE.
+class CaretSphere : Form
+{
+    public event Action<string> ErrorClicked;
+    enum St { Hidden, Hold, Continuous, Transcribing, Error }
+    St state = St.Hidden;
+    string errorKind = "";
+    DateTime since = DateTime.UtcNow;
+    float angle, level;
+    volatile float levelIn;
+    long levelAt;
+    Bitmap frame;
+    PointF pos;
+    bool placed;
+    Point target;
+    int width;
+    readonly int size;
+    readonly float scale;
+    readonly System.Windows.Forms.Timer anim = new System.Windows.Forms.Timer { Interval = 40 };
+    readonly System.Windows.Forms.Timer follow = new System.Windows.Forms.Timer { Interval = 100 };
+
+    public CaretSphere()
+    {
+        FormBorderStyle = FormBorderStyle.None;
+        ShowInTaskbar = false;
+        StartPosition = FormStartPosition.Manual;
+        TopMost = true;
+        Text = "Jarvis";
+        using (var g = CreateGraphics()) scale = g.DpiX / 96f;
+        size = (int)(34 * scale);
+        width = size;
+        Size = new Size(size, size);
+        anim.Tick += (s, e) => Animate();
+        follow.Tick += (s, e) => Follow();
+    }
+
+    protected override CreateParams CreateParams
+    {
+        get
+        {
+            var cp = base.CreateParams;
+            cp.ExStyle |= 0x80000 /*LAYERED*/ | 0x80 /*TOOLWINDOW*/ | 0x8 /*TOPMOST*/ | 0x08000000 /*NOACTIVATE*/ | 0x20 /*TRANSPARENT*/;
+            return cp;
+        }
+    }
+    protected override bool ShowWithoutActivation { get { return true; } }
+
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg == 0x21 /*WM_MOUSEACTIVATE*/) { m.Result = (IntPtr)3 /*MA_NOACTIVATE*/; return; }
+        base.WndProc(ref m);
+    }
+
+    [DllImport("user32.dll", EntryPoint = "GetWindowLong")] static extern int GetStyle(IntPtr h, int index);
+    [DllImport("user32.dll", EntryPoint = "SetWindowLong")] static extern int SetStyle(IntPtr h, int index, int value);
+
+    // Click-through except while the error is shown.
+    void SetClickable(bool on)
+    {
+        if (!IsHandleCreated) return;
+        int ex = GetStyle(Handle, -20);
+        SetStyle(Handle, -20, on ? ex & ~0x20 : ex | 0x20);
+    }
+
+    public void Post(Action a)
+    {
+        try { if (IsHandleCreated) BeginInvoke(a); } catch { }
+    }
+
+    public void SetLevel(float v)
+    {
+        levelIn = v;
+        levelAt = DateTime.UtcNow.Ticks;
+    }
+
+    public void Begin(bool continuous)
+    {
+        CaretLocator.Reset();
+        state = continuous ? St.Continuous : St.Hold;
+        since = DateTime.UtcNow;
+        level = 0;
+        ShowNow();
+    }
+
+    public void Release()
+    {
+        if (state != St.Hold && state != St.Continuous) return;
+        state = St.Transcribing;
+        since = DateTime.UtcNow;
+    }
+
+    public void Done()
+    {
+        if (state == St.Hold || state == St.Continuous || state == St.Transcribing) HideNow();
+    }
+
+    public void Fail(string kind)
+    {
+        state = St.Error;
+        errorKind = kind;
+        since = DateTime.UtcNow;
+        SetClickable(true);
+        ShowNow();
+    }
+
+    public void HideNow()
+    {
+        state = St.Hidden;
+        anim.Stop();
+        follow.Stop();
+        SetClickable(false);
+        placed = false;
+        width = size;
+        base.Hide();
+    }
+
+    void ShowNow()
+    {
+        if (!anim.Enabled) { anim.Start(); follow.Start(); }
+        Follow();
+        if (!placed) { pos = target; placed = true; }
+        Location = Point.Round(pos);
+        if (!Visible) Show();
+        Win.SetWindowPos(Handle, (IntPtr)(-1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010 /*NOSIZE|NOMOVE|NOACTIVATE*/);
+        Redraw();
+    }
+
+    string ErrorText()
+    {
+        return errorKind == "mic" ? JarvisLauncher.L("Micro indisponible — cliquez pour ouvrir Jarvis", "Mic unavailable — click to open Jarvis")
+            : JarvisLauncher.L("Dictée impossible — cliquez : réglages de l'IA", "Dictation failed — click for AI settings");
+    }
+
+    void Follow()
+    {
+        if (state == St.Hidden) return;
+        double age = (DateTime.UtcNow - since).TotalSeconds;
+        // A release or a stop the page never answered must not leave the sphere on screen.
+        if (state == St.Hold && !HotkeyWatcher.HoldActive && age > 0.6) Release();
+        else if (state == St.Continuous && !HotkeyWatcher.ContinuousActive && age > 0.6) Release();
+        if ((state == St.Transcribing && age > 30) || (state == St.Error && age > 8)) { HideNow(); return; }
+
+        IntPtr fg = Win.GetForegroundWindow();
+        IntPtr t = Dictation.TargetFor(fg);
+        if (t == IntPtr.Zero) t = Dictation.CurrentTarget;
+        Rectangle caret = Rectangle.Empty;
+        bool hasCaret = t != IntPtr.Zero && CaretLocator.TryGet(t, out caret);
+        Point m = Cursor.Position;
+        int w = state == St.Error ? width : size;
+        int gap = (int)(6 * scale);
+        Point p = hasCaret ? new Point(caret.Right + gap, caret.Top + (caret.Height - size) / 2) : new Point(m.X + (int)(16 * scale), m.Y + (int)(18 * scale));
+        var wa = Screen.FromPoint(hasCaret ? new Point(caret.Left, caret.Top) : m).WorkingArea;
+        if (p.X + w > wa.Right) p.X = (hasCaret ? caret.Left - gap : m.X - (int)(8 * scale)) - w;
+        if (p.Y + size > wa.Bottom) p.Y = (hasCaret ? caret.Top : m.Y) - size;
+        target = new Point(Math.Max(wa.Left, Math.Min(p.X, wa.Right - w)), Math.Max(wa.Top, Math.Min(p.Y, wa.Bottom - size)));
+    }
+
+    void Animate()
+    {
+        if (state == St.Hidden) return;
+        angle += state == St.Transcribing ? 0.09f : 0.045f;
+        if (angle > (float)(Math.PI * 2)) angle -= (float)(Math.PI * 2);
+
+        float inc = levelIn;
+        levelIn = 0;
+        level = Math.Max(inc, level * 0.82f);
+        bool voiceState = state == St.Hold || state == St.Continuous;
+        // Engines that report no volume (Chrome recognition) still get a gentle breathing.
+        if (voiceState && (DateTime.UtcNow.Ticks - levelAt) > 4000000) level = Math.Max(level, 0.12f + 0.08f * (float)Math.Sin(angle * 3));
+        if (!voiceState) level = 0;
+
+        float dx = target.X - pos.X, dy = target.Y - pos.Y;
+        if (Math.Abs(dx) < 1 && Math.Abs(dy) < 1) pos = target;
+        else pos = new PointF(pos.X + dx * 0.45f, pos.Y + dy * 0.45f);
+        var np = Point.Round(pos);
+        if (np != Location) Location = np;
+        Redraw();
+    }
+
+    void Redraw()
+    {
+        if (!IsHandleCreated || !Visible) return;
+        int look = state == St.Continuous ? SphereArt.Continuous : state == St.Transcribing ? SphereArt.Transcribing : state == St.Error ? SphereArt.Error : SphereArt.Normal;
+        var old = frame;
+        using (var ball = SphereArt.Make(size, angle, look, level))
+            frame = state == St.Error ? WithLabel(ball) : (Bitmap)ball.Clone();
+        width = frame.Width;
+        Win.ApplyLayered(this, frame);
+        if (old != null) old.Dispose();
+    }
+
+    Bitmap WithLabel(Bitmap ball)
+    {
+        string text = ErrorText();
+        using (var font = new Font("Segoe UI", 12f * scale, FontStyle.Regular, GraphicsUnit.Pixel))
+        using (var probe = new Bitmap(1, 1))
+        using (var g0 = Graphics.FromImage(probe))
+        {
+            SizeF ts = g0.MeasureString(text, font);
+            int pad = (int)(8 * scale), tw = (int)Math.Ceiling(ts.Width), th = (int)Math.Ceiling(ts.Height);
+            var bmp = new Bitmap(size + tw + 2 * pad, size, PixelFormat.Format32bppArgb);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+                g.Clear(Color.Transparent);
+                float top = (size - th - 6 * scale) / 2;
+                using (var b = new SolidBrush(Color.FromArgb(235, 28, 28, 38)))
+                    g.FillRectangle(b, size - 4 * scale, top, tw + 2 * pad + 4 * scale, th + 6 * scale);
+                g.DrawImage(ball, 0, 0);
+                using (var b = new SolidBrush(Color.White))
+                    g.DrawString(text, font, b, size + pad - 2 * scale, top + 3 * scale);
+            }
+            return bmp;
+        }
+    }
+
+    protected override void OnMouseUp(MouseEventArgs e)
+    {
+        if (e.Button != MouseButtons.Left || state != St.Error) return;
+        string kind = errorKind;
+        HideNow();
+        if (ErrorClicked != null) ErrorClicked(kind);
+    }
+}
+
+// Finds the text cursor of a window: the Win32 caret first, then UI Automation (browsers, Word, Notion), off the UI thread.
+static class CaretLocator
+{
+    [StructLayout(LayoutKind.Sequential)] struct CRECT { public int Left, Top, Right, Bottom; }
+    [StructLayout(LayoutKind.Sequential)] struct CPOINT { public int X, Y; }
+    [StructLayout(LayoutKind.Sequential)]
+    struct GUITHREADINFO
+    {
+        public int cbSize, flags;
+        public IntPtr hwndActive, hwndFocus, hwndCapture, hwndMenuOwner, hwndMoveSize, hwndCaret;
+        public CRECT rcCaret;
+    }
+    [DllImport("user32.dll")] static extern bool GetGUIThreadInfo(uint threadId, ref GUITHREADINFO info);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+    [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr h, ref CPOINT p);
+
+    static readonly object sync = new object();
+    static Rectangle uiaRect;
+    static IntPtr uiaWindow;
+    static int uiaAt, uiaStarted, uiaLastKick;
+    static bool uiaOk;
+    static volatile bool uiaBusy;
+
+    public static void Reset()
+    {
+        lock (sync) { uiaOk = false; uiaWindow = IntPtr.Zero; }
+    }
+
+    public static bool TryGet(IntPtr window, out Rectangle rect)
+    {
+        rect = Rectangle.Empty;
+        try
+        {
+            uint pid;
+            uint tid = GetWindowThreadProcessId(window, out pid);
+            var info = new GUITHREADINFO();
+            info.cbSize = Marshal.SizeOf(typeof(GUITHREADINFO));
+            if (tid != 0 && GetGUIThreadInfo(tid, ref info) && info.hwndCaret != IntPtr.Zero)
+            {
+                var a = new CPOINT { X = info.rcCaret.Left, Y = info.rcCaret.Top };
+                var b = new CPOINT { X = info.rcCaret.Right, Y = info.rcCaret.Bottom };
+                if (ClientToScreen(info.hwndCaret, ref a) && ClientToScreen(info.hwndCaret, ref b) && b.Y > a.Y && b.Y - a.Y < 400)
+                {
+                    rect = new Rectangle(a.X, a.Y, Math.Max(0, b.X - a.X), b.Y - a.Y);
+                    return true;
+                }
+            }
+        }
+        catch { }
+
+        int now = Environment.TickCount;
+        bool fresh;
+        lock (sync)
+        {
+            fresh = uiaOk && uiaWindow == window && now - uiaAt < 2000;
+            if (fresh) rect = uiaRect;
+        }
+        if (now - uiaLastKick > 250) { uiaLastKick = now; KickUia(window); }
+        return fresh;
+    }
+
+    static void KickUia(IntPtr window)
+    {
+        int now = Environment.TickCount;
+        // A call stuck in a frozen app is abandoned after 5 seconds.
+        if (uiaBusy && now - uiaStarted < 5000) return;
+        uiaBusy = true;
+        uiaStarted = now;
+        new Thread(() =>
+        {
+            try
+            {
+                Rectangle r;
+                bool ok = QueryUia(window, out r);
+                lock (sync)
+                {
+                    uiaOk = ok;
+                    uiaWindow = window;
+                    uiaAt = Environment.TickCount;
+                    if (ok) uiaRect = r;
+                }
+            }
+            catch { lock (sync) { uiaOk = false; } }
+            finally { uiaBusy = false; }
+        }) { IsBackground = true, Name = "curseur-uia" }.Start();
+    }
+
+    static bool QueryUia(IntPtr window, out Rectangle rect)
+    {
+        rect = Rectangle.Empty;
+        var el = System.Windows.Automation.AutomationElement.FocusedElement;
+        if (el == null || (uint)el.Current.ProcessId != Win.WindowPid(window)) return false;
+        object pattern;
+        if (!el.TryGetCurrentPattern(System.Windows.Automation.TextPattern.Pattern, out pattern)) return false;
+        var sel = ((System.Windows.Automation.TextPattern)pattern).GetSelection();
+        if (sel == null || sel.Length == 0) return false;
+        var range = sel[0];
+        var rects = range.GetBoundingRectangles();
+        bool collapsed = rects.Length == 0;
+        if (collapsed)
+        {
+            // An empty selection is a caret: the box of the next character starts where it is.
+            var next = range.Clone();
+            next.ExpandToEnclosingUnit(System.Windows.Automation.Text.TextUnit.Character);
+            rects = next.GetBoundingRectangles();
+        }
+        if (rects.Length == 0) return false;
+        var r = rects[collapsed ? 0 : rects.Length - 1];
+        if (r.Height <= 0 || r.Height > 400 || double.IsInfinity(r.Top) || double.IsInfinity(r.Left)) return false;
+        rect = new Rectangle((int)(collapsed ? r.Left : r.Right), (int)r.Top, 0, (int)r.Height);
+        return true;
     }
 }
 
@@ -658,12 +1083,14 @@ class HotkeyWatcher
     Win.LowLevelKeyboardProc proc;   // Keep a reference, or the garbage collector frees the hook delegate.
     IntPtr hook = IntPtr.Zero;
 
-    bool winDown, ctrlDown, comboPress, comboUsed, armed, pttActive;
+    bool winDown, ctrlDown, comboPress, comboUsed, armed;
     DateTime continuousSince = DateTime.MinValue;
 
     // State shared with the bubble and the server events. "continuous-dictation-on/off" go out on every change.
     // Continuous dictation: started by a double press outside Dialog, stopped only by the next Ctrl + Windows press.
     public static volatile bool ContinuousActive;
+    // A Ctrl + Windows hold is in progress (push to talk or dictation).
+    public static volatile bool HoldActive;
     // The view the page shows ("dialog" or "notes"), pushed by the server: the launcher cannot see inside the page.
     public static volatile string PageView = "dialog";
     DateTime armedAt, lastTapAt = DateTime.MinValue, focusAt = DateTime.MaxValue;
@@ -756,12 +1183,13 @@ class HotkeyWatcher
                 if (armed && winDown && ctrlDown && (now - armedAt).TotalMilliseconds >= HoldDelayMs)
                 {
                     armed = false;
-                    pttActive = true;
+                    HoldActive = true;
                     IntPtr fg = Win.GetForegroundWindow();
                     IntPtr target = Dictation.TargetFor(fg);
                     if (target != IntPtr.Zero)
                     {
                         outbox.Add("dictate-start");
+                        CaretUi.Begin(false);
                         onUi(() => Dictation.Begin(target, openWindow));
                     }
                     else if (PageView == "notes" && Dictation.IsJarvisWindow(fg))
@@ -827,7 +1255,7 @@ class HotkeyWatcher
             armed = false;
             lastTapAt = DateTime.MinValue;
             // Continuous dictation is deliberately not stopped here: the user may type or correct while dictating.
-            if (pttActive) { pttActive = false; outbox.Add("ptt-stop"); }
+            if (HoldActive) { HoldActive = false; outbox.Add("ptt-stop"); CaretUi.Release(); }
         }
     }
 
@@ -837,7 +1265,7 @@ class HotkeyWatcher
         {
             if (!winDown) return;
             winDown = false;
-            bool wasHold = pttActive;
+            bool wasHold = HoldActive;
             EndHold();
             if (comboPress && !comboUsed && !wasHold && ctrlDown)
             {
@@ -867,6 +1295,7 @@ class HotkeyWatcher
                         if (target != IntPtr.Zero)
                         {
                             SetContinuous(true);
+                            CaretUi.Begin(true);
                             onUi(() => Dictation.Begin(target, openWindow));
                         }
                     }
@@ -890,6 +1319,7 @@ class HotkeyWatcher
         ContinuousActive = on;
         continuousSince = DateTime.UtcNow;
         outbox.Add(on ? "continuous-dictation-on" : "continuous-dictation-off");
+        if (!on) CaretUi.Release();
     }
 
     // Called every second or so: clears a state that would stay on if the page was closed or crashed.
@@ -912,7 +1342,7 @@ class HotkeyWatcher
 
     void Arm()
     {
-        if (pttActive || armed) return;
+        if (HoldActive || armed) return;
         armed = true;
         armedAt = DateTime.UtcNow;
     }
@@ -920,7 +1350,7 @@ class HotkeyWatcher
     void EndHold()
     {
         armed = false;
-        if (pttActive) { pttActive = false; outbox.Add("ptt-stop"); }
+        if (HoldActive) { HoldActive = false; outbox.Add("ptt-stop"); CaretUi.Release(); }
     }
 }
 
@@ -1295,9 +1725,11 @@ static class RecorderLink
                             else if (cmd == "type")
                             {
                                 string text = msg.ContainsKey("text") ? Convert.ToString(msg["text"]) : "";
+                                string err = msg.ContainsKey("error") ? Convert.ToString(msg["error"]) : "";
                                 bool more = msg.ContainsKey("more") && msg["more"] is bool && (bool)msg["more"];
-                                ThreadPool.QueueUserWorkItem(_ => Dictation.Type(text, more));
+                                ThreadPool.QueueUserWorkItem(_ => Dictation.Type(text, more, err));
                             }
+                            else if (cmd == "level") { if (msg.ContainsKey("level")) CaretUi.Level(msg["level"]); }
                             else if (cmd == "view") HotkeyWatcher.PageView = Convert.ToString(msg.ContainsKey("view") ? msg["view"] : "") == "notes" ? "notes" : "dialog";
                             else if (cmd == "dictation-state") { if (!(msg.ContainsKey("on") && msg["on"] is bool && (bool)msg["on"])) HotkeyWatcher.PageStopped(); }
                         }
@@ -1421,6 +1853,7 @@ static class ScreenGrab
 static class Dictation
 {
     static IntPtr target = IntPtr.Zero;
+    public static IntPtr CurrentTarget { get { return target; } }
     static bool reMinimize;
     static readonly uint myPid = (uint)Process.GetCurrentProcess().Id;
 
@@ -1455,9 +1888,12 @@ static class Dictation
 
     // more = true during continuous dictation: the target and the Jarvis window are kept for the next phrase,
     // and the text goes to whichever window is in front now (the user may have switched).
-    public static void Type(string text, bool more)
+    // error ("ai" or "mic") means the page could not get any text: the cursor sphere shows it.
+    public static void Type(string text, bool more, string error = "")
     {
         lock (typeLock) TypeLocked(text, more);
+        if (!string.IsNullOrEmpty(error)) CaretUi.Fail(error);
+        else if (!more) CaretUi.Done();
     }
 
     static void TypeLocked(string text, bool more)

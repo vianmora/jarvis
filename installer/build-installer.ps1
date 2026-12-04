@@ -44,6 +44,7 @@ Write-Host '2/4 Icon...'
 Write-Host '3/4 Jarvis.exe...'
 & $csc /nologo /target:winexe /optimize+ "/win32icon:$ico" `
   /r:System.Windows.Forms.dll /r:System.Management.dll /r:System.Web.Extensions.dll `
+  /r:UIAutomationClient.dll /r:UIAutomationTypes.dll /r:WindowsBase.dll `
   "/out:$build\Jarvis.exe" (Join-Path $PSScriptRoot 'Launcher.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Compiling Jarvis.exe failed.' }
 

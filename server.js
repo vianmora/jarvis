@@ -542,8 +542,8 @@ function writeSession(id, messages) {
 const eventClients = new Set();
 let pendingHotkey = null; // A window that is still opening misses the event, so it gets the last hotkey replayed.
 // "dictate-note" precedes dictate-start / continuous-dictation-on when the text goes into the open note, not into another app.
-// "continuous-dictation-on" / "-off" are the state events of continuous dictation (bubble, future cursor sphere).
-const HOTKEYS = ["ptt-start", "dictate-start", "dictate-note", "ptt-stop", "ctrlwin-tap", "handsfree-on", "handsfree-toggle", "continuous-dictation-on", "continuous-dictation-off", "show"];
+// "continuous-dictation-on" / "-off" are the state events of continuous dictation (bubble, cursor sphere).
+const HOTKEYS = ["ptt-start", "dictate-start", "dictate-note", "ptt-stop", "ctrlwin-tap", "handsfree-on", "handsfree-toggle", "continuous-dictation-on", "continuous-dictation-off", "open-ai-settings", "show"];
 let pageView = "dialog"; // The view shown by the page; the launcher needs it to route Ctrl + Windows, and cannot see inside the page.
 
 function broadcast(action) {
@@ -1369,8 +1369,15 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
     }
 
     if (req.method === "POST" && url === "/api/dictation") {
-      const { text, more } = await readBody(req);
-      meetings.sendRecorder({ cmd: "type", text: String(text || "").slice(0, 5000), more: !!more });
+      const { text, more, error } = await readBody(req);
+      meetings.sendRecorder({ cmd: "type", text: String(text || "").slice(0, 5000), more: !!more, error: error === "ai" || error === "mic" ? error : "" });
+      return sendJson(res, 200, { ok: true });
+    }
+
+    // Voice level (0 to 1) of a dictation into another app, relayed to the sphere next to the text cursor.
+    if (req.method === "POST" && url === "/api/dictation/level") {
+      const { level } = await readBody(req);
+      meetings.sendRecorder({ cmd: "level", level: Math.max(0, Math.min(1, Number(level) || 0)) });
       return sendJson(res, 200, { ok: true });
     }
 
