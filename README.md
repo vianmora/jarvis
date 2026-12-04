@@ -193,6 +193,10 @@ No. If you are curious about how Jarvis works inside, or want to help, read [CON
 **Something does not work?**
 [Open an issue](https://github.com/vianmora/jarvis/issues/new/choose) and describe what happened.
 
+## Support Jarvis
+
+Jarvis is free and open source, and it will stay that way. If it saves you time and you want to help keep it going, you can leave an optional pay-what-you-want donation (you choose the amount, even a small one): [Support Jarvis](docs/funding.md). Telling a friend or starring the project helps just as much.
+
 ## License
 
 Free and open source under the [MIT license](LICENSE). Icons from [Lucide](https://lucide.dev) (ISC license).

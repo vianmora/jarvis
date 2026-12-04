@@ -795,6 +795,8 @@ I18N_PACKS.ru = {
     "Plus tard": "Позже",
     "Voir les nouveautés": "Что нового",
     "Masquer les nouveautés": "Скрыть новое",
+    "Jarvis reste gratuit et open source. Un don à prix libre est entièrement facultatif.": "Jarvis остаётся бесплатным и с открытым исходным кодом. Пожертвование любой суммы совершенно необязательно.",
+    "Soutenir Jarvis ♥": "Поддержать Jarvis ♥",
     "Télécharge la nouvelle version (« Source code (zip) » en bas de la page), décompresse-la, ouvre un terminal dans le dossier et tape sh install.sh. Ta clé et tes notes sont conservées.": "Скачай новую версию («Source code (zip)» внизу страницы), распакуй её, открой терминал в папке и введи sh install.sh. Твой ключ и заметки сохранятся.",
     "Ignorer cette version": "Пропустить эту версию",
     "Ouvrir la page de téléchargement": "Открыть страницу загрузки",

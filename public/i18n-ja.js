@@ -795,6 +795,8 @@ I18N_PACKS.ja = {
     "Plus tard": "後で",
     "Voir les nouveautés": "新機能を見る",
     "Masquer les nouveautés": "新機能を隠す",
+    "Jarvis reste gratuit et open source. Un don à prix libre est entièrement facultatif.": "Jarvis は今後も無料のオープンソースです。金額自由の寄付は完全に任意です。",
+    "Soutenir Jarvis ♥": "Jarvis を応援する ♥",
     "Télécharge la nouvelle version (« Source code (zip) » en bas de la page), décompresse-la, ouvre un terminal dans le dossier et tape sh install.sh. Ta clé et tes notes sont conservées.": "新しいバージョンをダウンロードし（ページ下部の「Source code (zip)」）、解凍してそのフォルダーでターミナルを開き、sh install.sh と入力してください。キーとノートはそのまま残ります。",
     "Ignorer cette version": "このバージョンをスキップ",
     "Ouvrir la page de téléchargement": "ダウンロードページを開く",

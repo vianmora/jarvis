@@ -504,6 +504,8 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Plus tard": "Later",
     "Voir les nouveautés": "See what's new",
     "Masquer les nouveautés": "Hide what's new",
+    "Jarvis reste gratuit et open source. Un don à prix libre est entièrement facultatif.": "Jarvis stays free and open source. A pay-what-you-want donation is entirely optional.",
+    "Soutenir Jarvis ♥": "Support Jarvis ♥",
     "Télécharge la nouvelle version (« Source code (zip) » en bas de la page), décompresse-la, ouvre un terminal dans le dossier et tape sh install.sh. Ta clé et tes notes sont conservées.": "Download the new version (“Source code (zip)” at the bottom of the page), unzip it, open a terminal in the folder and type sh install.sh. Your key and notes are kept.",
     "Ignorer cette version": "Skip this version",
     "Ouvrir la page de téléchargement": "Open the download page",
