@@ -225,6 +225,7 @@ I18N_PACKS.hi = {
     "Le serveur de Jarvis ne répond pas.": "Jarvis सर्वर जवाब नहीं दे रहा।",
     "Ouvrir les réglages de l'IA": "AI सेटिंग्स खोलें",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "डिक्टेशन… (छोड़ें: मैं आपकी विंडो में लिख दूँगा)",
+    "Dictée continue… (relâche ou appuie pour arrêter)": "निरंतर डिक्टेशन… (रोकने के लिए छोड़ें या दबाएं)",
     "Je t'écoute… (relâche pour envoyer)": "सुन रहा हूँ… (भेजने के लिए छोड़ें)",
     "Mode mains libres désactivé.": "हैंड्स-फ़्री मोड बंद।",
     "Mode mains libres : je t'écoute… (Ctrl + Windows pour arrêter)": "हैंड्स-फ़्री मोड: सुन रहा हूँ… (रोकने के लिए Ctrl + Windows)",

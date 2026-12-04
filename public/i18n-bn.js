@@ -225,6 +225,7 @@ I18N_PACKS.bn = {
     "Le serveur de Jarvis ne répond pas.": "Jarvis সার্ভার সাড়া দিচ্ছে না।",
     "Ouvrir les réglages de l'IA": "AI সেটিংস খুলুন",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "ডিক্টেশন… (ছেড়ে দিন: আমি আপনার উইন্ডোতে লিখে দেব)",
+    "Dictée continue… (relâche ou appuie pour arrêter)": "ক্রমাগত ডিক্টেশন… (ছেড়ে দিন বা থামাতে চাপুন)",
     "Je t'écoute… (relâche pour envoyer)": "শুনছি… (পাঠাতে ছেড়ে দিন)",
     "Mode mains libres désactivé.": "হ্যান্ডস-ফ্রি মোড বন্ধ।",
     "Mode mains libres : je t'écoute… (Ctrl + Windows pour arrêter)": "হ্যান্ডস-ফ্রি মোড: শুনছি… (থামাতে Ctrl + Windows)",

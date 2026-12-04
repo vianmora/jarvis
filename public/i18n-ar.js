@@ -225,6 +225,7 @@ I18N_PACKS.ar = {
     "Le serveur de Jarvis ne répond pas.": "خادم Jarvis لا يستجيب.",
     "Ouvrir les réglages de l'IA": "فتح إعدادات الذكاء الاصطناعي",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "إملاء… (اترك المفتاح: سأكتب في نافذتك)",
+    "Dictée continue… (relâche ou appuie pour arrêter)": "إملاء مستمر… (اترك أو اضغط للإيقاف)",
     "Je t'écoute… (relâche pour envoyer)": "أستمع… (اترك المفتاح للإرسال)",
     "Mode mains libres désactivé.": "تم إيقاف وضع بدون استخدام اليدين.",
     "Mode mains libres : je t'écoute… (Ctrl + Windows pour arrêter)": "وضع بدون استخدام اليدين: أستمع… (Ctrl + Windows للإيقاف)",

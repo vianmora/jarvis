@@ -13,6 +13,7 @@ let pttBuffer = "";
 let pttInterim = "";
 let pttDictate = false;
 let pttClip = false;
+let continuousDictation = false;
 
 function newId() {
   const d = new Date();
@@ -451,6 +452,13 @@ function finishPTT(clipText) {
     pttDictate = false;
     // Always notify the launcher, even without text, so it restores the previous window.
     fetch("/api/dictation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text ? text + " " : "" }) }).catch(() => {});
+    if (continuousDictation) {
+      // Restart continuous dictation after sending text.
+      listenMode = null;
+      setTimeout(() => { if (continuousDictation && listenMode === null) startPTT(true); }, 200);
+      setMode("listening", "Dictée continue… (relâche ou appuie pour arrêter)");
+      return;
+    }
     if (busy) return;
     setTimeout(startWake, 400);
     setMode("off", text ? "✓ Écrit dans ta fenêtre : « " + (text.length > 60 ? text.slice(0, 57) + "…" : text) + " »" : STATUS_IDLE);
@@ -718,6 +726,14 @@ function connectHotkeys() {
         break;
       case "ptt-stop":
         if (ignorePttStop) ignorePttStop = false; else stopPTT();
+        break;
+      case "continuous-dictation-on":
+        continuousDictation = true;
+        startPTT(true);
+        break;
+      case "continuous-dictation-off":
+        continuousDictation = false;
+        stopPTT();
         break;
       case "ctrlwin-tap":
         if (listenMode === "handsfree") toggleHandsFree();

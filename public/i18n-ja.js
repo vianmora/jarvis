@@ -225,6 +225,7 @@ I18N_PACKS.ja = {
     "Le serveur de Jarvis ne répond pas.": "Jarvis のサーバーが応答しません。",
     "Ouvrir les réglages de l'IA": "AI の設定を開く",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "音声入力中…（離すと、あなたのウィンドウに入力します）",
+    "Dictée continue… (relâche ou appuie pour arrêter)": "連続音声入力中…（離すか押して停止）",
     "Je t'écoute… (relâche pour envoyer)": "聞いています…（離すと送信）",
     "Mode mains libres désactivé.": "ハンズフリーモードをオフにしました。",
     "Mode mains libres : je t'écoute… (Ctrl + Windows pour arrêter)": "ハンズフリーモード：聞いています…（Ctrl + Windows で停止）",

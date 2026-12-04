@@ -225,6 +225,7 @@ I18N_PACKS.ru = {
     "Le serveur de Jarvis ne répond pas.": "Сервер Jarvis не отвечает.",
     "Ouvrir les réglages de l'IA": "Открыть настройки ИИ",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "Диктовка… (отпустите: я напечатаю в вашем окне)",
+    "Dictée continue… (relâche ou appuie pour arrêter)": "Непрерывная диктовка… (отпустите или нажмите для остановки)",
     "Je t'écoute… (relâche pour envoyer)": "Слушаю… (отпустите, чтобы отправить)",
     "Mode mains libres désactivé.": "Режим «свободные руки» выключен.",
     "Mode mains libres : je t'écoute… (Ctrl + Windows pour arrêter)": "Режим «свободные руки»: слушаю… (Ctrl + Windows, чтобы остановить)",

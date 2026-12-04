@@ -626,7 +626,7 @@ class HotkeyWatcher
     Win.LowLevelKeyboardProc proc;   // Keep a reference, or the garbage collector frees the hook delegate.
     IntPtr hook = IntPtr.Zero;
 
-    bool winDown, ctrlDown, comboPress, comboUsed, armed, pttActive;
+    bool winDown, ctrlDown, comboPress, comboUsed, armed, pttActive, continuousDictation;
     DateTime armedAt, lastTapAt = DateTime.MinValue, focusAt = DateTime.MaxValue;
     DateTime lastEventAt = DateTime.UtcNow, lastSyncAt = DateTime.UtcNow;
 
@@ -749,6 +749,15 @@ class HotkeyWatcher
         comboPress = true;
         comboUsed = false;
         Win.SendMaskKey();   // Stops the Start menu from opening when Windows is released.
+        // If in continuous dictation mode and user presses Ctrl+Windows again, stop it.
+        if (continuousDictation && pttActive)
+        {
+            continuousDictation = false;
+            pttActive = false;
+            outbox.Add("continuous-dictation-off");
+            outbox.Add("ptt-stop");
+            return;
+        }
         Arm();
     }
 
@@ -773,6 +782,7 @@ class HotkeyWatcher
             if (winDown) comboUsed = true;
             armed = false;
             lastTapAt = DateTime.MinValue;
+            if (continuousDictation) { continuousDictation = false; outbox.Add("continuous-dictation-off"); }
             if (pttActive) { pttActive = false; outbox.Add("ptt-stop"); }
         }
     }
@@ -792,8 +802,23 @@ class HotkeyWatcher
                 if ((now - lastTapAt).TotalMilliseconds < DoubleTapMs)
                 {
                     lastTapAt = DateTime.MinValue;
-                    outbox.Add("handsfree-on");
-                    focusAt = now;
+                    IntPtr fg = Win.GetForegroundWindow();
+                    IntPtr jw = Win.FindJarvisWindow();
+                    // Double-tap in Dialog: enable hands-free. Otherwise: start continuous dictation.
+                    if (jw != IntPtr.Zero && fg == jw)
+                    {
+                        outbox.Add("handsfree-on");
+                        focusAt = now;
+                    }
+                    else if (!continuousDictation)
+                    {
+                        continuousDictation = true;
+                        outbox.Add("continuous-dictation-on");
+                        outbox.Add("dictate-start");
+                        pttActive = true;
+                        IntPtr target = Dictation.TargetFor(fg);
+                        if (target != IntPtr.Zero) onUi(() => Dictation.Begin(target, openWindow));
+                    }
                 }
                 else lastTapAt = now;
             }

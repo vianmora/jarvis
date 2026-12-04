@@ -225,6 +225,7 @@ I18N_PACKS.es = {
     "Le serveur de Jarvis ne répond pas.": "El servidor de Jarvis no responde.",
     "Ouvrir les réglages de l'IA": "Abrir los ajustes de IA",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "Dictado… (suelta: lo escribo en tu ventana)",
+    "Dictée continue… (relâche ou appuie pour arrêter)": "Dictado continuo… (suelta o presiona para detener)",
     "Je t'écoute… (relâche pour envoyer)": "Escuchando… (suelta para enviar)",
     "Mode mains libres désactivé.": "Modo manos libres desactivado.",
     "Mode mains libres : je t'écoute… (Ctrl + Windows pour arrêter)": "Modo manos libres: escuchando… (Ctrl + Windows para detener)",
