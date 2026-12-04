@@ -18,7 +18,7 @@ const focus = require("./focus");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
-const VERSION = "1.21.0";
+const VERSION = "1.21.1";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -643,58 +643,19 @@ function openFolder(dir) {
 // ---- new version available? (issue #20) ----
 // Asks GitHub for the latest release at startup, then every 12 hours at most. Nothing about the user is sent
 // (a plain anonymous request), the answer is cached in mise-a-jour.json, and any failure (offline…) is silent.
-const RELEASES_API = "https://api.github.com/repos/vianmora/jarvis/releases/latest";
-const RELEASES_PAGE = "https://github.com/vianmora/jarvis/releases/";
-const ASSET_PREFIX = "https://github.com/vianmora/jarvis/releases/download/";
+const updater = require("./updater");
+const { RELEASES_PAGE, ASSET_PREFIX, parseVersion, newerThan } = updater;
 const UPDATE_FILE = path.join(DATA_DIR, "mise-a-jour.json");
-const UPDATE_EVERY = 12 * 60 * 60 * 1000;
-const parseVersion = (v) => { const m = String(v || "").trim().match(/^v?(\d{1,5})\.(\d{1,5})\.(\d{1,5})$/); return m ? m.slice(1).map(Number) : null; };
-function newerThan(a, b) {   // is version a strictly above version b?
-  const x = parseVersion(a), y = parseVersion(b);
-  if (!x || !y) return false;
-  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
-  return false;
-}
 function readUpdateCache() {
   try { const c = JSON.parse(fs.readFileSync(UPDATE_FILE, "utf8")); return c && typeof c === "object" ? c : {}; } catch (_) { return {}; }
 }
-let updateRunning = null;
-function checkForUpdate(force) {
-  if (!force && !readSettings().updateCheck) return Promise.resolve(readUpdateCache());
-  const cache = readUpdateCache();
-  if (!force && cache.checkedAt && Date.now() - Date.parse(cache.checkedAt) < UPDATE_EVERY) return Promise.resolve(cache);
-  if (updateRunning) return updateRunning;
-  updateRunning = (async () => {
-    try {
-      const res = await fetch(RELEASES_API, {
-        headers: { Accept: "application/vnd.github+json", "User-Agent": "Jarvis-update-check" },
-        signal: AbortSignal.timeout(10000),
-      });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const r = await res.json();
-      const version = parseVersion(r.tag_name) ? r.tag_name.replace(/^v/, "") : "";
-      if (!version || r.draft || r.prerelease) throw new Error("no usable release");
-      const asset = (r.assets || []).find((a) => a && a.name === "Jarvis-Setup.exe" && String(a.browser_download_url || "").startsWith(ASSET_PREFIX));
-      const page = String(r.html_url || "");
-      const latest = {
-        version,
-        name: String(r.name || "").slice(0, 200),
-        notes: String(r.body || "").slice(0, 6000),
-        url: page.startsWith(RELEASES_PAGE) ? page : RELEASES_PAGE + "latest",
-        setupUrl: asset ? asset.browser_download_url : "",
-        publishedAt: String(r.published_at || ""),
-      };
-      const next = { checkedAt: new Date().toISOString(), latest };
-      try { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(UPDATE_FILE, JSON.stringify(next, null, 2), "utf8"); } catch (_) {}
-      return next;
-    } catch (_) {
-      return cache;   // offline or GitHub unreachable: keep what we knew, say nothing
-    } finally {
-      updateRunning = null;
-    }
-  })();
-  return updateRunning;
-}
+const updateChecker = updater.createUpdateChecker({
+  readCache: readUpdateCache,
+  writeCache: (next) => { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(UPDATE_FILE, JSON.stringify(next, null, 2), "utf8"); },
+  isEnabled: () => readSettings().updateCheck,
+  log: (m) => console.error("[jarvis] " + m),
+});
+const checkForUpdate = (force) => updateChecker.check(force);
 // one-click update: only for the installed Windows app (Jarvis.exe next to server.js) and the official installer
 const canSelfUpdate = () => process.platform === "win32" && fs.existsSync(EXE);
 function updateState(cache) {
@@ -705,6 +666,7 @@ function updateState(cache) {
     current: VERSION,
     enabled: st.updateCheck,
     checkedAt: cache.checkedAt || "",
+    error: updateChecker.lastError(),   // why the last check failed ("" when it worked)
     available,
     skipped: available && st.skipVersion === latest.version,
     latest: available ? { version: latest.version, name: latest.name, notes: latest.notes, url: latest.url, publishedAt: latest.publishedAt } : null,

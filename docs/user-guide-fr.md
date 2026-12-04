@@ -161,7 +161,7 @@ Quand une nouvelle version de Jarvis sort, un petit bouton discret « Mises à j
 - **macOS et Linux** : « Ouvrir la page de téléchargement », télécharge « Source code (zip) », décompresse-le et relance `sh install.sh` dans ce dossier (voir [macOS et Linux](#macos-et-linux)).
 
 La croix **×** (ou un clic ailleurs, ou Échap) ferme simplement le panneau ; « Ignorer cette version » masque le bouton jusqu'à la version suivante.
-Pour couper la vérification, ou vérifier tout de suite : **Réglages > Général > Mises à jour**. Jarvis demande à GitHub la dernière version au démarrage, puis toutes les 12 heures au plus ; rien sur toi n'est envoyé, et sans internet il ne dit rien.
+Pour couper la vérification, ou vérifier tout de suite : **Réglages > Général > Mises à jour**. Jarvis demande à GitHub la dernière version au démarrage, puis toutes les 12 heures au plus ; rien sur toi n'est envoyé. Sous le bouton « Vérifier maintenant », Jarvis affiche la version installée et l'heure de la dernière vérification réussie ; si une vérification échoue, il dit pourquoi (pas de connexion, GitHub trop lent, erreur type HTTP 403…). Si l'API de GitHub est saturée, Jarvis se rabat sur la page publique des versions.
 
 ## Astuces
 À chaque ouverture, Jarvis affiche en bas à gauche un petit bandeau **Le saviez-vous ?** avec une astuce sur une de ses fonctions (une cinquantaine au total, jamais la même deux fois de suite). Elle ne s'affiche pas pendant le guide de démarrage.
