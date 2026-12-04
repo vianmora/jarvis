@@ -966,6 +966,88 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") { closeDrawer(); closeAgenda(); $("setup").hidden = true; $("focus").hidden = true; }
 });
 
+// "My computer": measured only while the settings window is open on that section and the page is visible.
+let machineTimer = null, machineSec = "", machineBusy = false, machineLighter = "";
+const machineActive = () => !$("setup").hidden && machineSec === "mon-ordinateur" && !document.hidden;
+function syncMachinePolling() {
+  if (machineActive()) {
+    if (!machineTimer) { refreshMachineInfo(); machineTimer = setInterval(refreshMachineInfo, 2000); }
+  } else if (machineTimer) { clearInterval(machineTimer); machineTimer = null; }
+}
+// every way of closing the window (button, cross, Escape, click outside) just sets [hidden]
+new MutationObserver(syncMachinePolling).observe($("setup"), { attributes: true, attributeFilter: ["hidden"] });
+document.addEventListener("visibilitychange", syncMachinePolling);
+const goFmt = (n) => n.toLocaleString(LOCALE, { maximumFractionDigits: 1 }) + " Go";
+const moFmt = (n) => (n >= 1000 ? goFmt(n / 1000) : Math.round(n) + " Mo");
+function setGauge(id, pct) {
+  const bar = $(id);
+  bar.style.width = Math.max(0, Math.min(100, pct || 0)) + "%";
+  bar.classList.toggle("hot", pct >= 90);
+}
+async function refreshMachineInfo() {
+  if (machineBusy || !machineActive()) return;
+  machineBusy = true;
+  try {
+    const r = await fetch("/api/machine");
+    if (!r.ok || !machineActive()) return;
+    const m = await r.json();
+    if (!machineActive()) return;
+
+    const ramTotal = m.ramGb || 0, ramFree = m.ramAvailableGb ?? 0;
+    const ramUsed = Math.max(0, ramTotal - ramFree), ramPct = ramTotal > 0 ? (ramUsed / ramTotal) * 100 : 0;
+    $("machine-ram-used").textContent = goFmt(ramUsed);
+    $("machine-ram-total").textContent = goFmt(ramTotal);
+    $("machine-ram-free").textContent = goFmt(ramFree);
+    setGauge("machine-ram-bar", ramPct);
+
+    $("machine-cpu").textContent = m.cpuPercent == null ? "—" : m.cpuPercent + " %";
+    setGauge("machine-cpu-bar", m.cpuPercent);
+
+    $("machine-disk-used").textContent = m.diskUsedPercent == null ? "—" : m.diskUsedPercent + " %";
+    $("machine-disk").textContent = m.freeDiskGb == null ? "—" : goFmt(m.freeDiskGb);
+    setGauge("machine-disk-bar", m.diskUsedPercent);
+
+    const hasBattery = m.batteryPercent != null;
+    $("machine-battery-gauge").hidden = !hasBattery;
+    if (hasBattery) { $("machine-battery").textContent = m.batteryPercent + " %"; setGauge("machine-battery-bar", m.batteryPercent); $("machine-battery-bar").classList.remove("hot"); }
+
+    $("machine-ollama").hidden = !(m.ollama && m.ollama.running);
+    const loc = m.local || {};
+    const model = loc.installed ? (loc.models || []).find((x) => x.id === loc.model) : null;
+    $("machine-local-status").textContent = loc.installed ? "Moteur local : Whisper-server installé."
+      : loc.progress != null ? "Moteur local : Installation en cours…" : "Moteur local : Non installé.";
+    $("machine-local-info").hidden = !model;
+    if (!model) return;
+    $("machine-model-name").textContent = model.name;
+    $("machine-model-size").textContent = moFmt(model.sizeMb);
+    $("machine-model-ram").textContent = model.minRamGb ? goFmt(model.minRamGb) : "—";
+    const e = m.engine;
+    $("machine-engine-idle").hidden = !!(loc.running && e);
+    $("machine-engine-use").hidden = !(loc.running && e);
+    if (loc.running && e) {
+      $("machine-engine-ram").textContent = moFmt(e.rssMb);
+      $("machine-engine-cpu-wrap").hidden = e.cpuPercent == null;
+      if (e.cpuPercent != null) $("machine-engine-cpu").textContent = e.cpuPercent + " %";
+    }
+    // rough memory the model needs while transcribing, on top of what the system keeps
+    const needFree = Math.max(1, (model.sizeMb * 3) / 1000);
+    const tooBig = model.minRamGb > ramTotal, lowFree = ramFree < needFree;
+    const lighter = (loc.models || []).filter((x) => x.sizeMb < model.sizeMb).sort((a, b) => b.sizeMb - a.sizeMb)[0];
+    machineLighter = lighter ? lighter.id : "";
+    $("machine-low-ram-warn").hidden = !(tooBig || lowFree);
+    $("machine-warn-total").hidden = !tooBig;
+    $("machine-warn-free").hidden = tooBig || !lowFree;
+    $("machine-switch-model").hidden = !lighter;
+  } catch (e) {
+    console.error("Failed to fetch machine info:", e);
+  } finally { machineBusy = false; }
+}
+// the local model is picked in Settings > Artificial intelligence, on the "on your computer" choice
+$("machine-switch-model").addEventListener("click", () => {
+  showSetupSection("ia");
+  loadProvider();
+  aiSettings.pickLocalModel(machineLighter);
+});
 function showSetupSection(name) {
   const secs = [...document.querySelectorAll(".set-sec")];
   if (!secs.some((s) => s.dataset.sec === name)) name = "profil";
@@ -974,6 +1056,8 @@ function showSetupSection(name) {
   localStorage.setItem("jarvis.setupSection", name);
   document.querySelector(".set-body").scrollTop = 0;
   if (name === "syntheses" && window.loadTemplates) window.loadTemplates();
+  machineSec = name;
+  syncMachinePolling();
 }
 $("set-nav").addEventListener("click", (e) => { const b = e.target.closest("[data-sec]"); if (b) showSetupSection(b.dataset.sec); });
 function openSetup(_msg = "", section = "") {

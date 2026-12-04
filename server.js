@@ -924,7 +924,7 @@ const server = http.createServer(async (req, res) => {
       if (first && first.error) return sendJson(res, 400, first);
       return sendJson(res, 200, { ok: true, local: stt.local.status() });
     }
-    if (req.method === "GET" && url === "/api/machine") return sendJson(res, 200, await machine.info(DATA_DIR));
+    if (req.method === "GET" && url === "/api/machine") return sendJson(res, 200, { ...(await machine.info(DATA_DIR, stt.local.pid())), local: stt.local.status() });
     if (req.method === "POST" && url === "/api/stt/clip") {
       const buf = await readRaw(req);
       const r = await stt.transcribeClip(buf, { mime: String(req.headers["content-type"] || "audio/webm") });
