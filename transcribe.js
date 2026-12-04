@@ -162,7 +162,7 @@ async function handle(j) {
   const pc = hasPc ? wav(dir, c.sys) : null;
   let segments = [];
   if (mic || pc) {
-    const r = await stt.transcribeChunk({ mic, pc }, { language: getLanguage() || "fr", attendees: m.attendees || [], duration: c.duration || 60 });
+    const r = await stt.transcribeChunk({ mic, pc }, { language: getLanguage() || "fr", attendees: m.attendees || [], duration: c.duration || 30 });
     if (r.retry) return r;
     segments = r.segments;
   }
@@ -179,8 +179,8 @@ async function handle(j) {
     .filter((s) => s && String(s.text || "").trim())
     .map((s, i) => {
       const me = s.track === "mic";
-      const start = Math.max(0, Math.min(+s.start_time || 0, fc.duration || 60));
-      const end = Math.max(start, Math.min(+s.end_time || start, fc.duration || 60));
+      const start = Math.max(0, Math.min(+s.start_time || 0, fc.duration || 30));
+      const end = Math.max(start, Math.min(+s.end_time || start, fc.duration || 30));
       return {
         id: `${j.rec}-${j.index}-${i}`,
         rec: j.rec,

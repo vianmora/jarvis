@@ -129,14 +129,14 @@ async function callGemini(apiKey, models, parts, generationConfig) {
 function geminiPrompt({ language, attendees = [], hasMic, hasPc }) {
   const who = attendees.map((a) => (typeof a === "string" ? a : a.name || a.email)).filter(Boolean);
   return [
-    `Tu transcris une minute d'une réunion (le plus souvent en ${languageName(language || "fr")} ; transcris chaque phrase dans la langue où elle est dite).`,
+    `Tu transcris un extrait d'une réunion (le plus souvent en ${languageName(language || "fr")} ; transcris chaque phrase dans la langue où elle est dite).`,
     hasMic && hasPc
-      ? "Tu reçois deux pistes audio de la même minute, synchronisées : la piste 1 « micro » est le micro de l'utilisateur (c'est lui, « Moi ») ; la piste 2 « pc » est le son de son ordinateur (les autres participants de la visio)."
+      ? "Tu reçois deux pistes audio du même extrait, synchronisées : la piste 1 « micro » est le micro de l'utilisateur (c'est lui, « Moi ») ; la piste 2 « pc » est le son de son ordinateur (les autres participants de la visio)."
       : hasMic
         ? "Tu reçois une seule piste audio : « micro », le micro de l'utilisateur (« Moi »). Le son de l'ordinateur était muet."
         : "Tu reçois une seule piste audio : « pc », le son de l'ordinateur de l'utilisateur (les autres participants). Son micro était muet.",
     "Transcris fidèlement, mot à mot, en ponctuant correctement. N'invente rien, ne résume pas, ne traduis pas.",
-    "Découpe en phrases ou groupes de phrases (un segment toutes les 5 à 20 secondes environ), avec start et end en secondes depuis le début de la minute.",
+    "Découpe en phrases ou groupes de phrases (un segment toutes les 5 à 20 secondes environ), avec start et end en secondes depuis le début de l'extrait.",
     "track = la piste où la parole est enregistrée. Le micro capte parfois aussi le haut-parleur : si une même phrase s'entend sur les deux pistes, garde-la une seule fois, dans la piste où elle est la plus nette (en général « pc » pour les autres).",
     "speaker : pour la piste micro, mets « Moi ». Pour la piste pc, distingue les voix : « Interlocuteur 1 », « Interlocuteur 2 »… (garde le même numéro pour une même voix)" +
       (who.length ? `. Participants prévus : ${who.join(", ")} ; utilise un prénom seulement si la personne est clairement identifiable (elle se présente ou on l'appelle par son nom).` : "."),
@@ -240,7 +240,7 @@ function normaliseTracks(input, track) {
   return { mic: toBuffer(input && input.mic), pc: toBuffer(input && input.pc) };
 }
 
-// input: a WAV (path or Buffer) with { track }, or { mic, pc } for both tracks of the same minute.
+// input: a WAV (path or Buffer) with { track }, or { mic, pc } for both tracks of the same chunk.
 // Returns { segments: [{ track, speaker, start_time, end_time, text }] } with times from the start of the chunk,
 // or { retry: true, error } when the engine is unavailable: the caller keeps the audio and tries again later.
 async function transcribeChunk(input, opts = {}) {

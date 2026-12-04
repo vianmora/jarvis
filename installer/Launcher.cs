@@ -1430,14 +1430,25 @@ class AudioTrack
         if (th != null) th.Join(3000);
     }
 
-    public short[] Take()
+    // Samples waiting to be written.
+    public int Count { get { lock (lk) return buf.Count; } }
+
+    // Removes and returns the first n samples (all of them when fewer are waiting).
+    public short[] Take(int n)
     {
         lock (lk)
         {
-            var a = buf.ToArray();
-            buf.Clear();
+            n = Math.Max(0, Math.Min(n, buf.Count));
+            var a = buf.GetRange(0, n).ToArray();
+            buf.RemoveRange(0, n);
             return a;
         }
+    }
+
+    // Loudness (RMS, 0 to 1) of the waiting samples [start, start + len); missing samples count as silence.
+    public double Rms(int start, int len)
+    {
+        lock (lk) return MeetingRecorder.Rms(buf, start, len);
     }
 
     static void Check(int hr, string what)
@@ -1569,7 +1580,18 @@ class AudioTrack
 
 class MeetingRecorder
 {
-    public const int ChunkSeconds = 60;
+    // Audio is cut into chunks of variable length, at pauses, so the text shows up sooner
+    // and sentences are rarely split (#91). The tracks are read in 100 ms frames.
+    public const int MinChunkSeconds = 15;      // never cut before this (except when stopping)
+    public const int MaxChunkSeconds = 30;      // forced cut when nobody pauses
+    const double PauseSeconds = 0.5;            // silence on both tracks long enough to cut
+    const int FrameSamples = AudioTrack.Rate / 10;
+    const double SpeechRms = 0.01;              // frame loudness above this (about -40 dBFS) = someone speaks on that track
+    const int SwitchFrames = 3;                 // 300 ms of speech on one track only = that track has the floor
+    // Chunk dropped (never sent to the server) when no 100 ms frame reaches this on either track: about -60 dBFS.
+    // Kept low because some mics measure only 0.0005 to 0.0024 over a whole chunk of real speech; anything louder
+    // goes to the server, whose own SILENCE check (0.0005 over the whole chunk) marks the passage as skipped.
+    const double QuietRms = 0.001;
     readonly object lk = new object();
     string id, dir;
     AudioTrack mic, sys;
@@ -1578,6 +1600,13 @@ class MeetingRecorder
     double chunkStart;
     volatile bool active;
     Thread loop;
+    // Analysis of the current chunk: samples already read, silent frames in a row,
+    // track that has the floor (0 none, 1 mic, 2 pc), current run of single-track speech, quietest frame so far.
+    int scanned, silentFrames, speaker, runTrack, runFrames, runStart, quietCut;
+    double quietLevel;
+    // Writing chunks to disk (#89): last error (empty when fine) and audio lost so far.
+    volatile string writeError = "";
+    double lostSeconds;
 
     public bool Active { get { return active; } }
 
@@ -1591,6 +1620,8 @@ class MeetingRecorder
             if (!full.StartsWith(Path.GetFullPath(JarvisLauncher.DataDir) + Path.DirectorySeparatorChar)) return;
             Directory.CreateDirectory(full);
             id = meetingId; dir = full; index = 1; chunkStart = 0;
+            writeError = ""; lostSeconds = 0;
+            ResetScan();
             clock = Stopwatch.StartNew();
             mic = new AudioTrack("micro", false);
             sys = new AudioTrack("haut-parleurs", true);
@@ -1610,7 +1641,7 @@ class MeetingRecorder
         active = false;
         mic.Stop();
         sys.Stop();
-        Flush(true);
+        Cut(int.MaxValue, true);
         SendStatus(false);
     }
 
@@ -1621,8 +1652,7 @@ class MeetingRecorder
             Thread.Sleep(250);
             if (!active) break;
             SendStatus(true);
-            if (clock.Elapsed.TotalSeconds - chunkStart >= ChunkSeconds)
-                lock (lk) { if (active) Flush(false); }
+            lock (lk) { if (active) Scan(); }
         }
     }
 
@@ -1633,20 +1663,65 @@ class MeetingRecorder
             { "id", id }, { "recording", recording },
             { "mic", Math.Round(mic.Level, 3) }, { "sys", Math.Round(sys.Level, 3) },
             { "elapsed", Math.Round(clock.Elapsed.TotalSeconds, 1) },
-            { "micError", mic.Error }, { "sysError", sys.Error }
+            { "micError", mic.Error }, { "sysError", sys.Error },
+            { "writeError", writeError }, { "lostSeconds", Math.Round(lostSeconds) }
         };
         Net.PostJson("/api/recorder/status", d);
     }
 
-    void Flush(bool last)
+    void ResetScan()
     {
-        var a = mic.Take();
-        var b = sys.Take();
+        scanned = silentFrames = speaker = runTrack = runFrames = runStart = quietCut = 0;
+        quietLevel = double.MaxValue;
+    }
+
+    // Reads the new frames of the current chunk and cuts it at a pause, at a change of track, or at the maximum length.
+    void Scan()
+    {
+        int mc = mic.Count, sc = sys.Count;
+        // A track that failed stops growing: then follow the other one.
+        int avail = mic.Error == "" && sys.Error == "" ? Math.Min(mc, sc) : Math.Max(mc, sc);
+        int min = MinChunkSeconds * AudioTrack.Rate, max = MaxChunkSeconds * AudioTrack.Rate;
+        while (scanned + FrameSamples <= avail)
+        {
+            int start = scanned;
+            double m = mic.Rms(start, FrameSamples), s = sys.Rms(start, FrameSamples);
+            scanned += FrameSamples;
+            bool ms = m >= SpeechRms, ss = s >= SpeechRms;
+
+            silentFrames = ms || ss ? 0 : silentFrames + 1;
+            if (scanned >= min && silentFrames * FrameSamples >= PauseSeconds * AudioTrack.Rate) { Cut(scanned, false); return; }
+
+            int alone = ms && !ss ? 1 : ss && !ms ? 2 : 0;
+            if (alone == 0) { runTrack = 0; runFrames = 0; }
+            else if (alone == runTrack) runFrames++;
+            else { runTrack = alone; runFrames = 1; runStart = start; }
+            if (runFrames == SwitchFrames)
+            {
+                if (speaker != 0 && speaker != runTrack && runStart >= min) { Cut(runStart, false); return; }
+                speaker = runTrack;
+            }
+
+            double loud = Math.Max(m, s);
+            if (scanned >= min && loud < quietLevel) { quietLevel = loud; quietCut = scanned; }
+            if (scanned >= max) { Cut(quietCut > 0 ? quietCut : scanned, false); return; }
+        }
+    }
+
+    // Writes the first n samples of both tracks as one chunk and sends it to the server.
+    void Cut(int n, bool last)
+    {
+        var a = mic.Take(n);
+        var b = sys.Take(n);
+        ResetScan();
         int len = Math.Max(a.Length, b.Length);
-        if (len == 0 && !last) return;
-        double now = clock.Elapsed.TotalSeconds;
+        double offset = chunkStart, duration = len / (double)AudioTrack.Rate;
+        chunkStart += duration;
+        // Nobody spoke: nothing to transcribe.
+        if (!Heard(a) && !Heard(b)) return;
         string micFile = Path.Combine(dir, "mic-" + index.ToString("0000") + ".wav");
         string sysFile = Path.Combine(dir, "sys-" + index.ToString("0000") + ".wav");
+        int chunkIndex = index++;
         try
         {
             // The server may have removed the folder once its chunks were transcribed.
@@ -1654,18 +1729,44 @@ class MeetingRecorder
             WriteWav(micFile, a, len);
             WriteWav(sysFile, b, len);
         }
-        catch (Exception e) { JarvisLauncher.Log("Écriture audio : " + e.Message); return; }
+        catch (Exception e)
+        {
+            // Lose this chunk but keep recording the next ones; log once per series of failures.
+            if (writeError == "") JarvisLauncher.Log("Écriture audio : " + e.Message);
+            writeError = e.Message;
+            lostSeconds += duration;
+            return;
+        }
+        if (writeError != "")
+        {
+            JarvisLauncher.Log("Écriture audio rétablie (" + Math.Round(lostSeconds) + " s perdues).");
+            writeError = "";
+        }
         var d = new Dictionary<string, object>
         {
-            { "id", id }, { "index", index }, { "offset", Math.Round(chunkStart, 2) },
-            { "duration", Math.Round(len / (double)AudioTrack.Rate, 2) },
+            { "id", id }, { "index", chunkIndex }, { "offset", Math.Round(offset, 2) },
+            { "duration", Math.Round(duration, 2) },
             { "micPeak", Peak(a) }, { "sysPeak", Peak(b) },
             { "mic", micFile }, { "sys", sysFile }, { "last", last }
         };
-        index++;
-        chunkStart = now;
         // Send outside the lock so recording is never blocked.
         ThreadPool.QueueUserWorkItem(_ => Net.PostJson("/api/recorder/chunk", d));
+    }
+
+    static bool Heard(short[] s)
+    {
+        for (int i = 0; i < s.Length; i += FrameSamples)
+            if (Rms(s, i, FrameSamples) >= QuietRms) return true;
+        return false;
+    }
+
+    public static double Rms(IList<short> s, int start, int len)
+    {
+        if (len <= 0) return 0;
+        double sum = 0;
+        int end = Math.Min(s.Count, start + len);
+        for (int i = Math.Max(0, start); i < end; i++) { double v = s[i] / 32768.0; sum += v * v; }
+        return Math.Sqrt(sum / len);
     }
 
     static double Peak(short[] s)
