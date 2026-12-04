@@ -1506,7 +1506,11 @@ function showUpdateCard(u, force) {
   updateInfo = u;
   const card = $("update-card");
   const hide = !u || !u.available || !u.latest || (!force && (!u.enabled || u.skipped || sessionStorage.getItem(updateDismissKey) === u.latest.version));
-  if (hide) { card.hidden = true; return; }
+  if (hide) {
+    card.hidden = true;
+    $("update-install").hidden = true;
+    return;
+  }
   $("update-version").textContent = u.latest.version;
   const notes = String(u.latest.notes || "").replace(/\r/g, "").trim();
   $("update-notes").textContent = notes;
@@ -1518,6 +1522,7 @@ function showUpdateCard(u, force) {
   $("update-go").disabled = false;
   $("update-msg").textContent = "";
   card.hidden = false;
+  $("update-install").hidden = false;
 }
 async function refreshUpdate(force) {
   try { const u = await (await fetch("/api/update" + (force ? "?refresh=1" : ""))).json(); showUpdateCard(u, force); return u; }
@@ -1537,28 +1542,33 @@ $("update-skip").addEventListener("click", async () => {
   if (!updateInfo || !updateInfo.latest) return;
   try { await fetch("/api/update/skip", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ version: updateInfo.latest.version }) }); } catch (_) {}
 });
-$("update-go").addEventListener("click", async () => {
+async function performUpdate() {
   const u = updateInfo;
   if (!u || !u.latest) return;
   if (!u.oneClick) { window.open(u.latest.url, "_blank", "noopener"); return; }
   $("update-go").disabled = true;
+  $("update-install").disabled = true;
   $("update-msg").textContent = "Téléchargement de la mise à jour…";
   const r = await fetch("/api/update/install", { method: "POST" }).then((x) => x.json()).catch(() => ({ error: "Impossible de joindre le moteur de Jarvis." }));
   if (r.error) {
     $("update-msg").textContent = r.error;
     $("update-go").disabled = false;
+    $("update-install").disabled = false;
     $("update-go").textContent = "Ouvrir la page de téléchargement";
     u.oneClick = false;   // next click: the release page
     return;
   }
   $("update-msg").textContent = "L'installation s'ouvre : suis ses étapes, Jarvis redémarre tout seul.";
-});
+}
+$("update-go").addEventListener("click", performUpdate);
+$("update-install").addEventListener("click", performUpdate);
 // Settings > General > Updates
 async function loadUpdateSettings() {
   try {
     const u = await (await fetch("/api/update")).json();
     $("update-check").checked = !!u.enabled;
     $("update-state").textContent = u.available ? "Une nouvelle version est disponible." : u.checkedAt ? "✓ Jarvis est à jour." : "";
+    $("update-install").hidden = !u.available || !u.latest;
   } catch (_) {}
 }
 $("update-check").addEventListener("change", async (e) => {
@@ -1572,8 +1582,13 @@ $("update-now").addEventListener("click", async () => {
   const t0 = Date.now();
   $("update-state").textContent = "Vérification…";
   const u = await refreshUpdate(true);
-  if (!u || !u.checkedAt || Date.parse(u.checkedAt) < t0 - 5000) $("update-state").textContent = "Impossible de vérifier pour l'instant (pas de connexion ?).";
-  else $("update-state").textContent = u.available ? "Une nouvelle version est disponible." : "✓ Jarvis est à jour.";
+  if (!u || !u.checkedAt || Date.parse(u.checkedAt) < t0 - 5000) {
+    $("update-state").textContent = "Impossible de vérifier pour l'instant (pas de connexion ?).";
+    $("update-install").hidden = true;
+  } else {
+    $("update-state").textContent = u.available ? "Une nouvelle version est disponible." : "✓ Jarvis est à jour.";
+    $("update-install").hidden = !u.available || !u.latest;
+  }
 });
 refreshUpdate(false);
 setInterval(() => refreshUpdate(false), 6 * 60 * 60 * 1000);
