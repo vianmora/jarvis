@@ -41,6 +41,8 @@ Open **Jarvis**: a Jarvis window opens with a short guide in four steps.
 4. **Voice test**: **Listen to Jarvis** plays its voice; **Talk** checks that Jarvis understands you.
 
 Then click **Let's go!**. You can replay the guide from **Settings > General > Replay the getting-started guide**.
+
+Just after, a **mini-tutorial** of 5 short cards shows the main features once: talking to Jarvis, dictating anywhere, meeting notes (live transcription, summary and tasks), the calendar and focus mode, and connecting your tools (Slack, Teams, e-mail, Notion…). Use **Next** or the right and left arrow keys to move, **Skip** or Esc to close it. Replay it from **Settings > General > Replay the mini-tutorial**.
 On Windows, Jarvis grants its own microphone access; if Chrome still asks, choose **Allow on every visit** (not "Allow this time", or the question comes back).
 
 ## Everyday use

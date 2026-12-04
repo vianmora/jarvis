@@ -39,6 +39,8 @@ Lance **Jarvis** : une fenêtre Jarvis s'ouvre avec un petit guide en quatre ét
 4. **Essai de la voix** : **Écouter Jarvis** fait entendre sa voix ; **Parler** vérifie que Jarvis te comprend.
 
 Clique enfin sur **C'est parti !**. Tu peux revoir le guide depuis **Réglages > Général > Revoir le guide de démarrage**.
+
+Juste après, un **mini-tuto** de 5 fiches présente une seule fois les grandes fonctions : parler à Jarvis, dicter partout, les notes de réunion (transcription en direct, résumé et tâches), l'agenda et le mode focus, et le branchement de tes outils (Slack, Teams, e-mail, Notion…). **Suivant** ou les flèches droite et gauche du clavier font avancer, **Passer** ou Échap le ferment. Tu peux le revoir depuis **Réglages > Général > Revoir le mini-tuto**.
 Sous Windows, Jarvis autorise lui-même son micro ; si Chrome pose quand même la question, choisis **Autoriser à chaque visite** (pas « Autoriser cette fois », sinon la question revient).
 
 ## Utilisation

@@ -32,6 +32,7 @@
     store("done");
     box.hidden = true;
     document.documentElement.classList.remove("welcoming");
+    document.dispatchEvent(new Event("jarvis:welcome-closed"));   // tutorial.js shows its cards next
   }
   box.addEventListener("click", (e) => {
     const b = e.target.closest("[data-go]");
