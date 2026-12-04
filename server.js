@@ -728,7 +728,7 @@ async function installUpdate() {
   fs.writeFileSync(file, buf);
   // the installer stops this Jarvis, replaces the files and starts the new one: it must outlive us
   const { spawn } = require("child_process");
-  spawn(file, [], { detached: true, stdio: "ignore", windowsHide: false }).unref();
+  spawn(file, ["/update"], { detached: true, stdio: "ignore", windowsHide: false }).unref();
   return { ok: true };
 }
 
