@@ -967,6 +967,18 @@ ol.steps a { color: #6c3fe8; }
 .wel-foot .link-btn:first-child { margin-right: auto; }
 .wel-foot .pill-btn:disabled { opacity: .5; cursor: default; }
 
+/* Mini-tutorial (tutorial.js) */
+.tuto-box { max-width: 440px; text-align: center; }
+.tuto-dots { justify-content: center; }
+.tuto-count { margin: 0; }
+.tuto-art { display: flex; align-items: center; justify-content: center; width: 104px; height: 104px; margin: 8px auto 12px; border-radius: 50%; background: var(--bg1); color: var(--accent); }
+.tuto-text { margin: 8px 0 4px; line-height: 1.5; }
+.tuto-foot { justify-content: flex-end; }
+.tuto-foot .link-btn:first-child { margin-right: auto; }
+[dir="rtl"] .tuto-foot .link-btn:first-child { margin-right: 0; margin-left: auto; }
+/* the update card (and the tips banner) wait until the tutorial is closed */
+html.tutoring .update-card { display: none; }
+
 /* a new version is out (issue #20): small card in the top corner, under the drawer and dialogs, away from the text bar */
 .update-card { position: fixed; left: 16px; top: 64px; z-index: 25; width: min(340px, calc(100vw - 32px)); padding: 12px 14px; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 34px rgba(40, 20, 90, .16); font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px; }
 .update-card[hidden] { display: none; }
