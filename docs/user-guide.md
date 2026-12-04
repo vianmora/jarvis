@@ -157,7 +157,7 @@ When a new version of Jarvis is out, a small, discreet **Updates** button appear
 - **macOS and Linux**: **Open the download page**, download "Source code (zip)", unzip it and run `sh install.sh` again in that folder (see [macOS and Linux](#macos-and-linux)).
 
 The **×** (or a click elsewhere, or Esc) just closes the panel; **Skip this version** hides the button until an even newer version comes out.
-To turn the check off, or check right away: **Settings > General > Updates**. Jarvis asks GitHub for the latest version at startup, then every 12 hours at most; nothing about you is sent, and without internet it just says nothing.
+To turn the check off, or check right away: **Settings > General > Updates**. Jarvis asks GitHub for the latest version at startup, then every 12 hours at most; nothing about you is sent. Under the **Check now** button, Jarvis shows the installed version and the time of the last successful check; if a check fails, it says why (no connection, GitHub too slow, error such as HTTP 403…). If GitHub's API is rate-limited, Jarvis falls back on the public release page.
 
 ## Tips
 Each time Jarvis opens, a small **Did you know?** banner at the bottom left shows a tip about one of its features (about fifty in all, never the same one twice in a row). It stays hidden during the start-up guide.

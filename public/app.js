@@ -1912,12 +1912,25 @@ async function performUpdate() {
 $("update-go").addEventListener("click", performUpdate);
 $("update-install").addEventListener("click", performUpdate);
 // Settings > General > Updates
+const UPDATE_ERRORS = { offline: "Pas de connexion à GitHub.", timeout: "GitHub n'a pas répondu à temps.", http: "GitHub a répondu par une erreur.", "invalid response": "La réponse de GitHub est inattendue." };
+function updateErrorText(code) {   // "HTTP 403", "offline: ENOTFOUND", "timeout"… -> a sentence, with the technical reason after it
+  if (!code) return "";
+  const k = /^HTTP /.test(code) ? "http" : code.split(":")[0];
+  return tr(UPDATE_ERRORS[k] || "Impossible de vérifier pour l'instant.") + " (" + code + ")";
+}
+// installed version + last successful check (diagnosis of issue #84)
+function showUpdateInfo(u) {
+  const when = u.checkedAt ? new Date(u.checkedAt).toLocaleString(document.documentElement.lang || undefined) : tr("jamais");
+  $("update-info").textContent = tr("Version installée :") + " " + u.current + " · " + tr("dernière vérification réussie :") + " " + when;
+  $("update-error").textContent = updateErrorText(u.error);
+}
 async function loadUpdateSettings() {
   try {
     const u = await (await fetch("/api/update")).json();
     $("update-check").checked = !!u.enabled;
     $("update-state").textContent = u.available ? "Une nouvelle version est disponible." : u.checkedAt ? "✓ Jarvis est à jour." : "";
     $("update-install").hidden = !u.available || !u.latest;
+    showUpdateInfo(u);
   } catch (_) {}
 }
 $("update-check").addEventListener("change", async (e) => {
@@ -1928,16 +1941,23 @@ $("update-check").addEventListener("change", async (e) => {
   } catch (_) {}
 });
 $("update-now").addEventListener("click", async () => {
-  const t0 = Date.now();
   $("update-state").textContent = "Vérification…";
+  $("update-error").textContent = "";
   const u = await refreshUpdate(true);
-  if (!u || !u.checkedAt || Date.parse(u.checkedAt) < t0 - 5000) {
+  if (!u) {
+    $("update-state").textContent = "Impossible de vérifier pour l'instant (pas de connexion ?).";
+    $("update-install").hidden = true;
+    return;
+  }
+  // the engine says whether this very check worked: no guessing from dates
+  if (u.error) {
     $("update-state").textContent = "Impossible de vérifier pour l'instant (pas de connexion ?).";
     $("update-install").hidden = true;
   } else {
     $("update-state").textContent = u.available ? "Une nouvelle version est disponible." : "✓ Jarvis est à jour.";
     $("update-install").hidden = !u.available || !u.latest;
   }
+  showUpdateInfo(u);
 });
 refreshUpdate(false);
 setInterval(() => refreshUpdate(false), 6 * 60 * 60 * 1000);

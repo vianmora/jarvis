@@ -58,6 +58,7 @@ $res = @(
   "/resource:$root\agenda.js,agenda.js",
   "/resource:$root\meetings.js,meetings.js",
   "/resource:$root\transcribe.js,transcribe.js",
+  "/resource:$root\updater.js,updater.js",
   "/resource:$root\recorder.js,recorder.js",
   "/resource:$root\stt.js,stt.js",
   "/resource:$root\summary.js,summary.js",

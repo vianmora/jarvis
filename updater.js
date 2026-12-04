@@ -1,0 +1,95 @@
+// "Is there a newer Jarvis?" (issues #20, #84): asks GitHub for the latest release and remembers why a check failed.
+// Kept apart from server.js so it can be tested with a fake fetch (test/update-check.js).
+const RELEASES_API = "https://api.github.com/repos/vianmora/jarvis/releases/latest";
+const RELEASES_PAGE = "https://github.com/vianmora/jarvis/releases/";
+const ASSET_PREFIX = "https://github.com/vianmora/jarvis/releases/download/";
+const UPDATE_EVERY = 12 * 60 * 60 * 1000;
+const UA = { "User-Agent": "Jarvis-update-check" };
+
+const parseVersion = (v) => { const m = String(v || "").trim().match(/^v?(\d{1,5})\.(\d{1,5})\.(\d{1,5})$/); return m ? m.slice(1).map(Number) : null; };
+function newerThan(a, b) {   // is version a strictly above version b?
+  const x = parseVersion(a), y = parseVersion(b);
+  if (!x || !y) return false;
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
+  return false;
+}
+
+// Why did the request fail? "timeout", "offline: ENOTFOUND", "HTTP 403"...
+function reasonOf(e) {
+  if (e && e.httpStatus) return "HTTP " + e.httpStatus;
+  if (e && (e.name === "TimeoutError" || e.name === "AbortError")) return "timeout";
+  if (e && e.invalid) return "invalid response";
+  const code = e && ((e.cause && (e.cause.code || e.cause.message)) || e.code);
+  return "offline" + (code ? ": " + String(code).slice(0, 80) : "");
+}
+
+// deps: fetch, readCache(), writeCache(obj), isEnabled(), log(msg), now(), timeoutMs
+function createUpdateChecker(deps) {
+  const { readCache, writeCache, isEnabled } = deps;
+  const doFetch = deps.fetch || ((...a) => fetch(...a));
+  const now = deps.now || Date.now;
+  const log = deps.log || (() => {});
+  const timeoutMs = deps.timeoutMs || 10000;
+  let running = null;
+  let lastError = "";   // reason of the last failed check; cleared by the next success
+
+  async function viaApi() {
+    const res = await doFetch(RELEASES_API, { headers: { Accept: "application/vnd.github+json", ...UA }, signal: AbortSignal.timeout(timeoutMs) });
+    if (!res.ok) throw Object.assign(new Error("HTTP " + res.status), { httpStatus: res.status });
+    const r = await res.json();
+    const version = parseVersion(r.tag_name) ? r.tag_name.replace(/^v/, "") : "";
+    if (!version || r.draft || r.prerelease) throw Object.assign(new Error("no usable release"), { invalid: true });
+    const asset = (r.assets || []).find((a) => a && a.name === "Jarvis-Setup.exe" && String(a.browser_download_url || "").startsWith(ASSET_PREFIX));
+    const page = String(r.html_url || "");
+    return {
+      version,
+      name: String(r.name || "").slice(0, 200),
+      notes: String(r.body || "").slice(0, 6000),
+      url: page.startsWith(RELEASES_PAGE) ? page : RELEASES_PAGE + "latest",
+      setupUrl: asset ? asset.browser_download_url : "",
+      publishedAt: String(r.published_at || ""),
+    };
+  }
+  // The API is limited to 60 anonymous requests an hour per IP address (an office or a shared connection hits it):
+  // the public "latest release" page redirects to the tag and has no such limit.
+  async function viaRedirect() {
+    const res = await doFetch(RELEASES_PAGE + "latest", { headers: UA, redirect: "manual", signal: AbortSignal.timeout(timeoutMs) });
+    const m = String((res.headers && res.headers.get && res.headers.get("location")) || "").match(/\/releases\/tag\/v?(\d{1,5}\.\d{1,5}\.\d{1,5})$/);
+    if (!m) throw Object.assign(new Error("no usable release"), { invalid: true });
+    return { version: m[1], name: "", notes: "", url: RELEASES_PAGE + "tag/v" + m[1], setupUrl: ASSET_PREFIX + "v" + m[1] + "/Jarvis-Setup.exe", publishedAt: "" };
+  }
+
+  function check(force) {
+    if (!force && !isEnabled()) return Promise.resolve(readCache());
+    const cache = readCache();
+    if (!force && cache.checkedAt && now() - Date.parse(cache.checkedAt) < UPDATE_EVERY) return Promise.resolve(cache);
+    if (running) return running;
+    running = (async () => {
+      try {
+        let latest;
+        try {
+          latest = await viaApi();
+        } catch (e) {
+          // rate limit or server trouble: try the release page; if that fails too, report the API's reason
+          if (!(e && e.httpStatus && (e.httpStatus === 403 || e.httpStatus === 429 || e.httpStatus >= 500))) throw e;
+          log("update check: API answered " + e.httpStatus + ", trying the release page");
+          try { latest = await viaRedirect(); } catch (_) { throw e; }
+        }
+        const next = { checkedAt: new Date(now()).toISOString(), latest };
+        try { writeCache(next); } catch (_) {}
+        lastError = "";
+        return next;
+      } catch (e) {
+        lastError = reasonOf(e);
+        log("update check failed: " + lastError);
+        return cache;   // keep what we knew
+      } finally {
+        running = null;
+      }
+    })();
+    return running;
+  }
+  return { check, lastError: () => lastError };
+}
+
+module.exports = { createUpdateChecker, parseVersion, newerThan, reasonOf, RELEASES_API, RELEASES_PAGE, ASSET_PREFIX, UPDATE_EVERY };
