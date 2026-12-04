@@ -63,6 +63,7 @@ Jarvis démarre avec Windows et attend discrètement (icône près de l'horloge)
 
 **Personnaliser Jarvis** (bouton réglages en haut à droite) :
 - **Ton profil** : qui tu es (prénom, métier, projets, proches, habitudes…).
+  - **Source du profil** : au lieu de recopier ton profil à la main, indique un fichier `.md`/`.txt` de ton ordinateur ou une adresse web (fichier brut GitHub, Gist, page publique). Jarvis le relit (le fichier à chaque question, la page toutes les 15 minutes, en gardant la dernière version si elle ne répond plus), le limite à 20 000 caractères et l'ajoute à ton texte. « Tester / Actualiser » montre un aperçu, la taille et l'heure de lecture, ou l'erreur. Son contenu est envoyé à l'IA à chaque question.
 - **Tes préférences** : comment il doit te répondre.
 - **Intelligence artificielle** : les mêmes choix que dans le guide de démarrage (gratuit avec Google, confidentiel sur ton ordinateur, confidentiel hébergé en France, ta propre clé, ou un choix par usage), avec le résumé « Où vont tes données ». Une coche ✓ montre le mode en service. Chaque note porte un badge qui dit où son audio a été transcrit : en local, en France, en Europe ou chez Google.
 - **Notion** (Réglages > Connecteurs et outils) :

@@ -27,6 +27,7 @@ const SESSIONS_DIR = path.join(DATA_DIR, "sessions");
 const KEYS_FILE = path.join(DATA_DIR, "MES_CLES.txt");
 const ALLOWED_HOSTS = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
 agenda.init(DATA_DIR);
+const profileSource = require("./profile-source").createProfileSource({ dataDir: DATA_DIR, log: (m) => console.error("[Jarvis]", m) });
 connector.init({ getToken: () => readKeys().NOTION_TOKEN || "", dataDir: DATA_DIR });
 // the SMTP password is stored base64-encoded so that any character survives in MES_CLES.txt
 mailer.init({ dataDir: DATA_DIR, getPassword: () => { const v = readKeys().SMTP_PASSWORD || ""; return v.startsWith("b64:") ? Buffer.from(v.slice(4), "base64").toString("utf8") : v; } });
@@ -60,11 +61,21 @@ function readSettings() {
       language: languages.isLanguage(s.language) ? s.language : "fr",
       updateCheck: s.updateCheck !== false,
       skipVersion: SEMVER_RE.test(String(s.skipVersion || "")) ? s.skipVersion : "",
+      ...profileSourceSettings(s),
       ...engineSettings(s),
     };
   } catch (_) {
-    return { profile: "", preferences: "", length: "normal", model: "auto", provider: "gemini", baseUrl: "", language: "fr", updateCheck: true, skipVersion: "", ...engineSettings({}) };
+    return { profile: "", preferences: "", length: "normal", model: "auto", provider: "gemini", baseUrl: "", language: "fr", updateCheck: true, skipVersion: "", ...profileSourceSettings({}), ...engineSettings({}) };
   }
+}
+
+// optional external profile (profile-source.js)
+function profileSourceSettings(s) {
+  return {
+    profileSource: ["file", "url"].includes(s.profileSource) ? s.profileSource : "text",
+    profileFile: String(s.profileFile || "").trim().slice(0, 500),
+    profileUrl: URL_RE.test(String(s.profileUrl || "").trim()) ? String(s.profileUrl).trim() : "",
+  };
 }
 
 function engineSettings(s) {
@@ -95,6 +106,7 @@ function saveSettings(patch) {
     language: languages.isLanguage(s.language) ? s.language : "fr",
     updateCheck: s.updateCheck !== false,
     skipVersion: SEMVER_RE.test(String(s.skipVersion || "")) ? s.skipVersion : "",
+    ...profileSourceSettings(s),
     ...engineSettings(s),
   };
   fs.writeFileSync(SETTINGS_FILE, JSON.stringify(clean, null, 2), "utf8");
@@ -194,7 +206,8 @@ function applyMemoryTags(raw) {
 }
 
 function buildSystemPrompt() {
-  const { profile, preferences, length } = readSettings();
+  const st = readSettings();
+  const { profile, preferences, length } = st;
   const memories = readMemories();
   const now = new Date().toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short", timeZone: "Europe/Paris" });
   let p = `Tu es Jarvis, l'assistant personnel de ton utilisateur, inspiré de l'IA d'Iron Man.
@@ -219,6 +232,8 @@ N'en mets pas pour une information passagère, banale ou déjà connue ci-dessou
 S'il te demande d'oublier quelque chose, ajoute [[OUBLIER: le souvenir concerné, tel qu'il est écrit ci-dessous]].
 Ne lis jamais ces balises à voix haute et n'en parle pas ; dis simplement que tu t'en souviendras, ou que c'est oublié.`;
 
+  const ext = profileSource.promptText(st);
+  if (ext) p += `\n\nPROFIL DE L'UTILISATEUR (${st.profileSource === "file" ? "lu dans son fichier" : "lu à son adresse web"}) :\n${ext}`;
   if (profile.trim()) p += `\n\nPROFIL DE L'UTILISATEUR (écrit par lui-même) :\n${profile.trim()}`;
   if (preferences.trim()) p += `\n\nSES PRÉFÉRENCES POUR TES RÉPONSES (à respecter) :\n${preferences.trim()}`;
   if (memories.length) {
@@ -1030,6 +1045,12 @@ const server = http.createServer(async (req, res) => {
     if (url === "/api/settings") {
       if (req.method === "GET") return sendJson(res, 200, { ...readSettings(), memories: readMemories() });
       if (req.method === "PUT") return sendJson(res, 200, saveSettings(await readBody(req)));
+    }
+    if (req.method === "POST" && url === "/api/profile-source/test") {
+      // only reads the source saved in the settings; the page gets a short preview, never the whole file
+      const st = readSettings();
+      if (st.profileSource === "text") return sendJson(res, 200, { ok: false, error: "Aucune source externe choisie.", preview: "" });
+      return sendJson(res, 200, profileSource.preview(await profileSource.read(st, { force: true })));
     }
     if (req.method === "DELETE" && url === "/api/memories") {
       writeMemories([]);

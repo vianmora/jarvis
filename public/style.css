@@ -1113,3 +1113,9 @@ html.welcoming .tip-banner, html.tutorial .tip-banner { display: none; }
 @media (max-width: 520px) {
   .side-panel { position: absolute; top: 0; right: 0; bottom: 0; background: #fff; box-shadow: -10px 0 40px rgba(90, 47, 214, 0.18); max-width: 90vw; }
 }
+
+/* external profile source (Settings > Ton profil) */
+.set-sec #profile-source, .set-sec #profile-file, .set-sec #profile-url { display: block; width: 100%; box-sizing: border-box; margin: 6px 0; }
+.set-sec #profile-file[hidden], .set-sec #profile-url[hidden] { display: none; }
+.set-sec #profile-preview { margin: 6px 0; padding: 10px 12px; max-height: 160px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: 10px; background: #faf8ff; font-family: inherit; }
+.set-sec #profile-preview[hidden] { display: none; }

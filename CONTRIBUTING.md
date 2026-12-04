@@ -42,6 +42,7 @@ flowchart LR
 | [connector.js](connector.js) | Notion connector, with the user's own integration key |
 | [tools.js](tools.js) | Webhooks and Brevo actions the AI may propose, sent only after the user confirms |
 | [focus.js](focus.js) | Focus mode: steps, timer, distraction detection |
+| [profile-source.js](profile-source.js) | Optional profile read from a local file or a web address (cached) |
 | [public/](public/) | The interface: `app.js` (dialog and voice), `notes.js` (meetings), `sphere.js` (the animated sphere), `welcome.js` (guided first launch), `tutorial.js` (5-card mini-tutorial after it), `tips.js` ("Did you know?" banner) |
 | [installer/Launcher.cs](installer/Launcher.cs) | `Jarvis.exe`: tray icon, keyboard hook, recording, floating sphere, focus window |
 | [installer/Setup.cs](installer/Setup.cs) | `Jarvis-Setup.exe`: per-user installer that embeds every file above and its own `node.exe` |
@@ -59,7 +60,7 @@ The installed app keeps everything in `%APPDATA%\Jarvis` (Windows), `~/Library/A
 | `agenda.json` | Secret iCal link of the calendar |
 | `reglages.json`, `memoire.json` | Profile, preferences, memories |
 | `sessions/`, `reunions/` | Conversations, meeting notes and transcripts (`reunions/` is the default notes folder; `dossier-notes.json` holds the one chosen in Settings > General) |
-| `focus.json`, `outils.json`, `notion.json`, `modeles-synthese.json` | Focus history, tools, Notion settings, summary templates |
+| `profil-source.json` (cached web profile), `focus.json`, `outils.json`, `notion.json`, `modeles-synthese.json` | Web profile cache, focus history, tools, Notion settings, summary templates |
 
 These names are in French because existing installs rely on them.
 The local transcription engine keeps whisper.cpp and its models in `whisper/` inside the data folder.

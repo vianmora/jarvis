@@ -65,6 +65,7 @@ Jarvis starts with Windows and waits quietly (icon next to the clock).
 
 **Personalise Jarvis** (gear button at the top right, **Réglages**):
 - **Ton profil** (Your profile): who you are (first name, job, projects, family, habits…).
+  - **Source du profil** (Profile source): instead of retyping your profile, point to a `.md`/`.txt` file on your computer or a web address (raw GitHub file, Gist, public page). Jarvis re-reads it (the file on every question, the page every 15 minutes, keeping the last version if it stops answering), caps it at 20,000 characters and adds it to your text. **Tester / Actualiser** (Test / Refresh) shows a preview, the size and the read time, or the error. Its content is sent to the AI with each question.
 - **Tes préférences** (Your preferences): how it should answer you.
 - **Intelligence artificielle** (AI): the same choices as in the getting-started guide (free with Google, private on your computer, private hosted in France, your own key, or one choice per use), with the "Where your data goes" summary. A ✓ marks the mode in use. Each note carries a badge saying where its audio was transcribed: locally, in France, in Europe or at Google.
 - **Notion** (Réglages > Connecteurs et outils, Connectors and tools):
