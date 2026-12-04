@@ -92,6 +92,17 @@ I18N_PACKS.ja = {
     "Ollama (IA locale, sur ce PC)": "Ollama（ローカル AI、この PC で）",
     "Autre service compatible OpenAI": "その他の OpenAI 互換サービス",
     "OpenRouter (des centaines de modèles)": "OpenRouter（数百のモデル）",
+    // rich select descriptions (rich-select.js)
+    "Gratuit avec un compte Google": "Google アカウントで無料",
+    "ChatGPT": "ChatGPT",
+    "Claude": "Claude",
+    "Modèles français": "フランスのモデル",
+    "Des centaines de modèles": "数百のモデル",
+    "Sur ton ordinateur, sans internet": "あなたのパソコン上で、インターネット不要",
+    "Scaleway, Infomaniak ou ton propre serveur": "Scaleway、Infomaniak、または自分のサーバー",
+    "Rien à installer": "インストール不要",
+    "Sans envoyer ta voix sur internet": "音声をインターネットに送信しません",
+    "Un service avec ta clé d'API": "API キーで使うサービス",
     // meeting transcription engines (stt.js)
     "Moteur inconnu.": "不明な方式です。",
     "Cette adresse n'est pas valide (elle commence par http:// ou https://, souvent terminée par /v1).": "このアドレスは無効です（http:// または https:// で始まり、多くは /v1 で終わります）。",

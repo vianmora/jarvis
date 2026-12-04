@@ -98,6 +98,15 @@
     const hasKey = (id) => !!(st.prov && st.prov.hasKey && st.prov.hasKey[id]);
     const providerMeta = (id) => (st.prov ? st.prov.providers.find((p) => p.id === id) : null) || {};
 
+    // Rich dropdowns (rich-select.js): "configured" = key saved, local engine installed, Ollama running.
+    const ollamaUp = () => !!((st.machine && st.machine.ollama && st.machine.ollama.running) || (st.prov && st.prov.provider === "ollama" && st.engines && st.engines.chat.ready));
+    const sttReady = (use, v) => v === "chrome" ? true : v === "gemini" ? hasKey("gemini") : v === "local" ? !!(st.engines.local && st.engines.local.installed) : !!(st.engines[use] && st.engines[use].engine === "openai" && st.engines[use].hasKey);
+    const rich = [];
+    function enrich(sel, isConfigured, descriptions) {
+      if (typeof window.richSelect !== "function" || sel._richSelect) return;
+      rich.push(window.richSelect(sel, { isConfigured, descriptions }));
+    }
+
     async function refresh() {
       const [engines, prov] = await Promise.all([api("GET", "/api/engines"), api("GET", "/api/provider")]);
       st.prov = prov.providers ? prov : null;
@@ -115,6 +124,7 @@
       renderGoogle();
       if (preset === "local") renderLocal();
       markCurrent();
+      for (const r of rich) r.refresh(); // configuration status may have changed (key saved, engine installed)
       // push-to-talk in app.js reads the dictation engine only at load and when the window comes back
       if (typeof window.refreshSttEngine === "function") window.refreshSttEngine();
       if (onChange) onChange({ ready: st.engines.chat.ready, preset: detect() });
@@ -212,6 +222,7 @@
       if (m.error) return;
       st.machine = m;
       renderLocal();
+      for (const r of rich) r.refresh(); // Ollama status
     }
     function renderLocal() {
       const m = st.machine, local = st.engines.local || {};
@@ -356,6 +367,7 @@
       if (!sel.options.length) {
         for (const p of st.prov.providers) if (p.id !== "gemini" && p.id !== "ollama") sel.add(new Option(p.name, p.id));
         sel.value = st.prov.providers.some((p) => p.id === st.prov.provider && p.id !== "gemini" && p.id !== "ollama") ? st.prov.provider : "openai";
+        enrich(sel, (v) => hasKey(v));
       } else if (keep) sel.value = keep;
       const id = sel.value, p = providerMeta(id);
       q(".ai-key-url").hidden = !p.needsUrl;
@@ -390,9 +402,13 @@
     const useBox = (use) => q(`.ai-use[data-use="${use}"]`);
     function renderCustom() {
       const chatSel = useBox("chat").querySelector(".ai-c-engine");
-      if (st.prov && !chatSel.options.length) for (const p of st.prov.providers) chatSel.add(new Option(p.name, p.id));
+      if (st.prov && !chatSel.options.length) {
+        for (const p of st.prov.providers) chatSel.add(new Option(p.name, p.id));
+        enrich(chatSel, (v) => (v === "ollama" ? ollamaUp() : hasKey(v)));
+      }
       for (const use of ["dictation", "transcription"]) {
         const sel = useBox(use).querySelector(".ai-c-engine");
+        enrich(sel, (v) => sttReady(use, v), { openai: "Un service avec ta clé d'API" });
         for (const o of sel.options) o.hidden = (o.value === "local" && !localAvailable()) || (o.value === "openai" && !st.hasEngines);
         const x = st.engines[use];
         sel.value = x.engine;

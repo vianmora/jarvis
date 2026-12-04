@@ -92,6 +92,17 @@ I18N_PACKS.hi = {
     "Ollama (IA locale, sur ce PC)": "Ollama (लोकल AI, इस PC पर)",
     "Autre service compatible OpenAI": "अन्य OpenAI-संगत सेवा",
     "OpenRouter (des centaines de modèles)": "OpenRouter (सैकड़ों मॉडल)",
+    // rich select descriptions (rich-select.js)
+    "Gratuit avec un compte Google": "Google खाते के साथ मुफ़्त",
+    "ChatGPT": "ChatGPT",
+    "Claude": "Claude",
+    "Modèles français": "फ्रांसीसी मॉडल",
+    "Des centaines de modèles": "सैकड़ों मॉडल",
+    "Sur ton ordinateur, sans internet": "तुम्हारे कंप्यूटर पर, इंटरनेट के बिना",
+    "Scaleway, Infomaniak ou ton propre serveur": "Scaleway, Infomaniak या तुम्हारा अपना सर्वर",
+    "Rien à installer": "कुछ इंस्टॉल करने की ज़रूरत नहीं",
+    "Sans envoyer ta voix sur internet": "तुम्हारी आवाज़ इंटरनेट पर भेजे बिना",
+    "Un service avec ta clé d'API": "तुम्हारी API कुंजी वाली सेवा",
     // meeting transcription engines (stt.js)
     "Moteur inconnu.": "अज्ञात तरीका।",
     "Cette adresse n'est pas valide (elle commence par http:// ou https://, souvent terminée par /v1).": "यह पता सही नहीं है (यह http:// या https:// से शुरू होता है, अक्सर /v1 पर ख़त्म होता है)।",

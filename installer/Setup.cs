@@ -62,6 +62,7 @@ static class JarvisSetup
         { "mailer.js", "mailer.js" },
         { "machine.js", "machine.js" },
         { "ai-setup.js", @"public\ai-setup.js" },
+        { "rich-select.js", @"public\rich-select.js" },
         { "manifest.webmanifest", @"public\manifest.webmanifest" },
         { "icon-192.png", @"public\icon-192.png" },
         { "icon-512.png", @"public\icon-512.png" },

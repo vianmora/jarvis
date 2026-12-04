@@ -92,6 +92,17 @@ I18N_PACKS.pt = {
     "Ollama (IA locale, sur ce PC)": "Ollama (IA local, neste PC)",
     "Autre service compatible OpenAI": "Outro serviço compatível com OpenAI",
     "OpenRouter (des centaines de modèles)": "OpenRouter (centenas de modelos)",
+    // rich select descriptions (rich-select.js)
+    "Gratuit avec un compte Google": "Grátis com uma conta Google",
+    "ChatGPT": "ChatGPT",
+    "Claude": "Claude",
+    "Modèles français": "Modelos franceses",
+    "Des centaines de modèles": "Centenas de modelos",
+    "Sur ton ordinateur, sans internet": "No seu computador, sem internet",
+    "Scaleway, Infomaniak ou ton propre serveur": "Scaleway, Infomaniak ou o seu próprio servidor",
+    "Rien à installer": "Nada para instalar",
+    "Sans envoyer ta voix sur internet": "Sem enviar a sua voz pela internet",
+    "Un service avec ta clé d'API": "Um serviço com a sua chave de API",
     // meeting transcription engines (stt.js)
     "Moteur inconnu.": "Mecanismo desconhecido.",
     "Cette adresse n'est pas valide (elle commence par http:// ou https://, souvent terminée par /v1).": "Este endereço não é válido (começa com http:// ou https://, muitas vezes termina com /v1).",

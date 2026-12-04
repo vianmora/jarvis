@@ -1,0 +1,269 @@
+// Rich select: enhances a native <select> with a logo, a short description and a "configured" dot.
+// The native <select> stays the source of truth (value, options, change event); the button + listbox mirror it.
+// Descriptions are plain French text: i18n.js translates them as they appear in the page.
+// Text always goes through textContent, never innerHTML (names can come from user-defined services).
+
+(function () {
+  const NS = "http://www.w3.org/2000/svg";
+  // color: brand-ish background of the monogram; mono: letters shown; icon: inline SVG instead of letters
+  const META = {
+    gemini: { color: "#4285F4", mono: "G", desc: "Gratuit avec un compte Google" },
+    openai: { color: "#10A37F", mono: "O", desc: "ChatGPT" },
+    anthropic: { color: "#C8643C", mono: "A", desc: "Claude" },
+    mistral: { color: "#F2701A", mono: "M", desc: "Modèles français" },
+    openrouter: { color: "#5B5FEF", mono: "OR", desc: "Des centaines de modèles" },
+    ollama: { color: "#475569", icon: "computer", desc: "Sur ton ordinateur, sans internet" },
+    custom: { color: "#64748B", mono: "+", desc: "Scaleway, Infomaniak ou ton propre serveur" },
+    chrome: { color: "#E8912D", mono: "C", desc: "Rien à installer" },
+    local: { color: "#0E9F78", icon: "computer", desc: "Sans envoyer ta voix sur internet" },
+  };
+
+  function computerIcon() {
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", "18");
+    svg.setAttribute("height", "18");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    for (const [tag, attrs] of [["rect", { x: 3, y: 4, width: 18, height: 12, rx: 2 }], ["path", { d: "M8 20h8M12 16v4" }]]) {
+      const el = document.createElementNS(NS, tag);
+      for (const k in attrs) el.setAttribute(k, attrs[k]);
+      svg.appendChild(el);
+    }
+    return svg;
+  }
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  function logo(value, name) {
+    const m = META[value];
+    const d = el("span", "rich-select-logo");
+    d.setAttribute("aria-hidden", "true");
+    d.style.backgroundColor = m ? m.color : "#8A809E";
+    if (m && m.icon) d.appendChild(computerIcon());
+    else d.textContent = m ? m.mono : (String(name).trim().match(/[\p{L}\p{N}]/u) || ["•"])[0].toUpperCase();
+    return d;
+  }
+
+  const fold = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  let uid = 0;
+
+  // opts: isConfigured(value) -> bool, descriptions: { value: "texte français" } overriding the defaults
+  window.richSelect = function (select, opts) {
+    if (!select || select.tagName !== "SELECT") return null;
+    if (select._richSelect) return select._richSelect;
+    const { isConfigured = () => false, descriptions = {} } = opts || {};
+    const id = "rs" + ++uid;
+    const descOf = (v) => (v in descriptions ? descriptions[v] : META[v] ? META[v].desc : "");
+
+    const box = el("div", "rich-select-container");
+    select.parentNode.insertBefore(box, select);
+    box.appendChild(select);
+
+    const btn = el("button", "rich-select-label");
+    btn.type = "button";
+    btn.id = id + "-btn";
+    btn.setAttribute("aria-haspopup", "listbox");
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-controls", id + "-list");
+    const aria = select.getAttribute("aria-label");
+    if (aria) btn.setAttribute("aria-label", aria);
+    else if (select.labels && select.labels[0]) btn.setAttribute("aria-label", select.labels[0].textContent.trim());
+
+    const list = el("div", "rich-select-dropdown");
+    list.id = id + "-list";
+    list.setAttribute("role", "listbox");
+    list.tabIndex = -1;
+    list.hidden = true;
+    if (btn.getAttribute("aria-label")) list.setAttribute("aria-label", btn.getAttribute("aria-label"));
+    box.append(btn, list);
+
+    // The button replaces the select for keyboard and screen readers; the select stays in the DOM for forms and logic.
+    select.tabIndex = -1;
+    select.setAttribute("aria-hidden", "true");
+    select.classList.add("rich-select-native");
+
+    let active = -1;
+    const isOpen = () => !list.hidden;
+    const items = () => [...list.querySelectorAll(".rich-select-item")];
+    const enabled = (it) => it.getAttribute("aria-disabled") !== "true";
+
+    function renderButton() {
+      const o = select.options[select.selectedIndex];
+      const v = o ? o.value : "";
+      const name = o ? o.text : "";
+      btn.textContent = "";
+      const text = el("span", "rich-select-label-text");
+      text.appendChild(el("span", "rich-select-label-name", name));
+      const d = descOf(v);
+      if (d) text.appendChild(el("span", "rich-select-label-desc", d));
+      btn.append(logo(v, name), text);
+      if (isConfigured(v)) {
+        const dot = el("span", "rich-select-dot");
+        dot.title = "Configuré";
+        btn.appendChild(dot);
+      }
+      btn.appendChild(el("span", "rich-select-caret", "▾")).setAttribute("aria-hidden", "true");
+    }
+
+    function renderList() {
+      list.textContent = "";
+      let n = 0;
+      for (const o of select.options) {
+        if (o.hidden) continue;
+        const it = el("div", "rich-select-item");
+        it.id = id + "-o" + n++;
+        it.setAttribute("role", "option");
+        it.dataset.value = o.value;
+        it.setAttribute("aria-selected", o.selected ? "true" : "false");
+        if (o.disabled) it.setAttribute("aria-disabled", "true");
+        const text = el("span", "rich-select-item-text");
+        text.appendChild(el("span", "rich-select-item-name", o.text));
+        const d = descOf(o.value);
+        if (d) text.appendChild(el("span", "rich-select-item-desc", d));
+        const status = el("span", "rich-select-item-status");
+        if (isConfigured(o.value)) {
+          const dot = el("span", "rich-select-dot");
+          dot.title = "Configuré";
+          status.appendChild(dot);
+        }
+        const check = el("span", "rich-select-check", o.selected ? "✓" : "");
+        check.setAttribute("aria-hidden", "true");
+        status.appendChild(check);
+        it.append(logo(o.value, o.text), text, status);
+        list.appendChild(it);
+      }
+      if (isOpen()) setActive(Math.min(Math.max(active, 0), items().length - 1), false);
+    }
+
+    function render() { renderButton(); renderList(); }
+
+    function setActive(i, scroll = true) {
+      const all = items();
+      active = i;
+      for (let k = 0; k < all.length; k++) all[k].classList.toggle("rich-select-highlighted", k === i);
+      if (all[i]) {
+        list.setAttribute("aria-activedescendant", all[i].id);
+        if (scroll) all[i].scrollIntoView({ block: "nearest" });
+      } else list.removeAttribute("aria-activedescendant");
+    }
+
+    function move(from, step) {
+      const all = items();
+      for (let i = from + step; i >= 0 && i < all.length; i += step) if (enabled(all[i])) return i;
+      return from;
+    }
+
+    function position() {
+      const r = btn.getBoundingClientRect();
+      const below = window.innerHeight - r.bottom - 8, above = r.top - 8;
+      const up = below < 200 && above > below;
+      const room = Math.max(120, Math.min(320, up ? above : below));
+      list.style.left = r.left + "px";
+      list.style.width = r.width + "px";
+      list.style.maxHeight = room + "px";
+      if (up) { list.style.top = "auto"; list.style.bottom = window.innerHeight - r.top + 4 + "px"; }
+      else { list.style.bottom = "auto"; list.style.top = r.bottom + 4 + "px"; }
+    }
+
+    function open(focusLast) {
+      if (isOpen() || select.disabled) return;
+      renderList();
+      list.hidden = false;
+      btn.setAttribute("aria-expanded", "true");
+      position();
+      const all = items();
+      let i = all.findIndex((it) => it.getAttribute("aria-selected") === "true");
+      if (i < 0 || !enabled(all[i])) i = move(-1, 1);
+      if (focusLast) i = move(all.length, -1);
+      setActive(i);
+      list.focus({ preventScroll: true });
+      window.addEventListener("resize", position);
+      window.addEventListener("scroll", onScroll, true);
+    }
+
+    function onScroll(e) { if (!list.contains(e.target)) position(); }
+
+    function close(refocus) {
+      if (!isOpen()) return;
+      list.hidden = true;
+      btn.setAttribute("aria-expanded", "false");
+      window.removeEventListener("resize", position);
+      window.removeEventListener("scroll", onScroll, true);
+      if (refocus) btn.focus();
+    }
+
+    function choose(it) {
+      if (!it || !enabled(it)) return;
+      const changed = select.value !== it.dataset.value;
+      select.value = it.dataset.value; // patched setter re-renders
+      close(true);
+      if (changed) select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    btn.addEventListener("click", () => (isOpen() ? close(true) : open()));
+    btn.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); open(e.key === "ArrowUp"); }
+    });
+
+    list.addEventListener("click", (e) => choose(e.target.closest(".rich-select-item")));
+    list.addEventListener("mousemove", (e) => {
+      const it = e.target.closest(".rich-select-item");
+      if (it && enabled(it)) { const i = items().indexOf(it); if (i !== active) setActive(i, false); }
+    });
+    list.addEventListener("keydown", (e) => {
+      const all = items();
+      switch (e.key) {
+        case "ArrowDown": e.preventDefault(); setActive(move(active, 1)); return;
+        case "ArrowUp": e.preventDefault(); setActive(move(active, -1)); return;
+        case "Home": e.preventDefault(); setActive(move(-1, 1)); return;
+        case "End": e.preventDefault(); setActive(move(all.length, -1)); return;
+        case "Enter": case " ": e.preventDefault(); choose(all[active]); return;
+        case "Escape": e.preventDefault(); e.stopPropagation(); close(true); return;
+        case "Tab": close(true); return; // focus is on the button: the browser then moves on from it
+      }
+      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const c = fold(e.key);
+        for (let k = 1; k <= all.length; k++) {
+          const i = (active + k + all.length) % all.length;
+          if (enabled(all[i]) && fold(all[i].querySelector(".rich-select-item-name").textContent).startsWith(c)) { e.preventDefault(); setActive(i); return; }
+        }
+      }
+    });
+    list.addEventListener("focusout", (e) => { if (!box.contains(e.relatedTarget)) close(false); });
+    document.addEventListener("mousedown", (e) => { if (isOpen() && !box.contains(e.target)) close(false); });
+
+    // Programmatic changes: `select.value = x` is a property, not an attribute, so patch it on this instance.
+    const nativeValue = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
+    const nativeIndex = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "selectedIndex");
+    Object.defineProperty(select, "value", {
+      configurable: true,
+      get() { return nativeValue.get.call(this); },
+      set(v) { nativeValue.set.call(this, v); render(); },
+    });
+    Object.defineProperty(select, "selectedIndex", {
+      configurable: true,
+      get() { return nativeIndex.get.call(this); },
+      set(v) { nativeIndex.set.call(this, v); render(); },
+    });
+    select.addEventListener("change", render);
+    new MutationObserver(render).observe(select, {
+      childList: true, subtree: true, characterData: true,
+      attributes: true, attributeFilter: ["hidden", "disabled", "selected", "value", "label"],
+    });
+
+    render();
+    const api = { refresh: render, open, close };
+    select._richSelect = api;
+    return api;
+  };
+})();

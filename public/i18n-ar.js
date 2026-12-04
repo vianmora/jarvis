@@ -92,6 +92,17 @@ I18N_PACKS.ar = {
     "Ollama (IA locale, sur ce PC)": "Ollama (ذكاء اصطناعي محلي، على هذا الحاسوب)",
     "Autre service compatible OpenAI": "خدمة أخرى متوافقة مع OpenAI",
     "OpenRouter (des centaines de modèles)": "OpenRouter (مئات النماذج)",
+    // rich select descriptions (rich-select.js)
+    "Gratuit avec un compte Google": "مجاني مع حساب Google",
+    "ChatGPT": "ChatGPT",
+    "Claude": "Claude",
+    "Modèles français": "نماذج فرنسية",
+    "Des centaines de modèles": "مئات النماذج",
+    "Sur ton ordinateur, sans internet": "على حاسوبك، بدون إنترنت",
+    "Scaleway, Infomaniak ou ton propre serveur": "Scaleway أو Infomaniak أو خادمك الخاص",
+    "Rien à installer": "لا شيء لتثبيته",
+    "Sans envoyer ta voix sur internet": "دون إرسال صوتك عبر الإنترنت",
+    "Un service avec ta clé d'API": "خدمة بمفتاح API الخاص بك",
     // meeting transcription engines (stt.js)
     "Moteur inconnu.": "طريقة غير معروفة.",
     "Cette adresse n'est pas valide (elle commence par http:// ou https://, souvent terminée par /v1).": "هذا العنوان غير صالح (يبدأ بـ http:// أو https://، وغالبًا ينتهي بـ /v1).",
