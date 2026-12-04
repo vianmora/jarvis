@@ -64,7 +64,7 @@
   const on = () => localStorage.getItem(OFF_KEY) !== "0";
   const busy = () => {
     const h = document.documentElement.classList;
-    return h.contains("welcoming") || h.contains("tutorial") || localStorage.getItem("jarvis.welcome") !== "done";
+    return h.contains("welcoming") || h.contains("tutoring") || localStorage.getItem("jarvis.welcome") !== "done";
   };
 
   function seen() {

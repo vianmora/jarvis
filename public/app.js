@@ -1489,7 +1489,11 @@ function loadProvider() {
   else aiSettings.refresh();
 }
 
+// Donation link (issue #69): the ONE place to paste the Stripe Payment Link ("customer chooses price"). Empty = link hidden. See docs/funding.md.
+const DONATION_URL = "";
+
 async function loadStartup() {
+  if (DONATION_URL) { $("donate-link").href = DONATION_URL; $("donate-row").hidden = false; }
   try {
     const s = await (await fetch("/api/startup")).json();
     $("startup-row").hidden = !s.available;
@@ -1819,10 +1823,9 @@ loadFocusSettings();
 // ---- a new version of Jarvis is out (issue #20) ----
 // The server asks GitHub (at startup, then every 12 hours) and caches the answer; the page only reads it.
 let updateInfo = null;
-const updateDismissKey = "jarvis.updateLater";   // "Later" hides the card until Jarvis is opened again
-// The Settings > Updates button follows availability only; the card also honours "Later" / "Skip this version",
-// and stays hidden after a manual check from the Settings, which already show the button (issue #46).
-function showUpdateCard(u, force) {
+// The Settings > Updates button follows availability only; the discreet "Mises à jour" chip (issue #65)
+// also honours "Skip this version" and the on/off check. Clicking it opens the card as a popover.
+function showUpdateCard(u) {
   updateInfo = u;
   const card = $("update-card");
   const avail = !!(u && u.available && u.latest);
@@ -1830,8 +1833,10 @@ function showUpdateCard(u, force) {
   $("update-notes-settings-toggle").hidden = true;
   $("update-notes-settings").hidden = true;
   $("update-msg-settings").textContent = "";
-  const hide = !avail || force || (!u.enabled || u.skipped || sessionStorage.getItem(updateDismissKey) === u.latest.version);
-  if (!avail) { card.hidden = true; return; }
+  const hide = !avail || !u.enabled || u.skipped;
+  if (hide) setUpdatePopover(false);
+  $("update-chip").hidden = hide;
+  if (!avail) return;
   $("update-version").textContent = u.latest.version;
   const notes = String(u.latest.notes || "").replace(/\r/g, "").trim();
   $("update-notes").textContent = notes;
@@ -1848,10 +1853,18 @@ function showUpdateCard(u, force) {
   $("update-go").disabled = false;
   $("update-install").disabled = false;
   $("update-msg").textContent = "";
-  card.hidden = hide;
 }
+function setUpdatePopover(open) {
+  $("update-card").hidden = !open;
+  $("update-chip").setAttribute("aria-expanded", String(open));
+}
+$("update-chip").addEventListener("click", () => setUpdatePopover($("update-card").hidden));
+document.addEventListener("click", (e) => {
+  if (!$("update-card").hidden && !e.target.closest("#update-card, #update-chip")) setUpdatePopover(false);
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("update-card").hidden) { setUpdatePopover(false); $("update-chip").focus(); } });
 async function refreshUpdate(force) {
-  try { const u = await (await fetch("/api/update" + (force ? "?refresh=1" : ""))).json(); showUpdateCard(u, force); return u; }
+  try { const u = await (await fetch("/api/update" + (force ? "?refresh=1" : ""))).json(); showUpdateCard(u); return u; }
   catch (_) { return null; }
 }
 $("update-notes-toggle").addEventListener("click", () => {
@@ -1864,12 +1877,10 @@ $("update-notes-settings-toggle").addEventListener("click", () => {
   $("update-notes-settings").hidden = !open;
   $("update-notes-settings-toggle").textContent = open ? "Masquer les nouveautés" : "Voir les nouveautés";
 });
-$("update-close").addEventListener("click", () => {
-  if (updateInfo && updateInfo.latest) sessionStorage.setItem(updateDismissKey, updateInfo.latest.version);
-  $("update-card").hidden = true;
-});
+$("update-close").addEventListener("click", () => setUpdatePopover(false));
 $("update-skip").addEventListener("click", async () => {
-  $("update-card").hidden = true;
+  setUpdatePopover(false);
+  $("update-chip").hidden = true;
   if (!updateInfo || !updateInfo.latest) return;
   try { await fetch("/api/update/skip", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ version: updateInfo.latest.version }) }); } catch (_) {}
 });

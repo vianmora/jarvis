@@ -713,6 +713,7 @@
         </select>
       </div>
       <button type="button" id="welcome-again" class="link-btn">Revoir le guide de démarrage</button>
+      <button type="button" id="tutorial-again" class="link-btn">Revoir le mini-tuto</button>
 
       <h3>Dossier de tes notes</h3>
       <p class="muted">Tes notes de réunion (texte, transcription et audio) sont enregistrées sur ton ordinateur, dans ce dossier. Un sous-dossier par note.</p>
@@ -752,6 +753,7 @@
 
       <h3>À propos</h3>
       <p class="muted small" id="about-version"></p>
+      <p class="muted small" id="donate-row" hidden>Jarvis reste gratuit et open source. Un don à prix libre est entièrement facultatif. <a id="donate-link" href="#" target="_blank" rel="noopener noreferrer">Soutenir Jarvis ♥</a></p>
       </section>
       </div>
       </div>
@@ -938,12 +940,13 @@
   </template>
   <script src="/rich-select.js"></script>
 
-  <!-- a new version is out (issue #20, #46) -->
+  <!-- a new version is out (issue #20, #46, #65): a discreet chip, the card is its popover -->
+  <button type="button" id="update-chip" class="update-chip" hidden aria-haspopup="dialog" aria-expanded="false" aria-controls="update-card" title="Une nouvelle version est disponible."><span class="update-chip-dot" aria-hidden="true"></span>Mises à jour</button>
   <aside id="update-card" class="update-card" hidden aria-live="polite">
     <div class="update-head">
       <strong>Nouvelle version de Jarvis</strong>
       <span id="update-version" class="update-version" data-noi18n></span>
-      <button type="button" id="update-close" class="update-x" title="Plus tard" aria-label="Plus tard">×</button>
+      <button type="button" id="update-close" class="update-x" title="Fermer" aria-label="Fermer">×</button>
     </div>
     <button type="button" id="update-notes-toggle" class="link-btn">Voir les nouveautés</button>
     <div id="update-notes" class="update-notes" dir="auto" data-noi18n hidden></div>
@@ -957,6 +960,7 @@
 
   <script src="/ai-setup.js"></script>
   <script src="/welcome.js"></script>
+  <script src="/tutorial.js"></script>
   <script src="/tips.js"></script>
 </body>
 </html>
