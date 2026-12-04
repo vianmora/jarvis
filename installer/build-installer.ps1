@@ -87,6 +87,7 @@ $res = @(
   "/resource:$root\mailer.js,mailer.js",
   "/resource:$root\machine.js,machine.js",
   "/resource:$root\public\ai-setup.js,ai-setup.js",
+  "/resource:$root\public\rich-select.js,rich-select.js",
   "/resource:$root\public\manifest.webmanifest,manifest.webmanifest",
   "/resource:$root\public\icon-192.png,icon-192.png",
   "/resource:$root\public\icon-512.png,icon-512.png"

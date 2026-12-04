@@ -92,6 +92,16 @@ I18N_PACKS.es = {
     "Ollama (IA locale, sur ce PC)": "Ollama (IA local, en este PC)",
     "Autre service compatible OpenAI": "Otro servicio compatible con OpenAI",
     "OpenRouter (des centaines de modèles)": "OpenRouter (cientos de modelos)",
+    // rich select provider descriptions (rich-select.js)
+    "Gratuit avec Google": "Gratis con Google",
+    "ChatGPT et GPT-4": "ChatGPT y GPT-4",
+    "Claude": "Claude",
+    "Modèles français": "Modelos franceses",
+    "Accès à plusieurs modèles": "Acceso a varios modelos",
+    "IA locale sur votre ordinateur": "IA local en tu ordenador",
+    "Service personnalisé": "Servicio personalizado",
+    "Reconnaissance vocale Google (gratuit)": "Reconocimiento de voz de Google (gratis)",
+    "Sur votre ordinateur": "En tu ordenador",
     // meeting transcription engines (stt.js)
     "Moteur inconnu.": "Motor desconocido.",
     "Cette adresse n'est pas valide (elle commence par http:// ou https://, souvent terminée par /v1).": "Esta dirección no es válida (empieza por http:// o https://, a menudo termina en /v1).",

@@ -92,6 +92,16 @@ I18N_PACKS.zh = {
     "Ollama (IA locale, sur ce PC)": "Ollama（本地 AI，在这台电脑上）",
     "Autre service compatible OpenAI": "其他兼容 OpenAI 的服务",
     "OpenRouter (des centaines de modèles)": "OpenRouter（数百个模型）",
+    // rich select provider descriptions (rich-select.js)
+    "Gratuit avec Google": "免费使用 Google",
+    "ChatGPT et GPT-4": "ChatGPT 和 GPT-4",
+    "Claude": "Claude",
+    "Modèles français": "法国模型",
+    "Accès à plusieurs modèles": "访问多个模型",
+    "IA locale sur votre ordinateur": "电脑上的本地 AI",
+    "Service personnalisé": "自定义服务",
+    "Reconnaissance vocale Google (gratuit)": "Google 语音识别（免费）",
+    "Sur votre ordinateur": "在你的电脑上",
     // meeting transcription engines (stt.js)
     "Moteur inconnu.": "未知的方式。",
     "Cette adresse n'est pas valide (elle commence par http:// ou https://, souvent terminée par /v1).": "这个地址无效（应以 http:// 或 https:// 开头，通常以 /v1 结尾）。",

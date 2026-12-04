@@ -92,6 +92,16 @@ I18N_PACKS.ru = {
     "Ollama (IA locale, sur ce PC)": "Ollama (локальный ИИ, на этом ПК)",
     "Autre service compatible OpenAI": "Другой сервис, совместимый с OpenAI",
     "OpenRouter (des centaines de modèles)": "OpenRouter (сотни моделей)",
+    // rich select provider descriptions (rich-select.js)
+    "Gratuit avec Google": "Бесплатно с Google",
+    "ChatGPT et GPT-4": "ChatGPT и GPT-4",
+    "Claude": "Claude",
+    "Modèles français": "Французские модели",
+    "Accès à plusieurs modèles": "Доступ к нескольким моделям",
+    "IA locale sur votre ordinateur": "Локальный ИИ на вашем компьютере",
+    "Service personnalisé": "Пользовательский сервис",
+    "Reconnaissance vocale Google (gratuit)": "Распознавание речи Google (бесплатно)",
+    "Sur votre ordinateur": "На вашем компьютере",
     // meeting transcription engines (stt.js)
     "Moteur inconnu.": "Неизвестный способ.",
     "Cette adresse n'est pas valide (elle commence par http:// ou https://, souvent terminée par /v1).": "Этот адрес неверен (он начинается с http:// или https:// и часто заканчивается на /v1).",

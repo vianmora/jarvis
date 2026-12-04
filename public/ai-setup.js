@@ -356,6 +356,13 @@
       if (!sel.options.length) {
         for (const p of st.prov.providers) if (p.id !== "gemini" && p.id !== "ollama") sel.add(new Option(p.name, p.id));
         sel.value = st.prov.providers.some((p) => p.id === st.prov.provider && p.id !== "gemini" && p.id !== "ollama") ? st.prov.provider : "openai";
+        // Initialize rich select for provider selector
+        if (typeof window.richSelect === "function" && !sel.classList.contains("rich-select-init")) {
+          sel.classList.add("rich-select-init");
+          window.richSelect(sel, {
+            isConfigured: (value) => hasKey(value),
+          });
+        }
       } else if (keep) sel.value = keep;
       const id = sel.value, p = providerMeta(id);
       q(".ai-key-url").hidden = !p.needsUrl;
@@ -390,7 +397,16 @@
     const useBox = (use) => q(`.ai-use[data-use="${use}"]`);
     function renderCustom() {
       const chatSel = useBox("chat").querySelector(".ai-c-engine");
-      if (st.prov && !chatSel.options.length) for (const p of st.prov.providers) chatSel.add(new Option(p.name, p.id));
+      if (st.prov && !chatSel.options.length) {
+        for (const p of st.prov.providers) chatSel.add(new Option(p.name, p.id));
+        // Initialize rich select for chat provider selector
+        if (typeof window.richSelect === "function" && !chatSel.classList.contains("rich-select-init")) {
+          chatSel.classList.add("rich-select-init");
+          window.richSelect(chatSel, {
+            isConfigured: (value) => hasKey(value),
+          });
+        }
+      }
       for (const use of ["dictation", "transcription"]) {
         const sel = useBox(use).querySelector(".ai-c-engine");
         for (const o of sel.options) o.hidden = (o.value === "local" && !localAvailable()) || (o.value === "openai" && !st.hasEngines);

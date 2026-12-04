@@ -92,6 +92,16 @@ I18N_PACKS.ar = {
     "Ollama (IA locale, sur ce PC)": "Ollama (ذكاء اصطناعي محلي، على هذا الحاسوب)",
     "Autre service compatible OpenAI": "خدمة أخرى متوافقة مع OpenAI",
     "OpenRouter (des centaines de modèles)": "OpenRouter (مئات النماذج)",
+    // rich select provider descriptions (rich-select.js)
+    "Gratuit avec Google": "مجاني مع Google",
+    "ChatGPT et GPT-4": "ChatGPT و GPT-4",
+    "Claude": "Claude",
+    "Modèles français": "نماذج فرنسية",
+    "Accès à plusieurs modèles": "الوصول إلى نماذج متعددة",
+    "IA locale sur votre ordinateur": "ذكاء اصطناعي محلي على حاسوبك",
+    "Service personnalisé": "خدمة مخصصة",
+    "Reconnaissance vocale Google (gratuit)": "التعرّف على الصوت من Google (مجاني)",
+    "Sur votre ordinateur": "على حاسوبك",
     // meeting transcription engines (stt.js)
     "Moteur inconnu.": "طريقة غير معروفة.",
     "Cette adresse n'est pas valide (elle commence par http:// ou https://, souvent terminée par /v1).": "هذا العنوان غير صالح (يبدأ بـ http:// أو https://، وغالبًا ينتهي بـ /v1).",

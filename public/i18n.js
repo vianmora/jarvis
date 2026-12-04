@@ -117,6 +117,16 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Ollama (IA locale, sur ce PC)": "Ollama (local AI, on this PC)",
     "Autre service compatible OpenAI": "Other OpenAI-compatible service",
     "OpenRouter (des centaines de modèles)": "OpenRouter (hundreds of models)",
+    // rich select provider descriptions (rich-select.js)
+    "Gratuit avec Google": "Free with Google",
+    "ChatGPT et GPT-4": "ChatGPT and GPT-4",
+    "Claude": "Claude",
+    "Modèles français": "French models",
+    "Accès à plusieurs modèles": "Access to multiple models",
+    "IA locale sur votre ordinateur": "Local AI on your computer",
+    "Service personnalisé": "Custom service",
+    "Reconnaissance vocale Google (gratuit)": "Google speech recognition (free)",
+    "Sur votre ordinateur": "On your computer",
     // meeting transcription engines (stt.js)
     "Moteur inconnu.": "Unknown engine.",
     "Cette adresse n'est pas valide (elle commence par http:// ou https://, souvent terminée par /v1).": "This address isn't valid (it starts with http:// or https://, often ending with /v1).",
