@@ -78,7 +78,27 @@ static class JarvisSetup
             catch (Exception e) { Console.Error.WriteLine(e); Environment.Exit(1); }
         }
         Application.EnableVisualStyles();
-        Application.Run(new SetupForm());
+        // Update (launched by the app, or Jarvis already installed): no wizard, just a small progress window.
+        bool update = args.Length > 0 && args[0].Equals("/update", StringComparison.OrdinalIgnoreCase);
+        if (update || IsInstalled()) Application.Run(new UpdateForm());
+        else Application.Run(new SetupForm());
+    }
+
+    public static bool IsInstalled()
+    {
+        try
+        {
+            using (var k = Registry.CurrentUser.OpenSubKey(UninstallKey))
+                if (k != null && File.Exists(Path.Combine(Dest, "Jarvis.exe"))) return true;
+        }
+        catch { }
+        return false;
+    }
+
+    // Keeps the user's earlier choice: the desktop shortcut stays if it is there, stays away if it is not.
+    public static bool HasDesktopShortcut()
+    {
+        return File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Jarvis.lnk"));
     }
 
     public static void Install(bool desktopShortcut)
@@ -253,5 +273,64 @@ class SetupForm : Form
             action.Enabled = true;
             done = true;
         }
+    }
+}
+
+// Shown instead of the wizard when Jarvis is already installed: reinstalls on its own, restarts Jarvis, closes itself.
+class UpdateForm : Form
+{
+    public UpdateForm()
+    {
+        Text = "Jarvis";
+        Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        ControlBox = false;
+        MaximizeBox = false;
+        MinimizeBox = false;
+        StartPosition = FormStartPosition.CenterScreen;
+        ClientSize = new Size(360, 100);
+        BackColor = Color.FromArgb(10, 22, 30);
+        ForeColor = Color.FromArgb(214, 246, 255);
+        Font = new Font("Segoe UI", 10f);
+        var label = new Label
+        {
+            Text = JarvisSetup.L("Mise à jour de Jarvis…", "Updating Jarvis…"),
+            Bounds = new Rectangle(20, 18, 320, 28)
+        };
+        var bar = new ProgressBar
+        {
+            Style = ProgressBarStyle.Marquee,
+            Bounds = new Rectangle(20, 56, 320, 14)
+        };
+        Controls.AddRange(new Control[] { label, bar });
+        Shown += OnShown;
+    }
+
+    void OnShown(object sender, EventArgs e)
+    {
+        bool desktop = JarvisSetup.HasDesktopShortcut();
+        var worker = new Thread(delegate ()
+        {
+            string error = null;
+            try
+            {
+                JarvisSetup.Install(desktop);
+                // no --tray: the Jarvis window opens again
+                Process.Start(Path.Combine(JarvisSetup.Dest, "Jarvis.exe"));
+            }
+            catch (Exception ex) { error = ex.Message; }
+            try
+            {
+                BeginInvoke(new MethodInvoker(delegate ()
+                {
+                    if (error != null)
+                        MessageBox.Show(this, error, "Jarvis", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    Close();
+                }));
+            }
+            catch { }
+        });
+        worker.IsBackground = true;
+        worker.Start();
     }
 }
