@@ -38,6 +38,15 @@
     </div>
   </header>
 
+  <div id="tr-health" class="tr-health" role="alert" hidden>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+    <div class="tr-health-text"><b>La transcription est bloquée.</b><span id="tr-health-msg"></span><small id="tr-health-count"></small></div>
+    <div class="tr-health-actions">
+      <button type="button" id="tr-health-settings" class="btn-ghost small">Ouvrir les réglages de l'IA</button>
+      <button type="button" id="tr-health-retry" class="btn-ghost small">Réessayer les morceaux en échec</button>
+    </div>
+  </div>
+
   <main class="stage">
     <div id="meeting-banner" class="meeting-banner" hidden>
       <span id="meeting-banner-text"></span>

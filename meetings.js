@@ -241,11 +241,16 @@ function list() {
     .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 }
 
+// Minutes whose audio is kept but not transcribed yet: the page shows a marker for each one.
+function missingChunks(m) {
+  return m.chunks.filter((c) => c.audio && !c.transcribed).map((c) => ({ rec: c.rec || 1, index: c.index, offset: c.offset || 0, duration: c.duration || 60 }));
+}
+
 function get(id) {
   const m = read(id);
   if (!m) return null;
   const { chunks, ...rest } = m;
-  return { ...rest, chunks: chunks.length, pending: chunks.filter((c) => c.audio && !c.transcribed).length, recording: !!(current && current.id === id && current.recording) };
+  return { ...rest, chunks: chunks.length, pending: chunks.filter((c) => c.audio && !c.transcribed).length, missing: missingChunks(m), recording: !!(current && current.id === id && current.recording) };
 }
 
 function save(id, { title, notes } = {}) {
@@ -285,6 +290,6 @@ function addRecorderClient(res) { recorderClients.add(res); push(); }
 function removeRecorderClient(res) { recorderClients.delete(res); push(); }
 
 module.exports = {
-  init, folderInfo, setFolder, create, start, stop, status, chunk, list, get, save, remove, removeSegment, read, write, dirOf, publicState,
+  init, folderInfo, setFolder, create, start, stop, status, chunk, list, get, save, remove, removeSegment, missingChunks, read, write, dirOf, publicState,
   addRecorderClient, removeRecorderClient, sendRecorder, ID_RE,
 };
