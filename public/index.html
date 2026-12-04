@@ -32,12 +32,14 @@
       <button id="agenda-btn" class="icon-btn" title="Agenda" aria-label="Agenda">
  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
       </button>
-      <button id="settings-btn" class="icon-btn" title="Réglages" aria-label="Réglages">
+      <button id="settings-btn" class="icon-btn" title="Paramètres et état de l'ordinateur" aria-label="Paramètres et état de l'ordinateur" aria-controls="side-panel" aria-expanded="false">
  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
     </div>
   </header>
 
+  <div class="workarea">
+  <div class="workmain">
   <div id="tr-health" class="tr-health" role="alert" hidden>
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
     <div class="tr-health-text"><b>La transcription est bloquée.</b><span id="tr-health-msg"></span><small id="tr-health-count"></small></div>
@@ -262,6 +264,46 @@
       </div>
     </div>
   </section>
+  </div>
+
+  <aside id="side-panel" class="side-panel" aria-label="Paramètres et état de l'ordinateur" hidden>
+    <div class="side-head">
+      <button type="button" id="side-settings" class="side-settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>Paramètres</span>
+      </button>
+      <button type="button" id="side-close" class="side-close" title="Fermer le panneau" aria-label="Fermer le panneau">✕</button>
+    </div>
+    <h3 class="side-title">Mon ordinateur</h3>
+    <div class="side-gauge">
+      <div class="side-gauge-top"><span class="gauge-label">Mémoire (RAM)</span><b id="side-machine-ram-used">—</b></div>
+      <div class="gauge-bar"><div id="side-machine-ram-bar" class="gauge-fill"></div></div>
+      <div class="gauge-sub"><span>Disponible :</span> <b id="side-machine-ram-free">—</b> · <span>Total :</span> <b id="side-machine-ram-total">—</b></div>
+    </div>
+    <div class="side-gauge">
+      <div class="side-gauge-top"><span class="gauge-label">Processeur</span><b id="side-machine-cpu">—</b></div>
+      <div class="gauge-bar"><div id="side-machine-cpu-bar" class="gauge-fill"></div></div>
+    </div>
+    <div class="side-gauge">
+      <div class="side-gauge-top"><span class="gauge-label">Disque</span><b id="side-machine-disk-used">—</b></div>
+      <div class="gauge-bar"><div id="side-machine-disk-bar" class="gauge-fill"></div></div>
+      <div class="gauge-sub"><span>Libre :</span> <b id="side-machine-disk">—</b></div>
+    </div>
+    <div class="side-gauge" id="side-machine-battery-gauge" hidden>
+      <div class="side-gauge-top"><span class="gauge-label">Batterie</span><b id="side-machine-battery">—</b></div>
+      <div class="gauge-bar"><div id="side-machine-battery-bar" class="gauge-fill"></div></div>
+    </div>
+    <h3 class="side-title">Moteur local</h3>
+    <p id="side-machine-ollama" class="muted" hidden>Moteur local : Ollama tourne.</p>
+    <p id="side-machine-local-status" class="muted">—</p>
+    <div id="side-machine-local-info" hidden>
+      <p class="muted"><span>Modèle choisi :</span> <b id="side-machine-model-name"></b></p>
+      <p class="muted" id="side-machine-engine-idle" hidden>Le moteur local est arrêté, il ne consomme rien.</p>
+      <p class="muted" id="side-machine-engine-use" hidden><span>Consommation du moteur local :</span> <b id="side-machine-engine-ram"></b> <span>de mémoire</span><span id="side-machine-engine-cpu-wrap"> · <b id="side-machine-engine-cpu"></b> <span>du processeur</span></span></p>
+    </div>
+  </aside>
+  </div>
+
 
   <aside id="drawer" class="drawer" aria-hidden="true">
     <div class="drawer-head">
@@ -504,11 +546,11 @@
         <p id="notion-state" class="ok-msg"></p>
         <div class="field">
           <span class="field-label">Base des réunions</span>
-          <select id="notion-meetings"></select>
+          <select id="notion-meetings" data-noi18n></select>
         </div>
         <div class="field">
           <span class="field-label">Base des tâches <span class="muted small">(facultatif : pour « Créer les tâches »)</span></span>
-          <select id="notion-tasks"></select>
+          <select id="notion-tasks" data-noi18n></select>
         </div>
         <p class="muted small">Tu ne vois pas une base ? Dans Notion, ouvre-la (ou la page au-dessus), ⋯ &gt; Connexions &gt; ajoute « Jarvis », puis <button type="button" id="notion-refresh" class="link-btn">actualise la liste</button>.</p>
         <div id="notion-fields-box" class="sub-block" hidden>
@@ -527,7 +569,7 @@
       <div class="sub-block" id="mail-block">
         <div class="field">
           <span class="field-label">Ta messagerie</span>
-          <select id="mail-preset" class="soft-select">
+          <select id="mail-preset">
             <option value="">— Choisis pour pré-remplir —</option>
             <option value="smtp.gmail.com|587|starttls">Gmail</option>
             <option value="smtp.office365.com|587|starttls">Outlook / Microsoft 365</option>

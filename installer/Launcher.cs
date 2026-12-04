@@ -20,7 +20,7 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("Jarvis")]
 [assembly: System.Reflection.AssemblyProduct("Jarvis")]
-[assembly: System.Reflection.AssemblyVersion("1.19.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.20.0.0")]
 
 static class JarvisLauncher
 {
@@ -321,7 +321,7 @@ class TrayContext : ApplicationContext
             }
         }) { IsBackground = true, Name = "moteur" }.Start();
 
-        hotkeys = new HotkeyWatcher(OpenWindow, OnUi);
+        hotkeys = new HotkeyWatcher(OpenWindow, OpenWindowHidden, OnUi);
         hotkeys.Start();
 
         RecorderLink.Start();
@@ -348,6 +348,8 @@ class TrayContext : ApplicationContext
     }
 
     void OpenWindow() { Win.FocusOrOpen(browser, true); }
+    // Dictation with the window closed: the page still has to run (mic + transcription), but nothing may show.
+    void OpenWindowHidden() { Win.OpenHidden(browser, Dictation.CurrentTarget); }
 
     void SetBubbleEnabled(bool on)
     {
@@ -363,7 +365,7 @@ class TrayContext : ApplicationContext
 
     void AutoMinimize()
     {
-        IntPtr h = Win.FindJarvisWindow();
+        IntPtr h = Win.FindShownJarvisWindow();
         if (h == IntPtr.Zero || Win.IsIconic(h)) { jarvisWasActive = false; lastJarvis = h; return; }
         if (h != lastJarvis) { lastJarvis = h; jarvisWasActive = false; }
 
@@ -386,7 +388,7 @@ class TrayContext : ApplicationContext
 
     void UpdateBubble()
     {
-        IntPtr jw = Win.FindJarvisWindow();
+        IntPtr jw = Win.FindShownJarvisWindow();
         bool want = !quitting && bubbleItem.Checked && (jw == IntPtr.Zero || Win.IsIconic(jw)) && !Win.ForegroundIsFullscreen(bubble.Handle);
         bubble.Spinning = RecorderLink.Recorder.Active;
         bubble.Dictating = HotkeyWatcher.ContinuousActive;
@@ -1077,6 +1079,7 @@ class HotkeyWatcher
     struct KeyEvt { public int Vk; public bool Down; }
 
     readonly Action openWindow;
+    readonly Action openWindowHidden;
     readonly Action<Action> onUi;
     readonly BlockingCollection<KeyEvt> keys = new BlockingCollection<KeyEvt>(1024);
     readonly BlockingCollection<string> outbox = new BlockingCollection<string>();
@@ -1096,9 +1099,10 @@ class HotkeyWatcher
     DateTime armedAt, lastTapAt = DateTime.MinValue, focusAt = DateTime.MaxValue;
     DateTime lastEventAt = DateTime.UtcNow, lastSyncAt = DateTime.UtcNow;
 
-    public HotkeyWatcher(Action openWindow, Action<Action> onUi)
+    public HotkeyWatcher(Action openWindow, Action openWindowHidden, Action<Action> onUi)
     {
         this.openWindow = openWindow;
+        this.openWindowHidden = openWindowHidden;
         this.onUi = onUi;
     }
 
@@ -1190,7 +1194,7 @@ class HotkeyWatcher
                     {
                         outbox.Add("dictate-start");
                         CaretUi.Begin(false);
-                        onUi(() => Dictation.Begin(target, openWindow));
+                        onUi(() => Dictation.Begin(target, openWindowHidden));
                     }
                     else if (PageView == "notes" && Dictation.IsJarvisWindow(fg))
                     {
@@ -1296,7 +1300,7 @@ class HotkeyWatcher
                         {
                             SetContinuous(true);
                             CaretUi.Begin(true);
-                            onUi(() => Dictation.Begin(target, openWindow));
+                            onUi(() => Dictation.Begin(target, openWindowHidden));
                         }
                     }
                 }
@@ -1855,6 +1859,8 @@ static class Dictation
     static IntPtr target = IntPtr.Zero;
     public static IntPtr CurrentTarget { get { return target; } }
     static bool reMinimize;
+    // The page window was opened off-screen just for this dictation: it is closed at the end, so a closed Jarvis stays closed.
+    static bool closeHost;
     static readonly uint myPid = (uint)Process.GetCurrentProcess().Id;
 
     static readonly object typeLock = new object();
@@ -1877,13 +1883,16 @@ static class Dictation
         return fg;
     }
 
-    public static void Begin(IntPtr t, Action openWindow)
+    // openHidden starts the page off-screen (no window, no taskbar button, no focus change) when Jarvis is closed.
+    public static void Begin(IntPtr t, Action openHidden)
     {
         target = t;
         IntPtr jw = Win.FindJarvisWindow();
-        if (jw == IntPtr.Zero) { reMinimize = true; openWindow(); }
+        reMinimize = false;
+        closeHost = false;
+        if (jw == IntPtr.Zero) { closeHost = true; openHidden(); }
+        else if (jw == Win.HiddenHost) closeHost = true;   // the host of a previous dictation is still closing
         else if (Win.IsIconic(jw)) { reMinimize = true; Win.ShowNoActivate(jw); }
-        else reMinimize = false;
     }
 
     // more = true during continuous dictation: the target and the Jarvis window are kept for the next phrase,
@@ -1921,6 +1930,11 @@ static class Dictation
             reMinimize = false;
             IntPtr jw = Win.FindJarvisWindow();
             if (jw != IntPtr.Zero && !Win.IsIconic(jw)) Win.MinimizeNoActivate(jw);
+        }
+        if (closeHost && !more)
+        {
+            closeHost = false;
+            Win.CloseHidden();   // does nothing if the user opened Jarvis meanwhile (the window is then theirs)
         }
     }
 
@@ -2394,6 +2408,13 @@ static class Win
         return cls.ToString();
     }
 
+    // Same, but the off-screen window used for a dictation does not count: for the user, Jarvis is closed.
+    public static IntPtr FindShownJarvisWindow()
+    {
+        IntPtr h = FindJarvisWindow();
+        return h != IntPtr.Zero && h == HiddenHost ? IntPtr.Zero : h;
+    }
+
     public static IntPtr FindJarvisWindow()
     {
         IntPtr found = IntPtr.Zero;
@@ -2571,17 +2592,101 @@ static class Win
         }
     }
 
-    public static void FocusOrOpen(string browser, bool wait)
-    {
-        IntPtr h = FindJarvisWindow();
-        if (h != IntPtr.Zero) { BringToFront(h); return; }
+    // Page window opened only to run a dictation while Jarvis is closed: off-screen, no taskbar button.
+    public static IntPtr HiddenHost = IntPtr.Zero;
+    static bool hiddenOpening;
+    [DllImport("user32.dll", EntryPoint = "GetWindowLong")] static extern int GetExStyle(IntPtr h, int index);
+    [DllImport("user32.dll", EntryPoint = "SetWindowLong")] static extern int SetExStyle(IntPtr h, int index, int value);
+    [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
 
-        string args = "--app=" + JarvisLauncher.Url +
+    // Tool windows and windows without WS_EX_APPWINDOW have no taskbar button; the window must be re-shown for the change to apply.
+    static void SetTaskbarButton(IntPtr h, bool on)
+    {
+        int ex = GetExStyle(h, -20 /*GWL_EXSTYLE*/);
+        ex = on ? (ex & ~0x80 /*WS_EX_TOOLWINDOW*/) | 0x40000 /*WS_EX_APPWINDOW*/
+                : (ex | 0x80) & ~0x40000;
+        ShowWindow(h, 0 /*SW_HIDE*/);
+        SetExStyle(h, -20, ex);
+        ShowWindow(h, 8 /*SW_SHOWNA*/);
+    }
+
+    public static void OpenHidden(string browser, IntPtr target)
+    {
+        if (hiddenOpening || FindJarvisWindow() != IntPtr.Zero) return;
+        EnsureMicPermission();
+        // The position is on the command line so the window is never created on a visible part of the screen.
+        try { Process.Start(new ProcessStartInfo(browser, AppArgs() + " --window-position=-32000,-32000") { UseShellExecute = false }); } catch { return; }
+        hiddenOpening = true;
+        var t = new System.Windows.Forms.Timer { Interval = 20 };
+        int tries = 0, settle = -1;
+        t.Tick += (s, e) =>
+        {
+            if (settle < 0)
+            {
+                IntPtr w = FindJarvisWindow();
+                if (w != IntPtr.Zero)
+                {
+                    // Chrome may ignore the position (profile already running): move it away anyway, behind everything, without activation.
+                    SetWindowPos(w, (IntPtr)1 /*HWND_BOTTOM*/, -32000, -32000, 0, 0, 0x0001 | 0x0010 /*SWP_NOSIZE | SWP_NOACTIVATE*/);
+                    SetTaskbarButton(w, false);
+                    HiddenHost = w;
+                    settle = 15;   // Chrome activates its new window a few ticks later: give the focus back to the target app
+                }
+                else
+                {
+                    if (++tries > 500) { t.Stop(); t.Dispose(); hiddenOpening = false; }
+                    return;
+                }
+            }
+            IntPtr fg = GetForegroundWindow();
+            if (target != IntPtr.Zero && IsWindow(target) && fg != target && fg != IntPtr.Zero && WindowPid(fg) == WindowPid(HiddenHost))
+                Activate(target);
+            if (--settle <= 0) { t.Stop(); t.Dispose(); hiddenOpening = false; }
+        };
+        t.Start();
+    }
+
+    public static void CloseHidden()
+    {
+        IntPtr h = HiddenHost;
+        HiddenHost = IntPtr.Zero;
+        if (h != IntPtr.Zero && IsWindow(h)) PostMessage(h, 0x0010 /*WM_CLOSE*/, IntPtr.Zero, IntPtr.Zero);
+    }
+
+    // The user asked for Jarvis while the dictation host was off-screen: it becomes a normal window.
+    static void Reveal(IntPtr h)
+    {
+        HiddenHost = IntPtr.Zero;
+        SetTaskbarButton(h, true);
+        RECT r;
+        var wa = Screen.PrimaryScreen.WorkingArea;
+        int w = 600, hh = 920;
+        if (GetWindowRect(h, out r)) { w = r.Right - r.Left; hh = r.Bottom - r.Top; }
+        int x = wa.Left + Math.Max(0, (wa.Width - w) / 2), y = wa.Top + Math.Max(0, (wa.Height - hh) / 2);
+        SetWindowPos(h, IntPtr.Zero, x, y, 0, 0, 0x0001 | 0x0010);
+    }
+
+    static string AppArgs()
+    {
+        return "--app=" + JarvisLauncher.Url +
                       " --user-data-dir=\"" + JarvisLauncher.ProfileDir + "\"" +
                       " --no-first-run --no-default-browser-check --window-size=600,920" +
                       " --autoplay-policy=no-user-gesture-required" +          // lets Jarvis speak without a prior click
                       " --disable-features=CalculateNativeWinOcclusion" +       // keeps listening behind other windows
                       " --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows";
+    }
+
+    public static void FocusOrOpen(string browser, bool wait)
+    {
+        IntPtr h = FindJarvisWindow();
+        if (h != IntPtr.Zero)
+        {
+            if (h == HiddenHost) Reveal(h);
+            BringToFront(h);
+            return;
+        }
+
+        string args = AppArgs();
         EnsureMicPermission();
         try { Process.Start(new ProcessStartInfo(browser, args) { UseShellExecute = false }); } catch { return; }
         if (!wait) return;
