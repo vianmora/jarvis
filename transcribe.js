@@ -11,12 +11,18 @@ let getLanguage = () => "fr";
 const queue = [];
 let running = false;
 let pauseUntil = 0;
+let wake = null;   // lets retry() cut a pause short
+let notifyHealth = () => {};
+// Meetings whose transcription is blocked: id -> { code, error }. Kept until no chunk is stuck any more, so the
+// banner survives a page reload and chunks given up after 6 tries stay visible.
+const health = new Map();
 
 function init(opts) {
   meetings = opts.meetings;
   if (opts.notify) notify = opts.notify;
   if (opts.getLanguage) getLanguage = opts.getLanguage;
   if (opts.onFinal) onFinal = opts.onFinal;
+  if (opts.onHealth) notifyHealth = opts.onHealth;
   setTimeout(resumePending, 5000);
   setInterval(resumePending, 5 * 60000).unref();
 }
@@ -36,6 +42,55 @@ function resumePending() {
   }
 }
 
+// Chunks that still have their audio but no text, and are not waiting in the queue (given up after 6 tries).
+function stuckCount(id) {
+  const m = meetings.read(id);
+  if (!m) return 0;
+  return m.chunks.filter((c) => c.audio && !c.transcribed && !queue.some((q) => key(q) === key({ id, rec: c.rec || 1, index: c.index }))).length;
+}
+
+function setHealth(id, code, error) {
+  const old = health.get(id);
+  if (old && old.code === code && old.error === error) return;
+  health.set(id, { code, error });
+  notifyHealth(healthList());
+}
+function clearHealth(id) {
+  if (health.has(id) && !stuckCount(id)) { health.delete(id); notifyHealth(healthList()); }
+}
+function healthList() {
+  const out = [];
+  for (const [id, h] of health) {
+    const m = meetings.read(id);
+    const pending = pendingCount(id);
+    if (!m || !pending) { health.delete(id); continue; }
+    out.push({ id, title: m.title || "", code: h.code, error: h.error, pending });
+  }
+  return out;
+}
+
+// "Réessayer": forget the pause and the tries, and queue every chunk that still has audio and no text
+// (also the ones given up after 6 tries). One meeting, or all of them without id.
+function retry(id) {
+  pauseUntil = 0;
+  const ids = id ? [id] : meetings.list().map((n) => n.id);
+  let count = 0;
+  for (const mid of ids) {
+    const m = meetings.read(mid);
+    if (!m) continue;
+    for (const c of m.chunks) {
+      if (!c.audio || c.transcribed) continue;
+      const j = { id: mid, rec: c.rec || 1, index: c.index };
+      const q = queue.find((x) => key(x) === key(j));
+      if (q) q.tries = 0; else queue.push(j);
+      count++;
+    }
+  }
+  if (wake) wake();
+  pump();
+  return count;
+}
+
 function pendingCount(id) {
   const m = meetings.read(id);
   return m ? m.chunks.filter((c) => !c.transcribed && c.audio).length : 0;
@@ -47,7 +102,8 @@ async function pump() {
   try {
     while (queue.length) {
       const wait = pauseUntil - Date.now();
-      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+      if (wait > 0) await new Promise((r) => { const t = setTimeout(r, wait); wake = () => { clearTimeout(t); r(); }; });
+      wake = null;
       const j = queue[0];
       const r = await handle(j).catch((e) => ({ retry: true, error: e.message }));
       if (r && r.retry) {
@@ -55,7 +111,8 @@ async function pump() {
         j.tries = (j.tries || 0) + 1;
         if (j.tries >= 6) { queue.shift(); console.error("[Jarvis] Transcription abandonnée pour l'instant :", r.error); }
         else pauseUntil = Date.now() + Math.min(5 * 60000, 20000 * j.tries);
-        notify(j.id, { pending: pendingCount(j.id), error: r.error || "", errorCode: r.code || "" });
+        setHealth(j.id, r.code || "unknown", r.error || "");
+        notify(j.id, { pending: pendingCount(j.id), missing: missingOf(j.id), error: r.error || "", errorCode: r.code || "" });
         continue;
       }
       queue.shift();
@@ -64,6 +121,8 @@ async function pump() {
     running = false;
   }
 }
+
+const missingOf = (id) => { const m = meetings.read(id); return m ? meetings.missingChunks(m) : []; };
 
 function wav(dir, rel) {
   if (!rel) return null;
@@ -144,7 +203,8 @@ async function handle(j) {
   cleanupAudio(fresh, fc);
   const final = finalPass(fresh);
   meetings.write(fresh);
-  notify(j.id, { segments: fresh.transcript, pending: fresh.chunks.filter((x) => !x.transcribed && x.audio).length, error: "", errorCode: "" });
+  clearHealth(j.id);
+  notify(j.id, { segments: fresh.transcript, pending: pendingCount(j.id), missing: meetings.missingChunks(fresh), error: "", errorCode: "" });
   if (final) onFinal(j.id);
 }
 
@@ -171,7 +231,7 @@ function onRecordingEnded(id) {
   pruneAudioDirs(m);
   const final = finalPass(m);
   meetings.write(m);
-  if (final) { notify(id, { segments: m.transcript, pending: 0, error: "" }); onFinal(id); }
+  if (final) { notify(id, { segments: m.transcript, pending: 0, missing: [], error: "" }); onFinal(id); }
 }
 
-module.exports = { init, enqueue, pendingCount, onRecordingEnded, resumePending, _test: { finalPass } };
+module.exports = { init, enqueue, pendingCount, onRecordingEnded, resumePending, retry, health: healthList, _test: { finalPass, queue, health } };

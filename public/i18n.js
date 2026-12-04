@@ -507,11 +507,12 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Aucune mise à jour à installer.": "No update to install.",
     "Téléchargement impossible : vérifie ta connexion.": "Download failed: check your connection.",
     "Le fichier téléchargé n'est pas valide.": "The downloaded file isn't valid.",
-    // Transcription error banner
-    "Réessayer": "Retry",
-    "Réglages": "Settings",
-    "minute en attente": "minute pending",
-    "minutes en attente": "minutes pending",
+    "La transcription est bloquée.": "Transcription is blocked.",
+    "minute à récupérer": "minute to recover",
+    "minutes à récupérer": "minutes to recover",
+    "La transcription a échoué. Vérifie les réglages de l'IA, puis réessaie.": "Transcription failed. Check the AI settings, then try again.",
+    "Réessayer les morceaux en échec": "Retry the failed chunks",
+    "non transcrite": "not transcribed",
   };
   // sentences with a variable part
   const RULES = [

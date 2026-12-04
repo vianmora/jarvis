@@ -798,10 +798,12 @@ I18N_PACKS.ar = {
     "Aucune mise à jour à installer.": "لا يوجد تحديث لتثبيته.",
     "Téléchargement impossible : vérifie ta connexion.": "تعذّر التنزيل: تحقق من اتصالك.",
     "Le fichier téléchargé n'est pas valide.": "الملف الذي تم تنزيله غير صالح.",
-    "Réessayer": "إعادة المحاولة",
-    "Réglages": "الإعدادات",
-    "minute en attente": "دقيقة في الانتظار",
-    "minutes en attente": "دقائق في الانتظار",
+    "La transcription est bloquée.": "النسخ النصي متوقف.",
+    "minute à récupérer": "دقيقة قيد الاستعادة",
+    "minutes à récupérer": "دقائق قيد الاستعادة",
+    "La transcription a échoué. Vérifie les réglages de l'IA, puis réessaie.": "فشل النسخ النصي. تحقق من إعدادات الذكاء الاصطناعي ثم أعد المحاولة.",
+    "Réessayer les morceaux en échec": "إعادة محاولة المقاطع الفاشلة",
+    "non transcrite": "غير منسوخة",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

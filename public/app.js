@@ -691,6 +691,38 @@ async function handleUserText(text, { screen = false } = {}) {
   }
 }
 
+// Banner shown in Dialogue and Notes while chunks of a recording fail to be transcribed.
+// The server sends the list of blocked meetings (SSE "transcription", and GET /api/meeting/current after a reload).
+const TR_REASONS = {
+  noGeminiKey: "Il manque la clé Gemini : ajoute-la dans les réglages.",
+  geminiQuota: "Limite gratuite de Gemini atteinte : la transcription reprendra toute seule.",
+  geminiDown: "Gemini ne répond pas pour le moment. Vérifie ta connexion Internet.",
+  noUrl: "Adresse du service de transcription manquante : complète-la dans les réglages.",
+  down: "Le service de transcription ne répond pas pour le moment. Vérifie ta connexion Internet.",
+  badKey: "Le service de transcription refuse la clé. Vérifie-la dans les réglages.",
+  quota: "Le service de transcription a atteint sa limite, ou ton crédit est épuisé. Réessaie plus tard.",
+  refused: "Le service de transcription a refusé l'audio. Vérifie l'adresse et le modèle dans les réglages.",
+  unreadable: "Le service de transcription a renvoyé une réponse illisible. Réessaie dans un instant.",
+  localDown: "La transcription sur ce PC ne répond pas pour le moment. Réessaie dans un instant.",
+  localMissing: "La transcription sur ce PC n'est pas encore installée : ouvre les réglages pour l'installer.",
+  localStart: "La transcription sur ce PC n'a pas pu démarrer. Essaie un modèle plus léger dans les réglages.",
+};
+const TR_GENERIC = "La transcription a échoué. Vérifie les réglages de l'IA, puis réessaie.";
+window.onTranscriptionHealth = (list) => {
+  list = Array.isArray(list) ? list : [];
+  const box = $("tr-health");
+  box.hidden = !list.length;
+  if (!list.length) return;
+  $("tr-health-msg").textContent = " " + tr(TR_REASONS[list[0].code] || TR_GENERIC);
+  const n = list.reduce((a, h) => a + (h.pending || 0), 0);
+  $("tr-health-count").textContent = n ? n + " " + tr(n > 1 ? "minutes à récupérer" : "minute à récupérer") + "." : "";
+};
+$("tr-health-settings").addEventListener("click", () => openSetup("", "ia"));
+$("tr-health-retry").addEventListener("click", async () => {
+  try { await fetch("/api/meeting/retry-transcription", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }); } catch (_) {}
+});
+fetch("/api/meeting/current").then((r) => r.json()).then((st) => window.onTranscriptionHealth(st.transcription)).catch(() => {});
+
 let ignorePttStop = false;
 function connectHotkeys() {
   const es = new EventSource("/api/events");
@@ -700,6 +732,9 @@ function connectHotkeys() {
     switch (msg.action) {
       case "transcript":
         if (window.onTranscript) window.onTranscript(msg);
+        break;
+      case "transcription":
+        window.onTranscriptionHealth(msg.health);
         break;
       case "focus":
         if (window.onFocusState) window.onFocusState(msg.state);

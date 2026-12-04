@@ -798,10 +798,12 @@ I18N_PACKS.zh = {
     "Aucune mise à jour à installer.": "没有可安装的更新。",
     "Téléchargement impossible : vérifie ta connexion.": "下载失败：请检查网络连接。",
     "Le fichier téléchargé n'est pas valide.": "下载的文件无效。",
-    "Réessayer": "重试",
-    "Réglages": "设置",
-    "minute en attente": "分钟待处理",
-    "minutes en attente": "分钟待处理",
+    "La transcription est bloquée.": "转录已中断。",
+    "minute à récupérer": "分钟待恢复",
+    "minutes à récupérer": "分钟待恢复",
+    "La transcription a échoué. Vérifie les réglages de l'IA, puis réessaie.": "转录失败。请检查 AI 设置，然后重试。",
+    "Réessayer les morceaux en échec": "重试失败的片段",
+    "non transcrite": "未转录",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

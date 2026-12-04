@@ -798,10 +798,12 @@ I18N_PACKS.pt = {
     "Aucune mise à jour à installer.": "Nenhuma atualização para instalar.",
     "Téléchargement impossible : vérifie ta connexion.": "Falha no download: verifique sua conexão.",
     "Le fichier téléchargé n'est pas valide.": "O arquivo baixado não é válido.",
-    "Réessayer": "Tentar novamente",
-    "Réglages": "Configurações",
-    "minute en attente": "minuto pendente",
-    "minutes en attente": "minutos pendentes",
+    "La transcription est bloquée.": "A transcrição está bloqueada.",
+    "minute à récupérer": "minuto a recuperar",
+    "minutes à récupérer": "minutos a recuperar",
+    "La transcription a échoué. Vérifie les réglages de l'IA, puis réessaie.": "A transcrição falhou. Verifique as configurações da IA e tente novamente.",
+    "Réessayer les morceaux en échec": "Tentar de novo os trechos com falha",
+    "non transcrite": "não transcrito",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
