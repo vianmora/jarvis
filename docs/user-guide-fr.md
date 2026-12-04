@@ -83,6 +83,8 @@ Ces informations sont enregistrées sur ton PC (`%APPDATA%\Jarvis`), mais elles 
 - Clique dessus pour rouvrir Jarvis, glisse-la pour la déplacer (sa position est retenue).
 - Clic droit : la masquer, ou quitter Jarvis. Pour la réafficher : clic droit sur l'icône Jarvis près de l'horloge > « Afficher la petite sphère ».
 
+**La sphère près du curseur** : pendant une dictée dans une autre appli (maintien de Ctrl + Windows ou dictée continue), une petite sphère suit le curseur de texte. Elle réagit à ta voix, tourne pendant la transcription, puis disparaît dès que le texte est écrit. Elle ne prend jamais le focus : tu continues à écrire dans ton appli. Si l'appli n'indique pas où est son curseur, la sphère se place près de la souris. Si la dictée échoue, elle affiche un court message : clique dessus pour ouvrir les réglages de l'IA. Pour la désactiver : clic droit sur l'icône Jarvis près de l'horloge > « Sphère près du curseur pendant la dictée ».
+
 **Agenda** (bouton calendrier en haut à droite) :
 - Relie ton agenda Google une fois : réglages > « Agenda Google », colle l'**adresse secrète au format iCal** (Google Agenda > Paramètres > ton agenda > « Intégrer l'agenda »). Ce lien est privé : ne le partage pas.
 - Le panneau Agenda montre tes rendez-vous des 15 prochains jours ; clique sur un rendez-vous pour voir les invités, le lieu et le lien de visio.

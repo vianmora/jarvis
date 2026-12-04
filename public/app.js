@@ -40,17 +40,31 @@ function postDictationState(beacon) {
 }
 
 // Sends dictated text to its target. more = more text will follow (continuous dictation).
-function dictSink(text, more) {
+// error = "ai" (the transcription engine failed) or "mic": the launcher shows it on the cursor sphere.
+function dictSink(text, more, error = "") {
   if (dictTarget === "note") {
     if (text && window.insertDictation) window.insertDictation(text + " ");
     return;
   }
   // Always notify the launcher when the dictation ends, even without text, so it restores the previous window.
-  fetch("/api/dictation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text ? text + " " : "", more: !!more }) }).catch(() => {});
+  fetch("/api/dictation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text ? text + " " : "", more: !!more, error }) }).catch(() => {});
 }
 
+// Voice level for the sphere next to the cursor, 15 times a second at most.
+let levelSentAt = 0, levelPeak = 0;
+function relayLevel(peak) {
+  levelPeak = Math.max(levelPeak, peak);
+  const now = performance.now();
+  if (now - levelSentAt < 66) return;
+  levelSentAt = now;
+  const level = Math.min(1, levelPeak * 4);
+  levelPeak = 0;
+  fetch("/api/dictation/level", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ level }) }).catch(() => {});
+}
+function dictatingToApp() { return listenMode === "ptt" && pttDictate && dictTarget === "app"; }
+
 // Stops everything after an engine failure, clears the state everywhere and tells the user why.
-function abortContinuous(msg) {
+function abortContinuous(msg, kind = "ai") {
   continuousDictation = false;
   clearInterval(clipLoop);
   if (listenMode === "ptt") {
@@ -62,7 +76,7 @@ function abortContinuous(msg) {
   pttBuffer = pttInterim = "";
   interimEl.textContent = "";
   postDictationState();
-  fetch("/api/dictation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: "" }) }).catch(() => {});
+  fetch("/api/dictation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: "", error: kind }) }).catch(() => {});
   setMode("off", msg);
   dictToast(msg);
   setTimeout(startWake, 400);
@@ -318,7 +332,10 @@ const clipRec = {
       const url = URL.createObjectURL(new Blob([code], { type: "application/javascript" }));
       try { await ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
       const node = new AudioWorkletNode(ctx, "jarvis-clip");
-      node.port.onmessage = (e) => this.chunks.push(e.data);
+      node.port.onmessage = (e) => {
+        this.chunks.push(e.data);
+        if (dictatingToApp()) { let p = 0; for (let i = 0; i < e.data.length; i++) { const a = Math.abs(e.data[i]); if (a > p) p = a; } relayLevel(p); }
+      };
       ctx.createMediaStreamSource(stream).connect(node);
       stream.getAudioTracks().forEach((t) => { t.onended = () => { if (this.stream === stream) this.release(); }; });
       Object.assign(this, { ctx, stream, node });
@@ -386,7 +403,7 @@ function micError(e) {
   const name = e && e.name;
   if (continuousDictation) {
     abortContinuous(name === "NotAllowedError" || name === "SecurityError" ? "Micro refusé : la dictée continue est arrêtée."
-      : name === "NotFoundError" || name === "OverconstrainedError" ? "Aucun micro détecté : la dictée continue est arrêtée." : "Le micro ne répond pas : la dictée continue est arrêtée.");
+      : name === "NotFoundError" || name === "OverconstrainedError" ? "Aucun micro détecté : la dictée continue est arrêtée." : "Le micro ne répond pas : la dictée continue est arrêtée.", "mic");
     return;
   }
   dictTarget = "app";
@@ -403,7 +420,7 @@ function startClipPTT(dictate) {
   clipStarting = clipRec.start().then(() => { if (seq === clipSeq && continuousDictation) startClipLoop(seq); return true; }, (e) => {
     if (seq !== clipSeq) return false;
     clipSeq++;
-    if (dictate && dictTarget === "app") fetch("/api/dictation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: "" }) }).catch(() => {});
+    if (dictate && dictTarget === "app") fetch("/api/dictation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: "", error: "mic" }) }).catch(() => {});
     micError(e);
     return false;
   });
@@ -495,7 +512,7 @@ async function stopClipPTT() {
     msg.append(" ", b);
     if (dictTarget === "note") dictToast(error);
   }
-  finishPTT(text);
+  finishPTT(text, error ? "ai" : "");
 }
 
 function pttStatus(dictate) {
@@ -538,6 +555,7 @@ function startPTT(dictate = false) {
     pttInterim = interim;
     interimEl.textContent = (pttBuffer + " " + interim).trim();
     sphere.kick(0.5);
+    if (dictatingToApp()) relayLevel(0.2);
   };
   r.onaudiostart = () => { micRetry = 0; };
   r.onerror = (e) => {
@@ -568,7 +586,7 @@ function stopPTT() {
   } else { stopRecognition(); finishPTT(); }
 }
 
-function finishPTT(clipText) {
+function finishPTT(clipText, error = "") {
   const text = clipText !== undefined ? clipText : (pttBuffer.trim() || pttInterim.trim());
   pttBuffer = pttInterim = "";
   interimEl.textContent = "";
@@ -579,7 +597,7 @@ function finishPTT(clipText) {
   if (pttDictate) {
     pttDictate = false;
     const target = dictTarget;
-    dictSink(text, false);
+    dictSink(text, false, error);
     dictTarget = "app";
     if (busy) return;
     setTimeout(startWake, 400);
@@ -910,6 +928,9 @@ function connectHotkeys() {
         if (!continuousDictation) break;
         continuousDictation = false;
         stopPTT();
+        break;
+      case "open-ai-settings":
+        openSetup("", "ia");
         break;
       case "ctrlwin-tap":
         if (listenMode === "handsfree") toggleHandsFree();
