@@ -1489,7 +1489,11 @@ function loadProvider() {
   else aiSettings.refresh();
 }
 
+// Donation link (issue #69): the ONE place to paste the Stripe Payment Link ("customer chooses price"). Empty = link hidden. See docs/funding.md.
+const DONATION_URL = "";
+
 async function loadStartup() {
+  if (DONATION_URL) { $("donate-link").href = DONATION_URL; $("donate-row").hidden = false; }
   try {
     const s = await (await fetch("/api/startup")).json();
     $("startup-row").hidden = !s.available;

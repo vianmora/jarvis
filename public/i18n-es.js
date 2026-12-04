@@ -795,6 +795,8 @@ I18N_PACKS.es = {
     "Plus tard": "Más tarde",
     "Voir les nouveautés": "Ver las novedades",
     "Masquer les nouveautés": "Ocultar las novedades",
+    "Jarvis reste gratuit et open source. Un don à prix libre est entièrement facultatif.": "Jarvis sigue siendo gratuito y de código abierto. Una donación de importe libre es totalmente opcional.",
+    "Soutenir Jarvis ♥": "Apoya a Jarvis ♥",
     "Télécharge la nouvelle version (« Source code (zip) » en bas de la page), décompresse-la, ouvre un terminal dans le dossier et tape sh install.sh. Ta clé et tes notes sont conservées.": "Descarga la nueva versión («Source code (zip)» al final de la página), descomprímela, abre un terminal en la carpeta y escribe sh install.sh. Tu clave y tus notas se conservan.",
     "Ignorer cette version": "Omitir esta versión",
     "Ouvrir la page de téléchargement": "Abrir la página de descarga",

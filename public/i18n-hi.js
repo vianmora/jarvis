@@ -795,6 +795,8 @@ I18N_PACKS.hi = {
     "Plus tard": "बाद में",
     "Voir les nouveautés": "नया क्या है देखें",
     "Masquer les nouveautés": "नया क्या है छिपाएँ",
+    "Jarvis reste gratuit et open source. Un don à prix libre est entièrement facultatif.": "Jarvis मुफ़्त और ओपन सोर्स ही रहेगा। अपनी इच्छा से राशि चुनकर दान देना पूरी तरह वैकल्पिक है।",
+    "Soutenir Jarvis ♥": "Jarvis का समर्थन करें ♥",
     "Télécharge la nouvelle version (« Source code (zip) » en bas de la page), décompresse-la, ouvre un terminal dans le dossier et tape sh install.sh. Ta clé et tes notes sont conservées.": "नया संस्करण डाउनलोड करें (पेज के नीचे “Source code (zip)”), उसे अनज़िप करें, फ़ोल्डर में टर्मिनल खोलें और sh install.sh टाइप करें। आपकी कुंजी और नोट्स बने रहेंगे।",
     "Ignorer cette version": "यह संस्करण छोड़ें",
     "Ouvrir la page de téléchargement": "डाउनलोड पेज खोलें",

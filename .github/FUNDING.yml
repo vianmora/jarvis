@@ -1,0 +1,2 @@
+# Uncomment and fill once the Stripe Payment Link exists (see docs/funding.md).
+# custom: ["https://buy.stripe.com/REPLACE_ME"]

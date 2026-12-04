@@ -795,6 +795,8 @@ I18N_PACKS.zh = {
     "Plus tard": "稍后",
     "Voir les nouveautés": "查看更新内容",
     "Masquer les nouveautés": "隐藏更新内容",
+    "Jarvis reste gratuit et open source. Un don à prix libre est entièrement facultatif.": "Jarvis 将保持免费并开源。自愿金额的捐赠完全是可选的。",
+    "Soutenir Jarvis ♥": "支持 Jarvis ♥",
     "Télécharge la nouvelle version (« Source code (zip) » en bas de la page), décompresse-la, ouvre un terminal dans le dossier et tape sh install.sh. Ta clé et tes notes sont conservées.": "下载新版本（页面底部的“Source code (zip)”），解压后在该文件夹中打开终端，输入 sh install.sh。你的密钥和笔记都会保留。",
     "Ignorer cette version": "跳过此版本",
     "Ouvrir la page de téléchargement": "打开下载页面",

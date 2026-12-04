@@ -795,6 +795,8 @@ I18N_PACKS.ar = {
     "Plus tard": "لاحقًا",
     "Voir les nouveautés": "عرض الجديد",
     "Masquer les nouveautés": "إخفاء الجديد",
+    "Jarvis reste gratuit et open source. Un don à prix libre est entièrement facultatif.": "يظل Jarvis مجانيًا ومفتوح المصدر. التبرع بمبلغ حر اختياري تمامًا.",
+    "Soutenir Jarvis ♥": "ادعم Jarvis ♥",
     "Télécharge la nouvelle version (« Source code (zip) » en bas de la page), décompresse-la, ouvre un terminal dans le dossier et tape sh install.sh. Ta clé et tes notes sont conservées.": "نزّل الإصدار الجديد («Source code (zip)» أسفل الصفحة)، وفك ضغطه، وافتح طرفية في المجلد واكتب sh install.sh. يُحتفظ بمفتاحك وملاحظاتك.",
     "Ignorer cette version": "تخطي هذا الإصدار",
     "Ouvrir la page de téléchargement": "فتح صفحة التنزيل",
