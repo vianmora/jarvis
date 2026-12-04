@@ -931,6 +931,76 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") { closeDrawer(); closeAgenda(); $("setup").hidden = true; $("focus").hidden = true; }
 });
 
+let machineRefreshInterval = null;
+async function refreshMachineInfo() {
+  try {
+    const r = await fetch("/api/machine");
+    if (!r.ok) return;
+    const m = await r.json();
+
+    // RAM
+    const ramTotal = m.ramGb || 0;
+    const ramFree = m.ramAvailableGb || 0;
+    const ramUsed = Math.max(0, ramTotal - ramFree);
+    const ramPct = ramTotal > 0 ? Math.round((ramUsed / ramTotal) * 100) : 0;
+    $("machine-ram-used").textContent = Math.round(ramUsed * 10) / 10;
+    $("machine-ram-total").textContent = ramTotal;
+    $("machine-ram-bar").style.width = ramPct + "%";
+
+    // CPU
+    const cpuPct = m.cpuPercent ?? 0;
+    $("machine-cpu").textContent = cpuPct !== null ? cpuPct : "—";
+    if (cpuPct !== null) $("machine-cpu-bar").style.width = cpuPct + "%";
+
+    // Disk
+    const diskFree = m.freeDiskGb || 0;
+    $("machine-disk").textContent = diskFree;
+    const diskPct = diskFree > 50 ? 10 : diskFree > 10 ? 50 : 90;
+    $("machine-disk-bar").style.width = diskPct + "%";
+
+    // Battery
+    const batteryPct = m.batteryPercent;
+    if (batteryPct !== null) {
+      $("machine-battery-gauge").hidden = false;
+      $("machine-battery").textContent = batteryPct;
+      $("machine-battery-bar").style.width = batteryPct + "%";
+    } else {
+      $("machine-battery-gauge").hidden = true;
+    }
+
+    // Local engine status
+    if (m.ollama && m.ollama.running) {
+      $("machine-local-status").textContent = "Moteur local : Ollama tourne.";
+      $("machine-local-info").hidden = true;
+    } else {
+      const sts = await (await fetch("/api/local-engine/status")).json();
+      const model = sts.model ? sts.models?.find(x => x.id === sts.model) : null;
+      if (sts.installed && model) {
+        $("machine-local-status").textContent = "Moteur local : Whisper-server installé.";
+        $("machine-model-name").textContent = model.name;
+        $("machine-model-size").textContent = model.sizeMb + " MB";
+        const needsRam = model.minRamGb || 0;
+        if (ramTotal < needsRam) {
+          $("machine-low-ram-warn").hidden = false;
+        } else {
+          $("machine-low-ram-warn").hidden = true;
+        }
+        $("machine-local-info").hidden = false;
+      } else if (sts.installed) {
+        $("machine-local-status").textContent = "Moteur local : Installation en cours…";
+        $("machine-local-info").hidden = true;
+      } else {
+        $("machine-local-status").textContent = "Moteur local : Non installé.";
+        $("machine-local-info").hidden = true;
+      }
+    }
+  } catch (e) {
+    console.error("Failed to fetch machine info:", e);
+  }
+}
+$("machine-switch-model").addEventListener("click", () => {
+  showSetupSection("voix");
+});
 function showSetupSection(name) {
   const secs = [...document.querySelectorAll(".set-sec")];
   if (!secs.some((s) => s.dataset.sec === name)) name = "profil";
@@ -939,6 +1009,9 @@ function showSetupSection(name) {
   localStorage.setItem("jarvis.setupSection", name);
   document.querySelector(".set-body").scrollTop = 0;
   if (name === "syntheses" && window.loadTemplates) window.loadTemplates();
+  if (name === "mon-ordinateur") refreshMachineInfo();
+  if (machineRefreshInterval) { clearInterval(machineRefreshInterval); machineRefreshInterval = null; }
+  if (name === "mon-ordinateur") machineRefreshInterval = setInterval(refreshMachineInfo, 2000);
 }
 $("set-nav").addEventListener("click", (e) => { const b = e.target.closest("[data-sec]"); if (b) showSetupSection(b.dataset.sec); });
 function openSetup(_msg = "", section = "") {

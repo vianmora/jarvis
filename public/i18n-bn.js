@@ -798,6 +798,17 @@ I18N_PACKS.bn = {
     "Aucune mise à jour à installer.": "ইনস্টল করার মতো কোনো আপডেট নেই।",
     "Téléchargement impossible : vérifie ta connexion.": "ডাউনলোড হয়নি: আপনার সংযোগ দেখুন।",
     "Le fichier téléchargé n'est pas valide.": "ডাউনলোড করা ফাইলটি সঠিক নয়।",
+    // My computer section
+    "Mon ordinateur": "আমার কম্পিউটার",
+    "État de ton ordinateur": "আপনার কম্পিউটারের অবস্থা",
+    "État de ton ordinateur et de ses performances. Les mesures rafraîchissent seulement si cet écran est ouvert.": "আপনার কম্পিউটারের অবস্থা এবং কর্মক্ষমতা। পরিমাপগুলি শুধুমাত্র তখনই আপডেট হয় যখন এই স্ক্রীনটি খোলা থাকে।",
+    "Moteur local": "স্থানীয় ইঞ্জিন",
+    "Moteur local : Ollama tourne.": "স্থানীয় ইঞ্জিন: Ollama চলছে।",
+    "Moteur local : Whisper-server installé.": "স্থানীয় ইঞ্জিন: Whisper-server ইনস্টল করা হয়েছে।",
+    "Moteur local : Installation en cours…": "স্থানীয় ইঞ্জিন: ইনস্টলেশন চলছে…",
+    "Moteur local : Non installé.": "স্থানীয় ইঞ্জিন: ইনস্টল করা হয়নি।",
+    "Attention : Ton ordinateur n'a pas assez de RAM pour ce modèle.": "সাবধান: এই মডেলের জন্য আপনার কম্পিউটারে যথেষ্ট RAM নেই।",
+    "Passer à un modèle plus léger": "হালকা মডেলে স্যুইচ করুন",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

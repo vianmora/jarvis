@@ -798,6 +798,17 @@ I18N_PACKS.ja = {
     "Aucune mise à jour à installer.": "インストールするアップデートはありません。",
     "Téléchargement impossible : vérifie ta connexion.": "ダウンロードできませんでした。接続を確認してください。",
     "Le fichier téléchargé n'est pas valide.": "ダウンロードしたファイルが正しくありません。",
+    // My computer section
+    "Mon ordinateur": "マイコンピュータ",
+    "État de ton ordinateur": "コンピュータの状態",
+    "État de ton ordinateur et de ses performances. Les mesures rafraîchissent seulement si cet écran est ouvert.": "コンピュータの状態とパフォーマンス。この画面が開いている場合のみ測定値が更新されます。",
+    "Moteur local": "ローカルエンジン",
+    "Moteur local : Ollama tourne.": "ローカルエンジン：Ollama が実行中です。",
+    "Moteur local : Whisper-server installé.": "ローカルエンジン：Whisper-server がインストールされています。",
+    "Moteur local : Installation en cours…": "ローカルエンジン：インストール中…",
+    "Moteur local : Non installé.": "ローカルエンジン：インストールされていません。",
+    "Attention : Ton ordinateur n'a pas assez de RAM pour ce modèle.": "警告：このモデルには十分な RAM がありません。",
+    "Passer à un modèle plus léger": "軽いモデルに切り替える",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

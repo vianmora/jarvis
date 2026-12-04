@@ -156,6 +156,16 @@ code { background: #f3eefe; padding: 1px 5px; border-radius: 5px; }
 .seg input:checked + span { background: var(--grad); color: #fff; }
 .save-row { justify-content: flex-end; margin-top: 14px; }
 .ok-msg { color: #1d8a5a; font-size: 0.88rem; margin-right: auto; }
+.machine-gauges { margin: 16px 0; }
+.gauge-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.gauge { text-align: center; }
+.gauge-label { font-size: 0.85rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.gauge-value { font-size: 1.5rem; font-weight: 600; color: var(--deep); margin: 4px 0; }
+.gauge-bar { height: 8px; background: #e8e3ff; border-radius: 4px; overflow: hidden; margin: 6px 0; }
+.gauge-fill { height: 100%; background: linear-gradient(90deg, #7c4dff 0%, #ec608e 50%, #ff9240 100%); border-radius: 4px; transition: width 0.3s ease; }
+.gauge-sub { font-size: 0.75rem; color: var(--muted); }
+.warn-box { background: #fff2e8; border: 1px solid #ffdcc4; border-radius: 8px; padding: 10px 12px; margin: 10px 0; color: #b0541c; font-size: 0.9rem; }
+.warn-box strong { display: block; margin-bottom: 6px; font-weight: 600; }
 .memory-list { list-style: none; padding: 0; margin: 8px 0; max-height: 200px; overflow-y: auto; }
 .memory-list li { display: flex; align-items: flex-start; gap: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 5px; font-size: 0.9rem; background: #faf8ff; }
 .memory-list li span { flex: 1; }

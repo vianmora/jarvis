@@ -798,6 +798,17 @@ I18N_PACKS.ar = {
     "Aucune mise à jour à installer.": "لا يوجد تحديث لتثبيته.",
     "Téléchargement impossible : vérifie ta connexion.": "تعذّر التنزيل: تحقق من اتصالك.",
     "Le fichier téléchargé n'est pas valide.": "الملف الذي تم تنزيله غير صالح.",
+    // My computer section
+    "Mon ordinateur": "حاسوبي",
+    "État de ton ordinateur": "حالة حاسوبك",
+    "État de ton ordinateur et de ses performances. Les mesures rafraîchissent seulement si cet écran est ouvert.": "حالة حاسوبك وأدائه. يتم تحديث القياسات فقط عند فتح هذه الشاشة.",
+    "Moteur local": "المحرك المحلي",
+    "Moteur local : Ollama tourne.": "المحرك المحلي: Ollama قيد التشغيل.",
+    "Moteur local : Whisper-server installé.": "المحرك المحلي: تم تثبيت Whisper-server.",
+    "Moteur local : Installation en cours…": "المحرك المحلي: جاري التثبيت…",
+    "Moteur local : Non installé.": "المحرك المحلي: لم يتم التثبيت.",
+    "Attention : Ton ordinateur n'a pas assez de RAM pour ce modèle.": "تحذير: حاسوبك لا يحتوي على ذاكرة وصول عشوائية كافية لهذا النموذج.",
+    "Passer à un modèle plus léger": "التبديل إلى نموذج أخف",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

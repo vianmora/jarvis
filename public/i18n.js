@@ -507,6 +507,17 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Aucune mise à jour à installer.": "No update to install.",
     "Téléchargement impossible : vérifie ta connexion.": "Download failed: check your connection.",
     "Le fichier téléchargé n'est pas valide.": "The downloaded file isn't valid.",
+    // My computer section
+    "Mon ordinateur": "My computer",
+    "État de ton ordinateur": "Your computer status",
+    "État de ton ordinateur et de ses performances. Les mesures rafraîchissent seulement si cet écran est ouvert.": "Your computer's status and performance. Measurements refresh only when this screen is open.",
+    "Moteur local": "Local engine",
+    "Moteur local : Ollama tourne.": "Local engine: Ollama is running.",
+    "Moteur local : Whisper-server installé.": "Local engine: Whisper-server installed.",
+    "Moteur local : Installation en cours…": "Local engine: Installing…",
+    "Moteur local : Non installé.": "Local engine: Not installed.",
+    "Attention : Ton ordinateur n'a pas assez de RAM pour ce modèle.": "Warning: Your computer doesn't have enough RAM for this model.",
+    "Passer à un modèle plus léger": "Switch to a lighter model",
   };
   // sentences with a variable part
   const RULES = [

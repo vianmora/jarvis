@@ -798,6 +798,17 @@ I18N_PACKS.ru = {
     "Aucune mise à jour à installer.": "Нет обновлений для установки.",
     "Téléchargement impossible : vérifie ta connexion.": "Не удалось скачать: проверь подключение.",
     "Le fichier téléchargé n'est pas valide.": "Скачанный файл повреждён.",
+    // My computer section
+    "Mon ordinateur": "Мой компьютер",
+    "État de ton ordinateur": "Состояние вашего компьютера",
+    "État de ton ordinateur et de ses performances. Les mesures rafraîchissent seulement si cet écran est ouvert.": "Состояние вашего компьютера и его производительность. Измерения обновляются только при открытом этом экране.",
+    "Moteur local": "Локальный двигатель",
+    "Moteur local : Ollama tourne.": "Локальный двигатель: Ollama работает.",
+    "Moteur local : Whisper-server installé.": "Локальный двигатель: Whisper-server установлен.",
+    "Moteur local : Installation en cours…": "Локальный двигатель: Установка…",
+    "Moteur local : Non installé.": "Локальный двигатель: Не установлен.",
+    "Attention : Ton ordinateur n'a pas assez de RAM pour ce modèle.": "Внимание: На вашем компьютере недостаточно оперативной памяти для этой модели.",
+    "Passer à un modèle plus léger": "Перейти на более легкую модель",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

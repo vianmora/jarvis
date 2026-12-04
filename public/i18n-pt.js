@@ -798,6 +798,17 @@ I18N_PACKS.pt = {
     "Aucune mise à jour à installer.": "Nenhuma atualização para instalar.",
     "Téléchargement impossible : vérifie ta connexion.": "Falha no download: verifique sua conexão.",
     "Le fichier téléchargé n'est pas valide.": "O arquivo baixado não é válido.",
+    // My computer section
+    "Mon ordinateur": "Meu computador",
+    "État de ton ordinateur": "Estado do seu computador",
+    "État de ton ordinateur et de ses performances. Les mesures rafraîchissent seulement si cet écran est ouvert.": "Estado do seu computador e seu desempenho. As medições são atualizadas apenas quando esta tela está aberta.",
+    "Moteur local": "Motor local",
+    "Moteur local : Ollama tourne.": "Motor local: Ollama está em execução.",
+    "Moteur local : Whisper-server installé.": "Motor local: Whisper-server instalado.",
+    "Moteur local : Installation en cours…": "Motor local: Instalando…",
+    "Moteur local : Non installé.": "Motor local: Não instalado.",
+    "Attention : Ton ordinateur n'a pas assez de RAM pour ce modèle.": "Aviso: Seu computador não tem RAM suficiente para este modelo.",
+    "Passer à un modèle plus léger": "Mudar para um modelo mais leve",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

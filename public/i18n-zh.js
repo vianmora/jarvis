@@ -798,6 +798,17 @@ I18N_PACKS.zh = {
     "Aucune mise à jour à installer.": "没有可安装的更新。",
     "Téléchargement impossible : vérifie ta connexion.": "下载失败：请检查网络连接。",
     "Le fichier téléchargé n'est pas valide.": "下载的文件无效。",
+    // My computer section
+    "Mon ordinateur": "我的电脑",
+    "État de ton ordinateur": "您的电脑状态",
+    "État de ton ordinateur et de ses performances. Les mesures rafraîchissent seulement si cet écran est ouvert.": "您的电脑状态及性能。仅当此屏幕打开时才会更新测量。",
+    "Moteur local": "本地引擎",
+    "Moteur local : Ollama tourne.": "本地引擎：Ollama 正在运行。",
+    "Moteur local : Whisper-server installé.": "本地引擎：Whisper-server 已安装。",
+    "Moteur local : Installation en cours…": "本地引擎：安装中…",
+    "Moteur local : Non installé.": "本地引擎：未安装。",
+    "Attention : Ton ordinateur n'a pas assez de RAM pour ce modèle.": "注意：您的电脑没有足够的内存来运行此模型。",
+    "Passer à un modèle plus léger": "切换到更轻的模型",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
