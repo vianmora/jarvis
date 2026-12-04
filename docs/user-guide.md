@@ -139,8 +139,8 @@ When you ask, Jarvis **proposes** the action in the chat with what it will send:
 The usual Windows shortcuts (Ctrl + Windows + arrow, Ctrl + Windows + D…) keep working: Jarvis ignores them.
 
 ## Updates
-When a new version of Jarvis is out, a small card appears in the top-left corner with the version number. **See what's new** shows the release notes.
-- **Windows** (installed app): **Mettre à jour** (Update) downloads the new installer and opens it; follow its steps and Jarvis restarts on its own, with your key, settings and notes kept.
+When a new version of Jarvis is out, a small card appears in the top-left corner with the version number, and an **Update** button also shows in **Settings > General > Updates**. **See what's new** shows the release notes.
+- **Windows** (installed app): **Update** downloads the new installer and opens it; follow its steps and Jarvis restarts on its own, with your key, settings and notes kept.
 - **macOS and Linux**: **Open the download page**, download "Source code (zip)", unzip it and run `sh install.sh` again in that folder (see [macOS and Linux](#macos-and-linux)).
 
 The **×** hides the card until you next open Jarvis; **Skip this version** hides it until an even newer version comes out.
