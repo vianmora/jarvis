@@ -1,4 +1,6 @@
-// Rich select: enhances a native <select> with a logo, a short description and a "configured" dot.
+// Rich select: enhances a native <select> into a button + listbox (optionally with a logo, a short description and a "configured" dot).
+// Every dropdown of the app goes through it (enhanceAll below), so they all share one design; only the AI menus pass `brand: true`
+// to get the provider logos/descriptions. Other options are plain: just their label.
 // The native <select> stays the source of truth (value, options, change event); the button + listbox mirror it.
 // Descriptions are plain French text: i18n.js translates them as they appear in the page.
 // Text always goes through textContent, never innerHTML (names can come from user-defined services).
@@ -44,8 +46,8 @@
     return e;
   }
 
-  function logo(value, name) {
-    const m = META[value];
+  function logo(value, name, brand) {
+    const m = brand ? META[value] : null;
     const d = el("span", "rich-select-logo");
     d.setAttribute("aria-hidden", "true");
     d.style.backgroundColor = m ? m.color : "#8A809E";
@@ -57,17 +59,28 @@
   const fold = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   let uid = 0;
 
-  // opts: isConfigured(value) -> bool, descriptions: { value: "texte français" } overriding the defaults
+  // Accessible name from the wrapping/for label, without the text of the <option>s that a wrapping <label> also contains.
+  function labelOf(select) {
+    const lab = select.labels && select.labels[0];
+    if (!lab) return "";
+    let t = "";
+    for (const n of lab.childNodes) if (n === select || (n.nodeType === 1 && n.contains(select))) continue; else t += n.textContent;
+    return t.trim();
+  }
+
+  // opts: brand (true: provider logos/descriptions from META, monogram fallback; default: plain label only),
+  // isConfigured(value) -> bool, descriptions: { value: "texte français" } overriding the defaults
   window.richSelect = function (select, opts) {
     if (!select || select.tagName !== "SELECT") return null;
     if (select._richSelect) return select._richSelect;
-    const { isConfigured = () => false, descriptions = {} } = opts || {};
+    const { brand = false, isConfigured = () => false, descriptions = {} } = opts || {};
     const id = "rs" + ++uid;
-    const descOf = (v) => (v in descriptions ? descriptions[v] : META[v] ? META[v].desc : "");
+    const descOf = (v) => (v in descriptions ? descriptions[v] : brand && META[v] ? META[v].desc : "");
 
     const box = el("div", "rich-select-container");
+    // Language names and user data (Notion bases, voices...) must not be machine-translated: the copy lives outside the select.
+    if (select.hasAttribute("data-noi18n")) box.setAttribute("data-noi18n", "");
     select.parentNode.insertBefore(box, select);
-    box.appendChild(select);
 
     const btn = el("button", "rich-select-label");
     btn.type = "button";
@@ -75,9 +88,8 @@
     btn.setAttribute("aria-haspopup", "listbox");
     btn.setAttribute("aria-expanded", "false");
     btn.setAttribute("aria-controls", id + "-list");
-    const aria = select.getAttribute("aria-label");
+    const aria = select.getAttribute("aria-label") || labelOf(select);
     if (aria) btn.setAttribute("aria-label", aria);
-    else if (select.labels && select.labels[0]) btn.setAttribute("aria-label", select.labels[0].textContent.trim());
 
     const list = el("div", "rich-select-dropdown");
     list.id = id + "-list";
@@ -85,7 +97,9 @@
     list.tabIndex = -1;
     list.hidden = true;
     if (btn.getAttribute("aria-label")) list.setAttribute("aria-label", btn.getAttribute("aria-label"));
-    box.append(btn, list);
+    // Button first so a click on a wrapping <label> reaches it (the select is hidden).
+    box.append(btn, list, select);
+    if (select.hasAttribute("data-noi18n")) list.setAttribute("data-noi18n", "");
 
     // The button replaces the select for keyboard and screen readers; the select stays in the DOM for forms and logic.
     select.tabIndex = -1;
@@ -98,6 +112,9 @@
     const enabled = (it) => it.getAttribute("aria-disabled") !== "true";
 
     function renderButton() {
+      box.hidden = select.hidden;
+      btn.disabled = select.disabled;
+      if (select.title) btn.title = select.title; else btn.removeAttribute("title");
       const o = select.options[select.selectedIndex];
       const v = o ? o.value : "";
       const name = o ? o.text : "";
@@ -106,7 +123,8 @@
       text.appendChild(el("span", "rich-select-label-name", name));
       const d = descOf(v);
       if (d) text.appendChild(el("span", "rich-select-label-desc", d));
-      btn.append(logo(v, name), text);
+      if (brand) btn.append(logo(v, name, brand));
+      btn.append(text);
       if (isConfigured(v)) {
         const dot = el("span", "rich-select-dot");
         dot.title = "Configuré";
@@ -139,7 +157,8 @@
         const check = el("span", "rich-select-check", o.selected ? "✓" : "");
         check.setAttribute("aria-hidden", "true");
         status.appendChild(check);
-        it.append(logo(o.value, o.text), text, status);
+        if (brand) it.append(logo(o.value, o.text, brand));
+        it.append(text, status);
         list.appendChild(it);
       }
       if (isOpen()) setActive(Math.min(Math.max(active, 0), items().length - 1), false);
@@ -178,6 +197,8 @@
     function open(focusLast) {
       if (isOpen() || select.disabled) return;
       renderList();
+      // Moved to <body> while open: an ancestor with its own stacking context or overflow (mail window, hover pill) could otherwise hide it.
+      document.body.appendChild(list);
       list.hidden = false;
       btn.setAttribute("aria-expanded", "true");
       position();
@@ -196,6 +217,7 @@
     function close(refocus) {
       if (!isOpen()) return;
       list.hidden = true;
+      box.appendChild(list);
       btn.setAttribute("aria-expanded", "false");
       window.removeEventListener("resize", position);
       window.removeEventListener("scroll", onScroll, true);
@@ -239,8 +261,8 @@
         }
       }
     });
-    list.addEventListener("focusout", (e) => { if (!box.contains(e.relatedTarget)) close(false); });
-    document.addEventListener("mousedown", (e) => { if (isOpen() && !box.contains(e.target)) close(false); });
+    list.addEventListener("focusout", (e) => { if (!box.contains(e.relatedTarget) && !list.contains(e.relatedTarget)) close(false); });
+    document.addEventListener("mousedown", (e) => { if (isOpen() && !box.contains(e.target) && !list.contains(e.target)) close(false); });
 
     // Programmatic changes: `select.value = x` is a property, not an attribute, so patch it on this instance.
     const nativeValue = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
@@ -258,7 +280,7 @@
     select.addEventListener("change", render);
     new MutationObserver(render).observe(select, {
       childList: true, subtree: true, characterData: true,
-      attributes: true, attributeFilter: ["hidden", "disabled", "selected", "value", "label"],
+      attributes: true, attributeFilter: ["hidden", "disabled", "selected", "value", "label", "title"],
     });
 
     render();
@@ -266,4 +288,11 @@
     select._richSelect = api;
     return api;
   };
+
+  // Enhances every plain <select> under root (opt out with data-native). The AI menus are enhanced earlier, with brand: true.
+  window.richSelect.enhanceAll = function (root) {
+    for (const s of (root || document).querySelectorAll("select:not([data-native])")) window.richSelect(s);
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => window.richSelect.enhanceAll());
+  else window.richSelect.enhanceAll();
 })();

@@ -1050,8 +1050,10 @@ async function copyNote(kind) {
       lab.append(f.name);
       const s = document.createElement("select");
       s.dataset.name = f.name;
+      s.setAttribute("data-noi18n", ""); // Notion property options are the user's own data (the list lives outside #np-fields while open)
       s.addEventListener("change", () => refill(s));
       lab.append(s);
+      if (window.richSelect) window.richSelect(s); // created after load, so not covered by enhanceAll
       box.append(lab);
     }
     refill();

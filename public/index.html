@@ -546,11 +546,11 @@
         <p id="notion-state" class="ok-msg"></p>
         <div class="field">
           <span class="field-label">Base des réunions</span>
-          <select id="notion-meetings"></select>
+          <select id="notion-meetings" data-noi18n></select>
         </div>
         <div class="field">
           <span class="field-label">Base des tâches <span class="muted small">(facultatif : pour « Créer les tâches »)</span></span>
-          <select id="notion-tasks"></select>
+          <select id="notion-tasks" data-noi18n></select>
         </div>
         <p class="muted small">Tu ne vois pas une base ? Dans Notion, ouvre-la (ou la page au-dessus), ⋯ &gt; Connexions &gt; ajoute « Jarvis », puis <button type="button" id="notion-refresh" class="link-btn">actualise la liste</button>.</p>
         <div id="notion-fields-box" class="sub-block" hidden>
@@ -569,7 +569,7 @@
       <div class="sub-block" id="mail-block">
         <div class="field">
           <span class="field-label">Ta messagerie</span>
-          <select id="mail-preset" class="soft-select">
+          <select id="mail-preset">
             <option value="">— Choisis pour pré-remplir —</option>
             <option value="smtp.gmail.com|587|starttls">Gmail</option>
             <option value="smtp.office365.com|587|starttls">Outlook / Microsoft 365</option>
