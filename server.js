@@ -541,7 +541,10 @@ function writeSession(id, messages) {
 
 const eventClients = new Set();
 let pendingHotkey = null; // A window that is still opening misses the event, so it gets the last hotkey replayed.
-const HOTKEYS = ["ptt-start", "dictate-start", "ptt-stop", "ctrlwin-tap", "handsfree-on", "handsfree-toggle", "show"];
+// "dictate-note" precedes dictate-start / continuous-dictation-on when the text goes into the open note, not into another app.
+// "continuous-dictation-on" / "-off" are the state events of continuous dictation (bubble, future cursor sphere).
+const HOTKEYS = ["ptt-start", "dictate-start", "dictate-note", "ptt-stop", "ctrlwin-tap", "handsfree-on", "handsfree-toggle", "continuous-dictation-on", "continuous-dictation-off", "show"];
+let pageView = "dialog"; // The view shown by the page; the launcher needs it to route Ctrl + Windows, and cannot see inside the page.
 
 function broadcast(action) {
   pendingHotkey = { action, at: Date.now() };
@@ -1325,6 +1328,7 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
       res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store", Connection: "keep-alive" });
       res.write(": ok\n\n");
       meetings.addRecorderClient(res);
+      res.write(`data: ${JSON.stringify({ cmd: "view", view: pageView })}\n\n`);
       setTimeout(() => focus.resend(), 300);
       const ping = setInterval(() => res.write(": ping\n\n"), 20000);
       req.on("close", () => {
@@ -1354,8 +1358,22 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
     }
 
     if (req.method === "POST" && url === "/api/dictation") {
-      const { text } = await readBody(req);
-      meetings.sendRecorder({ cmd: "type", text: String(text || "").slice(0, 5000) });
+      const { text, more } = await readBody(req);
+      meetings.sendRecorder({ cmd: "type", text: String(text || "").slice(0, 5000), more: !!more });
+      return sendJson(res, 200, { ok: true });
+    }
+
+    // The page stopped dictating by itself (reload, closed, engine error): the launcher clears its state.
+    if (req.method === "POST" && url === "/api/dictation/state") {
+      meetings.sendRecorder({ cmd: "dictation-state", on: false });
+      broadcast("continuous-dictation-off");
+      return sendJson(res, 200, { ok: true });
+    }
+
+    if (req.method === "POST" && url === "/api/view") {
+      const { view } = await readBody(req);
+      pageView = view === "notes" ? "notes" : "dialog";
+      meetings.sendRecorder({ cmd: "view", view: pageView });
       return sendJson(res, 200, { ok: true });
     }
 

@@ -13,7 +13,61 @@ let pttBuffer = "";
 let pttInterim = "";
 let pttDictate = false;
 let pttClip = false;
+// Continuous dictation: started by a double press outside Dialog, stopped by the next Ctrl + Windows press.
+// dictTarget says where dictated text goes: "app" = the window the user was in (typed by the launcher), "note" = the open note.
 let continuousDictation = false;
+let dictTarget = "app";
+
+function dictToast(text) {
+  let el = document.getElementById("dict-toast");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "dict-toast";
+    el.style.cssText = "position:fixed;left:50%;bottom:28px;transform:translateX(-50%);max-width:80vw;padding:10px 16px;border-radius:10px;background:rgba(20,20,28,.94);color:#fff;font-size:14px;z-index:99999;box-shadow:0 4px 18px rgba(0,0,0,.35);pointer-events:none";
+    document.body.appendChild(el);
+  }
+  el.textContent = text;
+  el.hidden = false;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.hidden = true; }, 5000);
+}
+
+// Tells the server (hence the launcher and the bubble) that dictation is over on the page side.
+function postDictationState(beacon) {
+  const url = "/api/dictation/state";
+  if (beacon && navigator.sendBeacon) navigator.sendBeacon(url, new Blob(["{}"], { type: "application/json" }));
+  else fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
+}
+
+// Sends dictated text to its target. more = more text will follow (continuous dictation).
+function dictSink(text, more) {
+  if (dictTarget === "note") {
+    if (text && window.insertDictation) window.insertDictation(text + " ");
+    return;
+  }
+  // Always notify the launcher when the dictation ends, even without text, so it restores the previous window.
+  fetch("/api/dictation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text ? text + " " : "", more: !!more }) }).catch(() => {});
+}
+
+// Stops everything after an engine failure, clears the state everywhere and tells the user why.
+function abortContinuous(msg) {
+  continuousDictation = false;
+  clearInterval(clipLoop);
+  if (listenMode === "ptt") {
+    listenMode = null;
+    if (pttClip) { clipSeq++; clipRec.stop().catch(() => {}); } else stopRecognition();
+  }
+  pttDictate = false;
+  dictTarget = "app";
+  pttBuffer = pttInterim = "";
+  interimEl.textContent = "";
+  postDictationState();
+  fetch("/api/dictation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: "" }) }).catch(() => {});
+  setMode("off", msg);
+  dictToast(msg);
+  setTimeout(startWake, 400);
+}
+window.addEventListener("pagehide", () => { if (continuousDictation) postDictationState(true); });
 
 function newId() {
   const d = new Date();
@@ -330,6 +384,12 @@ function micError(e) {
   listenMode = null;
   pttDictate = false;
   const name = e && e.name;
+  if (continuousDictation) {
+    abortContinuous(name === "NotAllowedError" || name === "SecurityError" ? "Micro refusé : la dictée continue est arrêtée."
+      : name === "NotFoundError" || name === "OverconstrainedError" ? "Aucun micro détecté : la dictée continue est arrêtée." : "Le micro ne répond pas : la dictée continue est arrêtée.");
+    return;
+  }
+  dictTarget = "app";
   if (name === "NotAllowedError" || name === "SecurityError") setMode("off", "Micro refusé : clique sur l'icône à gauche de l'adresse, autorise le micro, puis recharge (F5).");
   else if (name === "NotFoundError" || name === "OverconstrainedError") setMode("off", "Aucun micro détecté. Branches-en un, puis réessaie.");
   else setMode("off", "Le micro ne répond pas. Réessaie dans un instant.");
@@ -339,25 +399,19 @@ let clipSeq = 0;
 let clipStarting = null;
 function startClipPTT(dictate) {
   const seq = ++clipSeq;
-  setMode("listening", dictate ? "Dictée… (relâche : j'écris dans ta fenêtre)" : "Je t'écoute… (relâche pour envoyer)");
-  clipStarting = clipRec.start().then(() => true, (e) => {
+  setMode("listening", pttStatus(dictate));
+  clipStarting = clipRec.start().then(() => { if (seq === clipSeq && continuousDictation) startClipLoop(seq); return true; }, (e) => {
     if (seq !== clipSeq) return false;
     clipSeq++;
-    if (dictate) fetch("/api/dictation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: "" }) }).catch(() => {});
+    if (dictate && dictTarget === "app") fetch("/api/dictation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: "" }) }).catch(() => {});
     micError(e);
     return false;
   });
 }
 
-async function stopClipPTT() {
-  const seq = clipSeq;
-  const released = performance.now();
-  if (!(await clipStarting) || seq !== clipSeq) return;
-  let clip = null;
-  try { clip = await clipRec.stop(); } catch (_) {}
-  if (seq !== clipSeq) return;
-  if (!clip) return finishPTT("");
-  setMode("thinking", "Je transcris…");
+// Sends a clip to the dictation engine. Returns { text, error }.
+async function transcribeClip(clip) {
+  const started = performance.now();
   let text = "", error = "";
   try {
     const r = await fetch("/api/stt/clip", { method: "POST", headers: { "Content-Type": clip.type }, body: clip });
@@ -367,9 +421,69 @@ async function stopClipPTT() {
   } catch (_) {
     error = "Le serveur de Jarvis ne répond pas.";
   }
+  // Kept for the latency figures: clip sent to text ready, in ms.
+  console.info("[stt] clip", Math.round(clip.size / 1024), "KB,", Math.round(performance.now() - started), "ms");
+  return { text, error };
+}
+
+// Continuous dictation with a clip engine: the mic stays open, a phrase is cut after a pause (or after 20 s)
+// and transcribed while the next one is already being recorded. Clips are sent in order.
+const CLIP_SILENCE_MS = 800;
+const CLIP_MAX_MS = 20000;
+let clipLoop = 0;
+let clipQueue = Promise.resolve();
+function startClipLoop(seq) {
+  clearInterval(clipLoop);
+  let scanned = 0, voiced = false, lastVoice = 0, segStart = performance.now();
+  clipLoop = setInterval(() => {
+    if (seq !== clipSeq || !continuousDictation || !clipRec.ctx) return clearInterval(clipLoop);
+    const now = performance.now();
+    const chunks = clipRec.chunks;
+    for (; scanned < chunks.length; scanned++) {
+      const c = chunks[scanned];
+      let peak = 0;
+      for (let i = 0; i < c.length; i++) { const a = Math.abs(c[i]); if (a > peak) peak = a; }
+      if (peak >= 0.02) { voiced = true; lastVoice = now; }
+    }
+    if (voiced && (now - lastVoice > CLIP_SILENCE_MS || now - segStart > CLIP_MAX_MS)) {
+      clipRec.chunks = [];
+      scanned = 0; voiced = false; segStart = now;
+      const clip = encodeWav(chunks, clipRec.ctx.sampleRate);
+      if (!clip) return;
+      clipQueue = clipQueue.then(async () => {
+        if (seq !== clipSeq || !continuousDictation) return;
+        const { text, error } = await transcribeClip(clip);
+        if (seq !== clipSeq || !continuousDictation) return;
+        if (error) abortContinuous(error);
+        else if (text) dictSink(text, true);
+      });
+    } else if (!voiced && now - segStart > 1500) {
+      // Only silence so far: keep the last 400 ms (the start of a word) and drop the rest.
+      let keep = 0, n = 0;
+      const rate = clipRec.ctx.sampleRate;
+      for (let i = chunks.length - 1; i >= 0 && keep < rate * 0.4; i--) { keep += chunks[i].length; n++; }
+      clipRec.chunks = chunks.slice(chunks.length - n);
+      scanned = clipRec.chunks.length;
+      segStart = now;
+    }
+  }, 150);
+}
+
+async function stopClipPTT() {
+  const seq = clipSeq;
+  clearInterval(clipLoop);
+  const released = performance.now();
+  if (!(await clipStarting) || seq !== clipSeq) return;
+  let clip = null;
+  try { clip = await clipRec.stop(); } catch (_) {}
   if (seq !== clipSeq) return;
-  // Kept for the latency figures: release of the hotkey to text ready, in ms.
-  console.info("[stt] clip", Math.round(clip.size / 1024), "KB,", Math.round(performance.now() - released), "ms");
+  await clipQueue;   // The phrases already cut go out before the last one.
+  if (seq !== clipSeq) return;
+  if (!clip) return finishPTT("");
+  setMode("thinking", "Je transcris…");
+  const { text, error } = await transcribeClip(clip);
+  if (seq !== clipSeq) return;
+  console.info("[stt] release to text", Math.round(performance.now() - released), "ms");
   if (error) {
     const msg = addMsg("error", error);
     const b = document.createElement("button");
@@ -379,8 +493,15 @@ async function stopClipPTT() {
     b.textContent = "Ouvrir les réglages de l'IA";
     b.addEventListener("click", () => openSetup("", "ia"));
     msg.append(" ", b);
+    if (dictTarget === "note") dictToast(error);
   }
   finishPTT(text);
+}
+
+function pttStatus(dictate) {
+  if (!dictate) return "Je t'écoute… (relâche pour envoyer)";
+  if (continuousDictation) return dictTarget === "note" ? "Dictée continue dans la note… (Ctrl + Windows pour arrêter)" : "Dictée continue… (Ctrl + Windows pour arrêter)";
+  return dictTarget === "note" ? "Dictée dans la note… (relâche pour arrêter)" : "Dictée… (relâche : j'écris dans ta fenêtre)";
 }
 
 function startPTT(dictate = false) {
@@ -408,8 +529,11 @@ function startPTT(dictate = false) {
   r.onresult = (e) => {
     let interim = "";
     for (let i = e.resultIndex; i < e.results.length; i++) {
-      if (e.results[i].isFinal) pttBuffer += " " + e.results[i][0].transcript;
-      else interim += e.results[i][0].transcript;
+      if (e.results[i].isFinal) {
+        // Continuous dictation writes each phrase as soon as it is recognised.
+        if (continuousDictation) dictSink(e.results[i][0].transcript.trim(), true);
+        else pttBuffer += " " + e.results[i][0].transcript;
+      } else interim += e.results[i][0].transcript;
     }
     pttInterim = interim;
     interimEl.textContent = (pttBuffer + " " + interim).trim();
@@ -428,7 +552,7 @@ function startPTT(dictate = false) {
     finishPTT();
   };
   rec = r;
-  setMode("listening", dictate ? "Dictée… (relâche : j'écris dans ta fenêtre)" : "Je t'écoute… (relâche pour envoyer)");
+  setMode("listening", pttStatus(dictate));
   whenVisible(() => {
     if (rec !== r || listenMode !== "ptt") return;
     try { r.start(); r._started = true; } catch (_) {}
@@ -448,20 +572,19 @@ function finishPTT(clipText) {
   const text = clipText !== undefined ? clipText : (pttBuffer.trim() || pttInterim.trim());
   pttBuffer = pttInterim = "";
   interimEl.textContent = "";
+  if (continuousDictation) {
+    // The engine ended by itself while continuous dictation was on (the user's stop clears the flag first).
+    return abortContinuous("La dictée continue s'est arrêtée : la reconnaissance vocale a échoué.");
+  }
   if (pttDictate) {
     pttDictate = false;
-    // Always notify the launcher, even without text, so it restores the previous window.
-    fetch("/api/dictation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text ? text + " " : "" }) }).catch(() => {});
-    if (continuousDictation) {
-      // Restart continuous dictation after sending text.
-      listenMode = null;
-      setTimeout(() => { if (continuousDictation && listenMode === null) startPTT(true); }, 200);
-      setMode("listening", "Dictée continue… (relâche ou appuie pour arrêter)");
-      return;
-    }
+    const target = dictTarget;
+    dictSink(text, false);
+    dictTarget = "app";
     if (busy) return;
     setTimeout(startWake, 400);
-    setMode("off", text ? "✓ Écrit dans ta fenêtre : « " + (text.length > 60 ? text.slice(0, 57) + "…" : text) + " »" : STATUS_IDLE);
+    const shown = target === "note" ? "✓ Écrit dans la note : « " : "✓ Écrit dans ta fenêtre : « ";
+    setMode("off", text ? shown + (text.length > 60 ? text.slice(0, 57) + "…" : text) + " »" : STATUS_IDLE);
     return;
   }
   if (text) handleUserText(text);
@@ -699,9 +822,20 @@ async function handleUserText(text, { screen = false } = {}) {
   }
 }
 
+// With a note as target, a note must be open; otherwise say so and do nothing (never switch view).
+function noteTargetReady(continuous) {
+  if (dictTarget !== "note") return true;
+  if (window.canDictateIntoNote && window.canDictateIntoNote()) return true;
+  dictTarget = "app";
+  dictToast("Ouvre une note pour dicter dedans.");
+  if (continuous) postDictationState();
+  return false;
+}
+
 let ignorePttStop = false;
 function connectHotkeys() {
   const es = new EventSource("/api/events");
+  es.onopen = () => { if (window.reportView) window.reportView(); };
   es.onmessage = (e) => {
     let msg;
     try { msg = JSON.parse(e.data); } catch (_) { return; }
@@ -720,7 +854,12 @@ function connectHotkeys() {
         if (listenMode === "handsfree") { toggleHandsFree(); ignorePttStop = true; }
         else startPTT();
         break;
+      case "dictate-note":
+        // The next dictate-start / continuous-dictation-on writes into the open note instead of another app.
+        dictTarget = "note";
+        break;
       case "dictate-start":
+        if (!noteTargetReady()) break;
         if (listenMode === "handsfree") { toggleHandsFree(); ignorePttStop = true; }
         else startPTT(true);
         break;
@@ -728,10 +867,13 @@ function connectHotkeys() {
         if (ignorePttStop) ignorePttStop = false; else stopPTT();
         break;
       case "continuous-dictation-on":
+        if (continuousDictation || !noteTargetReady(true)) break;
+        if (listenMode === "handsfree") toggleHandsFree();
         continuousDictation = true;
         startPTT(true);
         break;
       case "continuous-dictation-off":
+        if (!continuousDictation) break;
         continuousDictation = false;
         stopPTT();
         break;

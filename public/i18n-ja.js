@@ -225,7 +225,8 @@ I18N_PACKS.ja = {
     "Le serveur de Jarvis ne répond pas.": "Jarvis のサーバーが応答しません。",
     "Ouvrir les réglages de l'IA": "AI の設定を開く",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "音声入力中…（離すと、あなたのウィンドウに入力します）",
-    "Dictée continue… (relâche ou appuie pour arrêter)": "連続音声入力中…（離すか押して停止）",
+    "Dictée continue dans la note… (Ctrl + Windows pour arrêter)": "ノートに連続音声入力中…（Ctrl + Windows で停止）", "Dictée continue… (Ctrl + Windows pour arrêter)": "連続音声入力中…（Ctrl + Windows で停止）", "Dictée dans la note… (relâche pour arrêter)": "ノートに音声入力中…（離すと停止）",
+    "Ouvre une note pour dicter dedans.": "ノートを開いてから音声入力してください。", "Micro refusé : la dictée continue est arrêtée.": "マイクが拒否されました：連続音声入力を停止しました。", "Aucun micro détecté : la dictée continue est arrêtée.": "マイクが見つかりません：連続音声入力を停止しました。", "Le micro ne répond pas : la dictée continue est arrêtée.": "マイクが応答しません：連続音声入力を停止しました。", "La dictée continue s'est arrêtée : la reconnaissance vocale a échoué.": "連続音声入力を停止しました：音声認識に失敗しました。",
     "Je t'écoute… (relâche pour envoyer)": "聞いています…（離すと送信）",
     "Mode mains libres désactivé.": "ハンズフリーモードをオフにしました。",
     "Mode mains libres : je t'écoute… (Ctrl + Windows pour arrêter)": "ハンズフリーモード：聞いています…（Ctrl + Windows で停止）",
@@ -859,5 +860,6 @@ I18N_PACKS.ja = {
     "^Modèles (.+)$": "$1 のモデル",
     "^Automatique \\((.+)\\)$": "自動（$1）",
     "^✓ Écrit dans ta fenêtre : « (.+) »$": "✓ ウィンドウに入力しました：「$1」",
+    "^✓ Écrit dans la note : « (.+) »$": "✓ ノートに入力しました：「$1」",
   },
 };

@@ -225,7 +225,8 @@ I18N_PACKS.es = {
     "Le serveur de Jarvis ne répond pas.": "El servidor de Jarvis no responde.",
     "Ouvrir les réglages de l'IA": "Abrir los ajustes de IA",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "Dictado… (suelta: lo escribo en tu ventana)",
-    "Dictée continue… (relâche ou appuie pour arrêter)": "Dictado continuo… (suelta o presiona para detener)",
+    "Dictée continue dans la note… (Ctrl + Windows pour arrêter)": "Dictado continuo en la nota… (Ctrl + Windows para detener)", "Dictée continue… (Ctrl + Windows pour arrêter)": "Dictado continuo… (Ctrl + Windows para detener)", "Dictée dans la note… (relâche pour arrêter)": "Dictando en la nota… (suelta para detener)",
+    "Ouvre une note pour dicter dedans.": "Abre una nota para dictar en ella.", "Micro refusé : la dictée continue est arrêtée.": "Micrófono bloqueado: dictado continuo detenido.", "Aucun micro détecté : la dictée continue est arrêtée.": "No se detecta ningún micrófono: dictado continuo detenido.", "Le micro ne répond pas : la dictée continue est arrêtée.": "El micrófono no responde: dictado continuo detenido.", "La dictée continue s'est arrêtée : la reconnaissance vocale a échoué.": "Dictado continuo detenido: falló el reconocimiento de voz.",
     "Je t'écoute… (relâche pour envoyer)": "Escuchando… (suelta para enviar)",
     "Mode mains libres désactivé.": "Modo manos libres desactivado.",
     "Mode mains libres : je t'écoute… (Ctrl + Windows pour arrêter)": "Modo manos libres: escuchando… (Ctrl + Windows para detener)",
@@ -859,5 +860,6 @@ I18N_PACKS.es = {
     "^Modèles (.+)$": "Modelos $1",
     "^Automatique \\((.+)\\)$": "Automático ($1)",
     "^✓ Écrit dans ta fenêtre : « (.+) »$": "✓ Escrito en tu ventana: «$1»",
+    "^✓ Écrit dans la note : « (.+) »$": "✓ Escrito en la nota: «$1»",
   },
 };

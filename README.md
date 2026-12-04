@@ -121,6 +121,7 @@ use a paid key, or don't record.
 Between meetings, Jarvis stays within earshot:
 
 - **Talk to it like a person**: hold **Ctrl + Windows**, ask, let go. It answers out loud.
+- **Dictation stays dictation**: in Notes, hold **Ctrl + Windows** to write into the open note. Hold **Ctrl** and press **Windows twice** in another app or in Notes to dictate continuously until the next Ctrl + Windows press; in Dialog, the same double press turns on hands-free mode.
 - **Get ready for meetings**: connect your Google Calendar, it tells you when a meeting starts and opens the note at the right time.
 - **Find anything**: "what did we decide at my last meeting with Marc?"
 - **Dictate anywhere**: into an e-mail, Notion, Word…

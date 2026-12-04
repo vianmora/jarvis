@@ -225,7 +225,8 @@ I18N_PACKS.ar = {
     "Le serveur de Jarvis ne répond pas.": "خادم Jarvis لا يستجيب.",
     "Ouvrir les réglages de l'IA": "فتح إعدادات الذكاء الاصطناعي",
     "Dictée… (relâche : j'écris dans ta fenêtre)": "إملاء… (اترك المفتاح: سأكتب في نافذتك)",
-    "Dictée continue… (relâche ou appuie pour arrêter)": "إملاء مستمر… (اترك أو اضغط للإيقاف)",
+    "Dictée continue dans la note… (Ctrl + Windows pour arrêter)": "إملاء مستمر في الملاحظة… (Ctrl + Windows للإيقاف)", "Dictée continue… (Ctrl + Windows pour arrêter)": "إملاء مستمر… (Ctrl + Windows للإيقاف)", "Dictée dans la note… (relâche pour arrêter)": "إملاء في الملاحظة… (اترك للإيقاف)",
+    "Ouvre une note pour dicter dedans.": "افتح ملاحظة للإملاء فيها.", "Micro refusé : la dictée continue est arrêtée.": "تم رفض الميكروفون: توقف الإملاء المستمر.", "Aucun micro détecté : la dictée continue est arrêtée.": "لم يُعثر على ميكروفون: توقف الإملاء المستمر.", "Le micro ne répond pas : la dictée continue est arrêtée.": "الميكروفون لا يستجيب: توقف الإملاء المستمر.", "La dictée continue s'est arrêtée : la reconnaissance vocale a échoué.": "توقف الإملاء المستمر: فشل التعرف على الصوت.",
     "Je t'écoute… (relâche pour envoyer)": "أستمع… (اترك المفتاح للإرسال)",
     "Mode mains libres désactivé.": "تم إيقاف وضع بدون استخدام اليدين.",
     "Mode mains libres : je t'écoute… (Ctrl + Windows pour arrêter)": "وضع بدون استخدام اليدين: أستمع… (Ctrl + Windows للإيقاف)",
@@ -859,5 +860,6 @@ I18N_PACKS.ar = {
     "^Modèles (.+)$": "نماذج $1",
     "^Automatique \\((.+)\\)$": "تلقائي ($1)",
     "^✓ Écrit dans ta fenêtre : « (.+) »$": "✓ تمت الكتابة في نافذتك: «$1»",
+    "^✓ Écrit dans la note : « (.+) »$": "✓ تمت الكتابة في الملاحظة: «$1»",
   },
 };
