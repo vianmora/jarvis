@@ -17,7 +17,7 @@
     mistral: { provider: "mistral", baseUrl: "https://api.mistral.ai/v1", stt: "voxtral-mini-latest", keyUrl: "https://console.mistral.ai/api-keys" },
   };
   // Providers that also transcribe audio, so one key covers the meetings too.
-  const KEY_STT = { openai: { baseUrl: "https://api.openai.com/v1", model: "whisper-1" }, mistral: { baseUrl: FRANCE.mistral.baseUrl, model: FRANCE.mistral.stt } };
+  const KEY_STT = { openai: { baseUrl: "https://api.openai.com/v1", model: "whisper-1" }, mistral: { baseUrl: FRANCE.mistral.baseUrl, model: FRANCE.mistral.stt }, groq: { baseUrl: "https://api.groq.com/openai/v1", model: "whisper-large-v3-turbo" } };
 
   const ZONES = {
     local: "Sur ton ordinateur",
@@ -27,12 +27,13 @@
     openai: "Chez OpenAI (États-Unis)",
     anthropic: "Chez Anthropic (États-Unis)",
     openrouter: "Chez OpenRouter (États-Unis)",
+    groq: "Chez Groq (États-Unis)",
     other: "Sur un autre service :",
     none: "Pas encore réglé",
   };
   const BADGES = {
     local: "Traitée en local", france: "Traitée en France", europe: "Traitée en Europe", google: "Traitée chez Google",
-    openai: "Traitée chez OpenAI", anthropic: "Traitée chez Anthropic", openrouter: "Traitée chez OpenRouter", other: "Traitée hors de ton ordinateur",
+    openai: "Traitée chez OpenAI", anthropic: "Traitée chez Anthropic", openrouter: "Traitée chez OpenRouter", groq: "Traitée chez Groq", other: "Traitée hors de ton ordinateur",
   };
   const RANK = { local: 0, france: 1, europe: 2 };
 
@@ -45,6 +46,7 @@
     if (/(^|\.)openai\.com$/.test(host)) return "openai";
     if (/(^|\.)anthropic\.com$/.test(host)) return "anthropic";
     if (/(^|\.)openrouter\.ai$/.test(host)) return "openrouter";
+    if (/(^|\.)groq\.com$/.test(host)) return "groq";
     return "other";
   }
   const hostOf = (url) => { try { return new URL(url).hostname; } catch (_) { return ""; } };

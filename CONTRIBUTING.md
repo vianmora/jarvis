@@ -38,10 +38,12 @@ flowchart LR
 | [agenda.js](agenda.js) | Reads Google Calendar through its secret iCal link (time zones and recurrences included) |
 | [meetings.js](meetings.js), [transcribe.js](transcribe.js), [summary.js](summary.js) | Meeting notes, live transcription, summaries and their templates |
 | [stt.js](stt.js) | Speech-to-text engines for meetings and dictation: Gemini, any OpenAI-compatible `/audio/transcriptions` API, or whisper.cpp run locally |
-| [providers.js](providers.js) | Other AI providers: OpenAI, Claude, Mistral, OpenRouter, Ollama, any OpenAI-compatible service |
+| [providers.js](providers.js) | Other AI providers: Groq, OpenAI, Claude, Mistral, OpenRouter, Ollama, any OpenAI-compatible service |
+| [chain.js](chain.js) | Ordered provider chains (dialog, meeting transcription): checked models per provider, daily request caps and their counters |
 | [connector.js](connector.js) | Notion connector, with the user's own integration key |
 | [tools.js](tools.js) | Webhooks and Brevo actions the AI may propose, sent only after the user confirms |
 | [focus.js](focus.js) | Focus mode: steps, timer, distraction detection |
+| [profile-source.js](profile-source.js) | Optional profile read from a local file or a web address (cached) |
 | [public/](public/) | The interface: `app.js` (dialog and voice), `notes.js` (meetings), `sphere.js` (the animated sphere), `welcome.js` (guided first launch), `tutorial.js` (5-card mini-tutorial after it), `tips.js` ("Did you know?" banner) |
 | [installer/Launcher.cs](installer/Launcher.cs) | `Jarvis.exe`: tray icon, keyboard hook, recording, floating sphere, focus window |
 | [installer/Setup.cs](installer/Setup.cs) | `Jarvis-Setup.exe`: per-user installer that embeds every file above and its own `node.exe` |
@@ -59,10 +61,21 @@ The installed app keeps everything in `%APPDATA%\Jarvis` (Windows), `~/Library/A
 | `agenda.json` | Secret iCal link of the calendar |
 | `reglages.json`, `memoire.json` | Profile, preferences, memories |
 | `sessions/`, `reunions/` | Conversations, meeting notes and transcripts (`reunions/` is the default notes folder; `dossier-notes.json` holds the one chosen in Settings > General) |
-| `focus.json`, `outils.json`, `notion.json`, `modeles-synthese.json` | Focus history, tools, Notion settings, summary templates |
+| `profil-source.json` (cached web profile), `focus.json`, `outils.json`, `notion.json`, `modeles-synthese.json` | Web profile cache, focus history, tools, Notion settings, summary templates |
+| `compteurs.json` | Requests sent today to each provider of the chains, reset at local midnight |
 
 These names are in French because existing installs rely on them.
 The local transcription engine keeps whisper.cpp and its models in `whisper/` inside the data folder.
+
+### Provider chains
+
+`reglages.json` holds two ordered chains: `chain` for the dialog (and summaries when Gemini is not first) and `transcriptionChain` for meeting transcription.
+Each entry is `{ provider, baseUrl, models, cap }`: one provider (so one key in `MES_CLES.txt`), its checked models in the order they are tried (empty = automatic), and a daily request cap (0 = none).
+[chain.js](chain.js) walks a chain: the checked models of an entry, then the next entry when the service answers 429, 5xx, 404, does not answer in time, has no key, or the entry reached its cap.
+Every request is counted in `compteurs.json`. Settings written before the chains get a one-entry chain built from `provider`/`model` and `transcriptionEngine`;
+these single-provider fields still exist and always follow the head of each chain, so a preset picked in Settings becomes the head and the rest of the chain is kept.
+`GET`/`PUT /api/chain` read and save both chains (with today's counts and new keys), `GET /api/chain/models?kind=&provider=` lists the models to tick.
+Each dialog answer carries `via` (`"Groq · openai/gpt-oss-120b"`), saved with the message in the session.
 
 ### Transcription engines
 
@@ -71,7 +84,7 @@ and `dictationEngine` (`chrome`, `openai` or `local`) with `dictationBaseUrl` an
 Their keys are `TRANSCRIPTION_API_KEY` and `DICTATION_API_KEY` in `MES_CLES.txt`; when one is empty, the chat provider's key is used if its address matches.
 `GET`/`PUT /api/engines` read and change these settings, `POST /api/local-engine/install` downloads the local engine, `POST /api/stt/clip` transcribes a short clip.
 
-Every engine returns the same segments (`speaker`, `start_time`, `end_time`, `text`), so notes and summaries never depend on it.
+Every engine returns the same segments (`speaker`, `start_time`, `end_time`, `text`), so notes and summaries never depend on it; `transcribeChunk` also says which engine and host answered, for the note's privacy badge.
 Errors are `{ error, code }`: `error` is one of the fixed French sentences of `MSG` in `stt.js` (translated by the page like any interface text) and `code` its stable key; the technical detail goes to the server log only.
 Gemini hears both tracks of a chunk at once and tells the voices apart. The other engines transcribe each track on its own:
 the mic is "Moi", the PC sound "Les autres", and a mic segment that repeats the PC track at the same moment is dropped as echo.
@@ -128,6 +141,7 @@ The README's download buttons always point to the latest one (the file names nev
 
 - Code, names and comments are in English. User-facing text and AI prompts stay in French.
 - Interface text is translated by its exact French wording: English in `public/i18n.js`, other languages in `public/i18n-<code>.js` (a missing string shows in English). When you add or change a French string, add it to each of these files. Engine languages are listed in `languages.js`.
+- **Every new visible feature adds or replaces a tip** in `public/tips.js`, with a new stable `id` (votes are stored by id: never reuse one) and its translations. Replace a tip that became wrong or redundant rather than only adding. Votes (👍/👎) live in the browser's `localStorage` (`jarvis.tipsVotes`) and are never sent anywhere.
 - Comments are rare. A clear name beats a comment.
 - Comment only a non-obvious *why*: an external constraint, a workaround, a trap, a required order.
   - Good: `// Chrome drops queued utterances it holds no reference to.`

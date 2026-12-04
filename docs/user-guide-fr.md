@@ -28,7 +28,7 @@ Lance **Jarvis** : une fenêtre Jarvis s'ouvre avec un petit guide en quatre ét
    - **Confidentiel, sur ton ordinateur** : ta voix et tes réunions restent chez toi. Jarvis regarde la mémoire et la place libre de ton ordinateur et choisit le modèle adapté ; clique sur **Télécharger** et suis la barre de progression.
      Pour te répondre : si Ollama tourne déjà sur ton ordinateur, Jarvis s'y connecte tout seul. Sinon, choisis Gemini, Scaleway (en France) ou **Connecter Ollama** (adresse modifiable, bouton **Tester la connexion**).
    - **Confidentiel, hébergé en France** : une seule clé chez Scaleway (centres de données à Paris) ou Mistral (serveurs en Europe), pour les trois usages. Payant à l'usage.
-   - **J'ai déjà une clé** : OpenAI, Claude, Mistral, OpenRouter ou un autre service compatible OpenAI.
+   - **J'ai déjà une clé** : Groq (gratuit), OpenAI, Claude, Mistral, OpenRouter ou un autre service compatible OpenAI.
    - **Personnaliser** : un choix différent pour la dictée, la conversation et la transcription des réunions.
 
    Le cadre **Où vont tes données** dit, pour chaque usage, si tes données restent sur ton ordinateur, partent en France ou chez Google.
@@ -63,8 +63,11 @@ Jarvis démarre avec Windows et attend discrètement (icône près de l'horloge)
 
 **Personnaliser Jarvis** (bouton réglages en haut à droite) :
 - **Ton profil** : qui tu es (prénom, métier, projets, proches, habitudes…).
+  - **Source du profil** : au lieu de recopier ton profil à la main, indique un fichier `.md`/`.txt` de ton ordinateur ou une adresse web (fichier brut GitHub, Gist, page publique). Jarvis le relit (le fichier à chaque question, la page toutes les 15 minutes, en gardant la dernière version si elle ne répond plus), le limite à 20 000 caractères et l'ajoute à ton texte. « Tester / Actualiser » montre un aperçu, la taille et l'heure de lecture, ou l'erreur. Son contenu est envoyé à l'IA à chaque question.
 - **Tes préférences** : comment il doit te répondre.
 - **Intelligence artificielle** : les mêmes choix que dans le guide de démarrage (gratuit avec Google, confidentiel sur ton ordinateur, confidentiel hébergé en France, ta propre clé, ou un choix par usage), avec le résumé « Où vont tes données ». Une coche ✓ montre le mode en service. Chaque note porte un badge qui dit où son audio a été transcrit : en local, en France, en Europe ou chez Google.
+  - **IA de secours et plafonds**, en dessous : deux listes ordonnées, une pour la conversation et une pour la transcription des réunions. Jarvis les essaie dans l'ordre et passe à la suivante quand une IA est surchargée, a épuisé son quota, répond trop lentement ou a atteint son plafond du jour. Les IA gratuites sont préréglées : ajoute **Groq** ou **OpenRouter** (ses modèles gratuits `:free` sont cochés en premier), colle la clé (**Obtenir une clé** ouvre la bonne page), c'est tout.
+    À côté de chaque clé, **Plafond par jour** est le nombre maximal de requêtes que Jarvis lui envoie par jour (remis à zéro à minuit ; vide = pas de plafond), avec le nombre utilisé aujourd'hui, par exemple `312 / 1000`. **Modèles** liste ce que le service propose : coche ceux que Jarvis peut utiliser, dans l'ordre où il les essaie (↑ en remonte un). Chaque réponse indique en petit, dessous, l'IA et le modèle qui l'ont écrite (par exemple `Groq · openai/gpt-oss-120b`), et la conversation le garde.
 - **Notion** (Réglages > Connecteurs et outils) :
   1. Sur notion.so/profile/integrations, crée une intégration interne « Jarvis » et copie son Secret (`ntn_…`).
   2. Colle-le dans Jarvis et clique « Brancher ».
@@ -166,6 +169,7 @@ Pour couper la vérification, ou vérifier tout de suite : **Réglages > Génér
 ## Astuces
 À chaque ouverture, Jarvis affiche en bas à gauche un petit bandeau **Le saviez-vous ?** avec une astuce sur une de ses fonctions (une cinquantaine au total, jamais la même deux fois de suite). Elle ne s'affiche pas pendant le guide de démarrage.
 La croix **×** la ferme ; **Ne plus afficher** coupe les astuces. Pour les remettre ou les couper : **Réglages > Général > Astuces**.
+Les deux petits pouces notent l'astuce : 👎 ne la propose plus jamais (et ferme le bandeau), 👍 la fait revenir plus souvent. Ces notes restent dans ton navigateur, sur ton ordinateur : rien n'est envoyé. **Réinitialiser mes notes d'astuces** (même endroit) les efface.
 
 ## Désinstaller
 **Paramètres Windows > Applications > Applications installées > Jarvis > Désinstaller.**
@@ -246,7 +250,7 @@ Où elles partent dépend de ton choix dans **Réglages > Intelligence artificie
 | Dicter (Ctrl + Windows maintenus) | Le son de ta voix, pendant que tu parles | Selon ton choix : la reconnaissance vocale de Chrome (Google, par défaut), **ton ordinateur** (rien ne sort), ou le service choisi (Scaleway en France, Mistral en Europe, OpenAI…) | Le moteur de dictée |
 | Mode mains libres, clic sur la sphère sur Mac et Linux | Le son de ta voix, pendant que tu parles | Toujours la reconnaissance vocale de Chrome, chez Google | Écrire au clavier, ou maintenir Ctrl + Windows (sous Windows) pour passer par ton moteur de dictée |
 | « Appeler Jarvis par son nom » | Le son du micro, tant que la fenêtre est ouverte (pause pendant l'enregistrement d'une réunion) | Toujours Google, pour repérer le mot « Jarvis » | Laisser l'option décochée (Réglages > Voix) |
-| Conversation, notes améliorées, questions sur une note, tâches proposées | Ta question avec ton profil, tes préférences, tes souvenirs, tes rendez-vous des 7 prochains jours et des extraits de tes notes ; pour une synthèse, tes notes et la transcription | L'IA choisie : **Gemini (Google)** par défaut. Rien ne sort **seulement avec Ollama**, une IA sur ton ordinateur | Ollama (Jarvis s'y connecte tout seul s'il tourne déjà ; sinon **Connecter Ollama**), Scaleway (France), Mistral (Europe), OpenAI, Claude, OpenRouter, ou un service compatible OpenAI (par exemple Infomaniak, hébergé en Suisse) |
+| Conversation, notes améliorées, questions sur une note, tâches proposées | Ta question avec ton profil, tes préférences, tes souvenirs, tes rendez-vous des 7 prochains jours et des extraits de tes notes ; pour une synthèse, tes notes et la transcription | L'IA choisie : **Gemini (Google)** par défaut. Rien ne sort **seulement avec Ollama**, une IA sur ton ordinateur | Ollama (Jarvis s'y connecte tout seul s'il tourne déjà ; sinon **Connecter Ollama**), Scaleway (France), Mistral (Europe), Groq, OpenAI, Claude, OpenRouter, ou un service compatible OpenAI (par exemple Infomaniak, hébergé en Suisse) |
 | « Lire l'écran » | Une capture de la dernière fenêtre utilisée | L'IA choisie | Ne pas le demander sur une fenêtre qui montre des mots de passe ou des données sensibles |
 | Transcription des réunions | L'audio, par tranches d'une minute, effacé de ton ordinateur dès qu'il est transcrit | Selon ton choix : **Gemini (Google)** par défaut, **ton ordinateur** (rien ne sort), ou le service choisi (Scaleway, Mistral, OpenAI…). Le badge de chaque note dit où son audio a été transcrit | Le moteur de transcription |
 | Installation du moteur local | Rien sur toi : Jarvis télécharge une fois le moteur de transcription et son modèle | GitHub (whisper.cpp) et Hugging Face (le modèle) | Ne pas choisir **Confidentiel, sur ton ordinateur** |

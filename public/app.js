@@ -108,10 +108,18 @@ function idle() {
   setTimeout(startWake, 400);
 }
 
-function addMsg(role, text, container = logEl) {
+// via: the provider and model that wrote an answer ("Groq · openai/gpt-oss-120b"), shown discreetly under it.
+function addMsg(role, text, container = logEl, via) {
   const div = document.createElement("div");
   div.className = "msg " + role;
   div.textContent = text;
+  if (via && role === "assistant") {
+    const v = document.createElement("small");
+    v.className = "msg-via";
+    v.dataset.noi18n = "";
+    v.textContent = via;
+    div.appendChild(v);
+  }
   container.appendChild(div);
   container.scrollTop = container.scrollHeight;
   return div;
@@ -119,7 +127,7 @@ function addMsg(role, text, container = logEl) {
 
 function renderSession() {
   logEl.innerHTML = "";
-  for (const m of session.messages) addMsg(m.role, m.text);
+  for (const m of session.messages) addMsg(m.role, m.text, logEl, m.via);
   const first = session.messages.find((m) => m.role === "user");
   $("session-label").textContent = first ? first.text : "";
 }
@@ -137,10 +145,12 @@ function persist() {
   }, 300);
 }
 
-function pushMsg(role, text) {
-  session.messages.push({ role, text, at: new Date().toISOString() });
+function pushMsg(role, text, via) {
+  const m = { role, text, at: new Date().toISOString() };
+  if (via) m.via = via;
+  session.messages.push(m);
   persist();
-  addMsg(role, text);
+  addMsg(role, text, logEl, via);
   if (role === "user" && session.messages.filter((m) => m.role === "user").length === 1)
     $("session-label").textContent = text;
 }
@@ -230,8 +240,8 @@ function speak(text) {
   });
 }
 
-async function say(text, record = true) {
-  if (record) pushMsg("assistant", text);
+async function say(text, record = true, via) {
+  if (record) pushMsg("assistant", text, via);
   setMode("speaking", "Jarvis parle… (clique sur la sphère pour l'interrompre)");
   await speak(text);
 }
@@ -831,7 +841,7 @@ async function handleUserText(text, { screen = false } = {}) {
       for (const a of reply.actions || []) if (window.handleJarvisAction) window.handleJarvisAction(a);
       for (const m of reply.memorized || []) addMsg("memo", "Retenu : " + m);
       for (const m of reply.forgotten || []) addMsg("memo", "Oublié : " + m);
-      await say(reply.text);
+      await say(reply.text, true, typeof reply.via === "string" ? reply.via : "");
     }
   } finally {
     busy = false;
@@ -864,6 +874,8 @@ const TR_REASONS = {
   localDown: "La transcription sur ce PC ne répond pas pour le moment. Réessaie dans un instant.",
   localMissing: "La transcription sur ce PC n'est pas encore installée : ouvre les réglages pour l'installer.",
   localStart: "La transcription sur ce PC n'a pas pu démarrer. Essaie un modèle plus léger dans les réglages.",
+  cap: "Plafond du jour atteint pour toutes les IA de transcription : la transcription reprendra demain, ou relève un plafond dans les réglages.",
+  noKey: "Il manque la clé du service de transcription : ajoute-la dans les réglages.",
 };
 const TR_GENERIC = "La transcription a échoué. Vérifie les réglages de l'IA, puis réessaie.";
 window.onTranscriptionHealth = (list) => {
@@ -1111,7 +1123,7 @@ async function showDetail(id) {
   $("detail-meta").textContent = `Commencée le ${fmtDate(s.startedAt, true)} · ${s.messages.length} messages`;
   const box = $("detail-log");
   box.innerHTML = "";
-  for (const m of s.messages) addMsg(m.role, m.text, box);
+  for (const m of s.messages) addMsg(m.role, m.text, box, m.via);
   box.scrollTop = 0;
   $("detail-resume").hidden = s.id === session.id;
 }
@@ -1297,16 +1309,52 @@ async function loadSettings() {
     const s = await (await fetch("/api/settings")).json();
     $("profile-input").value = s.profile || "";
     $("prefs-input").value = s.preferences || "";
+    $("profile-source").value = s.profileSource || "text";
+    $("profile-file").value = s.profileFile || "";
+    $("profile-url").value = s.profileUrl || "";
+    showProfileSource();
     renderMemories(s.memories || []);
   } catch (_) {}
 }
+
+// External profile source: file path or web address, tested through the server (it only returns a short preview)
+const profileSourceFields = () => ({ profileSource: $("profile-source").value, profileFile: $("profile-file").value, profileUrl: $("profile-url").value });
+function showProfileSource() {
+  const v = $("profile-source").value;
+  $("profile-file").hidden = v !== "file";
+  $("profile-url").hidden = v !== "url";
+  $("profile-test-row").hidden = v === "text";
+  if (v === "text") { $("profile-preview").hidden = true; $("profile-status").textContent = ""; }
+}
+$("profile-source").addEventListener("change", showProfileSource);
+$("profile-test").addEventListener("click", async () => {
+  const T = window.tr || ((x) => x);
+  const status = $("profile-status"), box = $("profile-preview");
+  status.textContent = "Lecture…";
+  box.hidden = true;
+  try {
+    await fetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(profileSourceFields()) });
+    const r = await (await fetch("/api/profile-source/test", { method: "POST" })).json();
+    const parts = [];
+    if (r.ok) {
+      const at = new Date(r.readAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      parts.push(T("✓ Lu à") + " " + at + " · " + r.size + " " + T("caractères") + (r.truncated ? " " + T("(tronqué)") : ""));
+      if (r.stale) parts.push(T(r.error), T("Dernière version gardée."));
+      box.textContent = r.preview;
+      box.hidden = false;
+    } else parts.push(T(r.error || "Lecture impossible."));
+    status.textContent = parts.join(" · ");
+  } catch (_) {
+    status.textContent = "Lecture impossible.";
+  }
+});
 
 $("settings-save").addEventListener("click", async () => {
   try {
     await fetch("/api/settings", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ profile: $("profile-input").value, preferences: $("prefs-input").value }),
+      body: JSON.stringify({ profile: $("profile-input").value, preferences: $("prefs-input").value, ...profileSourceFields() }),
     });
     $("settings-msg").textContent = "✓ Enregistré";
     setTimeout(() => { $("settings-msg").textContent = ""; }, 2500);
@@ -1484,9 +1532,12 @@ $("mail-remove").addEventListener("click", async (e) => {
 
 // Settings > AI reuses the first-launch picker (ai-setup.js).
 let aiSettings = null;
+let chainSettings = null;
 function loadProvider() {
   if (!aiSettings) aiSettings = AiSetup.mount($("set-ai"), { onChange: () => { if (!$("composer-panel").hidden) loadComposerPrefs(); } });
   else aiSettings.refresh();
+  if (!chainSettings && window.ChainUi) chainSettings = ChainUi.mount($("set-chain"), { onSaved: () => aiSettings && aiSettings.refresh() });
+  else if (chainSettings) chainSettings.refresh();
 }
 
 // Donation link (issue #69): the ONE place to paste the Stripe Payment Link ("customer chooses price"). Empty = link hidden. See docs/funding.md.

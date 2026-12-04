@@ -66,6 +66,7 @@ $res = @(
   "/resource:$root\connector.js,connector.js",
   "/resource:$root\tools.js,tools.js",
   "/resource:$root\focus.js,focus.js",
+  "/resource:$root\profile-source.js,profile-source.js",
   "/resource:$root\public\index.html,index.html",
   "/resource:$root\public\style.css,style.css",
   "/resource:$root\public\app.js,app.js",
@@ -92,6 +93,8 @@ $res = @(
   "/resource:$root\machine.js,machine.js",
   "/resource:$root\public\ai-setup.js,ai-setup.js",
   "/resource:$root\public\rich-select.js,rich-select.js",
+  "/resource:$root\chain.js,chain.js",
+  "/resource:$root\public\chain-ui.js,chain-ui.js",
   "/resource:$root\public\manifest.webmanifest,manifest.webmanifest",
   "/resource:$root\public\icon-192.png,icon-192.png",
   "/resource:$root\public\icon-512.png,icon-512.png"
