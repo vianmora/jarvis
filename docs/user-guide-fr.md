@@ -47,13 +47,14 @@ Jarvis démarre avec Windows et attend discrètement (icône près de l'horloge)
 | Pour… | Faites… |
 |---|---|
 | Parler une fois | **Maintiens Ctrl + Windows**, parle, puis relâche : Jarvis s'ouvre, écoute, et répond quand tu relâches. |
-| Activer le mode mains libres | **Maintiens Ctrl et appuie deux fois sur Windows** : Jarvis écoute en continu. |
-| Arrêter le mode mains libres | **Ctrl + Windows** (un simple appui). |
+| Dictée continue | **Appuie deux fois sur Ctrl + Windows** en dehors de Jarvis : dicte mains libres jusqu'à ce que tu appuies à nouveau sur Ctrl + Windows. Fonctionne dans n'importe quelle appli. |
+| Activer le mode mains libres | **Appuie deux fois sur Ctrl + Windows** quand Jarvis est ouvert en mode Dialogue : Jarvis écoute en continu. |
+| Arrêter le mode mains libres ou la dictée continue | **Ctrl + Windows** (un simple appui). |
 | Repartir de zéro | Dites **« nouvelle session »** (ou bouton « + Nouvelle session »). |
 | Interrompre Jarvis | Clique sur la sphère pendant qu'il parle (ou maintiens Ctrl + Windows pour lui répondre). |
 | Revoir une conversation | Bouton **☰** en haut à gauche : historique, avec « Reprendre » ou « Supprimer ». |
 | Changer de clé ou de voix | Bouton **réglages** en haut à droite. |
-| Dicter dans une autre appli (Notion, mail…) | Clique dans l'appli, **maintiens Ctrl + Windows**, parle, relâche : le texte s'écrit là où est ton curseur. Si la fenêtre de Jarvis est active, la phrase part à Jarvis. |
+| Dicter dans une autre appli (Notion, mail…) | Clique dans l'appli, **maintiens Ctrl + Windows**, parle, relâche : le texte s'écrit là où est ton curseur. Si la fenêtre de Jarvis est active, la phrase part à Jarvis. Sinon, **appuie deux fois sur Ctrl + Windows** pour dicter en continu. |
 | Arrêter Jarvis qui parle ou réfléchit | Bouton **pause** dans la barre de texte (ou clic sur la sphère). |
 | Longueur des réponses, modèle d'IA | Bouton **curseurs** dans la barre de texte. |
 

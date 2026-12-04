@@ -49,13 +49,14 @@ Jarvis starts with Windows and waits quietly (icon next to the clock).
 | To… | Do… |
 |---|---|
 | Talk once | **Hold Ctrl + Windows**, speak, then let go: Jarvis opens, listens, and answers when you let go. |
-| Turn on hands-free mode | **Hold Ctrl and press Windows twice**: Jarvis keeps listening. |
-| Turn off hands-free mode | **Ctrl + Windows** (a single press). |
+| Continuous dictation | **Press Ctrl + Windows twice** outside of Jarvis: type hands-free until you press Ctrl + Windows again. Works in any app. |
+| Turn on hands-free mode | **Press Ctrl + Windows twice** while Jarvis is open in Dialog: Jarvis keeps listening. |
+| Turn off hands-free or continuous dictation | **Ctrl + Windows** (a single press). |
 | Start over | Say **"nouvelle session"** (new session), or click **+ Nouvelle session**. |
 | Interrupt Jarvis | Click the sphere while it speaks (or hold Ctrl + Windows to answer it). |
 | See a past conversation | **☰** button at the top left: history, with **Reprendre** (Resume) or **Supprimer** (Delete). |
 | Change the key or the voice | **Settings** button (gear) at the top right. |
-| Dictate into another app (Notion, e-mail…) | Click in the app, **hold Ctrl + Windows**, speak, let go: the text is typed where your cursor is. If the Jarvis window is active, the sentence goes to Jarvis instead. |
+| Dictate into another app (Notion, e-mail…) | Click in the app, **hold Ctrl + Windows**, speak, let go: the text is typed where your cursor is. If the Jarvis window is active, the sentence goes to Jarvis instead. Alternatively, **press Ctrl + Windows twice** to dictate continuously. |
 | Stop Jarvis talking or thinking | **Pause** button in the text bar (or click the sphere). |
 | Answer length, AI model | **Sliders** button in the text bar. |
 
