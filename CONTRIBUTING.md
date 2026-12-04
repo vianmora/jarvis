@@ -26,8 +26,8 @@ flowchart LR
 2. **The page** ([public/](public/)) listens with Chrome's built-in speech recognition, shows the answer, and reads it aloud with Chrome's voices.
 3. **The server** ([server.js](server.js)) builds the prompt (your profile, memories, calendar, recent notes),
    calls the AI, and saves the conversation. It only accepts requests from its own page on `127.0.0.1`.
-4. **Meetings**: `Jarvis.exe` records the mic and the PC sound (WASAPI loopback) in 60-second WAV chunks;
-   on macOS and Linux, [recorder.js](recorder.js) does the same with `parec` / `pw-record` or [installer/macos/jarvis-audio.swift](installer/macos/jarvis-audio.swift) (ScreenCaptureKit).
+4. **Meetings**: `Jarvis.exe` records the mic and the PC sound (WASAPI loopback) in WAV chunks of 15 to 30 seconds, cut at pauses or when the voice moves from one track to the other;
+   on macOS and Linux, [recorder.js](recorder.js) records the same tracks in 60-second chunks with `parec` / `pw-record` or [installer/macos/jarvis-audio.swift](installer/macos/jarvis-audio.swift) (ScreenCaptureKit).
    [transcribe.js](transcribe.js) queues each chunk, hands it to [stt.js](stt.js), adds the text to the note, and deletes the audio.
    If the engine is unavailable, the audio stays on disk and the chunk is retried later.
    [summary.js](summary.js) writes the enhanced notes once the transcript is complete.
@@ -73,7 +73,7 @@ Their keys are `TRANSCRIPTION_API_KEY` and `DICTATION_API_KEY` in `MES_CLES.txt`
 
 Every engine returns the same segments (`speaker`, `start_time`, `end_time`, `text`), so notes and summaries never depend on it.
 Errors are `{ error, code }`: `error` is one of the fixed French sentences of `MSG` in `stt.js` (translated by the page like any interface text) and `code` its stable key; the technical detail goes to the server log only.
-Gemini hears both tracks of a minute at once and tells the voices apart. The other engines transcribe each track on its own:
+Gemini hears both tracks of a chunk at once and tells the voices apart. The other engines transcribe each track on its own:
 the mic is "Moi", the PC sound "Les autres", and a mic segment that repeats the PC track at the same moment is dropped as echo.
 
 The local engine downloads the official whisper.cpp build for Windows x64 or Linux x64/arm64. whisper.cpp ships none for macOS:
