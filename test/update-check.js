@@ -1,0 +1,78 @@
+// Plain node check of the update check (issue #84), with a fake fetch: newer / same version, HTTP 403, timeout, offline.
+// Run: node test/update-check.js
+const assert = require("assert");
+const { createUpdateChecker, newerThan } = require("../updater");
+
+const release = (tag) => ({
+  tag_name: tag, name: "Jarvis " + tag, body: "notes", html_url: "https://github.com/vianmora/jarvis/releases/tag/" + tag, published_at: "2026-01-01T00:00:00Z",
+  assets: [{ name: "Jarvis-Setup.exe", browser_download_url: "https://github.com/vianmora/jarvis/releases/download/" + tag + "/Jarvis-Setup.exe" }],
+});
+const ok = (body) => ({ ok: true, status: 200, json: async () => body });
+const status = (n, headers = {}) => ({ ok: false, status: n, headers: { get: (k) => headers[k.toLowerCase()] || null }, json: async () => ({}) });
+
+function make(fetchImpl, cache = {}) {
+  const logs = [];
+  let stored = cache;
+  const c = createUpdateChecker({
+    fetch: fetchImpl, readCache: () => stored, writeCache: (n) => { stored = n; }, isEnabled: () => true, log: (m) => logs.push(m),
+  });
+  return { c, logs, stored: () => stored };
+}
+
+(async () => {
+  assert.ok(newerThan("1.20.0", "1.19.0") && !newerThan("1.19.0", "1.19.0") && !newerThan("1.9.0", "1.19.0"));
+
+  // success: a newer release is found, cached, and no error is reported
+  let t = make(async () => ok(release("v1.20.0")));
+  let r = await t.c.check(true);
+  assert.strictEqual(r.latest.version, "1.20.0");
+  assert.ok(newerThan(r.latest.version, "1.19.0"));
+  assert.ok(r.latest.setupUrl.endsWith("/v1.20.0/Jarvis-Setup.exe"));
+  assert.strictEqual(t.c.lastError(), "");
+  assert.strictEqual(t.stored().latest.version, "1.20.0");
+
+  // same version: found, but not newer
+  t = make(async () => ok(release("v1.19.0")));
+  r = await t.c.check(true);
+  assert.ok(!newerThan(r.latest.version, "1.19.0"));
+  assert.strictEqual(t.c.lastError(), "");
+
+  // 403 on the API and the release page unusable: the reason is reported, the old cache kept
+  const old = { checkedAt: "2026-01-01T00:00:00.000Z", latest: { version: "1.18.0" } };
+  t = make(async () => status(403), old);
+  r = await t.c.check(true);
+  assert.strictEqual(t.c.lastError(), "HTTP 403");
+  assert.strictEqual(r, old);
+  assert.ok(t.logs.some((m) => m.includes("HTTP 403")));
+
+  // 403 on the API but the release page redirects to the tag: the check still works
+  t = make(async (url) => (String(url).includes("api.github.com") ? status(403) : status(302, { location: "https://github.com/vianmora/jarvis/releases/tag/v1.20.0" })));
+  r = await t.c.check(true);
+  assert.strictEqual(r.latest.version, "1.20.0");
+  assert.strictEqual(t.c.lastError(), "");
+
+  // timeout
+  t = make(async () => { throw Object.assign(new Error("timed out"), { name: "TimeoutError" }); });
+  await t.c.check(true);
+  assert.strictEqual(t.c.lastError(), "timeout");
+
+  // offline (what Node's fetch throws), then a later success clears the error
+  let up = false;
+  t = make(async () => { if (!up) throw Object.assign(new TypeError("fetch failed"), { cause: { code: "ENOTFOUND" } }); return ok(release("v1.20.0")); });
+  await t.c.check(true);
+  assert.strictEqual(t.c.lastError(), "offline: ENOTFOUND");
+  up = true;
+  await t.c.check(true);
+  assert.strictEqual(t.c.lastError(), "");
+
+  // a forced check goes to GitHub even when the cache is fresh; a normal one does not
+  let calls = 0;
+  const fresh = { checkedAt: new Date().toISOString(), latest: { version: "1.19.0" } };
+  t = make(async () => { calls++; return ok(release("v1.20.0")); }, fresh);
+  await t.c.check(false);
+  assert.strictEqual(calls, 0);
+  await t.c.check(true);
+  assert.strictEqual(calls, 1);
+
+  console.log("update-check: ok");
+})().catch((e) => { console.error(e); process.exit(1); });

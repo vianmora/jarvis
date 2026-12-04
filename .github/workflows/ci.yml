@@ -38,6 +38,10 @@ jobs:
         shell: bash
         run: npm run check
 
+      - name: Update check tests
+        shell: bash
+        run: node test/update-check.js
+
       - name: Every interface file ships in the installer
         shell: bash
         run: |

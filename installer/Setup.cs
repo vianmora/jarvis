@@ -31,6 +31,7 @@ static class JarvisSetup
         { "agenda.js", "agenda.js" },
         { "meetings.js", "meetings.js" },
         { "transcribe.js", "transcribe.js" },
+        { "updater.js", "updater.js" },
         { "recorder.js", "recorder.js" },
         { "stt.js", "stt.js" },
         { "summary.js", "summary.js" },
