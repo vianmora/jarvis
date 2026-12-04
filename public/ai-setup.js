@@ -446,7 +446,17 @@
     });
 
     refresh().then(() => choose(initial || (st.engines.chat.ready ? detect() : "google")));
-    return { refresh, stop: stopPolling };
+    // jump to the "on your computer" choice with a given model selected (used by Settings > My computer)
+    async function pickLocalModel(id) {
+      await refresh();
+      choose("local");
+      await loadMachine();
+      const sel = q(".ai-local-model");
+      if (id && [...sel.options].some((o) => o.value === id)) { sel.value = id; renderLocal(); }
+      sel.scrollIntoView({ block: "center" });
+      sel.focus();
+    }
+    return { refresh, stop: stopPolling, pickLocalModel };
   }
 
   window.AiSetup = { mount, noteBadge, zoneOfHost };

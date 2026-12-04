@@ -486,7 +486,8 @@ const local = (() => {
   }
   process.on("exit", stop);
 
-  return { status, install, ensureRunning, stop, recommended };
+  const pid = () => (st.proc && st.proc.pid) || 0;
+  return { status, install, ensureRunning, stop, recommended, pid };
 })();
 
 module.exports = {

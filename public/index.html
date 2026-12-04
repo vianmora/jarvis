@@ -617,38 +617,45 @@
       <div class="machine-gauges">
         <div class="gauge-row">
           <div class="gauge">
-            <div class="gauge-label">RAM</div>
-            <div class="gauge-value"><span id="machine-ram-used">—</span> GB</div>
+            <div class="gauge-label">Mémoire (RAM)</div>
+            <div class="gauge-value" id="machine-ram-used">—</div>
             <div class="gauge-bar"><div id="machine-ram-bar" class="gauge-fill"></div></div>
-            <div class="gauge-sub"><span id="machine-ram-total">—</span> GB</div>
+            <div class="gauge-sub"><span>Disponible :</span> <b id="machine-ram-free">—</b></div>
+            <div class="gauge-sub"><span>Total :</span> <b id="machine-ram-total">—</b></div>
           </div>
           <div class="gauge">
-            <div class="gauge-label">CPU</div>
-            <div class="gauge-value"><span id="machine-cpu">—</span>%</div>
+            <div class="gauge-label">Processeur</div>
+            <div class="gauge-value" id="machine-cpu">—</div>
             <div class="gauge-bar"><div id="machine-cpu-bar" class="gauge-fill"></div></div>
           </div>
         </div>
         <div class="gauge-row">
           <div class="gauge">
             <div class="gauge-label">Disque</div>
-            <div class="gauge-value"><span id="machine-disk">—</span> GB</div>
+            <div class="gauge-value" id="machine-disk-used">—</div>
             <div class="gauge-bar"><div id="machine-disk-bar" class="gauge-fill"></div></div>
+            <div class="gauge-sub"><span>Libre :</span> <b id="machine-disk">—</b></div>
           </div>
           <div class="gauge" id="machine-battery-gauge" hidden>
             <div class="gauge-label">Batterie</div>
-            <div class="gauge-value"><span id="machine-battery">—</span>%</div>
+            <div class="gauge-value" id="machine-battery">—</div>
             <div class="gauge-bar"><div id="machine-battery-bar" class="gauge-fill"></div></div>
           </div>
         </div>
       </div>
 
       <h3 id="machine-local-title">Moteur local</h3>
+      <p id="machine-ollama" class="muted" hidden>Moteur local : Ollama tourne.</p>
       <p id="machine-local-status" class="muted">—</p>
       <div id="machine-local-info" hidden>
-        <p class="muted"><span id="machine-model-name"></span> • <span id="machine-model-size"></span></p>
+        <p class="muted"><span>Modèle choisi :</span> <b id="machine-model-name"></b> · <b id="machine-model-size"></b> · <span>RAM conseillée :</span> <b id="machine-model-ram"></b></p>
+        <p class="muted" id="machine-engine-idle" hidden>Le moteur local est arrêté, il ne consomme rien.</p>
+        <p class="muted" id="machine-engine-use" hidden><span>Consommation du moteur local :</span> <b id="machine-engine-ram"></b> <span>de mémoire</span><span id="machine-engine-cpu-wrap"> · <b id="machine-engine-cpu"></b> <span>du processeur</span></span></p>
         <div class="warn-box" id="machine-low-ram-warn" hidden>
-          <strong>Attention :</strong> Ton ordinateur n'a pas assez de RAM pour ce modèle.<br/>
-          <button type="button" id="machine-switch-model" class="link-btn">Passer à un modèle plus léger</button>
+          <strong>Attention :</strong>
+          <span id="machine-warn-total" hidden>Ce modèle demande plus de mémoire que ton ordinateur n'en a.</span>
+          <span id="machine-warn-free" hidden>Il reste peu de mémoire disponible : ferme d'autres applications ou choisis un modèle plus léger.</span><br/>
+          <button type="button" id="machine-switch-model" class="link-btn" hidden>Passer à un modèle plus léger</button>
         </div>
       </div>
 
