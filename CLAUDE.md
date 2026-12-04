@@ -1,0 +1,42 @@
+# CLAUDE.md
+
+Jarvis : assistant vocal gratuit (serveur Node `server.js`, page `public/`, lanceur Windows C# `installer/Launcher.cs`, alias Jarvis.exe).
+L'architecture, les fichiers et l'emplacement des données sont décrits dans [CONTRIBUTING.md](CONTRIBUTING.md) : lis-le plutôt que de redécouvrir le code.
+
+## Comment je travaille
+
+- J'écris en français, souvent en peu de mots. Réponds en français, en allant droit au but.
+- Pour un problème, je veux d'abord **comprendre la cause** (preuves : journal, fichiers de données, mesures), puis la liste des corrections. Pas de code avant que j'aie validé.
+- Les constats deviennent des **issues GitHub** (`bug` / `enhancement`, avec fichiers:lignes et des cases à cocher), puis je dis « orchestre » : tu découpes le travail en sessions parallèles qui ne touchent **pas les mêmes fichiers**, une PR par groupe d'issues.
+- Une fois que j'ai demandé une release, tu enchaînes sans me redemander : fusion vers `dev`, puis `dev` → `main`, puis tag.
+- Sur `main`, ma copie de travail contient souvent des fichiers modifiés que je n'ai pas encore commités (ex. `README.fr.md`) : n'y touche pas, travaille dans un worktree.
+
+## Branches et release
+
+1. PR de fonctionnalité → `dev` (jamais directement vers `main`). Description selon `.github/pull_request_template.md`, avec `Closes #n`.
+2. Release : branche `claude/release-X.Y.Z` depuis `dev`, version changée dans **4 fichiers** : `package.json`, `server.js` (`const VERSION`), `installer/Launcher.cs` et `installer/Setup.cs` (`AssemblyVersion("X.Y.Z.0")`, `Version = "X.Y.Z"`). PR → `dev`.
+3. PR `dev` → `main` intitulée « Release X.Y.Z : … », qui liste les PR incluses.
+4. Tag annoté `vX.Y.Z` sur le commit de fusion dans `main`, puis push du tag : `release.yml` construit et publie les installateurs (~6 min ; la signature SignPath peut attendre mon approbation).
+- Patch = corrections seules, mineure = nouveautés.
+- En CI, un job `macos` « annulé » est souvent un doublon (push + pull_request) : vérifie l'autre exécution avant de croire à un échec.
+
+## Vérifier
+
+- `npm run check` (syntaxe de tous les JS + `VERSION` de `server.js` = `package.json`)
+- `for t in test/*.js; do node $t; done` (tests node simples, sans framework)
+- `npm run build:installer` dès que `installer/*.cs` change (compile Jarvis.exe ; une modif C# n'arrive chez l'utilisateur qu'avec un nouvel installeur)
+- Dis clairement ce qui n'a pas été essayé dans l'app réelle (ex. une vraie réunion).
+
+## Diagnostiquer chez moi
+
+L'app installée tourne depuis `%LOCALAPPDATA%\Programs\Jarvis` ; ses données sont dans `%APPDATA%\Jarvis` :
+`jarvis.log` (journal de Jarvis.exe), `reglages.json`, `reunions/<id>/reunion.json` (`chunks` avec `micPeak`/`sysPeak`/`transcribed`, `transcript`).
+Commence par là. Ne montre jamais le contenu de `MES_CLES.txt` (masque les valeurs).
+Gemini (fournisseur par défaut) est parfois surchargé (503) : mesure avant d'accuser le code.
+
+## Conventions qui reviennent
+
+- Textes affichés et messages d'erreur en **français** ; chaque nouvelle chaîne visible va dans `public/i18n.js` (anglais, et motifs regex pour les phrases variables) **et** dans les 8 fichiers `public/i18n-*.js`.
+- Commentaires du code en anglais, courts, qui expliquent le pourquoi.
+- Pas de dépendance npm : Node seul, `fetch` natif. Tout appel réseau a un délai limite (`AbortSignal.timeout`).
+- Fichiers souvent touchés en même temps, à donner à une seule session : `transcribe.js` + `meetings.js` + `public/notes.js` (réunions) ; `server.js` + `stt.js` (appels Gemini).
