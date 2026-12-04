@@ -1144,9 +1144,11 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") { closeDrawer(); closeAgenda(); $("setup").hidden = true; $("focus").hidden = true; }
 });
 
-// "My computer": measured only while the settings window is open on that section and the page is visible.
+// "My computer": measured only while a view of it is open (the settings section or the side panel) and the page is visible.
+// Both views share one fetch and one renderer: the side panel reuses the section's ids with a "side-" prefix.
 let machineTimer = null, machineSec = "", machineBusy = false, machineLighter = "";
-const machineActive = () => !$("setup").hidden && machineSec === "mon-ordinateur" && !document.hidden;
+const sideOpen = () => !$("side-panel").hidden;
+const machineActive = () => ((!$("setup").hidden && machineSec === "mon-ordinateur") || sideOpen()) && !document.hidden;
 function syncMachinePolling() {
   if (machineActive()) {
     if (!machineTimer) { refreshMachineInfo(); machineTimer = setInterval(refreshMachineInfo, 2000); }
@@ -1154,13 +1156,19 @@ function syncMachinePolling() {
 }
 // every way of closing the window (button, cross, Escape, click outside) just sets [hidden]
 new MutationObserver(syncMachinePolling).observe($("setup"), { attributes: true, attributeFilter: ["hidden"] });
+new MutationObserver(syncMachinePolling).observe($("side-panel"), { attributes: true, attributeFilter: ["hidden"] });
 document.addEventListener("visibilitychange", syncMachinePolling);
 const goFmt = (n) => n.toLocaleString(LOCALE, { maximumFractionDigits: 1 }) + " Go";
 const moFmt = (n) => (n >= 1000 ? goFmt(n / 1000) : Math.round(n) + " Mo");
+// the compact panel shows only part of the section: elements it lacks are skipped
+const mEls = (id) => [$("machine-" + id), $("side-machine-" + id)].filter(Boolean);
+const mText = (id, t) => { for (const el of mEls(id)) el.textContent = t; };
+const mHide = (id, h) => { for (const el of mEls(id)) el.hidden = h; };
 function setGauge(id, pct) {
-  const bar = $(id);
-  bar.style.width = Math.max(0, Math.min(100, pct || 0)) + "%";
-  bar.classList.toggle("hot", pct >= 90);
+  for (const bar of mEls(id)) {
+    bar.style.width = Math.max(0, Math.min(100, pct || 0)) + "%";
+    bar.classList.toggle("hot", pct >= 90);
+  }
 }
 async function refreshMachineInfo() {
   if (machineBusy || !machineActive()) return;
@@ -1173,39 +1181,39 @@ async function refreshMachineInfo() {
 
     const ramTotal = m.ramGb || 0, ramFree = m.ramAvailableGb ?? 0;
     const ramUsed = Math.max(0, ramTotal - ramFree), ramPct = ramTotal > 0 ? (ramUsed / ramTotal) * 100 : 0;
-    $("machine-ram-used").textContent = goFmt(ramUsed);
-    $("machine-ram-total").textContent = goFmt(ramTotal);
-    $("machine-ram-free").textContent = goFmt(ramFree);
-    setGauge("machine-ram-bar", ramPct);
+    mText("ram-used", goFmt(ramUsed));
+    mText("ram-total", goFmt(ramTotal));
+    mText("ram-free", goFmt(ramFree));
+    setGauge("ram-bar", ramPct);
 
-    $("machine-cpu").textContent = m.cpuPercent == null ? "—" : m.cpuPercent + " %";
-    setGauge("machine-cpu-bar", m.cpuPercent);
+    mText("cpu", m.cpuPercent == null ? "—" : m.cpuPercent + " %");
+    setGauge("cpu-bar", m.cpuPercent);
 
-    $("machine-disk-used").textContent = m.diskUsedPercent == null ? "—" : m.diskUsedPercent + " %";
-    $("machine-disk").textContent = m.freeDiskGb == null ? "—" : goFmt(m.freeDiskGb);
-    setGauge("machine-disk-bar", m.diskUsedPercent);
+    mText("disk-used", m.diskUsedPercent == null ? "—" : m.diskUsedPercent + " %");
+    mText("disk", m.freeDiskGb == null ? "—" : goFmt(m.freeDiskGb));
+    setGauge("disk-bar", m.diskUsedPercent);
 
     const hasBattery = m.batteryPercent != null;
-    $("machine-battery-gauge").hidden = !hasBattery;
-    if (hasBattery) { $("machine-battery").textContent = m.batteryPercent + " %"; setGauge("machine-battery-bar", m.batteryPercent); $("machine-battery-bar").classList.remove("hot"); }
+    mHide("battery-gauge", !hasBattery);
+    if (hasBattery) { mText("battery", m.batteryPercent + " %"); setGauge("battery-bar", m.batteryPercent); for (const el of mEls("battery-bar")) el.classList.remove("hot"); }
 
-    $("machine-ollama").hidden = !(m.ollama && m.ollama.running);
+    mHide("ollama", !(m.ollama && m.ollama.running));
     const loc = m.local || {};
     const model = loc.installed ? (loc.models || []).find((x) => x.id === loc.model) : null;
-    $("machine-local-status").textContent = loc.installed ? "Moteur local : Whisper-server installé."
-      : loc.progress != null ? "Moteur local : Installation en cours…" : "Moteur local : Non installé.";
-    $("machine-local-info").hidden = !model;
+    mText("local-status", loc.installed ? "Moteur local : Whisper-server installé."
+      : loc.progress != null ? "Moteur local : Installation en cours…" : "Moteur local : Non installé.");
+    mHide("local-info", !model);
     if (!model) return;
-    $("machine-model-name").textContent = model.name;
-    $("machine-model-size").textContent = moFmt(model.sizeMb);
-    $("machine-model-ram").textContent = model.minRamGb ? goFmt(model.minRamGb) : "—";
+    mText("model-name", model.name);
+    mText("model-size", moFmt(model.sizeMb));
+    mText("model-ram", model.minRamGb ? goFmt(model.minRamGb) : "—");
     const e = m.engine;
-    $("machine-engine-idle").hidden = !!(loc.running && e);
-    $("machine-engine-use").hidden = !(loc.running && e);
+    mHide("engine-idle", !!(loc.running && e));
+    mHide("engine-use", !(loc.running && e));
     if (loc.running && e) {
-      $("machine-engine-ram").textContent = moFmt(e.rssMb);
-      $("machine-engine-cpu-wrap").hidden = e.cpuPercent == null;
-      if (e.cpuPercent != null) $("machine-engine-cpu").textContent = e.cpuPercent + " %";
+      mText("engine-ram", moFmt(e.rssMb));
+      mHide("engine-cpu-wrap", e.cpuPercent == null);
+      if (e.cpuPercent != null) mText("engine-cpu", e.cpuPercent + " %");
     }
     // rough memory the model needs while transcribing, on top of what the system keeps
     const needFree = Math.max(1, (model.sizeMb * 3) / 1000);
@@ -1313,7 +1321,20 @@ $("memory-clear").addEventListener("click", async () => {
   renderMemories([]);
 });
 
-$("settings-btn").addEventListener("click", () => { refreshKeyState(); loadProvider(); loadStartup(); loadUpdateSettings(); loadNotesFolder(); loadConnector(); loadMail(); openSetup(); });
+// The gear toggles a side panel docked in the main layout; "Paramètres" there opens the full settings as the gear used to.
+function openSettings() { refreshKeyState(); loadProvider(); loadStartup(); loadUpdateSettings(); loadNotesFolder(); loadConnector(); loadMail(); openSetup(); }
+function setSidePanel(open, { focus = false } = {}) {
+  $("side-panel").hidden = !open;
+  $("settings-btn").setAttribute("aria-expanded", String(open));
+  localStorage.setItem("jarvis.sidePanel", open ? "1" : "0");
+  if (open && focus) $("side-settings").focus();
+}
+$("settings-btn").addEventListener("click", () => setSidePanel(!sideOpen(), { focus: true }));
+$("side-close").addEventListener("click", () => { setSidePanel(false); $("settings-btn").focus(); });
+$("side-settings").addEventListener("click", openSettings);
+// Esc only when focus is inside, so it doesn't fight the other Escape handlers (drawers, modals)
+$("side-panel").addEventListener("keydown", (e) => { if (e.key === "Escape") { setSidePanel(false); $("settings-btn").focus(); } });
+if (localStorage.getItem("jarvis.sidePanel") === "1") setSidePanel(true);
 
 async function nApi(method, url, body) {
   try { return await (await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined })).json(); }
