@@ -38,9 +38,10 @@ jobs:
         shell: bash
         run: npm run check
 
-      - name: Update check tests
+      # Every plain node test in test/ (update check, transcription retry, Gemini fallback, page script order…).
+      - name: Node tests
         shell: bash
-        run: node test/update-check.js
+        run: for f in test/*.js; do echo "$f"; node "$f" || exit 1; done
 
       - name: Every interface file ships in the installer
         shell: bash
