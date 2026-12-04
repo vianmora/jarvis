@@ -141,6 +141,12 @@ When you ask, Jarvis **proposes** the action in the chat with what it will send:
 
 The usual Windows shortcuts (Ctrl + Windows + arrow, Ctrl + Windows + D…) keep working: Jarvis ignores them.
 
+## My computer
+**Settings > My computer** shows how your computer is coping, which matters most for the local mode (whisper.cpp, Ollama): memory (RAM), processor, free disk space and battery (only on a laptop).
+When the local engine is running, it also shows what it uses (memory and share of the processor), the model you chose and the RAM it asks for.
+If the model needs more memory than your computer has, or little memory is available right now, a warning offers **Switch to a lighter model**: it takes you to the choice of the local model in **Settings > Artificial intelligence**.
+Measurements refresh every 2 seconds, only while this screen is open, and need no administrator rights.
+
 ## Updates
 When a new version of Jarvis is out, a small card appears in the top-left corner with the version number, and an **Update** button also shows in **Settings > General > Updates**. **See what's new** shows the release notes.
 - **Windows** (installed app): **Update** downloads the new installer and opens it; follow its steps and Jarvis restarts on its own, with your key, settings and notes kept.
