@@ -95,6 +95,7 @@ This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the
 - At the bottom: the recording pill (the dots move with the sound; the arrow shows the levels of "Toi" (you) and "Les autres" (the others); the square stops; the microphone restarts), and **Pose une question sur cette réunion…** (Ask a question about this meeting: the chosen AI answers from your notes).
 - On Windows, recording is done by Jarvis.exe (icon next to the clock), even when the window is closed: the small sphere spins while it records. On a Mac or Linux, the Jarvis engine records (see [macOS and Linux](#macos-and-linux)).
 - **Live transcript**: each minute of audio is transcribed by the chosen engine (Gemini by default, your computer or an online service), telling apart "Moi" (your microphone) and the others. Gemini also tells each voice apart ("Interlocuteur 1", "Interlocuteur 2"…). The text appears about a minute after it was said, in the pill's panel (click the arrow). The audio of each minute is deleted as soon as it is transcribed: only the text remains. If Gemini's free limit is reached, the audio is kept and transcription resumes on its own later.
+- **If transcription gets stuck** (free limit or credit used up, wrong key, engine down): an orange banner appears at the top, in Dialogue and in Notes, with the reason, the number of minutes waiting, **Ouvrir les réglages de l'IA** (Open AI settings) and **Réessayer les morceaux en échec** (Retry the failed chunks). The audio of those minutes is kept, never deleted before it is transcribed, and a marker "⚠ 1 min non transcrite" shows where each one is in the transcript. After fixing the key or the credit, click retry: the text replaces the markers, without restarting the meeting. The enhanced notes are only written once nothing is missing.
 - Questions asked from a note use the transcript too.
 - Hover a transcript block: the small bin removes it (two clicks to confirm).
 - In the transcript panel: a **search** (Enter jumps to the next match, accents ignored), a button to **copy** the transcript and a cross to **close** the panel. The panel is closed by default when you open a note.
@@ -141,8 +142,8 @@ When you ask, Jarvis **proposes** the action in the chat with what it will send:
 The usual Windows shortcuts (Ctrl + Windows + arrow, Ctrl + Windows + D…) keep working: Jarvis ignores them.
 
 ## Updates
-When a new version of Jarvis is out, a small card appears in the top-left corner with the version number. **See what's new** shows the release notes.
-- **Windows** (installed app): **Mettre à jour** (Update) downloads the new installer and opens it; follow its steps and Jarvis restarts on its own, with your key, settings and notes kept.
+When a new version of Jarvis is out, a small card appears in the top-left corner with the version number, and an **Update** button also shows in **Settings > General > Updates**. **See what's new** shows the release notes.
+- **Windows** (installed app): **Update** downloads the new installer and opens it; follow its steps and Jarvis restarts on its own, with your key, settings and notes kept.
 - **macOS and Linux**: **Open the download page**, download "Source code (zip)", unzip it and run `sh install.sh` again in that folder (see [macOS and Linux](#macos-and-linux)).
 
 The **×** hides the card until you next open Jarvis; **Skip this version** hides it until an even newer version comes out.
@@ -167,6 +168,7 @@ Jarvis asks whether you also want to erase your key and your conversations.
 | "Ma clé Gemini est refusée" (my Gemini key is refused) | Gear button at the top right, paste a key again from https://aistudio.google.com/apikey |
 | The keyboard gets slow | Right-click the Jarvis icon next to the clock > **Quitter Jarvis**, then report it in a [GitHub issue](https://github.com/vianmora/jarvis/issues). |
 | "Limite gratuite atteinte" (free limit reached) | The free quota is limited per minute and per day: wait a little. Jarvis already tries other models automatically. |
+| Orange banner "La transcription est bloquée" (transcription is blocked) | Read the reason, fix it in **Ouvrir les réglages de l'IA** (key, credit, engine), then click **Réessayer les morceaux en échec**. The missing minutes are filled in. |
 | "Micro refusé" (microphone refused) | Quit Jarvis (right-click the icon next to the clock > Quitter) and start it again: it grants its microphone again at startup. Otherwise: icon to the left of the address at the top of the window > Microphone > Allow, then F5. |
 | A shortcut stops responding | Wait a minute (Jarvis restarts its keyboard watch every minute) or press Ctrl once, then Windows. If it persists: quit Jarvis and start it again. |
 | Jarvis needs Chrome | The message comes with the download link. Install Chrome, then open Jarvis again. |

@@ -800,6 +800,12 @@ I18N_PACKS.es = {
     "Aucune mise à jour à installer.": "No hay ninguna actualización que instalar.",
     "Téléchargement impossible : vérifie ta connexion.": "No se pudo descargar: revisa tu conexión.",
     "Le fichier téléchargé n'est pas valide.": "El archivo descargado no es válido.",
+    "La transcription est bloquée.": "La transcripción está bloqueada.",
+    "minute à récupérer": "minuto por recuperar",
+    "minutes à récupérer": "minutos por recuperar",
+    "La transcription a échoué. Vérifie les réglages de l'IA, puis réessaie.": "La transcripción falló. Revisa los ajustes de la IA y vuelve a intentarlo.",
+    "Réessayer les morceaux en échec": "Reintentar los fragmentos fallidos",
+    "non transcrite": "sin transcribir",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
