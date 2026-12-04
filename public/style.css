@@ -84,6 +84,7 @@ body.mode-thinking .status { color: var(--amber); }
 .msg.user { align-self: flex-end; background: var(--soft); color: var(--deep); border-bottom-right-radius: 4px; }
 .msg.assistant { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 4px; backdrop-filter: blur(6px); }
 .msg.system { align-self: center; background: none; box-shadow: none; color: var(--muted); font-size: 0.82rem; padding: 2px; }
+.msg-via { display: block; margin-top: 6px; font-size: 0.72rem; color: var(--muted); white-space: normal; }
 .msg.error { align-self: center; background: #fff3ea; color: #9a4a12; border: 1px solid #ffd7bd; font-size: 0.88rem; box-shadow: none; }
 
 .composer { width: 100%; display: flex; gap: 8px; margin-top: 10px; }
@@ -570,7 +571,7 @@ body.mode-speaking #composer-mic, body.mode-thinking #composer-mic { background:
 .z-local { color: #17734b; background: #e6f6ee; }
 .z-france, .z-europe { color: #2350b5; background: #e9effd; }
 .z-google { color: #b5561b; background: #fff1e6; }
-.z-openai, .z-anthropic, .z-openrouter, .z-other { color: #6e6785; background: #f1eef8; }
+.z-openai, .z-anthropic, .z-openrouter, .z-groq, .z-other { color: #6e6785; background: #f1eef8; }
 .z-none { color: var(--muted); background: none; border: 1px dashed var(--line); }
 .ai-summary { margin-top: 14px; padding: 10px 12px; border-radius: 12px; background: #faf8ff; border: 1px solid var(--line); }
 .ai-summary h4 { margin-top: 0; }
@@ -1125,3 +1126,32 @@ html.welcoming .tip-banner, html.tutorial .tip-banner { display: none; }
 .set-sec #profile-file[hidden], .set-sec #profile-url[hidden] { display: none; }
 .set-sec #profile-preview { margin: 6px 0; padding: 10px 12px; max-height: 160px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: 10px; background: #faf8ff; font-family: inherit; }
 .set-sec #profile-preview[hidden] { display: none; }
+
+/* Settings > AI > backup AIs (chain-ui.js) */
+.chain-ui { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 14px; }
+.chain-ui h4 { margin: 0 0 4px; }
+.chain-kind h5 { margin: 14px 0 6px; font-size: 0.92rem; }
+.chain-list { list-style: none; margin: 0; padding: 0; }
+.chain-entry { background: #faf8ff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+.chain-head { display: flex; align-items: center; gap: 6px; }
+.chain-rank { width: 22px; height: 22px; border-radius: 50%; background: var(--soft); color: var(--deep); font-size: 0.78rem; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.chain-name { flex: 1; font-size: 0.92rem; }
+.chain-btn { border: 1px solid var(--line); background: #fff; border-radius: 8px; width: 28px; height: 26px; cursor: pointer; color: var(--deep); }
+.chain-btn:disabled { opacity: 0.35; cursor: default; }
+.chain-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.chain-key, .chain-url { flex: 1 1 220px; min-width: 0; }
+.chain-keyhelp { font-size: 0.82rem; }
+.chain-caprow { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; }
+.chain-cap { width: 90px; }
+.chain-used { font-size: 0.85rem; }
+.chain-count { font-variant-numeric: tabular-nums; font-weight: 600; }
+.chain-count.full { color: #b0541c; }
+.chain-models { margin-top: 8px; font-size: 0.85rem; }
+.chain-models summary { cursor: pointer; color: var(--deep); }
+.chain-chosen { color: var(--muted); }
+.chain-models-body { max-height: 220px; overflow-y: auto; margin-top: 6px; }
+.chain-model { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
+.chain-model label { flex: 1; display: flex; align-items: center; gap: 6px; cursor: pointer; word-break: break-all; }
+.chain-model.on label { font-weight: 600; }
+.chain-add { gap: 8px; margin-top: 4px; }
+.chain-msg.warn { color: #9a4a12; }

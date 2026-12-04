@@ -3,12 +3,15 @@
 const fs = require("fs");
 const path = require("path");
 const { languageName } = require("./languages");
+const chain = require("./chain");
+const { PROVIDERS } = require("./providers");
 
 const GEMINI_API = "https://generativelanguage.googleapis.com/v1beta";
 const TRANSCRIPTION_ENGINES = ["gemini", "openai", "local"];
 const DICTATION_ENGINES = ["chrome", "openai", "local"];
 
-let cfg = { dataDir: __dirname, getSettings: () => ({}), getKeys: () => ({}), getGeminiModel: () => "", getProviderKey: () => "" };
+// counters: shared daily request counts (chain.js); without them, caps are not applied.
+let cfg = { dataDir: __dirname, getSettings: () => ({}), getKeys: () => ({}), getGeminiModel: () => "", getProviderKey: () => "", counters: null };
 function configure(opts) { cfg = { ...cfg, ...opts }; }
 
 const ctx = (o = {}) => ({ settings: o.settings || cfg.getSettings(), keys: o.keys || cfg.getKeys(), language: o.language || (o.settings || cfg.getSettings()).language || "fr" });
@@ -35,6 +38,8 @@ const MSG = {
   installMac: "Sur Mac, installe d'abord le programme whisper-cpp avec Homebrew (commande : brew install whisper-cpp), puis réessaie.",
   installUnsupported: "La transcription sur ce PC n'est pas disponible pour ce type d'ordinateur.",
   unknownModel: "Modèle inconnu.",
+  cap: "Plafond du jour atteint pour toutes les IA de transcription : la transcription reprendra demain, ou relève un plafond dans les réglages.",
+  noKey: "Il manque la clé du service de transcription : ajoute-la dans les réglages.",
 };
 function fail(code, detail) {
   if (detail) console.error("[Jarvis] Transcription (" + code + ") :", detail);
@@ -77,10 +82,11 @@ const SCHEMA = {
 const FALLBACK_MS = 10 * 60 * 1000;
 let fallback = null; // { from, to, at }
 
-function geminiModels(keys) {
-  const preferred = keys.GEMINI_MODEL || cfg.getGeminiModel() || "gemini-flash-latest";
-  const list = [preferred, "gemini-flash-lite-latest", "gemini-flash-latest"];
-  if (fallback && fallback.from === preferred && Date.now() - fallback.at < FALLBACK_MS) list.unshift(fallback.to);
+// checked: the models ticked for Gemini in the transcription chain; when empty, the usual automatic list.
+function geminiModels(keys, checked = []) {
+  const preferred = checked[0] || keys.GEMINI_MODEL || cfg.getGeminiModel() || "gemini-flash-latest";
+  const list = checked.length ? checked.slice() : [preferred, "gemini-flash-lite-latest", "gemini-flash-latest"];
+  if (fallback && fallback.from === preferred && Date.now() - fallback.at < FALLBACK_MS && (!checked.length || checked.includes(fallback.to))) list.unshift(fallback.to);
   const models = [...new Set(list)];
   models.preferred = preferred; // read by callGemini to remember the fallback
   return models;
@@ -95,11 +101,12 @@ function rememberModel(models, used) {
   }
 }
 
-async function callGemini(apiKey, models, parts, generationConfig) {
+async function callGemini(apiKey, models, parts, generationConfig, spend) {
   if (!apiKey) return fail("noGeminiKey");
   let last = fail("geminiDown");
   let quota = null;
   for (const model of models) {
+    if (spend && !spend()) return { retry: true, capped: true, error: MSG.cap, code: "cap" };
     let res, data;
     try {
       res = await fetch(`${GEMINI_API}/models/${model}:generateContent`, {
@@ -145,14 +152,14 @@ function geminiPrompt({ language, attendees = [], hasMic, hasPc }) {
 }
 
 // Gemini hears both tracks in one call, which lets it drop the echo of the speakers in the mic.
-async function geminiChunk(tracks, { language, attendees, keys }) {
+async function geminiChunk(tracks, { language, attendees, keys, models, spend }) {
   const mic = tracks.mic && tracks.mic.toString("base64");
   const pc = tracks.pc && tracks.pc.toString("base64");
   const parts = [{ text: geminiPrompt({ language, attendees, hasMic: !!mic, hasPc: !!pc }) }];
   if (mic) parts.push({ text: "Piste « micro » :" }, { inlineData: { mimeType: "audio/wav", data: mic } });
   if (pc) parts.push({ text: "Piste « pc » :" }, { inlineData: { mimeType: "audio/wav", data: pc } });
-  const r = await callGemini(keys.GEMINI_API_KEY, geminiModels(keys), parts,
-    { temperature: 0, maxOutputTokens: 16384, responseMimeType: "application/json", responseSchema: SCHEMA });
+  const r = await callGemini(keys.GEMINI_API_KEY, geminiModels(keys, models), parts,
+    { temperature: 0, maxOutputTokens: 16384, responseMimeType: "application/json", responseSchema: SCHEMA }, spend);
   if (r.retry) return r;
   try {
     const segs = JSON.parse(r.text).segments || [];
@@ -240,30 +247,80 @@ function normaliseTracks(input, track) {
   return { mic: toBuffer(input && input.mic), pc: toBuffer(input && input.pc) };
 }
 
+// One entry of the transcription chain. Failures that need the user (no key, no address) are marked missing,
+// so the next entry is tried without hiding the error of the ones that really failed.
+const MISSING = new Set(["noGeminiKey", "noUrl", "noKey", "localMissing"]);
+const asStep = (r) => (r.retry && !r.capped ? { ...r, status: 503, missing: MISSING.has(r.code) } : r);
+
+function entryBase(entry) {
+  return entry.provider === "custom" ? entry.baseUrl : (PROVIDERS[entry.provider] || {}).base || "";
+}
+function entryKey(entry, settings, keys) {
+  if (entry.provider === "custom") return apiKeyFor("transcription", { ...settings, transcriptionBaseUrl: entry.baseUrl }, keys);
+  const own = keys[PROVIDERS[entry.provider].keyName];
+  if (own) return own;
+  // TRANSCRIPTION_API_KEY was saved for the service set in the engines form.
+  const set = String(settings.transcriptionBaseUrl || "").replace(/\/+$/, "");
+  return set && set === entryBase(entry) ? keys.TRANSCRIPTION_API_KEY || "" : "";
+}
+
+async function chunkWith(entry, tracks, { settings, keys, language, opts, spend }) {
+  if (entry.provider === "gemini") {
+    const r = await geminiChunk(tracks, { language, attendees: opts.attendees, keys, models: entry.models, spend });
+    return r.retry ? asStep(r) : { ok: true, segments: r.segments };
+  }
+  let run;
+  if (entry.provider === "local") {
+    const ready = await local.ensureRunning();
+    if (ready.error) return asStep({ retry: true, error: ready.error, code: ready.code });
+    run = (buf) => openaiTranscribe(buf, { baseUrl: ready.baseUrl, language, local: true });
+  } else {
+    const baseUrl = entryBase(entry);
+    if (!baseUrl) return asStep(fail("noUrl"));
+    const apiKey = entryKey(entry, settings, keys);
+    if (!apiKey && !/^http:\/\/(127\.0\.0\.1|localhost)/.test(baseUrl)) return asStep(fail("noKey"));
+    const models = entry.models.length ? entry.models : chain.STT_DEFAULTS[entry.provider].length ? chain.STT_DEFAULTS[entry.provider] : [""];
+    let last = null;
+    for (const model of models) {
+      const r = await perTrack(tracks, async (buf) => {
+        if (!spend()) return { retry: true, capped: true, error: MSG.cap, code: "cap" };
+        const x = await openaiTranscribe(buf, { baseUrl, model, apiKey, language });
+        return x.retry ? x : { segments: segmentsFrom(x.data, opts.duration) };
+      });
+      if (!r.retry) return { ok: true, segments: r.segments };
+      if (r.capped) return r;
+      last = r;
+    }
+    return asStep(last);
+  }
+  const r = await perTrack(tracks, async (buf) => {
+    if (!spend()) return { retry: true, capped: true, error: MSG.cap, code: "cap" };
+    const x = await run(buf);
+    return x.retry ? x : { segments: segmentsFrom(x.data, opts.duration) };
+  });
+  return r.retry ? asStep(r) : { ok: true, segments: r.segments };
+}
+
+function usedBy(entry) {
+  if (entry.provider === "gemini" || entry.provider === "local") return { engine: entry.provider, host: "" };
+  let host = "";
+  try { host = new URL(entryBase(entry)).hostname; } catch (_) {}
+  return { engine: "openai", host };
+}
+
 // input: a WAV (path or Buffer) with { track }, or { mic, pc } for both tracks of the same chunk.
-// Returns { segments: [{ track, speaker, start_time, end_time, text }] } with times from the start of the chunk,
-// or { retry: true, error } when the engine is unavailable: the caller keeps the audio and tries again later.
+// The transcription chain is walked in order: the next service is tried when one is out of quota, down or at its cap.
+// Returns { segments: [{ track, speaker, start_time, end_time, text }], used: { engine, host } } with times from the start of the chunk,
+// or { retry: true, error } when no service could do it: the caller keeps the audio and tries again later.
 async function transcribeChunk(input, opts = {}) {
   const { settings, keys, language } = ctx(opts);
   const tracks = normaliseTracks(input, opts.track);
   if (!tracks.mic && !tracks.pc) return { segments: [] };
-  const engine = currentEngine(settings);
-  if (engine === "openai") {
-    const o = { baseUrl: settings.transcriptionBaseUrl, model: settings.transcriptionModel, apiKey: apiKeyFor("transcription", settings, keys), language };
-    return perTrack(tracks, async (buf) => {
-      const r = await openaiTranscribe(buf, o);
-      return r.retry ? r : { segments: segmentsFrom(r.data, opts.duration) };
-    });
-  }
-  if (engine === "local") {
-    const ready = await local.ensureRunning();
-    if (ready.error) return { retry: true, error: ready.error, code: ready.code };
-    return perTrack(tracks, async (buf) => {
-      const r = await openaiTranscribe(buf, { baseUrl: ready.baseUrl, language, local: true });
-      return r.retry ? r : { segments: segmentsFrom(r.data, opts.duration) };
-    });
-  }
-  return geminiChunk(tracks, { language, attendees: opts.attendees, keys });
+  const r = await chain.run("transcription", chain.transcriptionChainOf(settings), cfg.counters,
+    (entry, spend) => chunkWith(entry, tracks, { settings, keys, language, opts, spend }));
+  if (r.ok) return { segments: r.segments, used: usedBy(r.entry) };
+  if (!r.error) return fail("cap");
+  return { retry: true, error: r.error, code: r.code };
 }
 
 // A short clip for dictation. Returns { text } or { error }.
