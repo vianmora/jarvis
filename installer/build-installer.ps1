@@ -45,7 +45,7 @@ Write-Host '3/4 Jarvis.exe...'
 & $csc /nologo /target:winexe /optimize+ "/win32icon:$ico" `
   /r:System.Windows.Forms.dll /r:System.Management.dll /r:System.Web.Extensions.dll `
   "/lib:$(Split-Path $csc)\WPF" /r:UIAutomationClient.dll /r:UIAutomationTypes.dll /r:WindowsBase.dll `
-  "/out:$build\Jarvis.exe" (Join-Path $PSScriptRoot 'Launcher.cs')
+  "/out:$build\Jarvis.exe" (Join-Path $PSScriptRoot 'Launcher.cs') (Join-Path $PSScriptRoot 'Theme.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Compiling Jarvis.exe failed.' }
 
 Write-Host '4/4 Jarvis-Setup.exe...'
@@ -75,6 +75,8 @@ $res = @(
   "/resource:$root\public\tools-ui.js,tools-ui.js",
   "/resource:$root\public\mail-ui.js,mail-ui.js",
   "/resource:$root\public\welcome.js,welcome.js",
+  "/resource:$root\public\tutorial.js,tutorial.js",
+  "/resource:$root\public\tips.js,tips.js",
   "/resource:$root\public\i18n.js,i18n.js",
   "/resource:$root\public\i18n-es.js,i18n-es.js",
   "/resource:$root\public\i18n-pt.js,i18n-pt.js",
@@ -96,7 +98,7 @@ $res = @(
 $target = Join-Path $dist 'Jarvis-Setup.exe'
 & $csc /nologo /target:winexe /optimize+ "/win32icon:$ico" `
   /r:System.Windows.Forms.dll /r:System.Management.dll /r:System.Drawing.dll /r:Microsoft.CSharp.dll /r:System.Core.dll `
-  @res "/out:$target" (Join-Path $PSScriptRoot 'Setup.cs')
+  @res "/out:$target" (Join-Path $PSScriptRoot 'Setup.cs') (Join-Path $PSScriptRoot 'Theme.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Compiling the installer failed.' }
 
 Write-Host "Done: $target"

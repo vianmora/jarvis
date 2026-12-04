@@ -41,6 +41,8 @@ Open **Jarvis**: a Jarvis window opens with a short guide in four steps.
 4. **Voice test**: **Listen to Jarvis** plays its voice; **Talk** checks that Jarvis understands you.
 
 Then click **Let's go!**. You can replay the guide from **Settings > General > Replay the getting-started guide**.
+
+Just after, a **mini-tutorial** of 5 short cards shows the main features once: talking to Jarvis, dictating anywhere, meeting notes (live transcription, summary and tasks), the calendar and focus mode, and connecting your tools (Slack, Teams, e-mail, Notion…). Use **Next** or the right and left arrow keys to move, **Skip** or Esc to close it. Replay it from **Settings > General > Replay the mini-tutorial**.
 On Windows, Jarvis grants its own microphone access; if Chrome still asks, choose **Allow on every visit** (not "Allow this time", or the question comes back).
 
 ## Everyday use
@@ -150,12 +152,16 @@ If the model needs more memory than your computer has, or little memory is avail
 Measurements refresh every 2 seconds, only while this screen is open, and need no administrator rights.
 
 ## Updates
-When a new version of Jarvis is out, a small card appears in the top-left corner with the version number, and an **Update** button also shows in **Settings > General > Updates**. **See what's new** shows the release notes.
-- **Windows** (installed app): **Update** downloads the new installer and opens it; follow its steps and Jarvis restarts on its own, with your key, settings and notes kept.
+When a new version of Jarvis is out, a small, discreet **Updates** button appears in the top-left corner, in every view (Dialog, Notes…); an **Update** button also shows in **Settings > General > Updates**. Click the small button to open a compact panel with the version number, **See what's new** (the release notes), **Update** and **Skip this version**.
+- **Windows** (installed app): **Update** downloads the new installer, which runs without asking anything (a small "Updating Jarvis…" window closes by itself); Jarvis restarts on its own, with your key, settings, notes and desktop shortcut choice kept. Running the installer by hand on a PC where Jarvis is already installed does the same.
 - **macOS and Linux**: **Open the download page**, download "Source code (zip)", unzip it and run `sh install.sh` again in that folder (see [macOS and Linux](#macos-and-linux)).
 
-The **×** hides the card until you next open Jarvis; **Skip this version** hides it until an even newer version comes out.
+The **×** (or a click elsewhere, or Esc) just closes the panel; **Skip this version** hides the button until an even newer version comes out.
 To turn the check off, or check right away: **Settings > General > Updates**. Jarvis asks GitHub for the latest version at startup, then every 12 hours at most; nothing about you is sent, and without internet it just says nothing.
+
+## Tips
+Each time Jarvis opens, a small **Did you know?** banner at the bottom left shows a tip about one of its features (about fifty in all, never the same one twice in a row). It stays hidden during the start-up guide.
+The **×** closes it; **Stop showing** turns tips off. To turn them back on or off: **Settings > General > Tips**.
 
 ## Uninstall
 **Windows Settings > Apps > Installed apps > Jarvis > Uninstall.**

@@ -713,6 +713,7 @@
         </select>
       </div>
       <button type="button" id="welcome-again" class="link-btn">Revoir le guide de démarrage</button>
+      <button type="button" id="tutorial-again" class="link-btn">Revoir le mini-tuto</button>
 
       <h3>Dossier de tes notes</h3>
       <p class="muted">Tes notes de réunion (texte, transcription et audio) sont enregistrées sur ton ordinateur, dans ce dossier. Un sous-dossier par note.</p>
@@ -727,6 +728,9 @@
         <button type="button" id="notes-dir-reset" class="pill-btn" hidden>Revenir au dossier par défaut</button>
       </div>
       <p id="notes-dir-msg" class="ok-msg"></p>
+
+      <h3>Astuces</h3>
+      <label class="check-row"><input type="checkbox" id="tips-check" /> <span>Afficher une astuce « Le saviez-vous ? » à chaque ouverture de Jarvis</span></label>
 
       <h3>Démarrage</h3>
       <p id="startup-na" class="muted small" hidden>Disponible dans l'application installée.</p>
@@ -749,6 +753,7 @@
 
       <h3>À propos</h3>
       <p class="muted small" id="about-version"></p>
+      <p class="muted small" id="donate-row" hidden>Jarvis reste gratuit et open source. Un don à prix libre est entièrement facultatif. <a id="donate-link" href="#" target="_blank" rel="noopener noreferrer">Soutenir Jarvis ♥</a></p>
       </section>
       </div>
       </div>
@@ -757,6 +762,12 @@
       </div>
     </div>
   </div>
+
+  <aside id="tip-banner" class="tip-banner" role="note" hidden>
+    <div class="tip-head"><strong>Le saviez-vous ?</strong><button type="button" id="tip-x" class="tip-x" aria-label="Fermer">&times;</button></div>
+    <p id="tip-text" class="tip-text"></p>
+    <button type="button" id="tip-off" class="link-btn">Ne plus afficher</button>
+  </aside>
 
   <script src="/i18n.js"></script>
   <script src="/sphere.js"></script>
@@ -929,12 +940,13 @@
   </template>
   <script src="/rich-select.js"></script>
 
-  <!-- a new version is out (issue #20, #46) -->
+  <!-- a new version is out (issue #20, #46, #65): a discreet chip, the card is its popover -->
+  <button type="button" id="update-chip" class="update-chip" hidden aria-haspopup="dialog" aria-expanded="false" aria-controls="update-card" title="Une nouvelle version est disponible."><span class="update-chip-dot" aria-hidden="true"></span>Mises à jour</button>
   <aside id="update-card" class="update-card" hidden aria-live="polite">
     <div class="update-head">
       <strong>Nouvelle version de Jarvis</strong>
       <span id="update-version" class="update-version" data-noi18n></span>
-      <button type="button" id="update-close" class="update-x" title="Plus tard" aria-label="Plus tard">×</button>
+      <button type="button" id="update-close" class="update-x" title="Fermer" aria-label="Fermer">×</button>
     </div>
     <button type="button" id="update-notes-toggle" class="link-btn">Voir les nouveautés</button>
     <div id="update-notes" class="update-notes" dir="auto" data-noi18n hidden></div>
@@ -948,5 +960,7 @@
 
   <script src="/ai-setup.js"></script>
   <script src="/welcome.js"></script>
+  <script src="/tutorial.js"></script>
+  <script src="/tips.js"></script>
 </body>
 </html>
