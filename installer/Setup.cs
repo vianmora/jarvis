@@ -273,25 +273,20 @@ class SetupForm : JarvisForm
 }
 
 // Shown instead of the wizard when Jarvis is already installed: reinstalls on its own, restarts Jarvis, closes itself.
-class UpdateForm : Form
+class UpdateForm : JarvisForm
 {
     public UpdateForm()
     {
         Text = "Jarvis";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        FormBorderStyle = FormBorderStyle.FixedDialog;
         ControlBox = false;
-        MaximizeBox = false;
-        MinimizeBox = false;
-        StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(360, 100);
-        BackColor = Color.FromArgb(10, 22, 30);
-        ForeColor = Color.FromArgb(214, 246, 255);
-        Font = new Font("Segoe UI", 10f);
         var label = new Label
         {
             Text = JarvisSetup.L("Mise à jour de Jarvis…", "Updating Jarvis…"),
-            Bounds = new Rectangle(20, 18, 320, 28)
+            ForeColor = JarvisTheme.Ink,
+            BackColor = JarvisTheme.Bg,
+            Bounds = new Rectangle(20, 22, 320, 28)
         };
         var bar = new ProgressBar
         {
@@ -320,7 +315,7 @@ class UpdateForm : Form
                 BeginInvoke(new MethodInvoker(delegate ()
                 {
                     if (error != null)
-                        MessageBox.Show(this, error, "Jarvis", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        JarvisBox.Show(this, error, JarvisBoxKind.Error, false, false);
                     Close();
                 }));
             }
