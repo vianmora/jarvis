@@ -92,6 +92,17 @@ I18N_PACKS.zh = {
     "Ollama (IA locale, sur ce PC)": "Ollama（本地 AI，在这台电脑上）",
     "Autre service compatible OpenAI": "其他兼容 OpenAI 的服务",
     "OpenRouter (des centaines de modèles)": "OpenRouter（数百个模型）",
+    // rich select descriptions (rich-select.js)
+    "Gratuit avec un compte Google": "使用 Google 账号免费",
+    "ChatGPT": "ChatGPT",
+    "Claude": "Claude",
+    "Modèles français": "法国模型",
+    "Des centaines de modèles": "数百种模型",
+    "Sur ton ordinateur, sans internet": "在你的电脑上，无需联网",
+    "Scaleway, Infomaniak ou ton propre serveur": "Scaleway、Infomaniak 或你自己的服务器",
+    "Rien à installer": "无需安装",
+    "Sans envoyer ta voix sur internet": "不会把你的声音发送到互联网",
+    "Un service avec ta clé d'API": "使用你的 API 密钥的服务",
     // meeting transcription engines (stt.js)
     "Moteur inconnu.": "未知的方式。",
     "Cette adresse n'est pas valide (elle commence par http:// ou https://, souvent terminée par /v1).": "这个地址无效（应以 http:// 或 https:// 开头，通常以 /v1 结尾）。",
