@@ -194,6 +194,10 @@ function status(s) {
   current.elapsed = +s.elapsed || 0;
   current.micError = String(s.micError || "");
   current.sysError = String(s.sysError || "");
+  // Chunks Jarvis.exe could not write to disk (#89): the audio of that passage is lost, recording goes on.
+  const writeError = String(s.writeError || ""), lost = Math.round(+s.lostSeconds || 0);
+  if (writeError) current.error = `L'audio n'a pas pu être enregistré sur le disque (${writeError}). Ce passage de la réunion est perdu.`;
+  else if (lost > 0) current.error = `${lost} s d'audio n'ont pas pu être enregistrées sur le disque.`;
   if (s.recording === false && current.recording) finish();
   else push();
 }
@@ -241,9 +245,9 @@ function list() {
     .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 }
 
-// Minutes whose audio is kept but not transcribed yet: the page shows a marker for each one.
+// Chunks whose audio is kept but not transcribed yet: the page shows a marker for each one.
 function missingChunks(m) {
-  return m.chunks.filter((c) => c.audio && !c.transcribed).map((c) => ({ rec: c.rec || 1, index: c.index, offset: c.offset || 0, duration: c.duration || 60 }));
+  return m.chunks.filter((c) => c.audio && !c.transcribed).map((c) => ({ rec: c.rec || 1, index: c.index, offset: c.offset || 0, duration: c.duration || 30 }));
 }
 
 function get(id) {

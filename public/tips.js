@@ -28,7 +28,7 @@
   "« Préparer » ouvre la note d'un rendez-vous sans enregistrer : idéal pour écrire ton ordre du jour à l'avance.",
   "Tes notes se mettent en forme en direct : « # » pour un titre, « - » pour une liste, « > » pour une citation.",
   "Tab et Maj + Tab décalent un point de liste ; tout est enregistré automatiquement.",
-  "La transcription apparaît environ une minute après les paroles, avec « Moi » et les autres séparés.",
+  "La transcription apparaît 15 à 30 secondes après les paroles, avec « Moi » et les autres séparés.",
   "Avec Gemini, la transcription distingue chaque voix : « Interlocuteur 1 », « Interlocuteur 2 »…",
   "Dans le panneau de transcription, la recherche ignore les accents et Entrée passe au résultat suivant.",
   "« Améliorer mes notes » complète tes notes avec la transcription une fois la réunion terminée.",

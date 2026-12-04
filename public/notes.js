@@ -567,7 +567,7 @@ function renderRecBar() {
   $("meter-mic").style.width = Math.round(a * 100) + "%";
   $("meter-sys").style.width = Math.round(b * 100) + "%";
   $("rec-detail").textContent = errs.length ? errs.join(" · ")
-    : mine ? "Enregistrement en cours : " + mmss(st.elapsed) + ". L'audio est découpé en morceaux d'une minute."
+    : mine ? "Enregistrement en cours : " + mmss(st.elapsed) + ". L'audio est découpé aux pauses de la conversation."
     : nSeg || openNote.pending ? "" : "Clique sur le micro pour enregistrer la réunion.";
   renderTranscriptStatus();
   updateSynthPill();
@@ -605,8 +605,9 @@ function renderTranscript(jump) {
       const row = document.createElement("div");
       row.className = "tseg-gap";
       const mm = Math.floor(gap.offset / 60), ss = Math.round(gap.offset % 60);
-      const dur = Math.max(1, Math.round((gap.duration || 60) / 60));
-      row.textContent = `⚠ ${dur} min ${tr("non transcrite")} — ${mm}:${String(ss).padStart(2, "0")}`;
+      const secs = Math.max(1, Math.round(gap.duration || 30));
+      const dur = secs >= 90 ? Math.round(secs / 60) + " min" : secs + " s";
+      row.textContent = `⚠ ${dur} ${tr("non transcrite")} — ${mm}:${String(ss).padStart(2, "0")}`;
       box.appendChild(row);
       continue;
     }
@@ -717,8 +718,8 @@ function renderTranscriptStatus() {
   const rec = recState.active && recState.recording && recState.id === openNote.id;
   let t = "";
   if (transcriptError) t = transcriptError;
-  else if (p) t = `Transcription en cours… (${p} minute${p > 1 ? "s" : ""} en attente)`;
-  else if (rec) t = "Le texte apparaît environ une minute après avoir été dit.";
+  else if (p) t = `Transcription en cours… (${p} extrait${p > 1 ? "s" : ""} en attente)`;
+  else if (rec) t = "Le texte apparaît 15 à 30 secondes après avoir été dit.";
   else if (!(openNote.transcript || []).length && openNote.chunks) t = "Aucune parole transcrite.";
   $("transcript-status").textContent = t;
   updateSynthPill();
