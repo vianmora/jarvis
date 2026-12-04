@@ -42,7 +42,7 @@ flowchart LR
 | [connector.js](connector.js) | Notion connector, with the user's own integration key |
 | [tools.js](tools.js) | Webhooks and Brevo actions the AI may propose, sent only after the user confirms |
 | [focus.js](focus.js) | Focus mode: steps, timer, distraction detection |
-| [public/](public/) | The interface: `app.js` (dialog and voice), `notes.js` (meetings), `sphere.js` (the animated sphere), `welcome.js` (guided first launch), `tutorial.js` (5-card mini-tutorial after it) |
+| [public/](public/) | The interface: `app.js` (dialog and voice), `notes.js` (meetings), `sphere.js` (the animated sphere), `welcome.js` (guided first launch), `tutorial.js` (5-card mini-tutorial after it), `tips.js` ("Did you know?" banner) |
 | [installer/Launcher.cs](installer/Launcher.cs) | `Jarvis.exe`: tray icon, keyboard hook, recording, floating sphere, focus window |
 | [installer/Setup.cs](installer/Setup.cs) | `Jarvis-Setup.exe`: per-user installer that embeds every file above and its own `node.exe` |
 | [installer/Theme.cs](installer/Theme.cs) | Shared look (light, violet gradient, rounded) of the native installer, uninstall and error windows |

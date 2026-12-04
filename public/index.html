@@ -729,6 +729,9 @@
       </div>
       <p id="notes-dir-msg" class="ok-msg"></p>
 
+      <h3>Astuces</h3>
+      <label class="check-row"><input type="checkbox" id="tips-check" /> <span>Afficher une astuce « Le saviez-vous ? » à chaque ouverture de Jarvis</span></label>
+
       <h3>Démarrage</h3>
       <p id="startup-na" class="muted small" hidden>Disponible dans l'application installée.</p>
       <label id="startup-row" class="check-row" hidden><input type="checkbox" id="startup-check" /> <span>Lancer Jarvis au démarrage de Windows (discret, dans la barre des tâches)</span></label>
@@ -759,6 +762,12 @@
       </div>
     </div>
   </div>
+
+  <aside id="tip-banner" class="tip-banner" role="note" hidden>
+    <div class="tip-head"><strong>Le saviez-vous ?</strong><button type="button" id="tip-x" class="tip-x" aria-label="Fermer">&times;</button></div>
+    <p id="tip-text" class="tip-text"></p>
+    <button type="button" id="tip-off" class="link-btn">Ne plus afficher</button>
+  </aside>
 
   <script src="/i18n.js"></script>
   <script src="/sphere.js"></script>
@@ -952,5 +961,6 @@
   <script src="/ai-setup.js"></script>
   <script src="/welcome.js"></script>
   <script src="/tutorial.js"></script>
+  <script src="/tips.js"></script>
 </body>
 </html>

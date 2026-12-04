@@ -76,6 +76,7 @@ $res = @(
   "/resource:$root\public\mail-ui.js,mail-ui.js",
   "/resource:$root\public\welcome.js,welcome.js",
   "/resource:$root\public\tutorial.js,tutorial.js",
+  "/resource:$root\public\tips.js,tips.js",
   "/resource:$root\public\i18n.js,i18n.js",
   "/resource:$root\public\i18n-es.js,i18n-es.js",
   "/resource:$root\public\i18n-pt.js,i18n-pt.js",
