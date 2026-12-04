@@ -166,6 +166,7 @@ Pour couper la vérification, ou vérifier tout de suite : **Réglages > Génér
 ## Astuces
 À chaque ouverture, Jarvis affiche en bas à gauche un petit bandeau **Le saviez-vous ?** avec une astuce sur une de ses fonctions (une cinquantaine au total, jamais la même deux fois de suite). Elle ne s'affiche pas pendant le guide de démarrage.
 La croix **×** la ferme ; **Ne plus afficher** coupe les astuces. Pour les remettre ou les couper : **Réglages > Général > Astuces**.
+Les deux petits pouces notent l'astuce : 👎 ne la propose plus jamais (et ferme le bandeau), 👍 la fait revenir plus souvent. Ces notes restent dans ton navigateur, sur ton ordinateur : rien n'est envoyé. **Réinitialiser mes notes d'astuces** (même endroit) les efface.
 
 ## Désinstaller
 **Paramètres Windows > Applications > Applications installées > Jarvis > Désinstaller.**

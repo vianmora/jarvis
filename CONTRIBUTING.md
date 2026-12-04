@@ -128,6 +128,7 @@ The README's download buttons always point to the latest one (the file names nev
 
 - Code, names and comments are in English. User-facing text and AI prompts stay in French.
 - Interface text is translated by its exact French wording: English in `public/i18n.js`, other languages in `public/i18n-<code>.js` (a missing string shows in English). When you add or change a French string, add it to each of these files. Engine languages are listed in `languages.js`.
+- **Every new visible feature adds or replaces a tip** in `public/tips.js`, with a new stable `id` (votes are stored by id: never reuse one) and its translations. Replace a tip that became wrong or redundant rather than only adding. Votes (👍/👎) live in the browser's `localStorage` (`jarvis.tipsVotes`) and are never sent anywhere.
 - Comments are rare. A clear name beats a comment.
 - Comment only a non-obvious *why*: an external constraint, a workaround, a trap, a required order.
   - Good: `// Chrome drops queued utterances it holds no reference to.`

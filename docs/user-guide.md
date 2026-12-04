@@ -162,6 +162,7 @@ To turn the check off, or check right away: **Settings > General > Updates**. Ja
 ## Tips
 Each time Jarvis opens, a small **Did you know?** banner at the bottom left shows a tip about one of its features (about fifty in all, never the same one twice in a row). It stays hidden during the start-up guide.
 The **×** closes it; **Stop showing** turns tips off. To turn them back on or off: **Settings > General > Tips**.
+The two small thumbs rate the tip: thumbs down never shows it again (and closes the banner), thumbs up makes it come back more often. These ratings stay in your browser on your computer: nothing is sent. **Reset my tip ratings** (same place) clears them.
 
 ## Uninstall
 **Windows Settings > Apps > Installed apps > Jarvis > Uninstall.**
