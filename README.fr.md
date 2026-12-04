@@ -121,6 +121,7 @@ prends une clé payante, ou n'enregistre pas.
 Entre deux réunions, Jarvis reste à portée de voix :
 
 - **Parle-lui comme à quelqu'un** : maintiens **Ctrl + Windows**, pose ta question, relâche. Il répond à voix haute.
+- **La dictée reste la dictée** : dans Notes, maintiens **Ctrl + Windows** pour écrire dans la note ouverte. Maintiens **Ctrl** et appuie **deux fois sur Windows** dans une autre appli ou dans Notes pour dicter en continu jusqu'au prochain appui sur Ctrl + Windows ; dans Dialogue, le même double appui active le mode mains libres.
 - **Prépare tes réunions** : connecte ton agenda Google, il te prévient quand un rendez-vous commence et ouvre la note au bon moment.
 - **Retrouve tout** : « qu'est-ce qu'on a décidé à ma dernière réunion avec Marc ? »
 - **Dicte n'importe où** : dans un e-mail, Notion, Word…

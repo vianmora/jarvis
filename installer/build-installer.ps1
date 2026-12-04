@@ -44,6 +44,7 @@ Write-Host '2/4 Icon...'
 Write-Host '3/4 Jarvis.exe...'
 & $csc /nologo /target:winexe /optimize+ "/win32icon:$ico" `
   /r:System.Windows.Forms.dll /r:System.Management.dll /r:System.Web.Extensions.dll `
+  "/lib:$(Split-Path $csc)\WPF" /r:UIAutomationClient.dll /r:UIAutomationTypes.dll /r:WindowsBase.dll `
   "/out:$build\Jarvis.exe" (Join-Path $PSScriptRoot 'Launcher.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Compiling Jarvis.exe failed.' }
 
@@ -87,6 +88,7 @@ $res = @(
   "/resource:$root\mailer.js,mailer.js",
   "/resource:$root\machine.js,machine.js",
   "/resource:$root\public\ai-setup.js,ai-setup.js",
+  "/resource:$root\public\rich-select.js,rich-select.js",
   "/resource:$root\public\manifest.webmanifest,manifest.webmanifest",
   "/resource:$root\public\icon-192.png,icon-192.png",
   "/resource:$root\public\icon-512.png,icon-512.png"

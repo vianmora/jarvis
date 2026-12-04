@@ -18,7 +18,7 @@ const focus = require("./focus");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
-const VERSION = "1.18.0";
+const VERSION = "1.19.0";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -541,7 +541,10 @@ function writeSession(id, messages) {
 
 const eventClients = new Set();
 let pendingHotkey = null; // A window that is still opening misses the event, so it gets the last hotkey replayed.
-const HOTKEYS = ["ptt-start", "dictate-start", "ptt-stop", "ctrlwin-tap", "handsfree-on", "handsfree-toggle", "show"];
+// "dictate-note" precedes dictate-start / continuous-dictation-on when the text goes into the open note, not into another app.
+// "continuous-dictation-on" / "-off" are the state events of continuous dictation (bubble, cursor sphere).
+const HOTKEYS = ["ptt-start", "dictate-start", "dictate-note", "ptt-stop", "ctrlwin-tap", "handsfree-on", "handsfree-toggle", "continuous-dictation-on", "continuous-dictation-off", "open-ai-settings", "show"];
+let pageView = "dialog"; // The view shown by the page; the launcher needs it to route Ctrl + Windows, and cannot see inside the page.
 
 function broadcast(action) {
   pendingHotkey = { action, at: Date.now() };
@@ -554,6 +557,10 @@ function sendMeetingState(state) {
 }
 function sendTranscript(id, payload) {
   const data = `data: ${JSON.stringify({ action: "transcript", id, ...payload })}\n\n`;
+  for (const res of eventClients) res.write(data);
+}
+function sendTranscriptionHealth(list) {
+  const data = `data: ${JSON.stringify({ action: "transcription", health: list })}\n\n`;
   for (const res of eventClients) res.write(data);
 }
 meetings.init(DATA_DIR, {
@@ -578,6 +585,7 @@ transcribe.init({
   meetings,
   getLanguage: () => readSettings().language,
   notify: sendTranscript,
+  onHealth: sendTranscriptionHealth,
   onFinal: (id) => summary.onTranscriptFinal(id),
 });
 summary.init({
@@ -919,7 +927,7 @@ const server = http.createServer(async (req, res) => {
       if (first && first.error) return sendJson(res, 400, first);
       return sendJson(res, 200, { ok: true, local: stt.local.status() });
     }
-    if (req.method === "GET" && url === "/api/machine") return sendJson(res, 200, await machine.info(DATA_DIR));
+    if (req.method === "GET" && url === "/api/machine") return sendJson(res, 200, { ...(await machine.info(DATA_DIR, stt.local.pid())), local: stt.local.status() });
     if (req.method === "POST" && url === "/api/stt/clip") {
       const buf = await readRaw(req);
       const r = await stt.transcribeClip(buf, { mime: String(req.headers["content-type"] || "audio/webm") });
@@ -1052,7 +1060,7 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
-    if (req.method === "GET" && url === "/api/meeting/current") return sendJson(res, 200, meetings.publicState());
+    if (req.method === "GET" && url === "/api/meeting/current") return sendJson(res, 200, { ...meetings.publicState(), transcription: transcribe.health() });
     if (req.method === "POST" && url === "/api/meeting/start") {
       const body = await readBody(req);
       const unavailable = windowsOnly("meeting");
@@ -1092,6 +1100,12 @@ const server = http.createServer(async (req, res) => {
         const r = meetings.removeSegment(mt[1], index, String(at || ""));
         return sendJson(res, r.error ? 400 : 200, r);
       }
+    }
+    if (req.method === "POST" && url === "/api/meeting/retry-transcription") {
+      const { id } = await readBody(req);
+      if (id && !meetings.ID_RE.test(String(id))) return sendJson(res, 400, { error: "Identifiant invalide." });
+      const queued = transcribe.retry(id ? String(id) : "");
+      return sendJson(res, 200, { ok: true, queued });
     }
     if (req.method === "GET" && url === "/api/summary/templates") return sendJson(res, 200, summary.templates());
     if (req.method === "PUT" && url === "/api/summary/templates") {
@@ -1325,6 +1339,7 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
       res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store", Connection: "keep-alive" });
       res.write(": ok\n\n");
       meetings.addRecorderClient(res);
+      res.write(`data: ${JSON.stringify({ cmd: "view", view: pageView })}\n\n`);
       setTimeout(() => focus.resend(), 300);
       const ping = setInterval(() => res.write(": ping\n\n"), 20000);
       req.on("close", () => {
@@ -1354,8 +1369,29 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
     }
 
     if (req.method === "POST" && url === "/api/dictation") {
-      const { text } = await readBody(req);
-      meetings.sendRecorder({ cmd: "type", text: String(text || "").slice(0, 5000) });
+      const { text, more, error } = await readBody(req);
+      meetings.sendRecorder({ cmd: "type", text: String(text || "").slice(0, 5000), more: !!more, error: error === "ai" || error === "mic" ? error : "" });
+      return sendJson(res, 200, { ok: true });
+    }
+
+    // Voice level (0 to 1) of a dictation into another app, relayed to the sphere next to the text cursor.
+    if (req.method === "POST" && url === "/api/dictation/level") {
+      const { level } = await readBody(req);
+      meetings.sendRecorder({ cmd: "level", level: Math.max(0, Math.min(1, Number(level) || 0)) });
+      return sendJson(res, 200, { ok: true });
+    }
+
+    // The page stopped dictating by itself (reload, closed, engine error): the launcher clears its state.
+    if (req.method === "POST" && url === "/api/dictation/state") {
+      meetings.sendRecorder({ cmd: "dictation-state", on: false });
+      broadcast("continuous-dictation-off");
+      return sendJson(res, 200, { ok: true });
+    }
+
+    if (req.method === "POST" && url === "/api/view") {
+      const { view } = await readBody(req);
+      pageView = view === "notes" ? "notes" : "dialog";
+      meetings.sendRecorder({ cmd: "view", view: pageView });
       return sendJson(res, 200, { ok: true });
     }
 

@@ -38,6 +38,15 @@
     </div>
   </header>
 
+  <div id="tr-health" class="tr-health" role="alert" hidden>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+    <div class="tr-health-text"><b>La transcription est bloquée.</b><span id="tr-health-msg"></span><small id="tr-health-count"></small></div>
+    <div class="tr-health-actions">
+      <button type="button" id="tr-health-settings" class="btn-ghost small">Ouvrir les réglages de l'IA</button>
+      <button type="button" id="tr-health-retry" class="btn-ghost small">Réessayer les morceaux en échec</button>
+    </div>
+  </div>
+
   <main class="stage">
     <div id="meeting-banner" class="meeting-banner" hidden>
       <span id="meeting-banner-text"></span>
@@ -95,22 +104,6 @@
       <span><kbd>Ctrl</kbd> + <kbd>⊞ Win</kbd> <kbd>⊞ Win</kbd> : mains libres · <kbd>Ctrl</kbd> + <kbd>⊞ Win</kbd> : arrêter</span>
       <span>« nouvelle session » : repartir de zéro</span>
     </footer>
-    <!-- a new version is out (issue #20) -->
-    <aside id="update-card" class="update-card" hidden aria-live="polite">
-      <div class="update-head">
-        <strong>Nouvelle version de Jarvis</strong>
-        <span id="update-version" class="update-version" data-noi18n></span>
-        <button type="button" id="update-close" class="update-x" title="Plus tard" aria-label="Plus tard">×</button>
-      </div>
-      <button type="button" id="update-notes-toggle" class="link-btn">Voir les nouveautés</button>
-      <div id="update-notes" class="update-notes" dir="auto" data-noi18n hidden></div>
-      <p id="update-howto" class="muted small" hidden>Télécharge la nouvelle version (« Source code (zip) » en bas de la page), décompresse-la, ouvre un terminal dans le dossier et tape sh install.sh. Ta clé et tes notes sont conservées.</p>
-      <p id="update-msg" class="muted small"></p>
-      <div class="update-actions">
-        <button type="button" id="update-go" class="pill-btn primary">Mettre à jour</button>
-        <button type="button" id="update-skip" class="link-btn">Ignorer cette version</button>
-      </div>
-    </aside>
   </main>
 
   <section id="notes" class="notes" hidden>
@@ -419,6 +412,7 @@
         <button type="button" data-sec="agenda"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span>Agenda</span></button>
         <button type="button" data-sec="connecteurs"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span>Connecteurs et outils</span></button>
         <button type="button" data-sec="syntheses"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13H8"/><path d="M16 17H8"/><path d="M16 13h-2"/></svg><span>Modèles de synthèse</span></button>
+        <button type="button" data-sec="mon-ordinateur"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg><span>Mon ordinateur</span></button>
         <button type="button" data-sec="general"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Général</span></button>
       </nav>
       <div class="set-body">
@@ -610,6 +604,55 @@
         <span id="tpl-msg" class="ok-msg"></span>
       </div>
       </section>
+      <section class="set-sec" data-sec="mon-ordinateur" hidden>
+      <h3>État de ton ordinateur</h3>
+      <p class="muted">État de ton ordinateur et de ses performances. Les mesures rafraîchissent seulement si cet écran est ouvert.</p>
+      <div class="machine-gauges">
+        <div class="gauge-row">
+          <div class="gauge">
+            <div class="gauge-label">Mémoire (RAM)</div>
+            <div class="gauge-value" id="machine-ram-used">—</div>
+            <div class="gauge-bar"><div id="machine-ram-bar" class="gauge-fill"></div></div>
+            <div class="gauge-sub"><span>Disponible :</span> <b id="machine-ram-free">—</b></div>
+            <div class="gauge-sub"><span>Total :</span> <b id="machine-ram-total">—</b></div>
+          </div>
+          <div class="gauge">
+            <div class="gauge-label">Processeur</div>
+            <div class="gauge-value" id="machine-cpu">—</div>
+            <div class="gauge-bar"><div id="machine-cpu-bar" class="gauge-fill"></div></div>
+          </div>
+        </div>
+        <div class="gauge-row">
+          <div class="gauge">
+            <div class="gauge-label">Disque</div>
+            <div class="gauge-value" id="machine-disk-used">—</div>
+            <div class="gauge-bar"><div id="machine-disk-bar" class="gauge-fill"></div></div>
+            <div class="gauge-sub"><span>Libre :</span> <b id="machine-disk">—</b></div>
+          </div>
+          <div class="gauge" id="machine-battery-gauge" hidden>
+            <div class="gauge-label">Batterie</div>
+            <div class="gauge-value" id="machine-battery">—</div>
+            <div class="gauge-bar"><div id="machine-battery-bar" class="gauge-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <h3 id="machine-local-title">Moteur local</h3>
+      <p id="machine-ollama" class="muted" hidden>Moteur local : Ollama tourne.</p>
+      <p id="machine-local-status" class="muted">—</p>
+      <div id="machine-local-info" hidden>
+        <p class="muted"><span>Modèle choisi :</span> <b id="machine-model-name"></b> · <b id="machine-model-size"></b> · <span>RAM conseillée :</span> <b id="machine-model-ram"></b></p>
+        <p class="muted" id="machine-engine-idle" hidden>Le moteur local est arrêté, il ne consomme rien.</p>
+        <p class="muted" id="machine-engine-use" hidden><span>Consommation du moteur local :</span> <b id="machine-engine-ram"></b> <span>de mémoire</span><span id="machine-engine-cpu-wrap"> · <b id="machine-engine-cpu"></b> <span>du processeur</span></span></p>
+        <div class="warn-box" id="machine-low-ram-warn" hidden>
+          <strong>Attention :</strong>
+          <span id="machine-warn-total" hidden>Ce modèle demande plus de mémoire que ton ordinateur n'en a.</span>
+          <span id="machine-warn-free" hidden>Il reste peu de mémoire disponible : ferme d'autres applications ou choisis un modèle plus léger.</span><br/>
+          <button type="button" id="machine-switch-model" class="link-btn" hidden>Passer à un modèle plus léger</button>
+        </div>
+      </div>
+
+      </section>
       <section class="set-sec" data-sec="general" hidden>
       <h3>Langue</h3>
       <p class="muted">La langue de l'interface, de la voix de Jarvis, de ses réponses et de tes notes améliorées.</p>
@@ -652,8 +695,12 @@
       <p class="muted small">Jarvis demande à GitHub quelle est la dernière version, au démarrage puis toutes les 12 heures. Rien d'autre n'est envoyé.</p>
       <div class="row">
         <button type="button" id="update-now" class="pill-btn">Vérifier maintenant</button>
+        <button type="button" id="update-install" class="pill-btn primary" hidden>Mettre à jour</button>
         <span id="update-state" class="ok-msg"></span>
       </div>
+      <button type="button" id="update-notes-settings-toggle" class="link-btn" hidden>Voir les nouveautés</button>
+      <div id="update-notes-settings" class="update-notes-settings muted small" dir="auto" data-noi18n hidden></div>
+      <p id="update-msg-settings" class="update-msg-settings muted small"></p>
 
       <p class="muted small">Ton profil, tes préférences, les souvenirs de Jarvis, tes rendez-vous des 7 prochains jours et tes notes de réunion restent sur ton PC, mais ils sont envoyés à l'IA choisie (Gemini par défaut) à chaque question pour qu'il puisse s'en servir. N'y mets rien de très sensible.</p>
 
@@ -838,6 +885,25 @@
       </div>
     </div>
   </template>
+  <script src="/rich-select.js"></script>
+
+  <!-- a new version is out (issue #20, #46) -->
+  <aside id="update-card" class="update-card" hidden aria-live="polite">
+    <div class="update-head">
+      <strong>Nouvelle version de Jarvis</strong>
+      <span id="update-version" class="update-version" data-noi18n></span>
+      <button type="button" id="update-close" class="update-x" title="Plus tard" aria-label="Plus tard">×</button>
+    </div>
+    <button type="button" id="update-notes-toggle" class="link-btn">Voir les nouveautés</button>
+    <div id="update-notes" class="update-notes" dir="auto" data-noi18n hidden></div>
+    <p id="update-howto" class="muted small" hidden>Télécharge la nouvelle version (« Source code (zip) » en bas de la page), décompresse-la, ouvre un terminal dans le dossier et tape sh install.sh. Ta clé et tes notes sont conservées.</p>
+    <p id="update-msg" class="muted small"></p>
+    <div class="update-actions">
+      <button type="button" id="update-go" class="pill-btn primary">Mettre à jour</button>
+      <button type="button" id="update-skip" class="link-btn">Ignorer cette version</button>
+    </div>
+  </aside>
+
   <script src="/ai-setup.js"></script>
   <script src="/welcome.js"></script>
 </body>

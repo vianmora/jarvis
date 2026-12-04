@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# A new push cancels the previous run of the same branch or pull request, except on main and dev.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/dev' }}
+
 jobs:
   check:
     # The launcher and installer use the C# compiler that ships with .NET Framework on Windows.
@@ -69,11 +74,8 @@ jobs:
           retention-days: 14
 
   unix:
-    # Linux and macOS: check the scripts, install Jarvis from the zip and start its engine.
-    strategy:
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    # Linux: check the scripts, install Jarvis from the zip and start its engine.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
@@ -119,11 +121,54 @@ jobs:
           sh install.sh --uninstall
           test ! -e "$BASE/node"
 
-  macos-app:
-    # Jarvis-macOS.dmg: a self-contained Jarvis.app, Node.js included.
+  macos:
+    # One macOS runner per run: the zip install first, then Jarvis-macOS.dmg (a self-contained Jarvis.app, Node.js included).
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Check JavaScript syntax
+        run: npm run check
+
+      - name: Check shell scripts
+        run: for f in jarvis.sh install.sh start.sh start.command installer/*.sh; do sh -n "$f"; done
+
+      - name: Install, start, stop and uninstall
+        run: |
+          sh install.sh --autostart
+          BIN="$HOME/.local/bin/jarvis"
+          "$BIN" --background
+          curl -fsS http://localhost:47821/ | grep -qi "<html"
+          # Meetings are recorded on Linux with pulseaudio-utils (absent on the runner) and on a Mac with the helper install.sh builds.
+          R=$(curl -sS -X POST -H "Content-Type: application/json" -d '{"id":"x"}' http://localhost:47821/api/meeting/start)
+          WANT="pulseaudio-utils"
+          if [ "$(uname -s)" = Darwin ] || command -v parec || command -v pw-record || command -v arecord; then WANT="Note introuvable"; fi
+          echo "$R" | grep -q "$WANT" || { echo "Unexpected answer: $R"; exit 1; }
+          if [ "$(uname -s)" = Darwin ]; then test -x "$HOME/Library/Application Support/Jarvis/app/jarvis-audio"; fi
+          "$BIN" --stop
+          if curl -fsS http://localhost:47821/ >/dev/null 2>&1; then echo "The engine is still running"; exit 1; fi
+          sh install.sh --uninstall
+          test ! -e "$BIN"
+
+      - name: Install on a computer without Node.js (Jarvis downloads its own)
+        run: |
+          # A PATH without the Node.js that setup-node added: install.sh must fetch and check its own copy.
+          export PATH=/usr/bin:/bin
+          if command -v node >/dev/null; then echo "node is still on the PATH: nothing to test"; exit 0; fi
+          sh install.sh
+          case "$(uname -s)" in Darwin) BASE="$HOME/Library/Application Support/Jarvis" ;; *) BASE="$HOME/.local/share/jarvis" ;; esac
+          test -x "$BASE/node/node"
+          grep -q "JARVIS_NODE='$BASE/node/node'" "$HOME/.local/bin/jarvis"
+          "$HOME/.local/bin/jarvis" --background
+          curl -fsS http://localhost:47821/ | grep -qi "<html"
+          "$HOME/.local/bin/jarvis" --stop
+          sh install.sh --uninstall
+          test ! -e "$BASE/node"
+          if curl -fsS http://localhost:47821/ >/dev/null 2>&1; then echo "The engine is still running"; exit 1; fi
 
       - name: Build Jarvis-macOS.dmg
         run: sh installer/build-macos.sh

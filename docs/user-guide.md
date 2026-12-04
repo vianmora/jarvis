@@ -49,13 +49,15 @@ Jarvis starts with Windows and waits quietly (icon next to the clock).
 | To… | Do… |
 |---|---|
 | Talk once | **Hold Ctrl + Windows**, speak, then let go: Jarvis opens, listens, and answers when you let go. |
-| Turn on hands-free mode | **Hold Ctrl and press Windows twice**: Jarvis keeps listening. |
-| Turn off hands-free mode | **Ctrl + Windows** (a single press). |
+| Continuous dictation | **Hold Ctrl and press Windows twice** in another app, or in Jarvis while it shows Notes: the text is written phrase by phrase, in the app or in the open note, until you press Ctrl + Windows again. It never opens Dialog. You can type or correct while it listens: only a new Ctrl + Windows press stops it. While it is on, the small sphere turns green with a pulsing ring. |
+| Turn on hands-free mode | **Hold Ctrl and press Windows twice** while Jarvis shows Dialog, or say "Jarvis" if you turned that on: Jarvis keeps listening. |
+| Turn off hands-free or continuous dictation | **Ctrl + Windows** (a single press). |
 | Start over | Say **"nouvelle session"** (new session), or click **+ Nouvelle session**. |
 | Interrupt Jarvis | Click the sphere while it speaks (or hold Ctrl + Windows to answer it). |
 | See a past conversation | **☰** button at the top left: history, with **Reprendre** (Resume) or **Supprimer** (Delete). |
 | Change the key or the voice | **Settings** button (gear) at the top right. |
-| Dictate into another app (Notion, e-mail…) | Click in the app, **hold Ctrl + Windows**, speak, let go: the text is typed where your cursor is. If the Jarvis window is active, the sentence goes to Jarvis instead. |
+| Dictate into another app (Notion, e-mail…) | Click in the app, **hold Ctrl + Windows**, speak, let go: the text is typed where your cursor is. If the Jarvis window is active, the sentence goes to Jarvis instead. Alternatively, **hold Ctrl and press Windows twice** to dictate continuously. |
+| Dictate into a note | In Notes, with a note open, **hold Ctrl + Windows**: the text is inserted where the cursor is (or over the selected text) when you let go, with no switch to Dialog. With no note open, Jarvis says so and does nothing. |
 | Stop Jarvis talking or thinking | **Pause** button in the text bar (or click the sphere). |
 | Answer length, AI model | **Sliders** button in the text bar. |
 
@@ -78,6 +80,8 @@ This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the
 - Click it to reopen Jarvis, drag it to move it (its position is remembered).
 - Right-click: hide it, or quit Jarvis. To show it again: right-click the Jarvis icon next to the clock > **Afficher la petite sphère** (Show the small sphere).
 
+**The sphere near the cursor**: while you dictate into another app (holding Ctrl + Windows, or continuous dictation), a small sphere follows the text cursor. It reacts to your voice, turns while the text is being transcribed, and disappears as soon as the text is written. It never takes the focus: you keep typing in your app. If the app does not say where its cursor is, the sphere stays near the mouse. If dictation fails, it shows a short message: click it to open the AI settings. To turn it off: right-click the Jarvis icon next to the clock > **Sphère près du curseur pendant la dictée** (Sphere near the cursor while dictating).
+
 **Calendar** (calendar button at the top right):
 - Connect your Google Calendar once: Réglages > **Agenda Google**, and paste the **secret address in iCal format** (Google Calendar > Settings > your calendar > "Integrate calendar"). This link is private: do not share it.
 - The calendar panel shows your appointments for the next 15 days; click one to see the guests, the place and the video-call link.
@@ -93,6 +97,7 @@ This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the
 - At the bottom: the recording pill (the dots move with the sound; the arrow shows the levels of "Toi" (you) and "Les autres" (the others); the square stops; the microphone restarts), and **Pose une question sur cette réunion…** (Ask a question about this meeting: the chosen AI answers from your notes).
 - On Windows, recording is done by Jarvis.exe (icon next to the clock), even when the window is closed: the small sphere spins while it records. On a Mac or Linux, the Jarvis engine records (see [macOS and Linux](#macos-and-linux)).
 - **Live transcript**: each minute of audio is transcribed by the chosen engine (Gemini by default, your computer or an online service), telling apart "Moi" (your microphone) and the others. Gemini also tells each voice apart ("Interlocuteur 1", "Interlocuteur 2"…). The text appears about a minute after it was said, in the pill's panel (click the arrow). The audio of each minute is deleted as soon as it is transcribed: only the text remains. If Gemini's free limit is reached, the audio is kept and transcription resumes on its own later.
+- **If transcription gets stuck** (free limit or credit used up, wrong key, engine down): an orange banner appears at the top, in Dialogue and in Notes, with the reason, the number of minutes waiting, **Ouvrir les réglages de l'IA** (Open AI settings) and **Réessayer les morceaux en échec** (Retry the failed chunks). The audio of those minutes is kept, never deleted before it is transcribed, and a marker "⚠ 1 min non transcrite" shows where each one is in the transcript. After fixing the key or the credit, click retry: the text replaces the markers, without restarting the meeting. The enhanced notes are only written once nothing is missing.
 - Questions asked from a note use the transcript too.
 - Hover a transcript block: the small bin removes it (two clicks to confirm).
 - In the transcript panel: a **search** (Enter jumps to the next match, accents ignored), a button to **copy** the transcript and a cross to **close** the panel. The panel is closed by default when you open a note.
@@ -104,7 +109,7 @@ This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the
 - **Notion tasks**: Jarvis rereads the meeting and suggests the action items; untick or correct them, then **Créer les tâches** (Create the tasks). They go into the tasks database chosen in the settings, linked to the same pages as the meeting when your tasks database has a suitable field (a topic, a project…).
 - **Notion**: **Nouvelle page** (New page) creates the meeting in your Meetings database; **Réunion déjà préparée** (Meeting already prepared) completes an existing meeting (pick it from the list or paste its Notion link): Jarvis adds the report at the end and fills in the chosen fields. The fields offered come from your meetings database; picking a client narrows the next lists (its projects, its topics…). Connect Notion in the settings first.
 - In Dialogue mode, Jarvis knows your notes: ask it "qu'est-ce qu'on a décidé à ma dernière réunion avec … ?" (what did we decide at my last meeting with …?).
-- In Notes mode, hands-free mode turns off (otherwise Jarvis would answer the meeting). Ctrl + Windows takes you back to Dialogue mode.
+- In Notes mode, hands-free mode turns off (otherwise Jarvis would answer the meeting). Holding Ctrl + Windows in Notes dictates into the open note instead of switching to Dialogue mode; hold it while Dialogue is showing to talk to Jarvis.
 
 **Call Jarvis by name**: Réglages > **Voix** (Voice) > tick **Appeler Jarvis par son nom** (Call Jarvis by name). With the window open, say "Jarvis, …" followed by your question (or "Jarvis", then your question). A small **Dis « Jarvis »** (Say "Jarvis") pill shows it is listening. It pauses automatically while a meeting is being recorded.
 
@@ -138,9 +143,15 @@ When you ask, Jarvis **proposes** the action in the chat with what it will send:
 
 The usual Windows shortcuts (Ctrl + Windows + arrow, Ctrl + Windows + D…) keep working: Jarvis ignores them.
 
+## My computer
+**Settings > My computer** shows how your computer is coping, which matters most for the local mode (whisper.cpp, Ollama): memory (RAM), processor, free disk space and battery (only on a laptop).
+When the local engine is running, it also shows what it uses (memory and share of the processor), the model you chose and the RAM it asks for.
+If the model needs more memory than your computer has, or little memory is available right now, a warning offers **Switch to a lighter model**: it takes you to the choice of the local model in **Settings > Artificial intelligence**.
+Measurements refresh every 2 seconds, only while this screen is open, and need no administrator rights.
+
 ## Updates
-When a new version of Jarvis is out, a small card appears in the top-left corner with the version number. **See what's new** shows the release notes.
-- **Windows** (installed app): **Mettre à jour** (Update) downloads the new installer and opens it; follow its steps and Jarvis restarts on its own, with your key, settings and notes kept.
+When a new version of Jarvis is out, a small card appears in the top-left corner with the version number, and an **Update** button also shows in **Settings > General > Updates**. **See what's new** shows the release notes.
+- **Windows** (installed app): **Update** downloads the new installer and opens it; follow its steps and Jarvis restarts on its own, with your key, settings and notes kept.
 - **macOS and Linux**: **Open the download page**, download "Source code (zip)", unzip it and run `sh install.sh` again in that folder (see [macOS and Linux](#macos-and-linux)).
 
 The **×** hides the card until you next open Jarvis; **Skip this version** hides it until an even newer version comes out.
@@ -165,6 +176,7 @@ Jarvis asks whether you also want to erase your key and your conversations.
 | "Ma clé Gemini est refusée" (my Gemini key is refused) | Gear button at the top right, paste a key again from https://aistudio.google.com/apikey |
 | The keyboard gets slow | Right-click the Jarvis icon next to the clock > **Quitter Jarvis**, then report it in a [GitHub issue](https://github.com/vianmora/jarvis/issues). |
 | "Limite gratuite atteinte" (free limit reached) | The free quota is limited per minute and per day: wait a little. Jarvis already tries other models automatically. |
+| Orange banner "La transcription est bloquée" (transcription is blocked) | Read the reason, fix it in **Ouvrir les réglages de l'IA** (key, credit, engine), then click **Réessayer les morceaux en échec**. The missing minutes are filled in. |
 | "Micro refusé" (microphone refused) | Quit Jarvis (right-click the icon next to the clock > Quitter) and start it again: it grants its microphone again at startup. Otherwise: icon to the left of the address at the top of the window > Microphone > Allow, then F5. |
 | A shortcut stops responding | Wait a minute (Jarvis restarts its keyboard watch every minute) or press Ctrl once, then Windows. If it persists: quit Jarvis and start it again. |
 | Jarvis needs Chrome | The message comes with the download link. Install Chrome, then open Jarvis again. |

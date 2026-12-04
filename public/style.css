@@ -156,6 +156,17 @@ code { background: #f3eefe; padding: 1px 5px; border-radius: 5px; }
 .seg input:checked + span { background: var(--grad); color: #fff; }
 .save-row { justify-content: flex-end; margin-top: 14px; }
 .ok-msg { color: #1d8a5a; font-size: 0.88rem; margin-right: auto; }
+.machine-gauges { margin: 16px 0; }
+.gauge-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.gauge { text-align: center; }
+.gauge-label { font-size: 0.85rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.gauge-value { font-size: 1.5rem; font-weight: 600; color: var(--deep); margin: 4px 0; }
+.gauge-bar { height: 8px; background: #e8e3ff; border-radius: 4px; overflow: hidden; margin: 6px 0; }
+.gauge-fill { height: 100%; background: linear-gradient(90deg, #7c4dff 0%, #ec608e 50%, #ff9240 100%); border-radius: 4px; transition: width 0.3s ease; }
+.gauge-fill.hot { background: #e0457b; }
+.gauge-sub { font-size: 0.75rem; color: var(--muted); }
+.warn-box { background: #fff2e8; border: 1px solid #ffdcc4; border-radius: 8px; padding: 10px 12px; margin: 10px 0; color: #b0541c; font-size: 0.9rem; }
+.warn-box strong { display: block; margin-bottom: 6px; font-weight: 600; }
 .memory-list { list-style: none; padding: 0; margin: 8px 0; max-height: 200px; overflow-y: auto; }
 .memory-list li { display: flex; align-items: flex-start; gap: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 5px; font-size: 0.9rem; background: #faf8ff; }
 .memory-list li span { flex: 1; }
@@ -966,7 +977,7 @@ ol.steps a { color: #6c3fe8; }
 .wel-foot .pill-btn:disabled { opacity: .5; cursor: default; }
 
 /* a new version is out (issue #20): small card in the top corner, under the drawer and dialogs, away from the text bar */
-.update-card { position: fixed; left: 16px; top: 64px; z-index: 8; width: min(340px, calc(100vw - 32px)); padding: 12px 14px; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 34px rgba(40, 20, 90, .16); font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px; }
+.update-card { position: fixed; left: 16px; top: 64px; z-index: 25; width: min(340px, calc(100vw - 32px)); padding: 12px 14px; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 34px rgba(40, 20, 90, .16); font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px; }
 .update-card[hidden] { display: none; }
 .update-head { display: flex; align-items: baseline; gap: 8px; }
 .update-version { color: var(--deep); font-weight: 600; }
@@ -982,5 +993,56 @@ ol.steps a { color: #6c3fe8; }
 [dir="rtl"] .update-card { left: auto; right: 16px; }
 [dir="rtl"] .update-x { margin-left: 0; margin-right: auto; }
 
+/* Settings > Updates elements mirroring the card */
+.update-notes-settings { max-height: 180px; overflow: auto; white-space: pre-wrap; font-size: 0.84rem; color: var(--ink); background: var(--bg1); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin: 6px 0; }
+.update-notes-settings[hidden] { display: none; }
+.update-msg-settings { margin: 6px 0; }
+.update-msg-settings:empty { display: none; }
+
 /* the guided first launch comes first: the update card shows once it is closed */
 html.welcoming .update-card { display: none; }
+
+/* Rich select (rich-select.js) */
+.rich-select-container { position: relative; display: block; width: 100%; }
+.rich-select-native { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; }
+.rich-select-label {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px;
+  background: #fff; cursor: pointer; font: inherit; color: var(--ink);
+  text-align: left; transition: border-color .15s, box-shadow .15s;
+}
+.rich-select-label:hover { border-color: var(--accent); }
+.rich-select-label:focus-visible, .rich-select-dropdown:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124, 77, 255, 0.14); }
+.rich-select-logo {
+  width: 30px; height: 30px; border-radius: 8px; display: inline-flex;
+  align-items: center; justify-content: center; color: #fff; font-size: 0.8rem;
+  font-weight: 700; letter-spacing: .02em; flex-shrink: 0;
+}
+.rich-select-label-text, .rich-select-item-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.rich-select-label-name, .rich-select-item-name { font-size: 0.93rem; font-weight: 500; color: var(--ink); }
+.rich-select-label-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rich-select-label-desc, .rich-select-item-desc { font-size: 0.78rem; color: var(--muted); }
+.rich-select-label-desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rich-select-caret { color: var(--muted); font-size: 0.8rem; flex-shrink: 0; }
+.rich-select-dot { width: 9px; height: 9px; border-radius: 50%; background: #10B981; flex-shrink: 0; }
+
+/* fixed so the settings body / modal (overflow: auto) never clips it; rich-select.js sets left, top/bottom, width, max-height */
+.rich-select-dropdown {
+  position: fixed; z-index: 60; box-sizing: border-box; overflow-y: auto;
+  background: #fff; border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 12px 34px rgba(40, 20, 90, 0.16); padding: 4px; outline: none;
+}
+.rich-select-dropdown[hidden] { display: none; }
+.rich-select-item { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 8px; cursor: pointer; }
+.rich-select-item.rich-select-highlighted { background: var(--bg2); }
+.rich-select-item[aria-selected="true"] .rich-select-item-name { color: var(--deep); }
+.rich-select-item[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.rich-select-item-status { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.rich-select-check { width: 1em; color: var(--deep); font-weight: 700; }
+.tr-health { margin: 6px 12px 0; padding: 10px 14px; background: #fff4e5; border: 1px solid #ffd7bd; border-radius: 12px; display: flex; align-items: center; gap: 12px; font-size: 0.88rem; color: #7a4a00; }
+.tr-health[hidden] { display: none; }
+.tr-health svg { flex-shrink: 0; }
+.tr-health-text { flex: 1; }
+.tr-health-text small { display: block; margin-top: 2px; color: #9a4a12; }
+.tr-health-actions { display: flex; gap: 8px; flex-shrink: 0; flex-wrap: wrap; }
+.tseg-gap { align-self: center; margin: 6px auto; padding: 4px 12px; border: 1px dashed #d98a3d; border-radius: 10px; background: #fff4e5; color: #7a4a00; font-size: 0.8rem; }

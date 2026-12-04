@@ -596,7 +596,20 @@ function renderTranscript(jump) {
   const box = $("transcript");
   const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
   box.innerHTML = "";
-  for (const s of (openNote && openNote.transcript) || []) {
+  // Minutes whose audio is kept but not transcribed yet get a marker, in time order; the text replaces it once the retry succeeds.
+  const items = ((openNote && openNote.transcript) || []).map((s) => ({ s, rec: s.rec || 1, t: s.start_time || 0 }));
+  for (const c of (openNote && openNote.missing) || []) items.push({ gap: c, rec: c.rec || 1, t: (c.offset || 0) - 0.001 });
+  items.sort((a, b) => a.rec - b.rec || a.t - b.t);
+  for (const { s, gap } of items) {
+    if (gap) {
+      const row = document.createElement("div");
+      row.className = "tseg-gap";
+      const mm = Math.floor(gap.offset / 60), ss = Math.round(gap.offset % 60);
+      const dur = Math.max(1, Math.round((gap.duration || 60) / 60));
+      row.textContent = `⚠ ${dur} min ${tr("non transcrite")} — ${mm}:${String(ss).padStart(2, "0")}`;
+      box.appendChild(row);
+      continue;
+    }
     const me = s.attribution === "me";
     const row = document.createElement("div");
     row.className = "tseg " + (me ? "me" : "them");
@@ -723,6 +736,7 @@ window.onTranscript = (msg) => {
   }
   if (Array.isArray(msg.segments)) openNote.transcript = msg.segments;
   if (typeof msg.pending === "number") openNote.pending = msg.pending;
+  if (Array.isArray(msg.missing)) openNote.missing = msg.missing;
   transcriptError = msg.error || "";
   renderTranscript(false);
   if (recState.active && recState.recording && recState.id === openNote.id && (openNote.transcript || []).length) openPanel();

@@ -13,6 +13,75 @@ let pttBuffer = "";
 let pttInterim = "";
 let pttDictate = false;
 let pttClip = false;
+// Continuous dictation: started by a double press outside Dialog, stopped by the next Ctrl + Windows press.
+// dictTarget says where dictated text goes: "app" = the window the user was in (typed by the launcher), "note" = the open note.
+let continuousDictation = false;
+let dictTarget = "app";
+
+function dictToast(text) {
+  let el = document.getElementById("dict-toast");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "dict-toast";
+    el.style.cssText = "position:fixed;left:50%;bottom:28px;transform:translateX(-50%);max-width:80vw;padding:10px 16px;border-radius:10px;background:rgba(20,20,28,.94);color:#fff;font-size:14px;z-index:99999;box-shadow:0 4px 18px rgba(0,0,0,.35);pointer-events:none";
+    document.body.appendChild(el);
+  }
+  el.textContent = text;
+  el.hidden = false;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.hidden = true; }, 5000);
+}
+
+// Tells the server (hence the launcher and the bubble) that dictation is over on the page side.
+function postDictationState(beacon) {
+  const url = "/api/dictation/state";
+  if (beacon && navigator.sendBeacon) navigator.sendBeacon(url, new Blob(["{}"], { type: "application/json" }));
+  else fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
+}
+
+// Sends dictated text to its target. more = more text will follow (continuous dictation).
+// error = "ai" (the transcription engine failed) or "mic": the launcher shows it on the cursor sphere.
+function dictSink(text, more, error = "") {
+  if (dictTarget === "note") {
+    if (text && window.insertDictation) window.insertDictation(text + " ");
+    return;
+  }
+  // Always notify the launcher when the dictation ends, even without text, so it restores the previous window.
+  fetch("/api/dictation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text ? text + " " : "", more: !!more, error }) }).catch(() => {});
+}
+
+// Voice level for the sphere next to the cursor, 15 times a second at most.
+let levelSentAt = 0, levelPeak = 0;
+function relayLevel(peak) {
+  levelPeak = Math.max(levelPeak, peak);
+  const now = performance.now();
+  if (now - levelSentAt < 66) return;
+  levelSentAt = now;
+  const level = Math.min(1, levelPeak * 4);
+  levelPeak = 0;
+  fetch("/api/dictation/level", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ level }) }).catch(() => {});
+}
+function dictatingToApp() { return listenMode === "ptt" && pttDictate && dictTarget === "app"; }
+
+// Stops everything after an engine failure, clears the state everywhere and tells the user why.
+function abortContinuous(msg, kind = "ai") {
+  continuousDictation = false;
+  clearInterval(clipLoop);
+  if (listenMode === "ptt") {
+    listenMode = null;
+    if (pttClip) { clipSeq++; clipRec.stop().catch(() => {}); } else stopRecognition();
+  }
+  pttDictate = false;
+  dictTarget = "app";
+  pttBuffer = pttInterim = "";
+  interimEl.textContent = "";
+  postDictationState();
+  fetch("/api/dictation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: "", error: kind }) }).catch(() => {});
+  setMode("off", msg);
+  dictToast(msg);
+  setTimeout(startWake, 400);
+}
+window.addEventListener("pagehide", () => { if (continuousDictation) postDictationState(true); });
 
 function newId() {
   const d = new Date();
@@ -263,7 +332,10 @@ const clipRec = {
       const url = URL.createObjectURL(new Blob([code], { type: "application/javascript" }));
       try { await ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
       const node = new AudioWorkletNode(ctx, "jarvis-clip");
-      node.port.onmessage = (e) => this.chunks.push(e.data);
+      node.port.onmessage = (e) => {
+        this.chunks.push(e.data);
+        if (dictatingToApp()) { let p = 0; for (let i = 0; i < e.data.length; i++) { const a = Math.abs(e.data[i]); if (a > p) p = a; } relayLevel(p); }
+      };
       ctx.createMediaStreamSource(stream).connect(node);
       stream.getAudioTracks().forEach((t) => { t.onended = () => { if (this.stream === stream) this.release(); }; });
       Object.assign(this, { ctx, stream, node });
@@ -329,6 +401,12 @@ function micError(e) {
   listenMode = null;
   pttDictate = false;
   const name = e && e.name;
+  if (continuousDictation) {
+    abortContinuous(name === "NotAllowedError" || name === "SecurityError" ? "Micro refusé : la dictée continue est arrêtée."
+      : name === "NotFoundError" || name === "OverconstrainedError" ? "Aucun micro détecté : la dictée continue est arrêtée." : "Le micro ne répond pas : la dictée continue est arrêtée.", "mic");
+    return;
+  }
+  dictTarget = "app";
   if (name === "NotAllowedError" || name === "SecurityError") setMode("off", "Micro refusé : clique sur l'icône à gauche de l'adresse, autorise le micro, puis recharge (F5).");
   else if (name === "NotFoundError" || name === "OverconstrainedError") setMode("off", "Aucun micro détecté. Branches-en un, puis réessaie.");
   else setMode("off", "Le micro ne répond pas. Réessaie dans un instant.");
@@ -338,25 +416,19 @@ let clipSeq = 0;
 let clipStarting = null;
 function startClipPTT(dictate) {
   const seq = ++clipSeq;
-  setMode("listening", dictate ? "Dictée… (relâche : j'écris dans ta fenêtre)" : "Je t'écoute… (relâche pour envoyer)");
-  clipStarting = clipRec.start().then(() => true, (e) => {
+  setMode("listening", pttStatus(dictate));
+  clipStarting = clipRec.start().then(() => { if (seq === clipSeq && continuousDictation) startClipLoop(seq); return true; }, (e) => {
     if (seq !== clipSeq) return false;
     clipSeq++;
-    if (dictate) fetch("/api/dictation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: "" }) }).catch(() => {});
+    if (dictate && dictTarget === "app") fetch("/api/dictation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: "", error: "mic" }) }).catch(() => {});
     micError(e);
     return false;
   });
 }
 
-async function stopClipPTT() {
-  const seq = clipSeq;
-  const released = performance.now();
-  if (!(await clipStarting) || seq !== clipSeq) return;
-  let clip = null;
-  try { clip = await clipRec.stop(); } catch (_) {}
-  if (seq !== clipSeq) return;
-  if (!clip) return finishPTT("");
-  setMode("thinking", "Je transcris…");
+// Sends a clip to the dictation engine. Returns { text, error }.
+async function transcribeClip(clip) {
+  const started = performance.now();
   let text = "", error = "";
   try {
     const r = await fetch("/api/stt/clip", { method: "POST", headers: { "Content-Type": clip.type }, body: clip });
@@ -366,9 +438,69 @@ async function stopClipPTT() {
   } catch (_) {
     error = "Le serveur de Jarvis ne répond pas.";
   }
+  // Kept for the latency figures: clip sent to text ready, in ms.
+  console.info("[stt] clip", Math.round(clip.size / 1024), "KB,", Math.round(performance.now() - started), "ms");
+  return { text, error };
+}
+
+// Continuous dictation with a clip engine: the mic stays open, a phrase is cut after a pause (or after 20 s)
+// and transcribed while the next one is already being recorded. Clips are sent in order.
+const CLIP_SILENCE_MS = 800;
+const CLIP_MAX_MS = 20000;
+let clipLoop = 0;
+let clipQueue = Promise.resolve();
+function startClipLoop(seq) {
+  clearInterval(clipLoop);
+  let scanned = 0, voiced = false, lastVoice = 0, segStart = performance.now();
+  clipLoop = setInterval(() => {
+    if (seq !== clipSeq || !continuousDictation || !clipRec.ctx) return clearInterval(clipLoop);
+    const now = performance.now();
+    const chunks = clipRec.chunks;
+    for (; scanned < chunks.length; scanned++) {
+      const c = chunks[scanned];
+      let peak = 0;
+      for (let i = 0; i < c.length; i++) { const a = Math.abs(c[i]); if (a > peak) peak = a; }
+      if (peak >= 0.02) { voiced = true; lastVoice = now; }
+    }
+    if (voiced && (now - lastVoice > CLIP_SILENCE_MS || now - segStart > CLIP_MAX_MS)) {
+      clipRec.chunks = [];
+      scanned = 0; voiced = false; segStart = now;
+      const clip = encodeWav(chunks, clipRec.ctx.sampleRate);
+      if (!clip) return;
+      clipQueue = clipQueue.then(async () => {
+        if (seq !== clipSeq || !continuousDictation) return;
+        const { text, error } = await transcribeClip(clip);
+        if (seq !== clipSeq || !continuousDictation) return;
+        if (error) abortContinuous(error);
+        else if (text) dictSink(text, true);
+      });
+    } else if (!voiced && now - segStart > 1500) {
+      // Only silence so far: keep the last 400 ms (the start of a word) and drop the rest.
+      let keep = 0, n = 0;
+      const rate = clipRec.ctx.sampleRate;
+      for (let i = chunks.length - 1; i >= 0 && keep < rate * 0.4; i--) { keep += chunks[i].length; n++; }
+      clipRec.chunks = chunks.slice(chunks.length - n);
+      scanned = clipRec.chunks.length;
+      segStart = now;
+    }
+  }, 150);
+}
+
+async function stopClipPTT() {
+  const seq = clipSeq;
+  clearInterval(clipLoop);
+  const released = performance.now();
+  if (!(await clipStarting) || seq !== clipSeq) return;
+  let clip = null;
+  try { clip = await clipRec.stop(); } catch (_) {}
   if (seq !== clipSeq) return;
-  // Kept for the latency figures: release of the hotkey to text ready, in ms.
-  console.info("[stt] clip", Math.round(clip.size / 1024), "KB,", Math.round(performance.now() - released), "ms");
+  await clipQueue;   // The phrases already cut go out before the last one.
+  if (seq !== clipSeq) return;
+  if (!clip) return finishPTT("");
+  setMode("thinking", "Je transcris…");
+  const { text, error } = await transcribeClip(clip);
+  if (seq !== clipSeq) return;
+  console.info("[stt] release to text", Math.round(performance.now() - released), "ms");
   if (error) {
     const msg = addMsg("error", error);
     const b = document.createElement("button");
@@ -378,8 +510,15 @@ async function stopClipPTT() {
     b.textContent = "Ouvrir les réglages de l'IA";
     b.addEventListener("click", () => openSetup("", "ia"));
     msg.append(" ", b);
+    if (dictTarget === "note") dictToast(error);
   }
-  finishPTT(text);
+  finishPTT(text, error ? "ai" : "");
+}
+
+function pttStatus(dictate) {
+  if (!dictate) return "Je t'écoute… (relâche pour envoyer)";
+  if (continuousDictation) return dictTarget === "note" ? "Dictée continue dans la note… (Ctrl + Windows pour arrêter)" : "Dictée continue… (Ctrl + Windows pour arrêter)";
+  return dictTarget === "note" ? "Dictée dans la note… (relâche pour arrêter)" : "Dictée… (relâche : j'écris dans ta fenêtre)";
 }
 
 function startPTT(dictate = false) {
@@ -407,12 +546,16 @@ function startPTT(dictate = false) {
   r.onresult = (e) => {
     let interim = "";
     for (let i = e.resultIndex; i < e.results.length; i++) {
-      if (e.results[i].isFinal) pttBuffer += " " + e.results[i][0].transcript;
-      else interim += e.results[i][0].transcript;
+      if (e.results[i].isFinal) {
+        // Continuous dictation writes each phrase as soon as it is recognised.
+        if (continuousDictation) dictSink(e.results[i][0].transcript.trim(), true);
+        else pttBuffer += " " + e.results[i][0].transcript;
+      } else interim += e.results[i][0].transcript;
     }
     pttInterim = interim;
     interimEl.textContent = (pttBuffer + " " + interim).trim();
     sphere.kick(0.5);
+    if (dictatingToApp()) relayLevel(0.2);
   };
   r.onaudiostart = () => { micRetry = 0; };
   r.onerror = (e) => {
@@ -427,7 +570,7 @@ function startPTT(dictate = false) {
     finishPTT();
   };
   rec = r;
-  setMode("listening", dictate ? "Dictée… (relâche : j'écris dans ta fenêtre)" : "Je t'écoute… (relâche pour envoyer)");
+  setMode("listening", pttStatus(dictate));
   whenVisible(() => {
     if (rec !== r || listenMode !== "ptt") return;
     try { r.start(); r._started = true; } catch (_) {}
@@ -443,17 +586,23 @@ function stopPTT() {
   } else { stopRecognition(); finishPTT(); }
 }
 
-function finishPTT(clipText) {
+function finishPTT(clipText, error = "") {
   const text = clipText !== undefined ? clipText : (pttBuffer.trim() || pttInterim.trim());
   pttBuffer = pttInterim = "";
   interimEl.textContent = "";
+  if (continuousDictation) {
+    // The engine ended by itself while continuous dictation was on (the user's stop clears the flag first).
+    return abortContinuous("La dictée continue s'est arrêtée : la reconnaissance vocale a échoué.");
+  }
   if (pttDictate) {
     pttDictate = false;
-    // Always notify the launcher, even without text, so it restores the previous window.
-    fetch("/api/dictation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text ? text + " " : "" }) }).catch(() => {});
+    const target = dictTarget;
+    dictSink(text, false, error);
+    dictTarget = "app";
     if (busy) return;
     setTimeout(startWake, 400);
-    setMode("off", text ? "✓ Écrit dans ta fenêtre : « " + (text.length > 60 ? text.slice(0, 57) + "…" : text) + " »" : STATUS_IDLE);
+    const shown = target === "note" ? "✓ Écrit dans la note : « " : "✓ Écrit dans ta fenêtre : « ";
+    setMode("off", text ? shown + (text.length > 60 ? text.slice(0, 57) + "…" : text) + " »" : STATUS_IDLE);
     return;
   }
   if (text) handleUserText(text);
@@ -691,15 +840,60 @@ async function handleUserText(text, { screen = false } = {}) {
   }
 }
 
+// With a note as target, a note must be open; otherwise say so and do nothing (never switch view).
+function noteTargetReady(continuous) {
+  if (dictTarget !== "note") return true;
+  if (window.canDictateIntoNote && window.canDictateIntoNote()) return true;
+  dictTarget = "app";
+  dictToast("Ouvre une note pour dicter dedans.");
+  if (continuous) postDictationState();
+  return false;
+}
+// Banner shown in Dialogue and Notes while chunks of a recording fail to be transcribed.
+// The server sends the list of blocked meetings (SSE "transcription", and GET /api/meeting/current after a reload).
+const TR_REASONS = {
+  noGeminiKey: "Il manque la clé Gemini : ajoute-la dans les réglages.",
+  geminiQuota: "Limite gratuite de Gemini atteinte : la transcription reprendra toute seule.",
+  geminiDown: "Gemini ne répond pas pour le moment. Vérifie ta connexion Internet.",
+  noUrl: "Adresse du service de transcription manquante : complète-la dans les réglages.",
+  down: "Le service de transcription ne répond pas pour le moment. Vérifie ta connexion Internet.",
+  badKey: "Le service de transcription refuse la clé. Vérifie-la dans les réglages.",
+  quota: "Le service de transcription a atteint sa limite, ou ton crédit est épuisé. Réessaie plus tard.",
+  refused: "Le service de transcription a refusé l'audio. Vérifie l'adresse et le modèle dans les réglages.",
+  unreadable: "Le service de transcription a renvoyé une réponse illisible. Réessaie dans un instant.",
+  localDown: "La transcription sur ce PC ne répond pas pour le moment. Réessaie dans un instant.",
+  localMissing: "La transcription sur ce PC n'est pas encore installée : ouvre les réglages pour l'installer.",
+  localStart: "La transcription sur ce PC n'a pas pu démarrer. Essaie un modèle plus léger dans les réglages.",
+};
+const TR_GENERIC = "La transcription a échoué. Vérifie les réglages de l'IA, puis réessaie.";
+window.onTranscriptionHealth = (list) => {
+  list = Array.isArray(list) ? list : [];
+  const box = $("tr-health");
+  box.hidden = !list.length;
+  if (!list.length) return;
+  $("tr-health-msg").textContent = " " + tr(TR_REASONS[list[0].code] || TR_GENERIC);
+  const n = list.reduce((a, h) => a + (h.pending || 0), 0);
+  $("tr-health-count").textContent = n ? n + " " + tr(n > 1 ? "minutes à récupérer" : "minute à récupérer") + "." : "";
+};
+$("tr-health-settings").addEventListener("click", () => openSetup("", "ia"));
+$("tr-health-retry").addEventListener("click", async () => {
+  try { await fetch("/api/meeting/retry-transcription", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }); } catch (_) {}
+});
+fetch("/api/meeting/current").then((r) => r.json()).then((st) => window.onTranscriptionHealth(st.transcription)).catch(() => {});
+
 let ignorePttStop = false;
 function connectHotkeys() {
   const es = new EventSource("/api/events");
+  es.onopen = () => { if (window.reportView) window.reportView(); };
   es.onmessage = (e) => {
     let msg;
     try { msg = JSON.parse(e.data); } catch (_) { return; }
     switch (msg.action) {
       case "transcript":
         if (window.onTranscript) window.onTranscript(msg);
+        break;
+      case "transcription":
+        window.onTranscriptionHealth(msg.health);
         break;
       case "focus":
         if (window.onFocusState) window.onFocusState(msg.state);
@@ -712,12 +906,31 @@ function connectHotkeys() {
         if (listenMode === "handsfree") { toggleHandsFree(); ignorePttStop = true; }
         else startPTT();
         break;
+      case "dictate-note":
+        // The next dictate-start / continuous-dictation-on writes into the open note instead of another app.
+        dictTarget = "note";
+        break;
       case "dictate-start":
+        if (!noteTargetReady()) break;
         if (listenMode === "handsfree") { toggleHandsFree(); ignorePttStop = true; }
         else startPTT(true);
         break;
       case "ptt-stop":
         if (ignorePttStop) ignorePttStop = false; else stopPTT();
+        break;
+      case "continuous-dictation-on":
+        if (continuousDictation || !noteTargetReady(true)) break;
+        if (listenMode === "handsfree") toggleHandsFree();
+        continuousDictation = true;
+        startPTT(true);
+        break;
+      case "continuous-dictation-off":
+        if (!continuousDictation) break;
+        continuousDictation = false;
+        stopPTT();
+        break;
+      case "open-ai-settings":
+        openSetup("", "ia");
         break;
       case "ctrlwin-tap":
         if (listenMode === "handsfree") toggleHandsFree();
@@ -931,6 +1144,88 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") { closeDrawer(); closeAgenda(); $("setup").hidden = true; $("focus").hidden = true; }
 });
 
+// "My computer": measured only while the settings window is open on that section and the page is visible.
+let machineTimer = null, machineSec = "", machineBusy = false, machineLighter = "";
+const machineActive = () => !$("setup").hidden && machineSec === "mon-ordinateur" && !document.hidden;
+function syncMachinePolling() {
+  if (machineActive()) {
+    if (!machineTimer) { refreshMachineInfo(); machineTimer = setInterval(refreshMachineInfo, 2000); }
+  } else if (machineTimer) { clearInterval(machineTimer); machineTimer = null; }
+}
+// every way of closing the window (button, cross, Escape, click outside) just sets [hidden]
+new MutationObserver(syncMachinePolling).observe($("setup"), { attributes: true, attributeFilter: ["hidden"] });
+document.addEventListener("visibilitychange", syncMachinePolling);
+const goFmt = (n) => n.toLocaleString(LOCALE, { maximumFractionDigits: 1 }) + " Go";
+const moFmt = (n) => (n >= 1000 ? goFmt(n / 1000) : Math.round(n) + " Mo");
+function setGauge(id, pct) {
+  const bar = $(id);
+  bar.style.width = Math.max(0, Math.min(100, pct || 0)) + "%";
+  bar.classList.toggle("hot", pct >= 90);
+}
+async function refreshMachineInfo() {
+  if (machineBusy || !machineActive()) return;
+  machineBusy = true;
+  try {
+    const r = await fetch("/api/machine");
+    if (!r.ok || !machineActive()) return;
+    const m = await r.json();
+    if (!machineActive()) return;
+
+    const ramTotal = m.ramGb || 0, ramFree = m.ramAvailableGb ?? 0;
+    const ramUsed = Math.max(0, ramTotal - ramFree), ramPct = ramTotal > 0 ? (ramUsed / ramTotal) * 100 : 0;
+    $("machine-ram-used").textContent = goFmt(ramUsed);
+    $("machine-ram-total").textContent = goFmt(ramTotal);
+    $("machine-ram-free").textContent = goFmt(ramFree);
+    setGauge("machine-ram-bar", ramPct);
+
+    $("machine-cpu").textContent = m.cpuPercent == null ? "—" : m.cpuPercent + " %";
+    setGauge("machine-cpu-bar", m.cpuPercent);
+
+    $("machine-disk-used").textContent = m.diskUsedPercent == null ? "—" : m.diskUsedPercent + " %";
+    $("machine-disk").textContent = m.freeDiskGb == null ? "—" : goFmt(m.freeDiskGb);
+    setGauge("machine-disk-bar", m.diskUsedPercent);
+
+    const hasBattery = m.batteryPercent != null;
+    $("machine-battery-gauge").hidden = !hasBattery;
+    if (hasBattery) { $("machine-battery").textContent = m.batteryPercent + " %"; setGauge("machine-battery-bar", m.batteryPercent); $("machine-battery-bar").classList.remove("hot"); }
+
+    $("machine-ollama").hidden = !(m.ollama && m.ollama.running);
+    const loc = m.local || {};
+    const model = loc.installed ? (loc.models || []).find((x) => x.id === loc.model) : null;
+    $("machine-local-status").textContent = loc.installed ? "Moteur local : Whisper-server installé."
+      : loc.progress != null ? "Moteur local : Installation en cours…" : "Moteur local : Non installé.";
+    $("machine-local-info").hidden = !model;
+    if (!model) return;
+    $("machine-model-name").textContent = model.name;
+    $("machine-model-size").textContent = moFmt(model.sizeMb);
+    $("machine-model-ram").textContent = model.minRamGb ? goFmt(model.minRamGb) : "—";
+    const e = m.engine;
+    $("machine-engine-idle").hidden = !!(loc.running && e);
+    $("machine-engine-use").hidden = !(loc.running && e);
+    if (loc.running && e) {
+      $("machine-engine-ram").textContent = moFmt(e.rssMb);
+      $("machine-engine-cpu-wrap").hidden = e.cpuPercent == null;
+      if (e.cpuPercent != null) $("machine-engine-cpu").textContent = e.cpuPercent + " %";
+    }
+    // rough memory the model needs while transcribing, on top of what the system keeps
+    const needFree = Math.max(1, (model.sizeMb * 3) / 1000);
+    const tooBig = model.minRamGb > ramTotal, lowFree = ramFree < needFree;
+    const lighter = (loc.models || []).filter((x) => x.sizeMb < model.sizeMb).sort((a, b) => b.sizeMb - a.sizeMb)[0];
+    machineLighter = lighter ? lighter.id : "";
+    $("machine-low-ram-warn").hidden = !(tooBig || lowFree);
+    $("machine-warn-total").hidden = !tooBig;
+    $("machine-warn-free").hidden = tooBig || !lowFree;
+    $("machine-switch-model").hidden = !lighter;
+  } catch (e) {
+    console.error("Failed to fetch machine info:", e);
+  } finally { machineBusy = false; }
+}
+// the local model is picked in Settings > Artificial intelligence, on the "on your computer" choice
+$("machine-switch-model").addEventListener("click", () => {
+  showSetupSection("ia");
+  loadProvider();
+  aiSettings.pickLocalModel(machineLighter);
+});
 function showSetupSection(name) {
   const secs = [...document.querySelectorAll(".set-sec")];
   if (!secs.some((s) => s.dataset.sec === name)) name = "profil";
@@ -939,6 +1234,8 @@ function showSetupSection(name) {
   localStorage.setItem("jarvis.setupSection", name);
   document.querySelector(".set-body").scrollTop = 0;
   if (name === "syntheses" && window.loadTemplates) window.loadTemplates();
+  machineSec = name;
+  syncMachinePolling();
 }
 $("set-nav").addEventListener("click", (e) => { const b = e.target.closest("[data-sec]"); if (b) showSetupSection(b.dataset.sec); });
 function openSetup(_msg = "", section = "") {
@@ -1502,22 +1799,35 @@ loadFocusSettings();
 // The server asks GitHub (at startup, then every 12 hours) and caches the answer; the page only reads it.
 let updateInfo = null;
 const updateDismissKey = "jarvis.updateLater";   // "Later" hides the card until Jarvis is opened again
+// The Settings > Updates button follows availability only; the card also honours "Later" / "Skip this version",
+// and stays hidden after a manual check from the Settings, which already show the button (issue #46).
 function showUpdateCard(u, force) {
   updateInfo = u;
   const card = $("update-card");
-  const hide = !u || !u.available || !u.latest || (!force && (!u.enabled || u.skipped || sessionStorage.getItem(updateDismissKey) === u.latest.version));
-  if (hide) { card.hidden = true; return; }
+  const avail = !!(u && u.available && u.latest);
+  $("update-install").hidden = !avail;
+  $("update-notes-settings-toggle").hidden = true;
+  $("update-notes-settings").hidden = true;
+  $("update-msg-settings").textContent = "";
+  const hide = !avail || force || (!u.enabled || u.skipped || sessionStorage.getItem(updateDismissKey) === u.latest.version);
+  if (!avail) { card.hidden = true; return; }
   $("update-version").textContent = u.latest.version;
   const notes = String(u.latest.notes || "").replace(/\r/g, "").trim();
   $("update-notes").textContent = notes;
   $("update-notes").hidden = true;
   $("update-notes-toggle").hidden = !notes;
   $("update-notes-toggle").textContent = "Voir les nouveautés";
+  $("update-notes-settings").textContent = notes;
+  $("update-notes-settings-toggle").hidden = !notes;
+  $("update-notes-settings-toggle").textContent = "Voir les nouveautés";
   $("update-howto").hidden = !(u.platform === "darwin" || u.platform === "linux");
-  $("update-go").textContent = u.oneClick ? "Mettre à jour" : "Ouvrir la page de téléchargement";
+  const buttonText = u.oneClick ? "Mettre à jour" : "Ouvrir la page de téléchargement";
+  $("update-go").textContent = buttonText;
+  $("update-install").textContent = buttonText;
   $("update-go").disabled = false;
+  $("update-install").disabled = false;
   $("update-msg").textContent = "";
-  card.hidden = false;
+  card.hidden = hide;
 }
 async function refreshUpdate(force) {
   try { const u = await (await fetch("/api/update" + (force ? "?refresh=1" : ""))).json(); showUpdateCard(u, force); return u; }
@@ -1528,6 +1838,11 @@ $("update-notes-toggle").addEventListener("click", () => {
   $("update-notes").hidden = !open;
   $("update-notes-toggle").textContent = open ? "Masquer les nouveautés" : "Voir les nouveautés";
 });
+$("update-notes-settings-toggle").addEventListener("click", () => {
+  const open = $("update-notes-settings").hidden;
+  $("update-notes-settings").hidden = !open;
+  $("update-notes-settings-toggle").textContent = open ? "Masquer les nouveautés" : "Voir les nouveautés";
+});
 $("update-close").addEventListener("click", () => {
   if (updateInfo && updateInfo.latest) sessionStorage.setItem(updateDismissKey, updateInfo.latest.version);
   $("update-card").hidden = true;
@@ -1537,28 +1852,40 @@ $("update-skip").addEventListener("click", async () => {
   if (!updateInfo || !updateInfo.latest) return;
   try { await fetch("/api/update/skip", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ version: updateInfo.latest.version }) }); } catch (_) {}
 });
-$("update-go").addEventListener("click", async () => {
+async function performUpdate() {
   const u = updateInfo;
   if (!u || !u.latest) return;
   if (!u.oneClick) { window.open(u.latest.url, "_blank", "noopener"); return; }
   $("update-go").disabled = true;
-  $("update-msg").textContent = "Téléchargement de la mise à jour…";
+  $("update-install").disabled = true;
+  const msg = "Téléchargement de la mise à jour…";
+  $("update-msg").textContent = msg;
+  $("update-msg-settings").textContent = msg;
   const r = await fetch("/api/update/install", { method: "POST" }).then((x) => x.json()).catch(() => ({ error: "Impossible de joindre le moteur de Jarvis." }));
   if (r.error) {
     $("update-msg").textContent = r.error;
+    $("update-msg-settings").textContent = r.error;
     $("update-go").disabled = false;
-    $("update-go").textContent = "Ouvrir la page de téléchargement";
+    $("update-install").disabled = false;
+    const newText = "Ouvrir la page de téléchargement";
+    $("update-go").textContent = newText;
+    $("update-install").textContent = newText;
     u.oneClick = false;   // next click: the release page
     return;
   }
-  $("update-msg").textContent = "L'installation s'ouvre : suis ses étapes, Jarvis redémarre tout seul.";
-});
+  const msg2 = "L'installation s'ouvre : suis ses étapes, Jarvis redémarre tout seul.";
+  $("update-msg").textContent = msg2;
+  $("update-msg-settings").textContent = msg2;
+}
+$("update-go").addEventListener("click", performUpdate);
+$("update-install").addEventListener("click", performUpdate);
 // Settings > General > Updates
 async function loadUpdateSettings() {
   try {
     const u = await (await fetch("/api/update")).json();
     $("update-check").checked = !!u.enabled;
     $("update-state").textContent = u.available ? "Une nouvelle version est disponible." : u.checkedAt ? "✓ Jarvis est à jour." : "";
+    $("update-install").hidden = !u.available || !u.latest;
   } catch (_) {}
 }
 $("update-check").addEventListener("change", async (e) => {
@@ -1572,8 +1899,13 @@ $("update-now").addEventListener("click", async () => {
   const t0 = Date.now();
   $("update-state").textContent = "Vérification…";
   const u = await refreshUpdate(true);
-  if (!u || !u.checkedAt || Date.parse(u.checkedAt) < t0 - 5000) $("update-state").textContent = "Impossible de vérifier pour l'instant (pas de connexion ?).";
-  else $("update-state").textContent = u.available ? "Une nouvelle version est disponible." : "✓ Jarvis est à jour.";
+  if (!u || !u.checkedAt || Date.parse(u.checkedAt) < t0 - 5000) {
+    $("update-state").textContent = "Impossible de vérifier pour l'instant (pas de connexion ?).";
+    $("update-install").hidden = true;
+  } else {
+    $("update-state").textContent = u.available ? "Une nouvelle version est disponible." : "✓ Jarvis est à jour.";
+    $("update-install").hidden = !u.available || !u.latest;
+  }
 });
 refreshUpdate(false);
 setInterval(() => refreshUpdate(false), 6 * 60 * 60 * 1000);
