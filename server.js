@@ -18,7 +18,7 @@ const focus = require("./focus");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
-const VERSION = "1.21.1";
+const VERSION = "1.22.0";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -318,13 +318,25 @@ function saveKey(key, name = "GEMINI_API_KEY") {
 
 const API = "https://generativelanguage.googleapis.com/v1beta";
 let resolvedModel = null;
+// When the usual model fails (overloaded, quota), the one that answered is kept ~10 min, even if a model is chosen in the settings.
+const FALLBACK_MS = 10 * 60 * 1000;
+let fallback = null; // { from, to, at }
+// Total wait before telling the user Gemini does not answer.
+const DIALOG_BUDGET = 45000;
 
 async function listFlashModels(apiKey) {
-  const res = await fetch(`${API}/models?pageSize=200`, {
-    headers: { "x-goog-api-key": apiKey },
-  });
-  if (!res.ok) return [];
-  const data = await res.json();
+  let data;
+  try {
+    const res = await fetch(`${API}/models?pageSize=200`, {
+      headers: { "x-goog-api-key": apiKey },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) return [];
+    data = await res.json();
+  } catch (e) {
+    console.error(`[Jarvis] Liste des modèles Gemini : pas de réponse (${e.name})`);
+    return [];
+  }
   return (data.models || [])
     .filter((m) => (m.supportedGenerationMethods || []).includes("generateContent"))
     .map((m) => m.name.replace(/^models\//, ""))
@@ -356,28 +368,46 @@ async function listChatModels(apiKey) {
   return list;
 }
 
-async function callGemini(apiKey, model, history, extra = "") {
+// A voice assistant should answer fast: the dialog asks for little thinking.
+// Models that refuse this setting (400) are remembered and asked without it.
+const noThinking = new Set();
+
+async function callGemini(apiKey, model, history, extra = "", timeout = 40000, withThinking = true) {
+  const thinking = withThinking && !noThinking.has(model);
+  const body = {
+    systemInstruction: { parts: [{ text: buildSystemPrompt() + extra }] },
+    contents: history.map((m) => ({
+      role: m.role === "assistant" ? "model" : "user",
+      parts: m.image ? [{ inlineData: { mimeType: "image/jpeg", data: m.image } }, { text: m.text }] : [{ text: m.text }],
+    })),
+    // Thinking tokens count against the output limit, so keep it generous.
+    generationConfig: { temperature: 0.8, maxOutputTokens: 8192, ...(thinking ? { thinkingConfig: { thinkingLevel: "low" } } : {}) },
+  };
+  const started = Date.now();
   let res;
   try {
     res = await fetch(`${API}/models/${model}:generateContent`, {
-    signal: AbortSignal.timeout(40000),
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: buildSystemPrompt() + extra }] },
-      contents: history.map((m) => ({
-        role: m.role === "assistant" ? "model" : "user",
-        parts: m.image ? [{ inlineData: { mimeType: "image/jpeg", data: m.image } }, { text: m.text }] : [{ text: m.text }],
-      })),
-      // Thinking tokens count against the output limit, so keep it generous.
-      generationConfig: { temperature: 0.8, maxOutputTokens: 8192 },
-    }),
-  });
+      signal: AbortSignal.timeout(timeout),
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      body: JSON.stringify(body),
+    });
   } catch (e) {
     console.error(`[Jarvis] ${model} : pas de réponse (${e.name})`);
     return { status: 504, data: {} };
   }
   const data = await res.json().catch(() => ({}));
+  const err = data.error || {};
+  const msg = err.message || "";
+  if (thinking && res.status === 400 && !/API key/i.test(msg) && (/thinking/i.test(msg) || err.status === "INVALID_ARGUMENT")) {
+    const r = await callGemini(apiKey, model, history, extra, Math.max(3000, timeout - (Date.now() - started)), false);
+    // Only blame the setting when the request goes through without it.
+    if (r.status !== 400) {
+      noThinking.add(model);
+      console.log(`[Jarvis] ${model} refuse le niveau de réflexion : envoyé sans`);
+    }
+    return r;
+  }
   return { status: res.status, data };
 }
 
@@ -453,34 +483,52 @@ async function askGemini(history, extra = "") {
         "Je n'ai pas encore de clé Gemini. Ouvre les réglages, en haut à droite, pour me la donner.",
     };
   }
-  const chosen = readSettings().model;
-  const first = (chosen !== "auto" && chosen) || keys.GEMINI_MODEL || resolvedModel || "gemini-flash-latest";
+  const chosen = st.model;
+  const preferred = (chosen !== "auto" && chosen) || keys.GEMINI_MODEL || resolvedModel || "gemini-flash-latest";
+  const first = (fallback && fallback.from === preferred && Date.now() - fallback.at < FALLBACK_MS && fallback.to) || preferred;
+  const started = Date.now();
   let { status, data } = await callGemini(apiKey, first, history, extra);
   let used = first;
+  const firstStatus = status;
 
   // Each free model has its own quota, so a 404, 5xx or 429 falls back to the next one.
   const RETRY = (s) => s === 404 || s === 429 || s >= 500;
   if (RETRY(status)) {
     const tried = new Set([first]);
-    const started = Date.now();
-    const candidates = ["gemini-flash-latest", "gemini-flash-lite-latest", ...(await listFlashModels(apiKey))];
-    for (const m of candidates) {
-      if (tried.has(m)) continue;
-      if (tried.size >= 6 || Date.now() - started > 45000) break;
-      tried.add(m);
-      const r = await callGemini(apiKey, m, history, extra);
-      if (r.status === 200 || !RETRY(r.status)) {
-        ({ status, data } = r);
-        used = m;
-        break;
+    const left = () => DIALOG_BUDGET - (Date.now() - started);
+    const attempt = async (list) => {
+      for (const m of list) {
+        if (tried.has(m)) continue;
+        if (tried.size >= 6 || left() < 4000) return true;
+        tried.add(m);
+        const r = await callGemini(apiKey, m, history, extra, Math.min(40000, left()));
+        if (r.status === 200 || !RETRY(r.status)) {
+          ({ status, data } = r);
+          used = m;
+          return true;
+        }
+        // A quota error tells the user what to do; a "not found" does not.
+        if (status === 404 || r.status === 429) ({ status, data } = r);
       }
-      // A quota error tells the user what to do; a "not found" does not.
-      if (status === 404 || r.status === 429) ({ status, data } = r);
-    }
+      return false;
+    };
+    // Overloaded (503) or out of quota (429): the lite model usually answers at once, so it comes first,
+    // and the full list of models is only asked for when the usual ones all fail.
+    const quick = status === 404 ? ["gemini-flash-latest", "gemini-flash-lite-latest"] : ["gemini-flash-lite-latest", "gemini-flash-latest"];
+    if (!(await attempt([...quick, preferred])) && left() >= 4000) await attempt(await listFlashModels(apiKey));
   }
-  if (status === 200 && used !== resolvedModel && used !== chosen) {
-    resolvedModel = used;
-    console.log(`[Jarvis] Modèle utilisé : ${used}`);
+  if (status === 200) {
+    if (used === preferred) fallback = null;
+    else if (first === preferred && firstStatus === 404 && (!chosen || chosen === "auto") && !keys.GEMINI_MODEL) {
+      // The automatic model is gone for good: keep its replacement.
+      resolvedModel = used;
+      fallback = null;
+      console.log(`[Jarvis] Modèle utilisé : ${used}`);
+    } else if (!fallback || fallback.from !== preferred || fallback.to !== used) {
+      // Overloaded or out of quota for now: use the model that answered for 10 min, then try the usual one again.
+      fallback = { from: preferred, to: used, at: Date.now() };
+      console.log(`[Jarvis] ${preferred} indisponible, ${used} utilisé pendant 10 min`);
+    }
   }
 
   if (status !== 200) {
@@ -818,6 +866,7 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 400, { error: "Cette clé ne ressemble pas à une clé Gemini. Recopiez-la depuis Google AI Studio." });
       saveKey(clean);
       resolvedModel = null;
+      fallback = null;
       return sendJson(res, 200, { ok: true });
     }
     if (req.method === "POST" && url === "/api/chat") {

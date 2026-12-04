@@ -873,7 +873,7 @@ window.onTranscriptionHealth = (list) => {
   if (!list.length) return;
   $("tr-health-msg").textContent = " " + tr(TR_REASONS[list[0].code] || TR_GENERIC);
   const n = list.reduce((a, h) => a + (h.pending || 0), 0);
-  $("tr-health-count").textContent = n ? n + " " + tr(n > 1 ? "minutes à récupérer" : "minute à récupérer") + "." : "";
+  $("tr-health-count").textContent = n ? n + " " + tr(n > 1 ? "extraits à récupérer" : "extrait à récupérer") + "." : "";
 };
 $("tr-health-settings").addEventListener("click", () => openSetup("", "ia"));
 $("tr-health-retry").addEventListener("click", async () => {
