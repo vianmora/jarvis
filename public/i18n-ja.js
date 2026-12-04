@@ -383,6 +383,10 @@ I18N_PACKS.ja = {
     "Enregistrer la réunion": "会議を録音",
     "Arrêter l'enregistrement": "録音を停止",
     "Afficher / masquer la transcription": "文字起こしを表示 / 非表示",
+    // meeting transcript: progress dots, skipped silent passages, quiet mic hint (notes.js)
+    "Transcription en cours": "文字起こし中",
+    "Passage ignoré : silence ou micro trop faible": "スキップした区間：無音、またはマイクの音量が小さすぎます",
+    "Micro très faible : vérifie le niveau d'entrée dans Windows.": "マイクの音量がとても小さいです：Windows で入力レベルを確認してください。",
     "Pose une question sur cette réunion…": "この会議について質問する…",
     "Pas d'enregistrement": "録音なし",
     "Nouvelle note sans titre": "無題の新しいノート",

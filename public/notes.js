@@ -538,6 +538,15 @@ $("rec-toggle").addEventListener("click", () => {
 
 const mmss = (s) => { s = Math.floor(s || 0); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 const lvl = (x) => Math.min(1, Math.sqrt(x || 0) * 1.6);
+// While recording, a mic level that stays under MIC_LOW for MIC_LOW_MS shows a hint to raise the input level.
+const MIC_LOW = 0.003, MIC_LOW_MS = 10000;
+let micLowSince = 0;
+function renderMicWarn(st, mine) {
+  const live = mine && st.recording && !st.stopping && !st.micError;
+  if (!live || (st.mic || 0) >= MIC_LOW) micLowSince = 0;
+  else if (!micLowSince) micLowSince = Date.now();
+  $("rec-warn").textContent = micLowSince && Date.now() - micLowSince >= MIC_LOW_MS ? "Micro très faible : vérifie le niveau d'entrée dans Windows." : "";
+}
 
 function renderRecBar() {
   const st = recState;
@@ -566,6 +575,7 @@ function renderRecBar() {
   [a, Math.max(a, b), b].forEach((v, i) => { dots[i].style.transform = `scaleY(${1 + v * 2.2})`; });
   $("meter-mic").style.width = Math.round(a * 100) + "%";
   $("meter-sys").style.width = Math.round(b * 100) + "%";
+  renderMicWarn(st, mine);
   $("rec-detail").textContent = errs.length ? errs.join(" · ")
     : mine ? "Enregistrement en cours : " + mmss(st.elapsed) + ". L'audio est découpé en morceaux d'une minute."
     : nSeg || openNote.pending ? "" : "Clique sur le micro pour enregistrer la réunion.";
@@ -599,8 +609,18 @@ function renderTranscript(jump) {
   // Minutes whose audio is kept but not transcribed yet get a marker, in time order; the text replaces it once the retry succeeds.
   const items = ((openNote && openNote.transcript) || []).map((s) => ({ s, rec: s.rec || 1, t: s.start_time || 0 }));
   for (const c of (openNote && openNote.missing) || []) items.push({ gap: c, rec: c.rec || 1, t: (c.offset || 0) - 0.001 });
+  // Passages skipped because the sound was under the silence threshold get a discreet marker, so an empty note explains itself.
+  for (const c of (openNote && openNote.silent) || []) items.push({ quiet: c, rec: c.rec || 1, t: (c.offset || 0) - 0.002 });
   items.sort((a, b) => a.rec - b.rec || a.t - b.t);
-  for (const { s, gap } of items) {
+  for (const { s, gap, quiet } of items) {
+    if (quiet) {
+      const row = document.createElement("div");
+      row.className = "tseg-quiet";
+      const qm = Math.floor(quiet.offset / 60), qs = Math.round(quiet.offset % 60);
+      row.textContent = `${tr("Passage ignoré : silence ou micro trop faible")} — ${qm}:${String(qs).padStart(2, "0")}`;
+      box.appendChild(row);
+      continue;
+    }
     if (gap) {
       const row = document.createElement("div");
       row.className = "tseg-gap";
@@ -721,6 +741,8 @@ function renderTranscriptStatus() {
   else if (rec) t = "Le texte apparaît environ une minute après avoir été dit.";
   else if (!(openNote.transcript || []).length && openNote.chunks) t = "Aucune parole transcrite.";
   $("transcript-status").textContent = t;
+  // Three dots under the last segment while a chunk is queued or being transcribed; an error replaces them.
+  $("transcript-dots").hidden = !(p && !transcriptError);
   updateSynthPill();
 }
 
@@ -737,6 +759,7 @@ window.onTranscript = (msg) => {
   if (Array.isArray(msg.segments)) openNote.transcript = msg.segments;
   if (typeof msg.pending === "number") openNote.pending = msg.pending;
   if (Array.isArray(msg.missing)) openNote.missing = msg.missing;
+  if (Array.isArray(msg.silent)) openNote.silent = msg.silent;
   transcriptError = msg.error || "";
   renderTranscript(false);
   if (recState.active && recState.recording && recState.id === openNote.id && (openNote.transcript || []).length) openPanel();

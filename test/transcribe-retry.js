@@ -18,6 +18,7 @@ const meetings = {
   list: () => [{ id: m.id }],
   dirOf: () => os.tmpdir() + "/jarvis-test-none",
   missingChunks: real.missingChunks,
+  silentChunks: real.silentChunks,
 };
 let finals = 0;
 transcribe.init({ meetings, onFinal: () => finals++ });
@@ -28,6 +29,8 @@ assert.strictEqual(transcribe.retry("nope-0000"), 0);
 setTimeout(() => {
   assert.strictEqual(m.chunks[0].transcribed, true);
   assert.deepStrictEqual(meetings.missingChunks(m), []);
+  assert.strictEqual(m.chunks[0].silent, true);                 // both peaks under the threshold: marked, not just empty
+  assert.deepStrictEqual(meetings.silentChunks(m), [{ rec: 1, index: 1, offset: 0 }]);
   assert.strictEqual(finals, 1);                                 // the summary starts only once nothing is missing
   console.log("ok");
   process.exit(0);

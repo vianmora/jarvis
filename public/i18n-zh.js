@@ -383,6 +383,10 @@ I18N_PACKS.zh = {
     "Enregistrer la réunion": "录制会议",
     "Arrêter l'enregistrement": "停止录制",
     "Afficher / masquer la transcription": "显示 / 隐藏转录",
+    // meeting transcript: progress dots, skipped silent passages, quiet mic hint (notes.js)
+    "Transcription en cours": "正在转录",
+    "Passage ignoré : silence ou micro trop faible": "已跳过片段：静音或麦克风音量太低",
+    "Micro très faible : vérifie le niveau d'entrée dans Windows.": "麦克风音量很低：请在 Windows 中检查输入音量。",
     "Pose une question sur cette réunion…": "就此会议提问…",
     "Pas d'enregistrement": "无录音",
     "Nouvelle note sans titre": "新的无标题笔记",

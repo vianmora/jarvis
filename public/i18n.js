@@ -342,6 +342,10 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Rechercher dans la transcription": "Search the transcript", "Résultat précédent": "Previous result", "Résultat suivant (Entrée)": "Next result (Enter)", "Résultat suivant": "Next result",
     "Copier la transcription": "Copy the transcript", "Fermer la transcription": "Close the transcript", "Modèle de synthèse": "Summary template", "Modifier les modèles": "Edit templates",
     "Enregistrer la réunion": "Record the meeting", "Arrêter l'enregistrement": "Stop recording", "Afficher / masquer la transcription": "Show / hide the transcript",
+    // meeting transcript: progress dots, skipped silent passages, quiet mic hint (notes.js)
+    "Transcription en cours": "Transcribing",
+    "Passage ignoré : silence ou micro trop faible": "Skipped passage: silence or microphone too quiet",
+    "Micro très faible : vérifie le niveau d'entrée dans Windows.": "Very quiet microphone: check the input level in Windows.",
     "Pose une question sur cette réunion…": "Ask a question about this meeting…", "Pas d'enregistrement": "No recording", "Nouvelle note sans titre": "New untitled note",
     "À venir": "Upcoming", "Tes notes": "Your notes", "En cours": "Ongoing", "Bientôt": "Soon", "Démarrer": "Start", "Préparer": "Prepare", "Ouvrir la note": "Open the note",
     "Sans titre": "Untitled", "Enregistrement": "Recording", "Enregistrée": "Recorded", "Note": "Note", "Aujourd'hui": "Today", "Demain": "Tomorrow", "Hier": "Yesterday",

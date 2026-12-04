@@ -383,6 +383,10 @@ I18N_PACKS.ar = {
     "Enregistrer la réunion": "تسجيل الاجتماع",
     "Arrêter l'enregistrement": "إيقاف التسجيل",
     "Afficher / masquer la transcription": "إظهار / إخفاء النص المفرّغ",
+    // meeting transcript: progress dots, skipped silent passages, quiet mic hint (notes.js)
+    "Transcription en cours": "جارٍ التفريغ",
+    "Passage ignoré : silence ou micro trop faible": "مقطع متروك: صمت أو ميكروفون منخفض جدًا",
+    "Micro très faible : vérifie le niveau d'entrée dans Windows.": "الميكروفون منخفض جدًا: تحقّق من مستوى الإدخال في Windows.",
     "Pose une question sur cette réunion…": "اطرح سؤالًا عن هذا الاجتماع…",
     "Pas d'enregistrement": "لا يوجد تسجيل",
     "Nouvelle note sans titre": "ملاحظة جديدة بلا عنوان",

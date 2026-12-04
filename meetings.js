@@ -246,11 +246,16 @@ function missingChunks(m) {
   return m.chunks.filter((c) => c.audio && !c.transcribed).map((c) => ({ rec: c.rec || 1, index: c.index, offset: c.offset || 0, duration: c.duration || 60 }));
 }
 
+// Passages skipped because both tracks were under the silence threshold: the page marks them discreetly.
+function silentChunks(m) {
+  return m.chunks.filter((c) => c.silent).map((c) => ({ rec: c.rec || 1, index: c.index, offset: c.offset || 0 }));
+}
+
 function get(id) {
   const m = read(id);
   if (!m) return null;
   const { chunks, ...rest } = m;
-  return { ...rest, chunks: chunks.length, pending: chunks.filter((c) => c.audio && !c.transcribed).length, missing: missingChunks(m), recording: !!(current && current.id === id && current.recording) };
+  return { ...rest, chunks: chunks.length, pending: chunks.filter((c) => c.audio && !c.transcribed).length, missing: missingChunks(m), silent: silentChunks(m), recording: !!(current && current.id === id && current.recording) };
 }
 
 function save(id, { title, notes } = {}) {
@@ -290,6 +295,6 @@ function addRecorderClient(res) { recorderClients.add(res); push(); }
 function removeRecorderClient(res) { recorderClients.delete(res); push(); }
 
 module.exports = {
-  init, folderInfo, setFolder, create, start, stop, status, chunk, list, get, save, remove, removeSegment, missingChunks, read, write, dirOf, publicState,
+  init, folderInfo, setFolder, create, start, stop, status, chunk, list, get, save, remove, removeSegment, missingChunks, silentChunks, read, write, dirOf, publicState,
   addRecorderClient, removeRecorderClient, sendRecorder, ID_RE,
 };
