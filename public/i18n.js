@@ -533,6 +533,12 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Attention :": "Warning:",
     "Ce modèle demande plus de mémoire que ton ordinateur n'en a.": "This model needs more memory than your computer has.",
     "Il reste peu de mémoire disponible : ferme d'autres applications ou choisis un modèle plus léger.": "Little memory is available: close other applications or choose a lighter model.",
+    "La transcription est bloquée.": "Transcription is blocked.",
+    "minute à récupérer": "minute to recover",
+    "minutes à récupérer": "minutes to recover",
+    "La transcription a échoué. Vérifie les réglages de l'IA, puis réessaie.": "Transcription failed. Check the AI settings, then try again.",
+    "Réessayer les morceaux en échec": "Retry the failed chunks",
+    "non transcrite": "not transcribed",
   };
   // sentences with a variable part
   const RULES = [

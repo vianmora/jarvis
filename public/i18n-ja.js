@@ -824,6 +824,12 @@ I18N_PACKS.ja = {
     "Attention :": "注意：",
     "Ce modèle demande plus de mémoire que ton ordinateur n'en a.": "このモデルには、お使いのコンピューターにあるより多くのメモリが必要です。",
     "Il reste peu de mémoire disponible : ferme d'autres applications ou choisis un modèle plus léger.": "使用可能なメモリが少なくなっています。他のアプリを閉じるか、より軽いモデルを選んでください。",
+    "La transcription est bloquée.": "文字起こしが止まっています。",
+    "minute à récupérer": "分を復旧待ち",
+    "minutes à récupérer": "分を復旧待ち",
+    "La transcription a échoué. Vérifie les réglages de l'IA, puis réessaie.": "文字起こしに失敗しました。AI の設定を確認して、もう一度お試しください。",
+    "Réessayer les morceaux en échec": "失敗した部分を再試行",
+    "non transcrite": "未文字起こし",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

@@ -824,6 +824,12 @@ I18N_PACKS.ar = {
     "Attention :": "تنبيه:",
     "Ce modèle demande plus de mémoire que ton ordinateur n'en a.": "يحتاج هذا النموذج إلى ذاكرة أكبر مما يملكه حاسوبك.",
     "Il reste peu de mémoire disponible : ferme d'autres applications ou choisis un modèle plus léger.": "الذاكرة المتاحة قليلة: أغلق تطبيقات أخرى أو اختر نموذجًا أخفّ.",
+    "La transcription est bloquée.": "النسخ النصي متوقف.",
+    "minute à récupérer": "دقيقة قيد الاستعادة",
+    "minutes à récupérer": "دقائق قيد الاستعادة",
+    "La transcription a échoué. Vérifie les réglages de l'IA, puis réessaie.": "فشل النسخ النصي. تحقق من إعدادات الذكاء الاصطناعي ثم أعد المحاولة.",
+    "Réessayer les morceaux en échec": "إعادة محاولة المقاطع الفاشلة",
+    "non transcrite": "غير منسوخة",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

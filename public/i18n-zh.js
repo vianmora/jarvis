@@ -824,6 +824,12 @@ I18N_PACKS.zh = {
     "Attention :": "注意：",
     "Ce modèle demande plus de mémoire que ton ordinateur n'en a.": "此模型所需的内存超过了你的电脑所拥有的内存。",
     "Il reste peu de mémoire disponible : ferme d'autres applications ou choisis un modèle plus léger.": "可用内存很少：请关闭其他应用，或选择更轻量的模型。",
+    "La transcription est bloquée.": "转录已中断。",
+    "minute à récupérer": "分钟待恢复",
+    "minutes à récupérer": "分钟待恢复",
+    "La transcription a échoué. Vérifie les réglages de l'IA, puis réessaie.": "转录失败。请检查 AI 设置，然后重试。",
+    "Réessayer les morceaux en échec": "重试失败的片段",
+    "non transcrite": "未转录",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

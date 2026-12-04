@@ -824,6 +824,12 @@ I18N_PACKS.pt = {
     "Attention :": "Atenção:",
     "Ce modèle demande plus de mémoire que ton ordinateur n'en a.": "Este modelo precisa de mais memória do que o seu computador tem.",
     "Il reste peu de mémoire disponible : ferme d'autres applications ou choisis un modèle plus léger.": "Há pouca memória disponível: feche outros aplicativos ou escolha um modelo mais leve.",
+    "La transcription est bloquée.": "A transcrição está bloqueada.",
+    "minute à récupérer": "minuto a recuperar",
+    "minutes à récupérer": "minutos a recuperar",
+    "La transcription a échoué. Vérifie les réglages de l'IA, puis réessaie.": "A transcrição falhou. Verifique as configurações da IA e tente novamente.",
+    "Réessayer les morceaux en échec": "Tentar de novo os trechos com falha",
+    "non transcrite": "não transcrito",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

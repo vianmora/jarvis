@@ -977,7 +977,7 @@ ol.steps a { color: #6c3fe8; }
 .wel-foot .pill-btn:disabled { opacity: .5; cursor: default; }
 
 /* a new version is out (issue #20): small card in the top corner, under the drawer and dialogs, away from the text bar */
-.update-card { position: fixed; left: 16px; top: 64px; z-index: 8; width: min(340px, calc(100vw - 32px)); padding: 12px 14px; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 34px rgba(40, 20, 90, .16); font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px; }
+.update-card { position: fixed; left: 16px; top: 64px; z-index: 25; width: min(340px, calc(100vw - 32px)); padding: 12px 14px; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 34px rgba(40, 20, 90, .16); font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px; }
 .update-card[hidden] { display: none; }
 .update-head { display: flex; align-items: baseline; gap: 8px; }
 .update-version { color: var(--deep); font-weight: 600; }
@@ -993,5 +993,19 @@ ol.steps a { color: #6c3fe8; }
 [dir="rtl"] .update-card { left: auto; right: 16px; }
 [dir="rtl"] .update-x { margin-left: 0; margin-right: auto; }
 
+/* Settings > Updates elements mirroring the card */
+.update-notes-settings { max-height: 180px; overflow: auto; white-space: pre-wrap; font-size: 0.84rem; color: var(--ink); background: var(--bg1); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin: 6px 0; }
+.update-notes-settings[hidden] { display: none; }
+.update-msg-settings { margin: 6px 0; }
+.update-msg-settings:empty { display: none; }
+
 /* the guided first launch comes first: the update card shows once it is closed */
 html.welcoming .update-card { display: none; }
+
+.tr-health { margin: 6px 12px 0; padding: 10px 14px; background: #fff4e5; border: 1px solid #ffd7bd; border-radius: 12px; display: flex; align-items: center; gap: 12px; font-size: 0.88rem; color: #7a4a00; }
+.tr-health[hidden] { display: none; }
+.tr-health svg { flex-shrink: 0; }
+.tr-health-text { flex: 1; }
+.tr-health-text small { display: block; margin-top: 2px; color: #9a4a12; }
+.tr-health-actions { display: flex; gap: 8px; flex-shrink: 0; flex-wrap: wrap; }
+.tseg-gap { align-self: center; margin: 6px auto; padding: 4px 12px; border: 1px dashed #d98a3d; border-radius: 10px; background: #fff4e5; color: #7a4a00; font-size: 0.8rem; }

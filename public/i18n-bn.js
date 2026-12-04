@@ -824,6 +824,12 @@ I18N_PACKS.bn = {
     "Attention :": "মনোযোগ দিন:",
     "Ce modèle demande plus de mémoire que ton ordinateur n'en a.": "এই মডেলের জন্য আপনার কম্পিউটারের চেয়ে বেশি মেমোরি দরকার।",
     "Il reste peu de mémoire disponible : ferme d'autres applications ou choisis un modèle plus léger.": "উপলব্ধ মেমোরি কম: অন্য অ্যাপ বন্ধ করুন বা হালকা মডেল বেছে নিন।",
+    "La transcription est bloquée.": "ট্রান্সক্রিপশন আটকে আছে।",
+    "minute à récupérer": "মিনিট উদ্ধার বাকি",
+    "minutes à récupérer": "মিনিট উদ্ধার বাকি",
+    "La transcription a échoué. Vérifie les réglages de l'IA, puis réessaie.": "ট্রান্সক্রিপশন ব্যর্থ হয়েছে। AI সেটিংস দেখে আবার চেষ্টা করুন।",
+    "Réessayer les morceaux en échec": "ব্যর্থ অংশগুলো আবার চেষ্টা করুন",
+    "non transcrite": "ট্রান্সক্রাইব হয়নি",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

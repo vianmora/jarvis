@@ -824,6 +824,12 @@ I18N_PACKS.ru = {
     "Attention :": "Внимание:",
     "Ce modèle demande plus de mémoire que ton ordinateur n'en a.": "Этой модели нужно больше памяти, чем есть на вашем компьютере.",
     "Il reste peu de mémoire disponible : ferme d'autres applications ou choisis un modèle plus léger.": "Свободной памяти мало: закройте другие приложения или выберите более лёгкую модель.",
+    "La transcription est bloquée.": "Транскрипция заблокирована.",
+    "minute à récupérer": "минута к восстановлению",
+    "minutes à récupérer": "мин. к восстановлению",
+    "La transcription a échoué. Vérifie les réglages de l'IA, puis réessaie.": "Не удалось выполнить транскрипцию. Проверьте настройки ИИ и повторите попытку.",
+    "Réessayer les morceaux en échec": "Повторить неудавшиеся фрагменты",
+    "non transcrite": "не расшифровано",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
