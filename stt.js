@@ -72,13 +72,33 @@ const SCHEMA = {
   required: ["segments"],
 };
 
+// When the usual model is overloaded (503, 429), the one that answered is kept ~10 min,
+// so each chunk does not pay the wait again; then the usual model is tried again.
+const FALLBACK_MS = 10 * 60 * 1000;
+let fallback = null; // { from, to, at }
+
 function geminiModels(keys) {
-  return [...new Set([keys.GEMINI_MODEL || cfg.getGeminiModel() || "gemini-flash-latest", "gemini-flash-latest", "gemini-flash-lite-latest"])];
+  const preferred = keys.GEMINI_MODEL || cfg.getGeminiModel() || "gemini-flash-latest";
+  const list = [preferred, "gemini-flash-lite-latest", "gemini-flash-latest"];
+  if (fallback && fallback.from === preferred && Date.now() - fallback.at < FALLBACK_MS) list.unshift(fallback.to);
+  const models = [...new Set(list)];
+  models.preferred = preferred; // read by callGemini to remember the fallback
+  return models;
+}
+
+function rememberModel(models, used) {
+  const from = models.preferred || models[0];
+  if (used === from) fallback = null;
+  else if (!fallback || fallback.from !== from || fallback.to !== used) {
+    fallback = { from, to: used, at: Date.now() };
+    console.log(`[Jarvis] Transcription : ${from} indisponible, ${used} utilisé pendant 10 min`);
+  }
 }
 
 async function callGemini(apiKey, models, parts, generationConfig) {
   if (!apiKey) return fail("noGeminiKey");
   let last = fail("geminiDown");
+  let quota = null;
   for (const model of models) {
     let res, data;
     try {
@@ -93,13 +113,17 @@ async function callGemini(apiKey, models, parts, generationConfig) {
       last = fail("geminiDown", `${model} ${e.name} ${e.message}`);
       continue;
     }
-    if (res.status === 200) return { text: (data.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("") };
+    if (res.status === 200) {
+      rememberModel(models, model);
+      return { text: (data.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("") };
+    }
     const msg = (data.error && data.error.message) || "";
-    if (res.status === 429) return fail("geminiQuota");
+    // Each free model has its own quota: a 429 moves on to the next one.
+    if (res.status === 429) { quota = fail("geminiQuota", `${model} 429 ${msg}`); continue; }
     if (res.status === 404 || res.status >= 500) { last = fail("geminiDown", `${model} ${res.status} ${msg}`); continue; }
     return fail(res.status === 400 && /API key/i.test(msg) || res.status === 403 ? "badKey" : "refused", `Gemini ${res.status} ${msg}`);
   }
-  return last;
+  return quota || last;
 }
 
 function geminiPrompt({ language, attendees = [], hasMic, hasPc }) {

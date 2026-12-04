@@ -383,6 +383,10 @@ I18N_PACKS.bn = {
     "Enregistrer la réunion": "মিটিং রেকর্ড করুন",
     "Arrêter l'enregistrement": "রেকর্ডিং থামান",
     "Afficher / masquer la transcription": "ট্রান্সক্রিপ্ট দেখান / লুকান",
+    // meeting transcript: progress dots, skipped silent passages, quiet mic hint (notes.js)
+    "Transcription en cours": "ট্রান্সক্রিপশন চলছে",
+    "Passage ignoré : silence ou micro trop faible": "বাদ দেওয়া অংশ: নীরবতা বা মাইক্রোফোন খুব মৃদু",
+    "Micro très faible : vérifie le niveau d'entrée dans Windows.": "মাইক্রোফোন খুব মৃদু: Windows-এ ইনপুট লেভেল দেখে নাও।",
     "Pose une question sur cette réunion…": "এই মিটিং নিয়ে প্রশ্ন করুন…",
     "Pas d'enregistrement": "কোনো রেকর্ডিং নেই",
     "Nouvelle note sans titre": "শিরোনামহীন নতুন নোট",

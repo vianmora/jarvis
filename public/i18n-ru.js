@@ -383,6 +383,10 @@ I18N_PACKS.ru = {
     "Enregistrer la réunion": "Записать встречу",
     "Arrêter l'enregistrement": "Остановить запись",
     "Afficher / masquer la transcription": "Показать / скрыть расшифровку",
+    // meeting transcript: progress dots, skipped silent passages, quiet mic hint (notes.js)
+    "Transcription en cours": "Идёт расшифровка",
+    "Passage ignoré : silence ou micro trop faible": "Фрагмент пропущен: тишина или слишком тихий микрофон",
+    "Micro très faible : vérifie le niveau d'entrée dans Windows.": "Микрофон очень тихий: проверьте уровень входа в Windows.",
     "Pose une question sur cette réunion…": "Задайте вопрос об этой встрече…",
     "Pas d'enregistrement": "Нет записи",
     "Nouvelle note sans titre": "Новая заметка без названия",

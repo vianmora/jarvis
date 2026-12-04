@@ -3,7 +3,8 @@ const fs = require("fs");
 const path = require("path");
 const stt = require("./stt");
 
-const SILENCE = 0.002;
+// Peak under which a track is not sent for transcription. Real mics peak at 0.0005 to 0.002 in full speech, so keep it low.
+const SILENCE = 0.0005;
 let meetings = null;
 let notify = () => {};
 let onFinal = () => {};
@@ -122,6 +123,7 @@ async function pump() {
   }
 }
 
+const silentOf = (m) => (meetings.silentChunks ? meetings.silentChunks(m) : []);
 const missingOf = (id) => { const m = meetings.read(id); return m ? meetings.missingChunks(m) : []; };
 
 function wav(dir, rel) {
@@ -197,6 +199,8 @@ async function handle(j) {
     .concat(added)
     .sort((a, b) => a.at.localeCompare(b.at));
   fc.transcribed = true;
+  // Both tracks under the threshold: nothing was sent, and the note marks the passage instead of showing nothing.
+  if (!hasMic && !hasPc) fc.silent = true;
   fc.engine = engine;
   fresh.engines = [...new Set([...(fresh.engines || []), engine])];
   if (host) fresh.engineHosts = [...new Set([...(fresh.engineHosts || []), host])];
@@ -204,7 +208,7 @@ async function handle(j) {
   const final = finalPass(fresh);
   meetings.write(fresh);
   clearHealth(j.id);
-  notify(j.id, { segments: fresh.transcript, pending: pendingCount(j.id), missing: meetings.missingChunks(fresh), error: "", errorCode: "" });
+  notify(j.id, { segments: fresh.transcript, pending: pendingCount(j.id), missing: meetings.missingChunks(fresh), silent: silentOf(fresh), error: "", errorCode: "" });
   if (final) onFinal(j.id);
 }
 

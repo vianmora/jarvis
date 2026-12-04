@@ -383,6 +383,10 @@ I18N_PACKS.es = {
     "Enregistrer la réunion": "Grabar la reunión",
     "Arrêter l'enregistrement": "Detener la grabación",
     "Afficher / masquer la transcription": "Mostrar / ocultar la transcripción",
+    // meeting transcript: progress dots, skipped silent passages, quiet mic hint (notes.js)
+    "Transcription en cours": "Transcripción en curso",
+    "Passage ignoré : silence ou micro trop faible": "Pasaje omitido: silencio o micrófono demasiado bajo",
+    "Micro très faible : vérifie le niveau d'entrée dans Windows.": "Micrófono muy bajo: revisa el nivel de entrada en Windows.",
     "Pose une question sur cette réunion…": "Haz una pregunta sobre esta reunión…",
     "Pas d'enregistrement": "Sin grabación",
     "Nouvelle note sans titre": "Nueva nota sin título",
