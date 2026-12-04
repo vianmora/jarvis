@@ -1297,16 +1297,52 @@ async function loadSettings() {
     const s = await (await fetch("/api/settings")).json();
     $("profile-input").value = s.profile || "";
     $("prefs-input").value = s.preferences || "";
+    $("profile-source").value = s.profileSource || "text";
+    $("profile-file").value = s.profileFile || "";
+    $("profile-url").value = s.profileUrl || "";
+    showProfileSource();
     renderMemories(s.memories || []);
   } catch (_) {}
 }
+
+// External profile source: file path or web address, tested through the server (it only returns a short preview)
+const profileSourceFields = () => ({ profileSource: $("profile-source").value, profileFile: $("profile-file").value, profileUrl: $("profile-url").value });
+function showProfileSource() {
+  const v = $("profile-source").value;
+  $("profile-file").hidden = v !== "file";
+  $("profile-url").hidden = v !== "url";
+  $("profile-test-row").hidden = v === "text";
+  if (v === "text") { $("profile-preview").hidden = true; $("profile-status").textContent = ""; }
+}
+$("profile-source").addEventListener("change", showProfileSource);
+$("profile-test").addEventListener("click", async () => {
+  const T = window.tr || ((x) => x);
+  const status = $("profile-status"), box = $("profile-preview");
+  status.textContent = "Lecture…";
+  box.hidden = true;
+  try {
+    await fetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(profileSourceFields()) });
+    const r = await (await fetch("/api/profile-source/test", { method: "POST" })).json();
+    const parts = [];
+    if (r.ok) {
+      const at = new Date(r.readAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      parts.push(T("✓ Lu à") + " " + at + " · " + r.size + " " + T("caractères") + (r.truncated ? " " + T("(tronqué)") : ""));
+      if (r.stale) parts.push(T(r.error), T("Dernière version gardée."));
+      box.textContent = r.preview;
+      box.hidden = false;
+    } else parts.push(T(r.error || "Lecture impossible."));
+    status.textContent = parts.join(" · ");
+  } catch (_) {
+    status.textContent = "Lecture impossible.";
+  }
+});
 
 $("settings-save").addEventListener("click", async () => {
   try {
     await fetch("/api/settings", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ profile: $("profile-input").value, preferences: $("prefs-input").value }),
+      body: JSON.stringify({ profile: $("profile-input").value, preferences: $("prefs-input").value, ...profileSourceFields() }),
     });
     $("settings-msg").textContent = "✓ Enregistré";
     setTimeout(() => { $("settings-msg").textContent = ""; }, 2500);

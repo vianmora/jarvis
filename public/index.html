@@ -464,6 +464,21 @@
       <p class="muted">Qui tu es : prénom, âge, ville, métier, projets, proches, habitudes… Jarvis s'en sert pour personnaliser ses réponses.</p>
       <textarea id="profile-input" rows="5" placeholder="Exemple : Je m'appelle Alex, j'ai 34 ans, je vis à Lyon. Je suis coach indépendant et je lance un nouveau site. J'ai deux enfants, Léa (8 ans) et Tom (5 ans). Je fais du vélo le week-end."></textarea>
 
+      <h4 class="profile-src-title">Source du profil</h4>
+      <p class="muted small">Garde ton profil à jour automatiquement depuis un fichier ou une page web. Le texte ci-dessus reste utilisé en plus.</p>
+      <select id="profile-source">
+        <option value="text">Texte ici</option>
+        <option value="file">Fichier sur mon ordinateur</option>
+        <option value="url">Adresse web</option>
+      </select>
+      <input type="text" id="profile-file" placeholder="Chemin d'un fichier .md ou .txt (ex. C:\Users\moi\profil.md)" spellcheck="false" hidden>
+      <input type="url" id="profile-url" placeholder="https://… (fichier brut GitHub, Gist, page publique)" spellcheck="false" hidden>
+      <div class="row" id="profile-test-row" hidden>
+        <button type="button" id="profile-test" class="pill-btn">Tester / Actualiser</button>
+        <span id="profile-status" class="muted small"></span>
+      </div>
+      <pre id="profile-preview" class="muted small" hidden></pre>
+
       <h3>Tes préférences</h3>
       <p class="muted">Comment Jarvis doit te répondre.</p>
       <textarea id="prefs-input" rows="3" placeholder="Exemple : Va droit au but. Donne-moi toujours un exemple concret. Si tu n'es pas sûr, dis-le. Évite le jargon."></textarea>
@@ -752,7 +767,7 @@
       <p id="update-info" class="muted small" data-noi18n></p>
       <p id="update-msg-settings" class="update-msg-settings muted small"></p>
 
-      <p class="muted small">Ton profil, tes préférences, les souvenirs de Jarvis, tes rendez-vous des 7 prochains jours et tes notes de réunion restent sur ton PC, mais ils sont envoyés à l'IA choisie (Gemini par défaut) à chaque question pour qu'il puisse s'en servir. N'y mets rien de très sensible.</p>
+      <p class="muted small">Ton profil (y compris le contenu du fichier ou de l'adresse web que tu as choisi), tes préférences, les souvenirs de Jarvis, tes rendez-vous des 7 prochains jours et tes notes de réunion restent sur ton PC, mais ils sont envoyés à l'IA choisie (Gemini par défaut) à chaque question pour qu'il puisse s'en servir. N'y mets rien de très sensible.</p>
 
       <h3>À propos</h3>
       <p class="muted small" id="about-version"></p>
