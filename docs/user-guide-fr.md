@@ -155,7 +155,7 @@ Les mesures se rafraîchissent toutes les 2 secondes, seulement tant que cet éc
 
 ## Mises à jour
 Quand une nouvelle version de Jarvis sort, un petit bouton discret « Mises à jour » apparaît en haut à gauche, dans toutes les vues (Dialogue, Notes…) ; le bouton « Mettre à jour » s'affiche aussi dans **Réglages > Général > Mises à jour**. Un clic sur le petit bouton ouvre un panneau compact avec le numéro de version, « Voir les nouveautés » (ce qui a changé), « Mettre à jour » et « Ignorer cette version ».
-- **Windows** (application installée) : « Mettre à jour » télécharge le nouvel installeur et l'ouvre ; suis ses étapes, Jarvis redémarre tout seul et garde ta clé, tes réglages et tes notes.
+- **Windows** (application installée) : « Mettre à jour » télécharge le nouvel installeur, qui se lance sans poser de question (une petite fenêtre « Mise à jour de Jarvis… » se ferme toute seule) ; Jarvis redémarre tout seul et garde ta clé, tes réglages, tes notes et ton raccourci Bureau. Lancer l’installeur à la main sur un PC où Jarvis est déjà installé fait pareil.
 - **macOS et Linux** : « Ouvrir la page de téléchargement », télécharge « Source code (zip) », décompresse-le et relance `sh install.sh` dans ce dossier (voir [macOS et Linux](#macos-et-linux)).
 
 La croix **×** (ou un clic ailleurs, ou Échap) ferme simplement le panneau ; « Ignorer cette version » masque le bouton jusqu'à la version suivante.

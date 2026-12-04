@@ -78,7 +78,27 @@ static class JarvisSetup
             catch (Exception e) { Console.Error.WriteLine(e); Environment.Exit(1); }
         }
         Application.EnableVisualStyles();
-        Application.Run(new SetupForm());
+        // Update (launched by the app, or Jarvis already installed): no wizard, just a small progress window.
+        bool update = args.Length > 0 && args[0].Equals("/update", StringComparison.OrdinalIgnoreCase);
+        if (update || IsInstalled()) Application.Run(new UpdateForm());
+        else Application.Run(new SetupForm());
+    }
+
+    public static bool IsInstalled()
+    {
+        try
+        {
+            using (var k = Registry.CurrentUser.OpenSubKey(UninstallKey))
+                if (k != null && File.Exists(Path.Combine(Dest, "Jarvis.exe"))) return true;
+        }
+        catch { }
+        return false;
+    }
+
+    // Keeps the user's earlier choice: the desktop shortcut stays if it is there, stays away if it is not.
+    public static bool HasDesktopShortcut()
+    {
+        return File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Jarvis.lnk"));
     }
 
     public static void Install(bool desktopShortcut)
@@ -174,41 +194,39 @@ static class JarvisSetup
     }
 }
 
-class SetupForm : Form
+class SetupForm : JarvisForm
 {
     readonly Label info = new Label();
-    readonly CheckBox desktop = new CheckBox();
-    readonly CheckBox launch = new CheckBox();
-    readonly Button action = new Button();
+    readonly JarvisCheck desktop = new JarvisCheck();
+    readonly JarvisCheck launch = new JarvisCheck();
+    readonly JarvisButton action = new JarvisButton();
     bool done;
 
     public SetupForm()
     {
         Text = JarvisSetup.L("Installation de Jarvis", "Install Jarvis");
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        FormBorderStyle = FormBorderStyle.FixedDialog;
-        MaximizeBox = false;
-        StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(460, 250);
-        BackColor = Color.FromArgb(10, 22, 30);
-        ForeColor = Color.FromArgb(214, 246, 255);
-        Font = new Font("Segoe UI", 10f);
 
         var logo = new PictureBox
         {
             Image = new Icon(Icon, 64, 64).ToBitmap(),
             SizeMode = PictureBoxSizeMode.CenterImage,
-            Bounds = new Rectangle(20, 20, 72, 72)
+            BackColor = JarvisTheme.Bg,
+            Bounds = new Rectangle(20, 24, 72, 72)
         };
         var title = new Label
         {
-            Text = "J.A.R.V.I.S.",
-            Font = new Font("Segoe UI Light", 20f),
-            ForeColor = Color.FromArgb(56, 217, 255),
+            Text = "Jarvis",
+            Font = new Font("Segoe UI Light", 22f),
+            ForeColor = JarvisTheme.Ink,
+            BackColor = JarvisTheme.Bg,
             Bounds = new Rectangle(108, 20, 330, 40)
         };
         info.Text = JarvisSetup.L("Votre assistant vocal personnel.\nInstallé pour vous seul, il démarrera avec Windows.\nRien d'autre à installer.", "Your personal voice assistant.\nInstalled for you only, it will start with Windows.\nNothing else to install.");
-        info.Bounds = new Rectangle(110, 62, 330, 60);
+        info.ForeColor = JarvisTheme.Ink;
+        info.BackColor = JarvisTheme.Bg;
+        info.Bounds = new Rectangle(110, 66, 330, 56);
 
         desktop.Text = JarvisSetup.L("Créer un raccourci sur le Bureau", "Create a desktop shortcut");
         desktop.Checked = true;
@@ -219,8 +237,6 @@ class SetupForm : Form
 
         action.Text = JarvisSetup.L("Installer", "Install");
         action.Bounds = new Rectangle(330, 198, 110, 34);
-        action.FlatStyle = FlatStyle.Flat;
-        action.BackColor = Color.FromArgb(19, 98, 122);
         action.Click += OnAction;
         AcceptButton = action;
 
@@ -248,10 +264,69 @@ class SetupForm : Form
         catch (Exception ex)
         {
             info.Text = JarvisSetup.L("L'installation a échoué.", "The installation failed.");
-            MessageBox.Show(this, ex.Message, "Jarvis", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            JarvisBox.Show(this, ex.Message, JarvisBoxKind.Error, false, false);
             action.Text = JarvisSetup.L("Fermer", "Close");
             action.Enabled = true;
             done = true;
         }
+    }
+}
+
+// Shown instead of the wizard when Jarvis is already installed: reinstalls on its own, restarts Jarvis, closes itself.
+class UpdateForm : Form
+{
+    public UpdateForm()
+    {
+        Text = "Jarvis";
+        Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        ControlBox = false;
+        MaximizeBox = false;
+        MinimizeBox = false;
+        StartPosition = FormStartPosition.CenterScreen;
+        ClientSize = new Size(360, 100);
+        BackColor = Color.FromArgb(10, 22, 30);
+        ForeColor = Color.FromArgb(214, 246, 255);
+        Font = new Font("Segoe UI", 10f);
+        var label = new Label
+        {
+            Text = JarvisSetup.L("Mise à jour de Jarvis…", "Updating Jarvis…"),
+            Bounds = new Rectangle(20, 18, 320, 28)
+        };
+        var bar = new ProgressBar
+        {
+            Style = ProgressBarStyle.Marquee,
+            Bounds = new Rectangle(20, 56, 320, 14)
+        };
+        Controls.AddRange(new Control[] { label, bar });
+        Shown += OnShown;
+    }
+
+    void OnShown(object sender, EventArgs e)
+    {
+        bool desktop = JarvisSetup.HasDesktopShortcut();
+        var worker = new Thread(delegate ()
+        {
+            string error = null;
+            try
+            {
+                JarvisSetup.Install(desktop);
+                // no --tray: the Jarvis window opens again
+                Process.Start(Path.Combine(JarvisSetup.Dest, "Jarvis.exe"));
+            }
+            catch (Exception ex) { error = ex.Message; }
+            try
+            {
+                BeginInvoke(new MethodInvoker(delegate ()
+                {
+                    if (error != null)
+                        MessageBox.Show(this, error, "Jarvis", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    Close();
+                }));
+            }
+            catch { }
+        });
+        worker.IsBackground = true;
+        worker.Start();
     }
 }
