@@ -161,13 +161,16 @@ async function handle(j) {
   const mic = hasMic ? wav(dir, c.mic) : null;
   const pc = hasPc ? wav(dir, c.sys) : null;
   let segments = [];
+  let used = null;
   if (mic || pc) {
     const r = await stt.transcribeChunk({ mic, pc }, { language: getLanguage() || "fr", attendees: m.attendees || [], duration: c.duration || 30 });
     if (r.retry) return r;
     segments = r.segments;
+    used = r.used;
   }
-  const engine = stt.currentEngine();
-  const host = stt.transcriptionHost();
+  // A backup service of the chain may have answered: the privacy badge must name it.
+  const engine = (used && used.engine) || stt.currentEngine();
+  const host = used ? used.host : stt.transcriptionHost();
   // The user or another chunk may have changed the note during the call.
   const fresh = meetings.read(j.id);
   if (!fresh) return;

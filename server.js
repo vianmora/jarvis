@@ -10,6 +10,7 @@ const stt = require("./stt");
 const machine = require("./machine");
 const summary = require("./summary");
 const providers = require("./providers");
+const chain = require("./chain");
 const connector = require("./connector");
 const mailer = require("./mailer");
 const languages = require("./languages");
@@ -25,6 +26,7 @@ const DATA_DIR = process.env.JARVIS_DATA || ROOT;
 const PUBLIC_DIR = fs.existsSync(path.join(ROOT, "public")) ? path.join(ROOT, "public") : ROOT;
 const SESSIONS_DIR = path.join(DATA_DIR, "sessions");
 const KEYS_FILE = path.join(DATA_DIR, "MES_CLES.txt");
+const counters = chain.countersFor(DATA_DIR);
 const ALLOWED_HOSTS = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
 agenda.init(DATA_DIR);
 const profileSource = require("./profile-source").createProfileSource({ dataDir: DATA_DIR, log: (m) => console.error("[Jarvis]", m) });
@@ -63,9 +65,10 @@ function readSettings() {
       skipVersion: SEMVER_RE.test(String(s.skipVersion || "")) ? s.skipVersion : "",
       ...profileSourceSettings(s),
       ...engineSettings(s),
+      ...chainSettings(s),
     };
   } catch (_) {
-    return { profile: "", preferences: "", length: "normal", model: "auto", provider: "gemini", baseUrl: "", language: "fr", updateCheck: true, skipVersion: "", ...profileSourceSettings({}), ...engineSettings({}) };
+    return { profile: "", preferences: "", length: "normal", model: "auto", provider: "gemini", baseUrl: "", language: "fr", updateCheck: true, skipVersion: "", ...profileSourceSettings({}), ...engineSettings({}), ...chainSettings({}) };
   }
 }
 
@@ -90,12 +93,38 @@ function engineSettings(s) {
   };
 }
 
+// Settings without chains (older versions) get a one-entry chain built from their single provider and engine.
+function chainSettings(s) {
+  return { chain: chain.chatChainOf(s), transcriptionChain: chain.transcriptionChainOf(s) };
+}
+
+// A chain saved from Settings sets the single-provider fields; a provider or engine picked elsewhere
+// (presets, the composer's model list, the engines form) becomes the head of its chain.
+function syncChains(prev, patch, clean) {
+  let c = prev.chain;
+  if (patch.chain !== undefined) c = chain.normalizeChain("chat", patch.chain);
+  else if (["provider", "baseUrl", "model"].some((k) => k in patch)) {
+    const head = chain.legacyChat(clean)[0];
+    const old = c.find((x) => x.provider === head.provider);
+    let models = old ? old.models : [];
+    if ("model" in patch) models = clean.model === "auto" ? [] : [clean.model, ...models.filter((m) => m !== clean.model)];
+    c = chain.withHead(c, { provider: head.provider, baseUrl: head.baseUrl, models });
+  }
+  if (!c.length) c = chain.legacyChat(clean);
+  let t = prev.transcriptionChain;
+  if (patch.transcriptionChain !== undefined) t = chain.normalizeChain("transcription", patch.transcriptionChain);
+  else if (["transcriptionEngine", "transcriptionBaseUrl", "transcriptionModel"].some((k) => k in patch)) t = chain.withHead(t, chain.legacyTranscription(clean)[0]);
+  if (!t.length) t = chain.legacyTranscription(clean);
+  Object.assign(clean, { chain: c, transcriptionChain: t }, chain.chatLegacyFields(c), chain.transcriptionLegacyFields(t, (id) => (providers.PROVIDERS[id] || {}).base));
+}
+
 const SEMVER_RE = /^\d{1,5}\.\d{1,5}\.\d{1,5}$/;
 const MODEL_RE = /^[a-z0-9][a-z0-9._:\/@-]{1,120}$/i;
 const URL_RE = /^https?:\/\/[^\s"'<>]{3,300}$/i;
 function saveSettings(patch) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
-  const s = { ...readSettings(), ...patch };
+  const prev = readSettings();
+  const s = { ...prev, ...patch };
   const clean = {
     profile: String(s.profile || "").slice(0, 20000),
     preferences: String(s.preferences || "").slice(0, 20000),
@@ -109,6 +138,7 @@ function saveSettings(patch) {
     ...profileSourceSettings(s),
     ...engineSettings(s),
   };
+  syncChains(prev, patch, clean);
   fs.writeFileSync(SETTINGS_FILE, JSON.stringify(clean, null, 2), "utf8");
   return clean;
 }
@@ -438,24 +468,45 @@ function friendlyError(status, data) {
   return "Je n'ai pas pu joindre Gemini. " + msg;
 }
 
+// Models used when none is checked: the free ones for Groq and OpenRouter, the provider's usual one elsewhere.
+const autoCache = new Map();
+async function autoModels(id, settings, key) {
+  if (chain.CHAT_DEFAULTS[id]) return chain.CHAT_DEFAULTS[id];
+  const k = id + (settings.baseUrl || "");
+  if (autoCache.has(k)) return autoCache.get(k);
+  let list = [];
+  if (id === "openrouter") list = (await providers.listModels(id, settings, key).catch(() => [])).map((m) => m.id).filter((m) => /:free$/.test(m)).slice(0, 3);
+  else { const m = await providers.defaultModel(id, settings, key); if (m) list = [m]; }
+  if (list.length) autoCache.set(k, list);
+  return list;
+}
+
 async function providerModel(st, keys) {
   if (st.model !== "auto" && st.model) return st.model;
   const p = providers.PROVIDERS[st.provider];
-  if (providerModel.cache && providerModel.cache.key === st.provider + st.baseUrl) return providerModel.cache.model;
-  const m = await providers.defaultModel(st.provider, st, keys[p.keyName]);
-  if (m) providerModel.cache = { key: st.provider + st.baseUrl, model: m };
-  return m;
+  return (await autoModels(st.provider, st, keys[p.keyName]))[0] || "";
 }
 
-async function askProvider(st, history, extra) {
-  const keys = readKeys();
-  const p = providers.PROVIDERS[st.provider];
-  const model = await providerModel(st, keys);
-  if (!model) return { error: `Je ne trouve aucun modèle chez ${p.name}. Choisis-en un sous la barre de texte.` };
-  const r = await providers.chat(st.provider, st, keys[p.keyName], model, buildSystemPrompt() + extra, history);
-  if (r.error) { console.error("[Jarvis]", p.name, r.status, r.error); return { error: r.error }; }
-  const { text, memorized, forgotten, proposals, actions } = applyMemoryTags(r.text || "");
-  return { text: text || (proposals.length || actions.length ? "C'est noté." : "Je n'ai pas de réponse à ça, désolé."), memorized, forgotten, proposals, actions };
+// One non-Gemini entry of the chain: its checked models in order, each request counted against its cap.
+async function providerEntry(entry, keys, system, history, spend, deadline, opts = {}) {
+  const p = providers.PROVIDERS[entry.provider];
+  const settings = { baseUrl: entry.baseUrl };
+  const key = keys[p.keyName] || "";
+  if (!key && !p.keyOptional) return { status: 0, missing: true, error: `Il me faut ta clé ${p.name} : ajoute-la dans les réglages (Intelligence artificielle).` };
+  const models = entry.models.length ? entry.models : await autoModels(entry.provider, settings, key);
+  if (!models.length) return { status: 404, error: `Je ne trouve aucun modèle chez ${p.name}. Choisis-en un sous la barre de texte.` };
+  let last = null;
+  for (const model of models) {
+    const left = deadline - Date.now();
+    if (left < 4000) break;
+    if (!spend()) return { capped: true };
+    const r = await providers.chat(entry.provider, settings, key, model, system, history, { ...opts, timeout: Math.min(120000, left) });
+    if (!r.error) return { ok: true, raw: r.text || "", model };
+    console.error("[Jarvis]", p.name, model, r.status, r.error);
+    last = { status: r.status, error: r.error };
+    if (!chain.switchable(last)) return last;
+  }
+  return last || { status: 0, error: `${p.name} ne répond pas pour le moment. Réessaie dans un instant.` };
 }
 
 // Seeing the screen goes through Jarvis.exe, which only exists on Windows for now; meetings are recorded by recorder.js elsewhere.
@@ -487,34 +538,33 @@ function captureScreen() {
   });
 }
 
-async function askGemini(history, extra = "") {
-  const st = readSettings();
-  if (st.provider !== "gemini") return askProvider(st, history, extra);
-  const keys = readKeys();
+// The Gemini entry of the chain. With no model checked it keeps the automatic choice and its fallbacks;
+// otherwise it only uses the checked models, in order.
+async function geminiEntry(entry, keys, history, extra, spend, deadline) {
   const apiKey = keys.GEMINI_API_KEY;
-  if (!apiKey) {
-    return {
-      error:
-        "Je n'ai pas encore de clé Gemini. Ouvre les réglages, en haut à droite, pour me la donner.",
-    };
-  }
-  const chosen = st.model;
-  const preferred = (chosen !== "auto" && chosen) || keys.GEMINI_MODEL || resolvedModel || "gemini-flash-latest";
-  const first = (fallback && fallback.from === preferred && Date.now() - fallback.at < FALLBACK_MS && fallback.to) || preferred;
+  if (!apiKey) return { status: 0, missing: true, error: "Je n'ai pas encore de clé Gemini. Ouvre les réglages, en haut à droite, pour me la donner." };
+  const checked = entry.models;
+  const preferred = checked[0] || keys.GEMINI_MODEL || resolvedModel || "gemini-flash-latest";
+  const remembered = fallback && fallback.from === preferred && Date.now() - fallback.at < FALLBACK_MS && fallback.to;
+  const first = (remembered && (!checked.length || checked.includes(remembered)) && remembered) || preferred;
   const started = Date.now();
-  let { status, data } = await callGemini(apiKey, first, history, extra);
+  const budget = Math.min(DIALOG_BUDGET, deadline - started);
+  if (!spend()) return { capped: true };
+  let { status, data } = await callGemini(apiKey, first, history, extra, Math.min(40000, budget));
   let used = first;
   const firstStatus = status;
+  let capped = false;
 
   // Each free model has its own quota, so a 404, 5xx or 429 falls back to the next one.
   const RETRY = (s) => s === 404 || s === 429 || s >= 500;
   if (RETRY(status)) {
     const tried = new Set([first]);
-    const left = () => DIALOG_BUDGET - (Date.now() - started);
+    const left = () => budget - (Date.now() - started);
     const attempt = async (list) => {
       for (const m of list) {
         if (tried.has(m)) continue;
         if (tried.size >= 6 || left() < 4000) return true;
+        if (!spend()) { capped = true; return true; }
         tried.add(m);
         const r = await callGemini(apiKey, m, history, extra, Math.min(40000, left()));
         if (r.status === 200 || !RETRY(r.status)) {
@@ -527,14 +577,17 @@ async function askGemini(history, extra = "") {
       }
       return false;
     };
-    // Overloaded (503) or out of quota (429): the lite model usually answers at once, so it comes first,
-    // and the full list of models is only asked for when the usual ones all fail.
-    const quick = status === 404 ? ["gemini-flash-latest", "gemini-flash-lite-latest"] : ["gemini-flash-lite-latest", "gemini-flash-latest"];
-    if (!(await attempt([...quick, preferred])) && left() >= 4000) await attempt(await listFlashModels(apiKey));
+    if (checked.length) await attempt(checked);
+    else {
+      // Overloaded (503) or out of quota (429): the lite model usually answers at once, so it comes first,
+      // and the full list of models is only asked for when the usual ones all fail.
+      const quick = status === 404 ? ["gemini-flash-latest", "gemini-flash-lite-latest"] : ["gemini-flash-lite-latest", "gemini-flash-latest"];
+      if (!(await attempt([...quick, preferred])) && left() >= 4000) await attempt(await listFlashModels(apiKey));
+    }
   }
   if (status === 200) {
     if (used === preferred) fallback = null;
-    else if (first === preferred && firstStatus === 404 && (!chosen || chosen === "auto") && !keys.GEMINI_MODEL) {
+    else if (first === preferred && firstStatus === 404 && !checked.length && !keys.GEMINI_MODEL) {
       // The automatic model is gone for good: keep its replacement.
       resolvedModel = used;
       fallback = null;
@@ -545,19 +598,41 @@ async function askGemini(history, extra = "") {
       console.log(`[Jarvis] ${preferred} indisponible, ${used} utilisé pendant 10 min`);
     }
   }
-
   if (status !== 200) {
+    if (capped) return { capped: true };
     console.error("[Jarvis] Erreur Gemini", status, JSON.stringify(data).slice(0, 500));
-    return { error: friendlyError(status, data) };
+    return { status, error: friendlyError(status, data) };
   }
   const raw = (data.candidates?.[0]?.content?.parts || [])
     .filter((p) => !p.thought)
     .map((p) => p.text || "")
     .join("")
     .trim();
-  const { text, memorized, forgotten, proposals, actions } = applyMemoryTags(raw);
+  return { ok: true, raw, model: used };
+}
+
+const CAPPED = "Toutes tes IA ont atteint leur plafond de requêtes pour aujourd'hui. Relève un plafond ou ajoute une IA dans les réglages (Intelligence artificielle).";
+// The page gives up after 90 s, so the whole chain must answer before.
+const CHAIN_BUDGET = 85000;
+
+// The dialog walks the chain: the checked models of a provider in order, then the next provider.
+async function askGemini(history, extra = "") {
+  const st = readSettings();
+  const keys = readKeys();
+  const deadline = Date.now() + CHAIN_BUDGET;
+  const r = await chain.run("chat", st.chain, counters, (entry, spend) =>
+    entry.provider === "gemini"
+      ? geminiEntry(entry, keys, history, extra, spend, deadline)
+      : providerEntry(entry, keys, buildSystemPrompt() + extra, history, spend, deadline), { deadline });
+  if (!r.ok) return { error: r.capped ? CAPPED : r.error || "Je n'ai pas pu joindre l'IA. Réessaie dans un instant." };
+  if (r.entry !== st.chain[0]) console.log(`[Jarvis] Réponse de secours : ${providers.label(r.entry.provider, r.entry, r.model)}`);
+  const { text, memorized, forgotten, proposals, actions } = applyMemoryTags(r.raw);
   if (memorized.length) console.log("[Jarvis] Retenu :", memorized.join(" | "));
-  return { text: text || (proposals.length || actions.length ? "C'est noté." : "Je n'ai pas de réponse à ça, désolé."), memorized, forgotten, proposals, actions };
+  return {
+    text: text || (proposals.length || actions.length ? "C'est noté." : "Je n'ai pas de réponse à ça, désolé."),
+    memorized, forgotten, proposals, actions,
+    via: providers.label(r.entry.provider, r.entry, r.model),
+  };
 }
 
 const ID_RE = /^[0-9A-Za-z-]{5,40}$/;
@@ -592,7 +667,12 @@ function writeSession(id, messages) {
   if (!ID_RE.test(id) || !Array.isArray(messages)) return false;
   const clean = messages
     .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.text === "string")
-    .map((m) => ({ role: m.role, text: m.text.slice(0, 20000), at: m.at || null }));
+    .map((m) => {
+      const out = { role: m.role, text: m.text.slice(0, 20000), at: m.at || null };
+      // the provider and model that wrote an answer, e.g. "Groq · openai/gpt-oss-120b"
+      if (m.role === "assistant" && typeof m.via === "string" && m.via) out.via = m.via.slice(0, 160);
+      return out;
+    });
   if (clean.length === 0) return true;
   fs.mkdirSync(SESSIONS_DIR, { recursive: true });
   const old = readSession(id);
@@ -638,6 +718,7 @@ stt.configure({
   getKeys: () => readKeys(),
   saveSettings: (patch) => saveSettings(patch),
   getGeminiModel: () => resolvedModel || "gemini-flash-latest",
+  counters,
   getProviderKey: (base) => {
     const st = readSettings();
     const id = Object.keys(providers.PROVIDERS).find((id) => id !== "gemini" && providers.baseOf(id, st) === base);
@@ -658,16 +739,18 @@ summary.init({
   getApiKey: () => readKeys().GEMINI_API_KEY,
   getModel: () => { const c = readSettings().model; return (c !== "auto" && c) || readKeys().GEMINI_MODEL || resolvedModel || "gemini-flash-latest"; },
   notify: sendTranscript,
+  // Gemini first in the chain: summary.js calls it itself. Otherwise the other providers of the chain, in order.
   getComplete: () => {
     const st = readSettings();
-    if (st.provider === "gemini") return null;
+    if (st.chain[0].provider === "gemini") return null;
     return async (prompt) => {
       const keys = readKeys();
-      const p = providers.PROVIDERS[st.provider];
-      const model = await providerModel(st, keys);
-      if (!model) return { error: `Aucun modèle disponible chez ${p.name}.` };
-      const r = await providers.chat(st.provider, st, keys[p.keyName], model, "Tu rédiges des comptes rendus de réunion fidèles et concis, en " + languages.languageName(st.language) + ".", [{ role: "user", text: prompt }], { maxTokens: 12000 });
-      return r.error ? { error: r.error } : { text: String(r.text || "").replace(/^```(?:markdown)?\s*/i, "").replace(/```\s*$/, "").trim() };
+      const system = "Tu rédiges des comptes rendus de réunion fidèles et concis, en " + languages.languageName(st.language) + ".";
+      const deadline = Date.now() + 5 * 60000;
+      const r = await chain.run("chat", st.chain.filter((e) => e.provider !== "gemini"), counters, (entry, spend) =>
+        providerEntry(entry, keys, system, [{ role: "user", text: prompt }], spend, deadline, { maxTokens: 12000 }), { deadline });
+      if (!r.ok) return { error: r.capped ? CAPPED : r.error || "Aucun modèle disponible." };
+      return { text: String(r.raw || "").replace(/^```(?:markdown)?\s*/i, "").replace(/```\s*$/, "").trim() };
     };
   },
 });
@@ -853,6 +936,75 @@ async function saveEngines(body) {
   return { ok: true, ...enginesState() };
 }
 
+// Settings > AI > backup AIs: both chains with today's request counts.
+function chainState() {
+  const st = readSettings();
+  const keys = readKeys();
+  const hasKey = {};
+  for (const [id, p] of Object.entries(providers.PROVIDERS)) hasKey[id] = Boolean(keys[p.keyName]);
+  const withUse = (kind, list) => list.map((e) => ({ ...e, used: counters.used(kind, e.provider) }));
+  return {
+    day: counters.day(),
+    providers: providers.publicList(),
+    transcriptionProviders: Object.keys(chain.STT_DEFAULTS),
+    defaults: { chat: chain.CHAT_DEFAULTS, transcription: chain.STT_DEFAULTS },
+    hasKey,
+    hasTranscriptionKey: Boolean(keys.TRANSCRIPTION_API_KEY),
+    chat: withUse("chat", st.chain),
+    transcription: withUse("transcription", st.transcriptionChain),
+  };
+}
+
+const KEY_RE = /^[\x21-\x7e]{8,400}$/;
+function saveChain(body) {
+  const patch = {};
+  for (const [kind, field] of [["chat", "chain"], ["transcription", "transcriptionChain"]]) {
+    if (body[kind] === undefined) continue;
+    const list = chain.normalizeChain(kind, body[kind]);
+    if (!list.length) return { error: "Garde au moins une IA dans la liste." };
+    if (list.some((e) => e.provider === "custom" && !e.baseUrl)) return { error: "Indique l'adresse du service (elle commence par http:// ou https://, souvent terminée par /v1)." };
+    patch[field] = list;
+  }
+  const keys = body.keys && typeof body.keys === "object" ? body.keys : {};
+  const toSave = [];
+  for (const [id, raw] of Object.entries(keys)) {
+    const key = String(raw || "").trim();
+    if (!key) continue;
+    const name = id === "transcription" ? "TRANSCRIPTION_API_KEY" : providers.PROVIDERS[id] && providers.PROVIDERS[id].keyName;
+    if (!name) return { error: "Fournisseur inconnu." };
+    if (!KEY_RE.test(key)) return { error: "Cette clé ne ressemble pas à une clé d'API (copie-la en entier, sans espace)." };
+    toSave.push([name, key]);
+  }
+  for (const [name, key] of toSave) saveKey(key, name);
+  if (toSave.some(([name]) => name === "GEMINI_API_KEY")) { resolvedModel = null; fallback = null; }
+  autoCache.clear();
+  modelsCache = { at: 0, list: [] };
+  saveSettings(patch);
+  return { ok: true, ...chainState() };
+}
+
+// The models a provider offers, to check in Settings, with the ones checked by default.
+async function chainModels(kind, id, baseUrl) {
+  const keys = readKeys();
+  if (id === "gemini") {
+    const models = keys.GEMINI_API_KEY ? await listChatModels(keys.GEMINI_API_KEY).catch(() => []) : [];
+    return { models, defaults: chain.STT_DEFAULTS.gemini, ...(keys.GEMINI_API_KEY ? {} : { error: "Il manque la clé Gemini : ajoute-la dans les réglages." }) };
+  }
+  if (kind === "transcription" && id === "local") return { models: [], defaults: [] };
+  const p = providers.PROVIDERS[id];
+  if (!p || (kind === "transcription" && !chain.STT_DEFAULTS[id])) return { models: [], defaults: [], error: "Fournisseur inconnu." };
+  const settings = { baseUrl: URL_RE.test(baseUrl) ? baseUrl.replace(/\/+$/, "") : "" };
+  const key = (kind === "transcription" && id === "custom" ? keys.TRANSCRIPTION_API_KEY : "") || keys[p.keyName] || "";
+  try {
+    const models = await providers.listModels(id, settings, key, { audio: kind === "transcription" });
+    let defaults = kind === "transcription" ? chain.STT_DEFAULTS[id] : chain.CHAT_DEFAULTS[id];
+    if (!defaults) defaults = kind === "chat" ? await autoModels(id, settings, key).catch(() => []) : [];
+    return { models, defaults: defaults || [] };
+  } catch (e) {
+    return { models: [], defaults: (kind === "transcription" ? chain.STT_DEFAULTS[id] : chain.CHAT_DEFAULTS[id]) || [], error: e.message || `Impossible de joindre ${p.name}.` };
+  }
+}
+
 function sendJson(res, code, obj) {
   res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
   res.end(JSON.stringify(obj));
@@ -960,6 +1112,15 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, r.error ? 502 : 200, r);
     }
 
+    if (url === "/api/chain") {
+      if (req.method === "GET") return sendJson(res, 200, chainState());
+      if (req.method === "PUT") { const r = saveChain(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
+    }
+    if (req.method === "GET" && url === "/api/chain/models") {
+      const q = new URL(req.url, "http://127.0.0.1").searchParams;
+      return sendJson(res, 200, await chainModels(q.get("kind") === "transcription" ? "transcription" : "chat", String(q.get("provider") || ""), String(q.get("baseUrl") || "")));
+    }
+
     if (url === "/api/provider") {
       if (req.method === "GET") {
         const st = readSettings();
@@ -989,7 +1150,7 @@ const server = http.createServer(async (req, res) => {
           catch (e) { return sendJson(res, 400, { error: e.message || `Impossible de joindre ${p.name}.` }); }
           if (key) saveKey(key, p.keyName);
         }
-        providerModel.cache = null;
+        autoCache.clear();
         modelsCache = { at: 0, list: [] };
         const prev = readSettings();
         saveSettings({ provider: id, baseUrl: p.needsUrl || id === "ollama" ? baseUrl : "", model: prev.provider === id ? prev.model : "auto" });

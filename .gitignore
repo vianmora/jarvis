@@ -14,6 +14,7 @@ notion.json
 mail.json
 modeles-synthese.json
 agenda.json
+compteurs.json
 *.log
 bulle-position.txt
 
