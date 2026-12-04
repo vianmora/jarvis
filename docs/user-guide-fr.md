@@ -161,6 +161,10 @@ Quand une nouvelle version de Jarvis sort, une petite carte apparaît en haut à
 La croix **×** masque la carte jusqu'à la prochaine ouverture de Jarvis ; « Ignorer cette version » la masque jusqu'à la version suivante.
 Pour couper la vérification, ou vérifier tout de suite : **Réglages > Général > Mises à jour**. Jarvis demande à GitHub la dernière version au démarrage, puis toutes les 12 heures au plus ; rien sur toi n'est envoyé, et sans internet il ne dit rien.
 
+## Astuces
+À chaque ouverture, Jarvis affiche en bas à gauche un petit bandeau **Le saviez-vous ?** avec une astuce sur une de ses fonctions (une cinquantaine au total, jamais la même deux fois de suite). Elle ne s'affiche pas pendant le guide de démarrage.
+La croix **×** la ferme ; **Ne plus afficher** coupe les astuces. Pour les remettre ou les couper : **Réglages > Général > Astuces**.
+
 ## Désinstaller
 **Paramètres Windows > Applications > Applications installées > Jarvis > Désinstaller.**
 Jarvis te demande si tu veux aussi effacer ta clé et tes conversations.

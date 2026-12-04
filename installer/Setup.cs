@@ -49,6 +49,7 @@ static class JarvisSetup
         { "tools-ui.js", @"public\tools-ui.js" },
         { "mail-ui.js", @"public\mail-ui.js" },
         { "welcome.js", @"public\welcome.js" },
+        { "tips.js", @"public\tips.js" },
         { "i18n.js", @"public\i18n.js" },
         { "i18n-es.js", @"public\i18n-es.js" },
         { "i18n-pt.js", @"public\i18n-pt.js" },
