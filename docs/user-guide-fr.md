@@ -154,11 +154,11 @@ Si le modèle demande plus de mémoire que ton ordinateur n'en a, ou s'il en res
 Les mesures se rafraîchissent toutes les 2 secondes, seulement tant que cet écran est ouvert, et n'ont pas besoin de droits administrateur.
 
 ## Mises à jour
-Quand une nouvelle version de Jarvis sort, une petite carte apparaît en haut à gauche avec le numéro de version, et le bouton « Mettre à jour » s'affiche aussi dans **Réglages > Général > Mises à jour**. « Voir les nouveautés » affiche ce qui a changé.
+Quand une nouvelle version de Jarvis sort, un petit bouton discret « Mises à jour » apparaît en haut à gauche, dans toutes les vues (Dialogue, Notes…) ; le bouton « Mettre à jour » s'affiche aussi dans **Réglages > Général > Mises à jour**. Un clic sur le petit bouton ouvre un panneau compact avec le numéro de version, « Voir les nouveautés » (ce qui a changé), « Mettre à jour » et « Ignorer cette version ».
 - **Windows** (application installée) : « Mettre à jour » télécharge le nouvel installeur, qui se lance sans poser de question (une petite fenêtre « Mise à jour de Jarvis… » se ferme toute seule) ; Jarvis redémarre tout seul et garde ta clé, tes réglages, tes notes et ton raccourci Bureau. Lancer l’installeur à la main sur un PC où Jarvis est déjà installé fait pareil.
 - **macOS et Linux** : « Ouvrir la page de téléchargement », télécharge « Source code (zip) », décompresse-le et relance `sh install.sh` dans ce dossier (voir [macOS et Linux](#macos-et-linux)).
 
-La croix **×** masque la carte jusqu'à la prochaine ouverture de Jarvis ; « Ignorer cette version » la masque jusqu'à la version suivante.
+La croix **×** (ou un clic ailleurs, ou Échap) ferme simplement le panneau ; « Ignorer cette version » masque le bouton jusqu'à la version suivante.
 Pour couper la vérification, ou vérifier tout de suite : **Réglages > Général > Mises à jour**. Jarvis demande à GitHub la dernière version au démarrage, puis toutes les 12 heures au plus ; rien sur toi n'est envoyé, et sans internet il ne dit rien.
 
 ## Désinstaller
