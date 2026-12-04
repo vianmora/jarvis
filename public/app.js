@@ -1509,6 +1509,9 @@ function showUpdateCard(u, force) {
   if (hide) {
     card.hidden = true;
     $("update-install").hidden = true;
+    $("update-notes-settings-toggle").hidden = true;
+    $("update-notes-settings").hidden = true;
+    $("update-msg-settings").textContent = "";
     return;
   }
   $("update-version").textContent = u.latest.version;
@@ -1517,10 +1520,18 @@ function showUpdateCard(u, force) {
   $("update-notes").hidden = true;
   $("update-notes-toggle").hidden = !notes;
   $("update-notes-toggle").textContent = "Voir les nouveautés";
+  $("update-notes-settings").textContent = notes;
+  $("update-notes-settings").hidden = true;
+  $("update-notes-settings-toggle").hidden = !notes;
+  $("update-notes-settings-toggle").textContent = "Voir les nouveautés";
   $("update-howto").hidden = !(u.platform === "darwin" || u.platform === "linux");
-  $("update-go").textContent = u.oneClick ? "Mettre à jour" : "Ouvrir la page de téléchargement";
+  const buttonText = u.oneClick ? "Mettre à jour" : "Ouvrir la page de téléchargement";
+  $("update-go").textContent = buttonText;
+  $("update-install").textContent = buttonText;
   $("update-go").disabled = false;
+  $("update-install").disabled = false;
   $("update-msg").textContent = "";
+  $("update-msg-settings").textContent = "";
   card.hidden = false;
   $("update-install").hidden = false;
 }
@@ -1532,6 +1543,11 @@ $("update-notes-toggle").addEventListener("click", () => {
   const open = $("update-notes").hidden;
   $("update-notes").hidden = !open;
   $("update-notes-toggle").textContent = open ? "Masquer les nouveautés" : "Voir les nouveautés";
+});
+$("update-notes-settings-toggle").addEventListener("click", () => {
+  const open = $("update-notes-settings").hidden;
+  $("update-notes-settings").hidden = !open;
+  $("update-notes-settings-toggle").textContent = open ? "Masquer les nouveautés" : "Voir les nouveautés";
 });
 $("update-close").addEventListener("click", () => {
   if (updateInfo && updateInfo.latest) sessionStorage.setItem(updateDismissKey, updateInfo.latest.version);
@@ -1548,17 +1564,24 @@ async function performUpdate() {
   if (!u.oneClick) { window.open(u.latest.url, "_blank", "noopener"); return; }
   $("update-go").disabled = true;
   $("update-install").disabled = true;
-  $("update-msg").textContent = "Téléchargement de la mise à jour…";
+  const msg = "Téléchargement de la mise à jour…";
+  $("update-msg").textContent = msg;
+  $("update-msg-settings").textContent = msg;
   const r = await fetch("/api/update/install", { method: "POST" }).then((x) => x.json()).catch(() => ({ error: "Impossible de joindre le moteur de Jarvis." }));
   if (r.error) {
     $("update-msg").textContent = r.error;
+    $("update-msg-settings").textContent = r.error;
     $("update-go").disabled = false;
     $("update-install").disabled = false;
-    $("update-go").textContent = "Ouvrir la page de téléchargement";
+    const newText = "Ouvrir la page de téléchargement";
+    $("update-go").textContent = newText;
+    $("update-install").textContent = newText;
     u.oneClick = false;   // next click: the release page
     return;
   }
-  $("update-msg").textContent = "L'installation s'ouvre : suis ses étapes, Jarvis redémarre tout seul.";
+  const msg2 = "L'installation s'ouvre : suis ses étapes, Jarvis redémarre tout seul.";
+  $("update-msg").textContent = msg2;
+  $("update-msg-settings").textContent = msg2;
 }
 $("update-go").addEventListener("click", performUpdate);
 $("update-install").addEventListener("click", performUpdate);
