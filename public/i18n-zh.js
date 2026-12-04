@@ -798,6 +798,10 @@ I18N_PACKS.zh = {
     "Aucune mise à jour à installer.": "没有可安装的更新。",
     "Téléchargement impossible : vérifie ta connexion.": "下载失败：请检查网络连接。",
     "Le fichier téléchargé n'est pas valide.": "下载的文件无效。",
+    "Réessayer": "重试",
+    "Réglages": "设置",
+    "minute en attente": "分钟待处理",
+    "minutes en attente": "分钟待处理",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

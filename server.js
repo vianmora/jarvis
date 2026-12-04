@@ -1093,6 +1093,11 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, r.error ? 400 : 200, r);
       }
     }
+    if (req.method === "POST" && url === "/api/meeting/retry-transcription") {
+      const { id } = await readBody(req);
+      transcribe.resumePending();
+      return sendJson(res, 200, { ok: true });
+    }
     if (req.method === "GET" && url === "/api/summary/templates") return sendJson(res, 200, summary.templates());
     if (req.method === "PUT" && url === "/api/summary/templates") {
       const r = summary.saveTemplate(await readBody(req));

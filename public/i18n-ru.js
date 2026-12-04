@@ -798,6 +798,10 @@ I18N_PACKS.ru = {
     "Aucune mise à jour à installer.": "Нет обновлений для установки.",
     "Téléchargement impossible : vérifie ta connexion.": "Не удалось скачать: проверь подключение.",
     "Le fichier téléchargé n'est pas valide.": "Скачанный файл повреждён.",
+    "Réessayer": "Повторить",
+    "Réglages": "Параметры",
+    "minute en attente": "минута в ожидании",
+    "minutes en attente": "минут в ожидании",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

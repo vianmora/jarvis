@@ -798,6 +798,10 @@ I18N_PACKS.hi = {
     "Aucune mise à jour à installer.": "इंस्टॉल करने के लिए कोई अपडेट नहीं है।",
     "Téléchargement impossible : vérifie ta connexion.": "डाउनलोड नहीं हो सका: अपना कनेक्शन जाँचें।",
     "Le fichier téléchargé n'est pas valide.": "डाउनलोड की गई फ़ाइल मान्य नहीं है।",
+    "Réessayer": "दोबारा कोशिश करें",
+    "Réglages": "सेटिंग्स",
+    "minute en attente": "मिनट लंबित",
+    "minutes en attente": "मिनट लंबित",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

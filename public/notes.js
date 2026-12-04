@@ -392,9 +392,11 @@ function showNote(note) {
   requestAnimationFrame(fitTitle);
   editor.innerHTML = mdToHtml(note.notes) || "<p><br></p>";
   transcriptError = "";
+  transcriptionErrorCode = "";
   panelClosedByUser = false;
   trQuery = ""; trIndex = 0; $("tr-q").value = "";
   renderTranscript(true);
+  renderTranscriptionErrorBanner();
   if (note.recording) openPanel();
   summaryState = note.summaryRunning ? "generating" : "";
   summaryError = "";
@@ -588,6 +590,7 @@ window.onMeetingState = (st) => {
 };
 
 let transcriptError = "";
+let transcriptionErrorCode = "";
 let trQuery = "", trIndex = 0;
 const fold = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const hms = (iso) => new Date(iso).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -698,6 +701,43 @@ $("tr-close").addEventListener("click", () => {
   renderRecBar();
 });
 
+function renderTranscriptionErrorBanner() {
+  const banner = $("transcription-error-banner");
+  if (!transcriptionErrorCode || !transcriptError) {
+    banner.hidden = true;
+    return;
+  }
+  banner.hidden = false;
+  $("transcription-error-msg").textContent = tr(transcriptError);
+  const pending = openNote.pending || 0;
+  if (pending > 0) {
+    const unit = tr(pending > 1 ? "minutes en attente" : "minute en attente");
+    $("transcription-error-detail").textContent = pending + " " + unit + ".";
+  } else {
+    $("transcription-error-detail").textContent = "";
+  }
+}
+
+$("transcription-retry-btn").addEventListener("click", async () => {
+  if (!openNote) return;
+  try {
+    await (await fetch("/api/meeting/retry-transcription", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: openNote.id }),
+    })).json();
+  } catch (_) {}
+});
+
+$("transcription-settings-btn").addEventListener("click", () => {
+  showView("dialog");
+  document.querySelectorAll("[data-open]")[0]?.click?.();
+  setTimeout(() => {
+    const aiSettingsTab = document.querySelector("[data-tab='ia']");
+    if (aiSettingsTab) aiSettingsTab.click();
+  }, 100);
+});
+
 function renderTranscriptStatus() {
   if (!openNote) return;
   const p = openNote.pending || 0;
@@ -724,7 +764,9 @@ window.onTranscript = (msg) => {
   if (Array.isArray(msg.segments)) openNote.transcript = msg.segments;
   if (typeof msg.pending === "number") openNote.pending = msg.pending;
   transcriptError = msg.error || "";
+  transcriptionErrorCode = msg.errorCode || "";
   renderTranscript(false);
+  renderTranscriptionErrorBanner();
   if (recState.active && recState.recording && recState.id === openNote.id && (openNote.transcript || []).length) openPanel();
   renderRecBar();
 };

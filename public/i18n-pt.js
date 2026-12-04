@@ -798,6 +798,10 @@ I18N_PACKS.pt = {
     "Aucune mise à jour à installer.": "Nenhuma atualização para instalar.",
     "Téléchargement impossible : vérifie ta connexion.": "Falha no download: verifique sua conexão.",
     "Le fichier téléchargé n'est pas valide.": "O arquivo baixado não é válido.",
+    "Réessayer": "Tentar novamente",
+    "Réglages": "Configurações",
+    "minute en attente": "minuto pendente",
+    "minutes en attente": "minutos pendentes",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

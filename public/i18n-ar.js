@@ -798,6 +798,10 @@ I18N_PACKS.ar = {
     "Aucune mise à jour à installer.": "لا يوجد تحديث لتثبيته.",
     "Téléchargement impossible : vérifie ta connexion.": "تعذّر التنزيل: تحقق من اتصالك.",
     "Le fichier téléchargé n'est pas valide.": "الملف الذي تم تنزيله غير صالح.",
+    "Réessayer": "إعادة المحاولة",
+    "Réglages": "الإعدادات",
+    "minute en attente": "دقيقة في الانتظار",
+    "minutes en attente": "دقائق في الانتظار",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

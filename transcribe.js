@@ -55,7 +55,7 @@ async function pump() {
         j.tries = (j.tries || 0) + 1;
         if (j.tries >= 6) { queue.shift(); console.error("[Jarvis] Transcription abandonnée pour l'instant :", r.error); }
         else pauseUntil = Date.now() + Math.min(5 * 60000, 20000 * j.tries);
-        notify(j.id, { pending: pendingCount(j.id), error: r.error || "" });
+        notify(j.id, { pending: pendingCount(j.id), error: r.error || "", errorCode: r.code || "" });
         continue;
       }
       queue.shift();
@@ -144,7 +144,7 @@ async function handle(j) {
   cleanupAudio(fresh, fc);
   const final = finalPass(fresh);
   meetings.write(fresh);
-  notify(j.id, { segments: fresh.transcript, pending: fresh.chunks.filter((x) => !x.transcribed && x.audio).length, error: "" });
+  notify(j.id, { segments: fresh.transcript, pending: fresh.chunks.filter((x) => !x.transcribed && x.audio).length, error: "", errorCode: "" });
   if (final) onFinal(j.id);
 }
 
@@ -174,4 +174,4 @@ function onRecordingEnded(id) {
   if (final) { notify(id, { segments: m.transcript, pending: 0, error: "" }); onFinal(id); }
 }
 
-module.exports = { init, enqueue, pendingCount, onRecordingEnded, _test: { finalPass } };
+module.exports = { init, enqueue, pendingCount, onRecordingEnded, resumePending, _test: { finalPass } };

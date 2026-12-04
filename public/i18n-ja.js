@@ -798,6 +798,10 @@ I18N_PACKS.ja = {
     "Aucune mise à jour à installer.": "インストールするアップデートはありません。",
     "Téléchargement impossible : vérifie ta connexion.": "ダウンロードできませんでした。接続を確認してください。",
     "Le fichier téléchargé n'est pas valide.": "ダウンロードしたファイルが正しくありません。",
+    "Réessayer": "再試行",
+    "Réglages": "設定",
+    "minute en attente": "分待機中",
+    "minutes en attente": "分待機中",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

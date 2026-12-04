@@ -798,6 +798,10 @@ I18N_PACKS.bn = {
     "Aucune mise à jour à installer.": "ইনস্টল করার মতো কোনো আপডেট নেই।",
     "Téléchargement impossible : vérifie ta connexion.": "ডাউনলোড হয়নি: আপনার সংযোগ দেখুন।",
     "Le fichier téléchargé n'est pas valide.": "ডাউনলোড করা ফাইলটি সঠিক নয়।",
+    "Réessayer": "আবার চেষ্টা করুন",
+    "Réglages": "সেটিংস",
+    "minute en attente": "মিনিট বিচারাধীন",
+    "minutes en attente": "মিনিট বিচারাধীন",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

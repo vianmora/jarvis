@@ -984,3 +984,16 @@ ol.steps a { color: #6c3fe8; }
 
 /* the guided first launch comes first: the update card shows once it is closed */
 html.welcoming .update-card { display: none; }
+
+/* Transcription error banner */
+.transcription-error-banner { margin: 6px 4px 0; padding: 12px 14px; background: #fff4e5; border: 1px solid #ffd7bd; border-radius: 12px; display: flex; align-items: center; gap: 12px; font-size: 0.88rem; color: #7a4a00; }
+.transcription-error-banner[hidden] { display: none; }
+.transcription-error-banner svg { flex-shrink: 0; }
+.error-content { flex: 1; display: flex; gap: 10px; align-items: flex-start; }
+.error-text { flex: 1; }
+.error-text p { margin: 0; font-weight: 500; }
+.error-text small { display: block; margin-top: 2px; color: #9a4a12; }
+.error-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.error-actions .btn-ghost { padding: 6px 12px; font-size: 0.8rem; }
+[dir="rtl"] .transcription-error-banner { flex-direction: row-reverse; }
+[dir="rtl"] .error-content { flex-direction: row-reverse; }

@@ -507,6 +507,11 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Aucune mise à jour à installer.": "No update to install.",
     "Téléchargement impossible : vérifie ta connexion.": "Download failed: check your connection.",
     "Le fichier téléchargé n'est pas valide.": "The downloaded file isn't valid.",
+    // Transcription error banner
+    "Réessayer": "Retry",
+    "Réglages": "Settings",
+    "minute en attente": "minute pending",
+    "minutes en attente": "minutes pending",
   };
   // sentences with a variable part
   const RULES = [
