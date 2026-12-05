@@ -1374,6 +1374,7 @@ function openSettings() { refreshKeyState(); loadProvider(); loadStartup(); load
 function setSidePanel(open, { focus = false } = {}) {
   $("side-panel").hidden = !open;
   $("settings-btn").setAttribute("aria-expanded", String(open));
+  $("settings-btn").hidden = open; // the panel has its own close button and "Paramètres" (Penpot: Dialogue / Mon ordinateur)
   localStorage.setItem("jarvis.sidePanel", open ? "1" : "0");
   if (open && focus) $("side-settings").focus();
 }
@@ -1905,7 +1906,39 @@ function showUpdateCard(u) {
   $("update-install").disabled = false;
   $("update-msg").textContent = "";
 }
+// Penpot (Navigation / Barre du haut): the chip sits before Focus. When the round buttons leave no room for it,
+// it moves to the left, beside ☰, and when even that is too tight it shrinks to its dot (the label stays for screen readers).
+function placeUpdateChip() {
+  const bar = document.querySelector(".topbar"), chip = $("update-chip");
+  bar.classList.remove("chip-left", "chip-dot");
+  chip.style.left = chip.style.top = "";
+  if (chip.hidden) return;
+  const cs = getComputedStyle(bar);
+  const col = (bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2 * parseFloat(cs.columnGap) - bar.querySelector(".brand").offsetWidth) / 2;
+  if (bar.querySelector(".top-actions").offsetWidth <= col) return;
+  const start = [$("note-back"), $("history-btn")].find((b) => b.offsetWidth > 0);
+  const gap = 12, rtl = getComputedStyle(bar).direction === "rtl";
+  const put = () => {
+    chip.style.left = (rtl ? start.offsetLeft - gap - chip.offsetWidth : start.offsetLeft + start.offsetWidth + gap) + "px";
+    chip.style.top = (start.offsetTop + (start.offsetHeight - chip.offsetHeight) / 2) + "px";
+  };
+  bar.classList.add("chip-left");
+  if (start.offsetWidth + gap + chip.offsetWidth > col) bar.classList.add("chip-dot");
+  put();
+}
+new ResizeObserver(placeUpdateChip).observe(document.querySelector(".topbar"));
+new ResizeObserver(placeUpdateChip).observe(document.querySelector(".topbar .brand"));
+new MutationObserver(placeUpdateChip).observe($("update-chip"), { attributes: true, attributeFilter: ["hidden"] });
+new MutationObserver(placeUpdateChip).observe($("settings-btn"), { attributes: true, attributeFilter: ["hidden"] });
+new MutationObserver(placeUpdateChip).observe(document.documentElement, { attributes: true, attributeFilter: ["data-view", "dir"] });
 function setUpdatePopover(open) {
+  if (open) {
+    // the card opens under the chip, on its side of the window
+    const r = $("update-chip").getBoundingClientRect(), card = $("update-card").style;
+    card.top = Math.round(r.bottom + 8) + "px";
+    if (r.left + r.width / 2 < innerWidth / 2) { card.left = Math.max(16, Math.round(r.left)) + "px"; card.right = "auto"; }
+    else { card.right = Math.max(16, Math.round(innerWidth - r.right)) + "px"; card.left = "auto"; }
+  }
   $("update-card").hidden = !open;
   $("update-chip").setAttribute("aria-expanded", String(open));
 }

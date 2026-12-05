@@ -7,7 +7,7 @@ I18N_PACKS.es = {
     "Astuces": "Consejos",
     "Afficher une astuce « Le saviez-vous ? » à chaque ouverture de Jarvis": "Mostrar un consejo «¿Sabías que…?» cada vez que se abre Jarvis",
     "Micro très faible ? Un message apparaît sous la pastille d'enregistrement : vérifie le niveau d'entrée de ton PC.": "¿Micro muy bajo? Aparece un mensaje bajo la píldora de grabación: revisa el nivel de entrada de tu PC.",
-    "Un petit bouton « Mises à jour » apparaît en haut à gauche quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes.": "Aparece un pequeño botón «Actualizaciones» arriba a la izquierda cuando sale una versión nueva: «Actualizar» conserva tu clave, tus ajustes y tus notas.",
+    "Un petit bouton « Mises à jour » apparaît en haut à droite quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes.": "Aparece un pequeño botón «Actualizaciones» arriba a la derecha cuando sale una versión nueva: «Actualizar» conserva tu clave, tus ajustes y tus notas.",
     "Réglages > Général > Mises à jour : « Vérifier maintenant » te dit si Jarvis est à jour, et affiche la version installée.": "Ajustes > General > Actualizaciones: «Comprobar ahora» te dice si Jarvis está al día y muestra la versión instalada.",
     "« Passage ignoré : silence ou micro trop faible » dans une note marque un moment sans son : rien n'est cassé.": "«Pasaje omitido: silencio o micro demasiado bajo» en una nota marca un momento sin sonido: nada está roto.",
     "Astuce utile, en proposer davantage": "Consejo útil, mostrar más como este",

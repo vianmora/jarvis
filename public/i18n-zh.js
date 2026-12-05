@@ -7,7 +7,7 @@ I18N_PACKS.zh = {
     "Astuces": "小提示",
     "Afficher une astuce « Le saviez-vous ? » à chaque ouverture de Jarvis": "每次打开 Jarvis 时显示一条“你知道吗？”小提示",
     "Micro très faible ? Un message apparaît sous la pastille d'enregistrement : vérifie le niveau d'entrée de ton PC.": "麦克风声音太小？录音胶囊下方会出现提示：请检查电脑的输入音量。",
-    "Un petit bouton « Mises à jour » apparaît en haut à gauche quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes.": "新版本发布时，左上角会出现一个小小的「更新」按钮：点「更新」会保留你的密钥、设置和笔记。",
+    "Un petit bouton « Mises à jour » apparaît en haut à droite quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes.": "新版本发布时，右上角会出现一个小小的「更新」按钮：点「更新」会保留你的密钥、设置和笔记。",
     "Réglages > Général > Mises à jour : « Vérifier maintenant » te dit si Jarvis est à jour, et affiche la version installée.": "设置 > 常规 > 更新：「立即检查」会告诉你 Jarvis 是否为最新，并显示已安装的版本。",
     "« Passage ignoré : silence ou micro trop faible » dans une note marque un moment sans son : rien n'est cassé.": "笔记中的「已跳过的片段：静音或麦克风声音太小」标记一段没有声音的时间：并没有出错。",
     "Astuce utile, en proposer davantage": "有用的提示，多推荐类似的",
