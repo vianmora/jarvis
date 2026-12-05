@@ -4,14 +4,17 @@
 
 # Jarvis
 
-**Tes notes de réunion s'écrivent toutes seules, sans robot dans l'appel.**
+**Prise de notes et synthèse de réunion, sans bot dans la visio**
 
-Jarvis écoute la réunion depuis ton ordinateur, note qui a dit quoi,
-et te rend un compte rendu clair dès que tu raccroches. Gratuit.
+Jarvis écoute la réunion depuis ton ordinateur, note qui a dit quoi, et propose un compte rendu clair à la fin
 
 <a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Windows-6c3fe8?style=for-the-badge" alt="Télécharger pour Windows" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-macOS.dmg"><img src="https://img.shields.io/badge/%E2%AC%87%20macOS-6c3fe8?style=for-the-badge" alt="Télécharger pour macOS" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-x64.deb"><img src="https://img.shields.io/badge/%E2%AC%87%20Linux-6c3fe8?style=for-the-badge" alt="Télécharger pour Linux (Ubuntu, Debian, Mint)" height="44"></a>
 
-Gratuit · aucun robot dans la réunion · marche avec Zoom, Meet, Teams… et en face à face · tes notes sont enregistrées sur ton ordinateur ([où vont tes données](#où-vont-tes-données))
+Le projet Jarvis est complètement gratuit, à considérer comme un commun numérique. Il est développé sur mon temps libre, pour un usage personnel, je le mets à disposition de tous.
+
+Fonctionne avec Zoom, Meet, Teams… et même en présentiel ! Tes notes sont enregistrées sur ton ordinateur, avec les bons réglages d'IA, tu peux compter sur une totale confidentialité ([où vont tes données](#où-vont-tes-données))
+
+
 
 [Read in English](README.md)
 
