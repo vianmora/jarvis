@@ -1,12 +1,10 @@
-
-const API = "https://generativelanguage.googleapis.com/v1beta";
+// Meeting summaries and their templates. The text is written by the chat list of the settings (server.js), like the dialog.
 const { languageName } = require("./languages");
 let meetings = null;
 let TPL_FILE = "";
-let getApiKey = () => null;
-let getModel = () => "gemini-flash-latest";
 let notify = () => {};
-let getComplete = () => null;
+// complete(prompt) -> { text } or { error }, given by server.js.
+let completeWith = async () => ({ error: "Aucune IA n'est configurée." });
 const running = new Set();
 
 const TEMPLATES = {
@@ -55,10 +53,8 @@ let getLanguage = () => "fr";
 function init(opts) {
   meetings = opts.meetings;
   if (opts.dataDir) TPL_FILE = require("path").join(opts.dataDir, "modeles-synthese.json");
-  if (opts.getApiKey) getApiKey = opts.getApiKey;
-  if (opts.getModel) getModel = opts.getModel;
   if (opts.notify) notify = opts.notify;
-  if (opts.getComplete) getComplete = opts.getComplete;
+  if (opts.complete) completeWith = opts.complete;
   if (opts.getLanguage) getLanguage = opts.getLanguage;
 }
 
@@ -145,39 +141,11 @@ ${transcriptText(m).slice(-200000) || "(aucune transcription)"}
 """`;
 }
 
-async function callGemini(prompt) {
-  const other = getComplete();
-  if (other) return other(prompt);
-  const apiKey = getApiKey();
-  if (!apiKey) return { error: "Pas de clé Gemini : ajoute-la dans les réglages." };
-  const models = [...new Set([getModel(), "gemini-flash-latest", "gemini-flash-lite-latest"])];
-  let last = "Gemini ne répond pas.";
-  for (const model of models) {
-    try {
-      const res = await fetch(`${API}/models/${model}:generateContent`, {
-        signal: AbortSignal.timeout(120000),
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.3, maxOutputTokens: 12000 },
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.status === 200) {
-        const txt = (data.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("").trim();
-        if (txt) return { text: txt.replace(/^```(?:markdown)?\s*/i, "").replace(/```\s*$/, "").trim() };
-        last = "Réponse vide de Gemini.";
-        continue;
-      }
-      if (res.status === 429) return { error: "Limite gratuite de Gemini atteinte. Réessaie dans une minute." };
-      last = `Gemini (${res.status}) ${(data.error && data.error.message) || ""}`.trim();
-      if (res.status !== 404 && res.status < 500) break;
-    } catch (e) {
-      last = "Gemini ne répond pas (" + e.name + ").";
-    }
-  }
-  return { error: last };
+async function complete(prompt) {
+  const r = await completeWith(prompt);
+  if (r.error) return { error: r.error };
+  const text = String(r.text || "").replace(/^```(?:markdown)?\s*/i, "").replace(/```\s*$/, "").trim();
+  return text ? { text, via: r.via } : { error: "Réponse vide de l'IA." };
 }
 
 async function generate(id, templateId) {
@@ -191,7 +159,7 @@ async function generate(id, templateId) {
   running.add(id);
   notify(id, { summaryStatus: "generating", summaryTemplate: tplId });
   try {
-    const r = await callGemini(buildPrompt(m, all[tplId]));
+    const r = await complete(buildPrompt(m, all[tplId]));
     if (r.error) {
       notify(id, { summaryStatus: "error", summaryError: r.error });
       return { error: r.error };
@@ -217,4 +185,4 @@ function onTranscriptFinal(id) {
 
 function isRunning(id) { return running.has(id); }
 
-module.exports = { complete: callGemini, init, templates, saveTemplate, removeTemplate, generate, onTranscriptFinal, isRunning, transcriptText, TEMPLATES };
+module.exports = { complete, init, templates, saveTemplate, removeTemplate, generate, onTranscriptFinal, isRunning, transcriptText, TEMPLATES };

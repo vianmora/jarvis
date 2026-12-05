@@ -39,7 +39,7 @@ flowchart LR
 | [meetings.js](meetings.js), [transcribe.js](transcribe.js), [summary.js](summary.js) | Meeting notes, live transcription, summaries and their templates |
 | [stt.js](stt.js) | Speech-to-text engines for meetings and dictation: Gemini, any OpenAI-compatible `/audio/transcriptions` API, or whisper.cpp run locally |
 | [providers.js](providers.js) | Other AI providers: Groq, OpenAI, Claude, Mistral, OpenRouter, Ollama, any OpenAI-compatible service |
-| [chain.js](chain.js) | Ordered provider chains (dialog, meeting transcription): checked models per provider, daily request caps and their counters |
+| [chain.js](chain.js) | The three ordered model lists (dictation, meeting transcription, chat and summaries), their migration from older settings, and the model states (paused, blocked) inferred from the services' answers |
 | [connector.js](connector.js) | Notion connector, with the user's own integration key |
 | [tools.js](tools.js) | Webhooks and Brevo actions the AI may propose, sent only after the user confirms |
 | [focus.js](focus.js) | Focus mode: steps, timer, distraction detection |
@@ -62,33 +62,96 @@ The installed app keeps everything in `%APPDATA%\Jarvis` (Windows), `~/Library/A
 | `reglages.json`, `memoire.json` | Profile, preferences, memories |
 | `sessions/`, `reunions/` | Conversations, meeting notes and transcripts (`reunions/` is the default notes folder; `dossier-notes.json` holds the one chosen in Settings > General) |
 | `profil-source.json` (cached web profile), `focus.json`, `outils.json`, `notion.json`, `modeles-synthese.json` | Web profile cache, focus history, tools, Notion settings, summary templates |
-| `compteurs.json` | Requests sent today to each provider of the chains, reset at local midnight |
+| `etat-modeles.json` | State of each model of the lists (`provider:model`): paused until a date (quota, overload) or blocked (refused key, unknown model), with the reason. No key, only a short fingerprint of a refused one |
 | `transcription.log` (+ `transcription.old.log`) | One line per meeting chunk event: `queued`, `start` (tracks, bytes), `done` (call time `ms`, engine/host, segment count), `silent`, `failed`/`gave-up` (code, sanitised error). Rotated past 512 KB. Never a key nor transcribed text |
 
 These names are in French because existing installs rely on them.
 The local transcription engine keeps whisper.cpp and its models in `whisper/` inside the data folder.
 
-### Provider chains
+### Model lists
 
-`reglages.json` holds two ordered chains: `chain` for the dialog (and summaries when Gemini is not first) and `transcriptionChain` for meeting transcription.
-Each entry is `{ provider, baseUrl, models, cap }`: one provider (so one key in `MES_CLES.txt`), its checked models in the order they are tried (empty = automatic), and a daily request cap (0 = none).
-[chain.js](chain.js) walks a chain: the checked models of an entry, then the next entry when the service answers 429, 5xx, 404, does not answer in time, has no key, or the entry reached its cap.
-Every request is counted in `compteurs.json`. Settings written before the chains get a one-entry chain built from `provider`/`model` and `transcriptionEngine`;
-these single-provider fields still exist and always follow the head of each chain, so a preset picked in Settings becomes the head and the rest of the chain is kept.
-`GET`/`PUT /api/chain` read and save both chains (with today's counts and new keys), `GET /api/chain/models?kind=&provider=` lists the models to tick.
-Each dialog answer carries `via` (`"Groq · openai/gpt-oss-120b"`), saved with the message in the session.
+`reglages.json` holds `chains`, three ordered lists of models, one per usage: `dictation`, `transcription` (meetings) and `chat` (the dialog, summaries and focus mode).
+Each item is `{ provider, model, baseUrl? }`: `provider` is a key of `PROVIDERS` in [providers.js](providers.js), or `chrome` (the page's own speech recognition, dictation only) or `local` (whisper.cpp on this PC);
+`model` is empty for `chrome` and `local`, and for a chat provider whose usual model is picked automatically; `baseUrl` only for `custom` and `ollama`.
+Audio lists accept `gemini`, `groq`, `openai`, `mistral`, `custom` and `local` (Whisper, Voxtral, Gemini); the chat list accepts every provider of `providers.js`.
+
+[chain.js](chain.js) walks a list: the first **available** model is tried, then the next one when it fails. Nothing is set by hand: availability is inferred from each answer and kept in `etat-modeles.json`.
+
+| What happens | Pause of the model |
+|---|---|
+| 429, per-minute limit | `retry-after` (Gemini: `RetryInfo.retryDelay`; OpenRouter: `X-RateLimit-Reset`, ms since the epoch), else 60 s |
+| 429, daily quota (Gemini: a `QuotaFailure` whose `quotaId` says `PerDay`, or a "daily" message; Groq: `x-ratelimit-remaining-requests: 0`, which counts per day) | until the reset (Gemini: midnight, Pacific time) |
+| 5xx, no answer, time limit | 2 min, doubled at each failure up to 30 min, back to 0 at the first success |
+| 401, 403 (and Gemini's 400 "API key") | blocked until the key changes (its fingerprint is kept) |
+| 404 | blocked until the lists are saved again |
+| 402 (credit used up) | 1 h |
+| Headers say nothing is left (`x-ratelimit-remaining-*` at Groq and OpenAI, `anthropic-ratelimit-*-remaining` at Anthropic) | paused **before** the error, until the announced `reset` (`2m59.56s`, RFC 3339…) |
+
+Mistral documents no rate-limit header: only `retry-after`, if sent, and the rules above apply. whisper.cpp, Chrome, Ollama and any service on `127.0.0.1` are never paused.
+A missing key or address moves on without pausing. In the chat list, any other error (a 400) stops and is shown; in the audio lists, any failure moves on.
+When every model is paused, the dialog says so, and a meeting chunk stays on disk to be retried later.
+
+Settings written before the lists are migrated when read, without loss: `chain` → `chat`, `transcriptionChain` → `transcription`,
+`dictationEngine`/`dictationBaseUrl`/`dictationModel` → `dictation` (Chrome's dictation becomes Chrome then Gemini, as clips sent to the server went to Gemini).
+An old entry without checked models becomes the provider's default models (`CHAT_DEFAULTS`, `STT_DEFAULTS`). These old fields, and `provider`/`model`/`baseUrl`, stay in the file as they were (for an older Jarvis reinstalled over this one) but are never written again;
+`readSettings()` still returns them, taken from the head of each list, for the parts of Jarvis that read one engine.
+Keys: a provider's own key in `MES_CLES.txt` (`GROQ_API_KEY`…); for audio, `TRANSCRIPTION_API_KEY` / `DICTATION_API_KEY` saved by the old engines form are still used for the address they were saved with (and for `custom`).
+
+Each dialog answer carries `via` (`"Groq · openai/gpt-oss-120b"`), saved with the message in the session; a clip transcribed for dictation returns `via` too.
+`transcribeChunk` says which engine and host answered, for the note's privacy badge.
+
+### AI settings API
+
+The interface (Settings > AI, the first-launch guide, the data recap) uses these routes. Errors are `400 { error }`, a French sentence.
+
+`GET /api/ai` returns:
+
+```js
+{
+  providers: [{
+    id: "groq",                 // a PROVIDERS key, or "chrome" / "local"
+    name: "Groq (gratuit, très rapide)", short: "Groq",
+    keyHelp: "https://…", keyOptional: false, needsUrl: false, free: true,
+    defaultUrl: "https://api.groq.com/openai/v1", baseUrl: "…", host: "api.groq.com",
+    local: false,               // runs on this PC (Ollama, Chrome, whisper.cpp)
+    hasKey: true,               // a key is saved (never the key itself)
+    detected: false,            // Ollama answering on this PC, whisper.cpp installed
+    configured: true,           // hasKey || detected: its models are offered
+    installable: true,          // "local" only: whisper.cpp can be installed on this computer
+    keyState: "ok",             // "ok" | "refused" (a model got 401/403 with this key) | "none"
+    usages: ["dictation", "transcription", "chat"],
+    credit: null,               // OpenRouter: { limit, remaining, usage, freeTier, freeRequestsLeft } from GET /api/v1/key
+  }],
+  chains: {
+    dictation: [item], transcription: [item], chat: [item],
+    // item: { provider, model, baseUrl?, label: "Groq · whisper-large-v3-turbo", host, local, ready,
+    //         state: { state: "ok" | "paused" | "blocked", until: ISO date or null, reason } }
+    // reason: "" | "minute" | "day" | "limit" | "overload" | "credit" | "key" | "model"
+    // ready: false when its key is missing or the engine is not installed (it is then skipped)
+  },
+  compatible: {                 // models each usage can use, from configured providers only
+    dictation: [{ provider: "chrome", model: "", label: "Chrome" }, { provider: "groq", model: "whisper-large-v3-turbo", label: "…" }],
+    transcription: [/* … */], chat: [/* … */],
+  },
+  local: { installed, running, model, supported, recommended, models: [/* … */] },  // whisper.cpp, as in /api/engines
+}
+```
+
+- `PUT /api/ai/chains` `{ dictation?, transcription?, chat? }`: each list given replaces the saved one (incompatible items dropped, none may end up empty); models blocked by a 404 are tried again. Answers like `GET /api/ai`.
+- `POST /api/ai/providers` `{ id, key?, baseUrl? }`: tests the key (a model list request), saves it, and adds the provider's default models at the end of each list it can serve, before whisper.cpp and Ollama. `id: "local"` adds whisper.cpp once installed (`POST /api/local-engine/install`). Answers like `GET /api/ai`.
+- `DELETE /api/ai/providers/:id`: forgets the key and removes the provider's models from every list. Answers like `GET /api/ai`.
+- `POST /api/stt/clip` (body: the audio, `Content-Type` its type): walks the dictation list without `chrome`; a model slower than about 8 s for a clip moves on. Returns `{ text, via }` or `{ error, code }`.
+  The page runs Chrome's recognition itself when `chrome` is first, and sends the clip here when it fails.
+
+`GET`/`PUT /api/chain`, `GET /api/chain/models` and `GET`/`PUT /api/engines` still work on the lists while the interface moves to `/api/ai`: they show the chat and transcription lists grouped by provider, and the head of each audio list.
 
 ### Transcription engines
 
-`reglages.json` holds `transcriptionEngine` (`gemini`, `openai` or `local`) with `transcriptionBaseUrl` and `transcriptionModel`,
-and `dictationEngine` (`chrome`, `openai` or `local`) with `dictationBaseUrl` and `dictationModel`.
-Their keys are `TRANSCRIPTION_API_KEY` and `DICTATION_API_KEY` in `MES_CLES.txt`; when one is empty, the chat provider's key is used if its address matches.
-`GET`/`PUT /api/engines` read and change these settings, `POST /api/local-engine/install` downloads the local engine, `POST /api/stt/clip` transcribes a short clip.
-
-Every engine returns the same segments (`speaker`, `start_time`, `end_time`, `text`), so notes and summaries never depend on it; `transcribeChunk` also says which engine and host answered, for the note's privacy badge.
+Every engine returns the same segments (`speaker`, `start_time`, `end_time`, `text`), so notes and summaries never depend on it.
 Errors are `{ error, code }`: `error` is one of the fixed French sentences of `MSG` in `stt.js` (translated by the page like any interface text) and `code` its stable key; the technical detail goes to the server log only.
 Gemini hears both tracks of a chunk at once and tells the voices apart. The other engines transcribe each track on its own:
 the mic is "Moi", the PC sound "Les autres", and a mic segment that repeats the PC track at the same moment is dropped as echo.
+`POST /api/local-engine/install` downloads the local engine.
 
 The local engine downloads the official whisper.cpp build for Windows x64 or Linux x64/arm64. whisper.cpp ships none for macOS:
 the manual workflow [whisper-macos.yml](.github/workflows/whisper-macos.yml) builds `whisper-server` into the `whisper-<version>` release, and Homebrew's `whisper-cpp` is used until its SHA-256 are in `stt.js`.

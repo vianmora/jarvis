@@ -1,23 +1,24 @@
-// Ordered provider chains, one for the dialog and one for meeting transcription.
-// Each entry is one provider (so one key) with its checked models, in order, and an optional daily request cap.
-// Requests are counted per entry in compteurs.json, reset at local midnight.
+// Ordered model lists, one per usage (dictation, meeting transcription, chat and summaries),
+// and the state of each model: paused after a quota error or an overload, blocked by a refused key or an unknown model.
+// Jarvis tries the first available model of a list; availability is inferred from the services' answers.
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 const { PROVIDERS } = require("./providers");
 
-const KINDS = ["chat", "transcription"];
+const USAGES = ["dictation", "transcription", "chat"];
 const MODEL_RE = /^[a-z0-9][a-z0-9._:\/@-]{1,120}$/i;
 const URL_RE = /^https?:\/\/[^\s"'<>]{3,300}$/i;
-const MAX_ENTRIES = 8;
-const MAX_MODELS = 12;
-const MAX_CAP = 1000000;
+const LOCAL_URL_RE = /^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:|\/|$)/i;
+const MAX_ITEMS = 24;
+const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta";
 
-// Checked by default when a provider is added. OpenRouter's free models change often: picked from its ":free" list instead.
+// Added by default when a provider is added. OpenRouter's free models change often: picked from its ":free" list instead.
 const CHAT_DEFAULTS = {
   gemini: ["gemini-flash-latest", "gemini-flash-lite-latest"],
   groq: ["openai/gpt-oss-120b", "openai/gpt-oss-20b"],
 };
-// Services that can transcribe meeting audio, with their default models.
+// Services that can transcribe audio, with their default models (the fastest first, for dictation).
 const STT_DEFAULTS = {
   gemini: ["gemini-flash-latest", "gemini-flash-lite-latest"],
   groq: ["whisper-large-v3-turbo", "whisper-large-v3"],
@@ -26,138 +27,389 @@ const STT_DEFAULTS = {
   custom: [],
   local: [],
 };
+// Engines that are not AI providers with a key: the page's own speech recognition and whisper.cpp on this PC.
+const ENGINES = {
+  chrome: { name: "Reconnaissance vocale de Chrome", short: "Chrome" },
+  local: { name: "Transcription sur ce PC (whisper.cpp)", short: "Ce PC" },
+};
 
-const known = (kind, id) => (kind === "transcription" ? Object.prototype.hasOwnProperty.call(STT_DEFAULTS, id) : !!PROVIDERS[id]);
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+function compatible(usage, provider) {
+  if (usage === "chat") return !!PROVIDERS[provider];
+  if (usage === "dictation" && provider === "chrome") return true;
+  return has(STT_DEFAULTS, provider);
+}
 const needsUrl = (id) => id === "custom" || id === "ollama";
+const cleanUrl = (u) => (URL_RE.test(String(u || "")) ? String(u).trim().replace(/\/+$/, "") : "");
 
-function normalizeEntry(kind, e) {
-  if (!e || typeof e !== "object") return null;
-  const provider = String(e.provider || "");
-  if (!known(kind, provider)) return null;
-  const baseUrl = needsUrl(provider) && URL_RE.test(String(e.baseUrl || "")) ? String(e.baseUrl).replace(/\/+$/, "") : "";
-  const models = [...new Set((Array.isArray(e.models) ? e.models : []).map(String).filter((m) => MODEL_RE.test(m)))].slice(0, MAX_MODELS);
-  const n = Math.floor(Number(e.cap));
-  const cap = Number.isFinite(n) && n > 0 ? Math.min(n, MAX_CAP) : 0;
-  return { provider, baseUrl, models, cap };
+function baseOf(item) {
+  if (item.provider === "gemini") return GEMINI_BASE;
+  if (item.provider === "local" || item.provider === "chrome") return "";
+  if (needsUrl(item.provider)) return item.baseUrl || (PROVIDERS[item.provider] || {}).base || "";
+  return (PROVIDERS[item.provider] || {}).base || "";
+}
+function hostOf(item) {
+  try { return new URL(baseOf(item)).hostname; } catch (_) { return ""; }
+}
+// Never paused for a quota: whisper.cpp, the page's recognition, Ollama and any service on this PC.
+function isLocal(item) {
+  return item.provider === "local" || item.provider === "chrome" || item.provider === "ollama" || LOCAL_URL_RE.test(baseOf(item));
+}
+function nameOf(id) {
+  if (ENGINES[id] && !PROVIDERS[id]) return ENGINES[id].short;
+  return (PROVIDERS[id] && PROVIDERS[id].short) || "";
+}
+// "Groq · whisper-large-v3-turbo", shown under answers and in the settings.
+function labelOf(item) {
+  const name = nameOf(item.provider) || hostOf(item) || item.provider;
+  return item.model ? name + " · " + item.model : name;
 }
 
-function normalizeChain(kind, list) {
+function normalizeItem(usage, raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const provider = String(raw.provider || "");
+  if (!compatible(usage, provider)) return null;
+  const engineOnly = provider === "chrome" || provider === "local";
+  const model = engineOnly ? "" : MODEL_RE.test(String(raw.model || "")) ? String(raw.model) : "";
+  const baseUrl = needsUrl(provider) ? cleanUrl(raw.baseUrl) : "";
+  if (provider === "custom" && !baseUrl) return null;
+  const item = { provider, model };
+  if (baseUrl) item.baseUrl = baseUrl;
+  return item;
+}
+const itemKey = (i) => i.provider + ":" + i.model;
+const sameItem = (a, b) => itemKey(a) === itemKey(b) && (a.baseUrl || "") === (b.baseUrl || "");
+
+function normalizeList(usage, list) {
   const out = [];
   for (const raw of Array.isArray(list) ? list : []) {
-    const e = normalizeEntry(kind, raw);
-    if (e && !out.some((x) => x.provider === e.provider)) out.push(e);
-    if (out.length >= MAX_ENTRIES) break;
+    const i = normalizeItem(usage, raw);
+    if (i && !out.some((x) => sameItem(x, i))) out.push(i);
+    if (out.length >= MAX_ITEMS) break;
   }
   return out;
 }
 
-// Settings written before the chains existed hold a single provider: they become a one-entry chain.
+// Migration of settings written before the lists: each old chain entry (one provider, its checked models,
+// none = automatic) becomes one item per model. The old fields stay readable but are no longer written.
+function fromOldEntries(usage, entries) {
+  const out = [];
+  for (const e of Array.isArray(entries) ? entries : []) {
+    if (!e || typeof e !== "object") continue;
+    const models = (Array.isArray(e.models) ? e.models : []).map(String).filter((m) => MODEL_RE.test(m));
+    const defaults = (usage === "chat" ? CHAT_DEFAULTS : STT_DEFAULTS)[e.provider] || [];
+    for (const model of models.length ? models : defaults.length ? defaults : [""]) out.push({ provider: e.provider, model, baseUrl: e.baseUrl });
+  }
+  return normalizeList(usage, out);
+}
 function legacyChat(s) {
   const provider = PROVIDERS[s.provider] ? s.provider : "gemini";
-  const model = s.model && s.model !== "auto" && MODEL_RE.test(s.model) ? [s.model] : [];
-  return [{ provider, baseUrl: needsUrl(provider) && URL_RE.test(String(s.baseUrl || "")) ? String(s.baseUrl).replace(/\/+$/, "") : "", models: model, cap: 0 }];
+  const models = s.model && s.model !== "auto" && MODEL_RE.test(s.model) ? [s.model] : [];
+  return fromOldEntries("chat", [{ provider, baseUrl: s.baseUrl, models }]);
+}
+// An address of the old engines form, matched to a known provider when it is one.
+function namedProvider(url) {
+  const u = cleanUrl(url);
+  return ["groq", "openai", "mistral"].find((id) => PROVIDERS[id].base === u) || "";
 }
 function legacyTranscription(s) {
   const engine = s.transcriptionEngine;
-  if (engine === "local") return [{ provider: "local", baseUrl: "", models: [], cap: 0 }];
+  if (engine === "local") return [{ provider: "local", model: "" }];
   if (engine === "openai") {
+    const named = namedProvider(s.transcriptionBaseUrl);
     const model = MODEL_RE.test(String(s.transcriptionModel || "")) ? [s.transcriptionModel] : [];
-    const url = URL_RE.test(String(s.transcriptionBaseUrl || "")) ? String(s.transcriptionBaseUrl).replace(/\/+$/, "") : "";
-    const named = ["groq", "openai", "mistral"].find((id) => PROVIDERS[id].base === url);
-    return [{ provider: named || "custom", baseUrl: named ? "" : url, models: model, cap: 0 }];
+    return fromOldEntries("transcription", [{ provider: named || "custom", baseUrl: named ? "" : s.transcriptionBaseUrl, models: model }]);
   }
-  return [{ provider: "gemini", baseUrl: "", models: [], cap: 0 }];
+  return fromOldEntries("transcription", [{ provider: "gemini", models: [] }]);
+}
+function legacyDictation(s) {
+  const engine = s.dictationEngine;
+  if (engine === "local") return [{ provider: "local", model: "" }];
+  if (engine === "openai") {
+    const named = namedProvider(s.dictationBaseUrl);
+    const model = MODEL_RE.test(String(s.dictationModel || "")) ? s.dictationModel : (STT_DEFAULTS[named] || [])[0] || "";
+    const list = normalizeList("dictation", [{ provider: named || "custom", model, baseUrl: named ? "" : s.dictationBaseUrl }]);
+    if (list.length) return list;
+  }
+  // Chrome's recognition, and Gemini for clips sent to the server, as before the lists.
+  return [{ provider: "chrome", model: "" }, { provider: "gemini", model: "gemini-flash-latest" }];
 }
 
-function chatChainOf(s) {
-  const c = normalizeChain("chat", s && s.chain);
-  return c.length ? c : legacyChat(s || {});
-}
-function transcriptionChainOf(s) {
-  const c = normalizeChain("transcription", s && s.transcriptionChain);
-  return c.length ? c : legacyTranscription(s || {});
-}
-
-// Puts the entry first, keeping the cap of the same provider if it was already in the chain.
-function withHead(chain, entry) {
-  const old = chain.find((x) => x.provider === entry.provider);
-  return [{ ...(old || { cap: 0, models: [] }), ...entry }, ...chain.filter((x) => x.provider !== entry.provider)].slice(0, MAX_ENTRIES);
+function migrate(usage, s) {
+  if (usage === "chat") {
+    const old = fromOldEntries("chat", s.chain);
+    return old.length ? old : legacyChat(s);
+  }
+  if (usage === "transcription") {
+    const old = fromOldEntries("transcription", s.transcriptionChain);
+    return old.length ? old : legacyTranscription(s);
+  }
+  return legacyDictation(s);
 }
 
-// The single-provider fields other parts of Jarvis still read (status, privacy badges, summaries) follow the head of each chain.
-function chatLegacyFields(chain) {
-  const h = chain[0];
-  return { provider: h.provider, baseUrl: h.baseUrl, model: h.models[0] || "auto" };
-}
-function transcriptionLegacyFields(chain, providerBase) {
-  const h = chain[0];
-  if (h.provider === "gemini" || h.provider === "local") return { transcriptionEngine: h.provider };
-  return { transcriptionEngine: "openai", transcriptionBaseUrl: h.baseUrl || providerBase(h.provider) || "", transcriptionModel: h.models[0] || STT_DEFAULTS[h.provider][0] || "" };
-}
-
-// Local calendar day: the cap resets at the user's midnight, not UTC's.
-function dayOf(d) {
-  const p = (n) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+// The three lists of the settings, migrated from the old fields when they were never saved.
+function listsOf(s) {
+  s = s || {};
+  const saved = s.chains && typeof s.chains === "object" ? s.chains : {};
+  const out = {};
+  for (const usage of USAGES) {
+    out[usage] = Array.isArray(saved[usage]) ? normalizeList(usage, saved[usage]) : migrate(usage, s);
+  }
+  return out;
 }
 
-function createCounters(file, now = () => new Date()) {
+// A newly added provider's models go at the end of each list, before whisper.cpp and Ollama.
+function withItems(list, items) {
+  const add = items.filter((i) => !list.some((x) => sameItem(x, i)));
+  const at = list.findIndex((x) => x.provider === "local" || x.provider === "ollama");
+  const out = at === -1 ? [...list, ...add] : [...list.slice(0, at), ...add, ...list.slice(at)];
+  return out.slice(0, MAX_ITEMS);
+}
+function withoutProvider(lists, provider) {
+  const out = {};
+  for (const usage of USAGES) out[usage] = (lists[usage] || []).filter((i) => i.provider !== provider);
+  return out;
+}
+// Puts the item first; used by the older settings forms, which pick one engine or model.
+function withHead(list, item) {
+  return [item, ...list.filter((x) => !sameItem(x, item))].slice(0, MAX_ITEMS);
+}
+
+// Views of the lists for the older endpoints (/api/chain, /api/engines) while the interface moves to /api/ai.
+function toOldChain(list) {
+  const out = [];
+  for (const i of list) {
+    const last = out[out.length - 1];
+    if (last && last.provider === i.provider && last.baseUrl === (i.baseUrl || "")) { if (i.model) last.models.push(i.model); continue; }
+    out.push({ provider: i.provider, baseUrl: i.baseUrl || "", models: i.model ? [i.model] : [], cap: 0, used: 0 });
+  }
+  return out;
+}
+function engineOf(item) {
+  if (!item) return { engine: "", baseUrl: "", model: "" };
+  if (item.provider === "chrome" || item.provider === "local" || item.provider === "gemini") return { engine: item.provider, baseUrl: "", model: item.model };
+  return { engine: "openai", baseUrl: baseOf(item), model: item.model };
+}
+
+// Keys: the provider's own key; for audio, also the key saved by the old engines form for the same address.
+function keyFor(usage, item, keys, settings = {}) {
+  if (item.provider === "chrome" || item.provider === "local") return "";
+  const p = PROVIDERS[item.provider];
+  const legacy = usage === "chat" ? "" : keys[usage === "dictation" ? "DICTATION_API_KEY" : "TRANSCRIPTION_API_KEY"] || "";
+  const legacyUrl = cleanUrl(((settings.legacyUrls || {})[usage]) || "");
+  if (item.provider === "custom") return (legacy && (!legacyUrl || legacyUrl === item.baseUrl) ? legacy : "") || keys[p.keyName] || "";
+  return (p && keys[p.keyName]) || (legacy && legacyUrl && legacyUrl === baseOf(item) ? legacy : "");
+}
+// A short fingerprint of the key, so a model blocked for a refused key comes back once the key changes.
+const fingerprint = (key) => (key ? crypto.createHash("sha256").update(String(key)).digest("hex").slice(0, 12) : "");
+
+// Durations of the pause rules.
+const MINUTE_MS = 60000;
+const OVERLOAD_MS = 2 * 60000;
+const OVERLOAD_MAX_MS = 30 * 60000;
+const CREDIT_MS = 60 * 60000;
+const MAX_WAIT_MS = 36 * 3600000;
+
+// "2m59.56s", "7.66s", "1h0m0s", "6ms" (Groq, OpenAI), an RFC 3339 date (Anthropic), seconds or an HTTP date (retry-after).
+function parseReset(v, now) {
+  if (v === undefined || v === null || v === "") return null;
+  const s = String(v).trim();
+  if (/^\d+(\.\d+)?$/.test(s)) return now + Math.round(parseFloat(s) * 1000);
+  const parts = [...s.matchAll(/(\d+(?:\.\d+)?)(ms|h|m|s)/g)];
+  if (parts.length && parts.map((p) => p[0]).join("") === s) {
+    const unit = { ms: 1, s: 1000, m: 60000, h: 3600000 };
+    return now + Math.round(parts.reduce((t, p) => t + parseFloat(p[1]) * unit[p[2]], 0));
+  }
+  const t = Date.parse(s);
+  return Number.isFinite(t) ? t : null;
+}
+
+// The provider says nothing is left (Groq, OpenAI, Anthropic): pause before the error, until the announced reset.
+// Groq's request counters are per day; the token counters are per minute.
+const REMAINING = [
+  ["x-ratelimit-remaining-requests", "x-ratelimit-reset-requests", true],
+  ["x-ratelimit-remaining-tokens", "x-ratelimit-reset-tokens"],
+  ["anthropic-ratelimit-requests-remaining", "anthropic-ratelimit-requests-reset"],
+  ["anthropic-ratelimit-tokens-remaining", "anthropic-ratelimit-tokens-reset"],
+  ["anthropic-ratelimit-input-tokens-remaining", "anthropic-ratelimit-input-tokens-reset"],
+  ["anthropic-ratelimit-output-tokens-remaining", "anthropic-ratelimit-output-tokens-reset"],
+];
+function exhausted(provider, headers, now) {
+  if (!headers) return null;
+  let until = 0, requests = false;
+  for (const [rem, reset, perDayAtGroq] of REMAINING) {
+    if (headers[rem] === undefined || String(headers[rem]).trim() !== "0") continue;
+    const t = parseReset(headers[reset], now);
+    if (t && t > until) { until = t; requests = !!perDayAtGroq; }
+  }
+  if (!until) return null;
+  return { kind: provider === "groq" && requests ? "day" : "limit", until: Math.min(until, now + MAX_WAIT_MS) };
+}
+
+// Gemini's daily quotas reset at midnight, Pacific time.
+function tzOffset(ms, timeZone) {
+  const p = {};
+  for (const x of new Intl.DateTimeFormat("en-US", { timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(new Date(ms))) p[x.type] = x.value;
+  return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000;
+}
+function nextPacificMidnight(now) {
+  const tz = "America/Los_Angeles";
+  const local = new Date(now + tzOffset(now, tz));
+  const midnight = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + 1);
+  const guess = midnight - tzOffset(now, tz);
+  return midnight - tzOffset(guess, tz); // the offset may change overnight (daylight saving)
+}
+
+// Gemini's 429 may carry google.rpc details: QuotaFailure (a quotaId with "PerDay") and RetryInfo (retryDelay "37s").
+function geminiDetails(body) {
+  const err = (body && body.error) || {};
+  const details = Array.isArray(err.details) ? err.details : [];
+  const day = details.some((d) => /QuotaFailure/.test(d["@type"] || "") && (d.violations || []).some((v) => /PerDay/i.test(String(v.quotaId || "") + String(v.quotaMetric || ""))))
+    || err.code === "quota_exceeded" || /per ?day|daily/i.test(String(err.message || ""));
+  const info = details.find((d) => /RetryInfo/.test(d["@type"] || ""));
+  return { day, retryDelay: info ? String(info.retryDelay || "") : "" };
+}
+
+// Sorts one failure into a kind, and the pause it calls for.
+// r: { status, headers, body, timedOut, missing } as returned by an attempt.
+function classify(item, r, now = Date.now()) {
+  if (r.missing) return { kind: "missing" };
+  const status = r.status || 0;
+  const msg = String((r.body && r.body.error && (r.body.error.message || r.body.error)) || "");
+  if (status === 401 || status === 403 || (status === 400 && /API key/i.test(msg))) return { kind: "key" };
+  if (status === 404) return { kind: "model" };
+  if (status === 402) return { kind: "credit", until: now + CREDIT_MS };
+  if (status === 429) {
+    const h = r.headers || {};
+    if (item.provider === "gemini") {
+      const g = geminiDetails(r.body);
+      if (g.day) return { kind: "day", until: nextPacificMidnight(now) };
+      const t = parseReset(g.retryDelay, now) || parseReset(h["retry-after"], now);
+      return { kind: "minute", until: Math.min(t || now + MINUTE_MS, now + MAX_WAIT_MS) };
+    }
+    const ex = exhausted(item.provider, h, now);
+    if (ex && ex.kind === "day") return ex;
+    // OpenRouter's own limits send X-RateLimit-Reset in milliseconds since the epoch.
+    const orReset = item.provider === "openrouter" && /^\d{12,}$/.test(String(h["x-ratelimit-reset"] || "")) ? +h["x-ratelimit-reset"] : 0;
+    const t = parseReset(h["retry-after"], now) || orReset || (ex && ex.until);
+    return { kind: "minute", until: Math.min(t && t > now ? t : now + MINUTE_MS, now + MAX_WAIT_MS) };
+  }
+  if (r.timedOut || status === 0 || status === 408 || status >= 500) return { kind: "overload" };
+  return { kind: "other" };
+}
+
+// Kinds that move on to the next model of the list.
+const SWITCH = new Set(["missing", "key", "model", "credit", "minute", "day", "limit", "overload"]);
+
+// Model states, kept in memory and in a small file of the data folder.
+// Per "provider:model": { state: "paused" | "blocked", until (ms or null), reason, fails, key }.
+function createStates(file, now = () => Date.now()) {
   let data = null;
   function load() {
-    const day = dayOf(now());
-    if (data && data.day === day) return data;
+    if (data) return data;
     try { data = JSON.parse(fs.readFileSync(file, "utf8")); } catch (_) { data = null; }
-    if (!data || data.day !== day || typeof data.counts !== "object" || !data.counts) data = { day, counts: {} };
+    if (!data || typeof data !== "object" || Array.isArray(data)) data = {};
     return data;
   }
-  const key = (kind, id) => kind + ":" + id;
-  return {
-    used: (kind, id) => load().counts[key(kind, id)] || 0,
-    add(kind, id) {
-      const d = load();
-      d.counts[key(kind, id)] = (d.counts[key(kind, id)] || 0) + 1;
-      try { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(d, null, 2), "utf8"); } catch (_) {}
-      return d.counts[key(kind, id)];
-    },
-    day: () => load().day,
-  };
+  function save() {
+    if (!file) return;
+    try { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(data, null, 2), "utf8"); } catch (_) {}
+  }
+  function current(item, keyPrint = "") {
+    const d = load();
+    const e = d[itemKey(item)];
+    if (!e) return null;
+    if (e.reason === "key" && e.key !== keyPrint) { delete d[itemKey(item)]; save(); return null; }
+    return e;
+  }
+  // { state: "ok" | "paused" | "blocked", until: ISO date or null, reason }
+  function get(item, keyPrint) {
+    const e = current(item, keyPrint);
+    if (!e || e.state === "ok" || (e.state === "paused" && e.until <= now())) return { state: "ok", until: null, reason: "" };
+    return { state: e.state, until: e.until ? new Date(e.until).toISOString() : null, reason: e.reason };
+  }
+  const available = (item, keyPrint) => get(item, keyPrint).state === "ok";
+
+  function pause(item, until, reason) {
+    const d = load();
+    d[itemKey(item)] = { ...(d[itemKey(item)] || {}), state: "paused", until, reason };
+    save();
+  }
+  function success(item, headers) {
+    const d = load();
+    const had = !!d[itemKey(item)];
+    delete d[itemKey(item)];
+    const ex = isLocal(item) ? null : exhausted(item.provider, headers, now());
+    if (ex) pause(item, ex.until, ex.kind);
+    else if (had) save();
+  }
+  function failure(item, c, keyPrint = "") {
+    if (isLocal(item) && c.kind !== "model") return;
+    const d = load();
+    const k = itemKey(item);
+    const prev = d[k] || {};
+    if (c.kind === "key") d[k] = { state: "blocked", until: null, reason: "key", key: keyPrint };
+    else if (c.kind === "model") d[k] = { state: "blocked", until: null, reason: "model" };
+    else if (c.kind === "overload") {
+      const fails = (prev.fails || 0) + 1;
+      d[k] = { state: "paused", until: now() + Math.min(OVERLOAD_MS * 2 ** (fails - 1), OVERLOAD_MAX_MS), reason: "overload", fails };
+    } else if (c.until) d[k] = { state: "paused", until: c.until, reason: c.kind, ...(prev.fails ? { fails: prev.fails } : {}) };
+    else return;
+    save();
+  }
+  // Models unknown to their service (404) are tried again once the lists are saved.
+  function clearModels() {
+    const d = load();
+    let changed = false;
+    for (const k of Object.keys(d)) if (d[k].reason === "model") { delete d[k]; changed = true; }
+    if (changed) save();
+  }
+  function clearProvider(provider) {
+    const d = load();
+    let changed = false;
+    for (const k of Object.keys(d)) if (k.startsWith(provider + ":")) { delete d[k]; changed = true; }
+    if (changed) save();
+  }
+  return { get, available, success, failure, clearModels, clearProvider, _data: () => load() };
 }
 
 const shared = new Map();
-function countersFor(dataDir) {
-  const file = path.join(dataDir, "compteurs.json");
-  if (!shared.has(file)) shared.set(file, createCounters(file));
+function statesFor(dataDir) {
+  const file = path.join(dataDir, "etat-modeles.json");
+  if (!shared.has(file)) shared.set(file, createStates(file));
   return shared.get(file);
 }
 
-// Moves on to the next entry when the service is out of quota (429), overloaded (5xx), too slow (0, 408),
-// does not know the model (404), has no key yet, or the entry reached its cap.
-const switchable = (r) => !!(r.capped || r.missing || r.status === 0 || r.status === 404 || r.status === 408 || r.status === 429 || r.status >= 500);
-
-// attempt(entry, spend) returns { ok: true, ... } or { status, error, missing?, capped? }.
-// spend() counts one request for the entry and returns false once its cap is reached: the attempt then stops with { capped: true }.
-async function run(kind, entries, counters, attempt, { deadline = Infinity, minLeft = 4000, now = Date.now } = {}) {
-  let first = null, firstMissing = null;
-  for (const entry of entries) {
+// Walks a list: skips models paused or blocked, tries the others in order, and records what each answer says.
+// attempt(item) returns { ok: true, headers?, ... } or { status, error, headers?, body?, timedOut?, missing? }.
+// switchAll: any failure moves on (transcription and dictation); otherwise only the kinds in SWITCH do.
+// Returns { ok: true, item, ... }, the first real failure, or { paused: true, until } when every model is paused,
+// or { empty: true } when the list is empty.
+async function run(items, attempt, { states = null, keyPrint = () => "", deadline = Infinity, minLeft = 4000, now = Date.now, switchAll = false } = {}) {
+  if (!items.length) return { empty: true };
+  let first = null, firstMissing = null, until = null;
+  for (const item of items) {
     if (now() > deadline - minLeft) break;
-    const over = () => !!(counters && entry.cap && counters.used(kind, entry.provider) >= entry.cap);
-    if (over()) continue;
-    const spend = () => { if (over()) return false; if (counters) counters.add(kind, entry.provider); return true; };
-    const r = await attempt(entry, spend);
-    if (r && r.ok) return { ...r, entry };
-    const res = r || { status: 0 };
-    if (!res.capped) {
-      if (res.missing) firstMissing = firstMissing || { ...res, entry };
-      else first = first || { ...res, entry };
+    if (states && !states.available(item, keyPrint(item))) {
+      const s = states.get(item, keyPrint(item));
+      if (s.until && (!until || s.until < until)) until = s.until;
+      continue;
     }
-    if (!switchable(res)) return { ...res, entry };
+    const r = (await attempt(item)) || { status: 0 };
+    if (r.ok) { if (states) states.success(item, r.headers); return { ...r, item }; }
+    const c = classify(item, r, now());
+    if (states) states.failure(item, c, keyPrint(item));
+    if (c.kind === "missing") firstMissing = firstMissing || { ...r, item, kind: c.kind };
+    else first = first || { ...r, item, kind: c.kind };
+    if (!switchAll && !SWITCH.has(c.kind)) return { ...r, item, kind: c.kind };
   }
-  return first || firstMissing || { capped: true };
+  return first || firstMissing || { paused: true, until };
 }
 
 module.exports = {
-  KINDS, CHAT_DEFAULTS, STT_DEFAULTS, MAX_ENTRIES,
-  normalizeEntry, normalizeChain, chatChainOf, transcriptionChainOf, withHead,
-  legacyChat, legacyTranscription, chatLegacyFields, transcriptionLegacyFields,
-  createCounters, countersFor, dayOf, switchable, run,
+  USAGES, CHAT_DEFAULTS, STT_DEFAULTS, ENGINES, MAX_ITEMS, GEMINI_BASE,
+  compatible, normalizeItem, normalizeList, listsOf, migrate, legacyChat, legacyTranscription, legacyDictation,
+  withItems, withoutProvider, withHead, toOldChain, fromOldEntries, engineOf, namedProvider,
+  baseOf, hostOf, isLocal, labelOf, nameOf, itemKey, sameItem, keyFor, fingerprint,
+  parseReset, exhausted, nextPacificMidnight, classify, createStates, statesFor, run, SWITCH,
 };
