@@ -44,12 +44,20 @@ function friendly(status, msg, name) {
 
 const AUDIO_RE = /whisper|voxtral|transcribe/i;
 
+// The rate-limit headers chain.js reads to pause a model (Groq, OpenAI, Anthropic, OpenRouter), lowercased.
+const RATE_HEADER_RE = /^(retry-after|x-ratelimit-|anthropic-ratelimit-)/;
+function rateHeaders(res) {
+  const out = {};
+  if (res && res.headers && typeof res.headers.forEach === "function") res.headers.forEach((v, k) => { if (RATE_HEADER_RE.test(k.toLowerCase())) out[k.toLowerCase()] = v; });
+  return out;
+}
+
 async function listModels(id, settings, key, opts = {}) {
   const p = PROVIDERS[id];
   const base = baseOf(id, settings);
   if (!p || !base) return [];
   const res = await fetch(`${base}/models` + (p.kind === "anthropic" ? "?limit=100" : ""), {
-    headers: headersFor(id, key), signal: AbortSignal.timeout(15000),
+    headers: headersFor(id, key), signal: AbortSignal.timeout(opts.timeout || 15000),
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
@@ -59,10 +67,10 @@ async function listModels(id, settings, key, opts = {}) {
   }
   const data = await res.json();
   let list = (data.data || data.models || []).map((m) => ({ id: m.id || m.name, name: m.display_name || m.name || m.id }));
-  if (id === "openai") list = list.filter((m) => /^(gpt|o\d|chatgpt)/.test(m.id) && !/audio|realtime|tts|transcribe|image|search|embedding|instruct/.test(m.id));
-  if (id === "mistral") list = list.filter((m) => !/embed|moderation|ocr/.test(m.id));
-  if (opts.audio) list = list.filter((m) => AUDIO_RE.test(String(m.id)));
-  else if (id === "groq") list = list.filter((m) => !AUDIO_RE.test(String(m.id)) && !/guard|orpheus|tts|playai/.test(m.id));
+  if (opts.audio) list = list.filter((m) => AUDIO_RE.test(String(m.id)) && !/realtime|tts|diarize/.test(m.id));
+  else if (id === "openai") list = list.filter((m) => /^(gpt|o\d|chatgpt)/.test(m.id) && !/audio|realtime|tts|transcribe|image|search|embedding|instruct/.test(m.id));
+  if (id === "mistral" && !opts.audio) list = list.filter((m) => !/embed|moderation|ocr|voxtral/.test(m.id));
+  if (!opts.audio && id === "groq") list = list.filter((m) => !AUDIO_RE.test(String(m.id)) && !/guard|orpheus|tts|playai/.test(m.id));
   list = list.filter((m) => m.id).sort((a, b) => (id === "anthropic" ? 0 : a.id.localeCompare(b.id)));
   // OpenRouter's free models (":free") first: they are the ones a free key can use.
   if (id === "openrouter") list.sort((a, b) => Number(/:free$/.test(b.id)) - Number(/:free$/.test(a.id)));
@@ -113,10 +121,10 @@ async function chat(id, settings, key, model, system, history, { maxTokens = 819
       }
       res = await fetch(`${base}/messages`, { method: "POST", headers, body: JSON.stringify(body), signal: AbortSignal.timeout(timeout) });
       data = await res.json().catch(() => ({}));
-      if (res.status !== 200) return { status: res.status, error: friendly(res.status, data.error && data.error.message, p.name) };
+      if (res.status !== 200) return { status: res.status, error: friendly(res.status, data.error && data.error.message, p.name), headers: rateHeaders(res), body: data };
       if (data.stop_reason === "refusal") return { status: 200, error: "Claude a refusé de répondre à cette demande." };
       const text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
-      return { status: 200, text };
+      return { status: 200, text, headers: rateHeaders(res) };
     }
     res = await fetch(`${base}/chat/completions`, {
       method: "POST",
@@ -132,13 +140,31 @@ async function chat(id, settings, key, model, system, history, { maxTokens = 819
       }),
     });
     data = await res.json().catch(() => ({}));
-    if (res.status !== 200) return { status: res.status, error: friendly(res.status, data.error && (data.error.message || data.error), p.name) };
+    if (res.status !== 200) return { status: res.status, error: friendly(res.status, data.error && (data.error.message || data.error), p.name), headers: rateHeaders(res), body: data };
     const c = data.choices && data.choices[0] && data.choices[0].message;
     const text = String((c && c.content) || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
-    return { status: 200, text };
+    return { status: 200, text, headers: rateHeaders(res) };
   } catch (e) {
-    return { status: 0, error: friendly(0, e.name === "TimeoutError" ? "(délai dépassé)" : e.message, p.name) };
+    return { status: 0, timedOut: e.name === "TimeoutError", error: friendly(0, e.name === "TimeoutError" ? "(délai dépassé)" : e.message, p.name) };
   }
 }
 
-module.exports = { PROVIDERS, publicList, listModels, defaultModel, chat, baseOf, label };
+// OpenRouter's remaining credit and free-model requests of the day, shown with its models in the settings.
+async function openrouterKey(key) {
+  if (!key) return null;
+  try {
+    const res = await fetch("https://openrouter.ai/api/v1/key", { headers: { Authorization: "Bearer " + key }, signal: AbortSignal.timeout(8000) });
+    if (!res.ok) return null;
+    const d = ((await res.json().catch(() => ({}))) || {}).data || {};
+    const free = d.free_model_daily_requests || null;
+    return {
+      limit: typeof d.limit === "number" ? d.limit : null,
+      remaining: typeof d.limit_remaining === "number" ? d.limit_remaining : null,
+      usage: typeof d.usage === "number" ? d.usage : null,
+      freeTier: !!d.is_free_tier,
+      freeRequestsLeft: free && typeof free.remaining === "number" ? free.remaining : null,
+    };
+  } catch (_) { return null; }
+}
+
+module.exports = { PROVIDERS, publicList, listModels, defaultModel, chat, baseOf, label, rateHeaders, openrouterKey };
