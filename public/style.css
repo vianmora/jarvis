@@ -1313,11 +1313,14 @@ html.welcoming .tip-banner, html.tutorial .tip-banner { display: none; }
 @keyframes tr-dot { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .tr-dots i { animation: none; opacity: 0.6; } }
 
-/* Right side panel (gear): docked in the layout so the main content shrinks beside it instead of being covered. */
+/* Right side panel (gear): fixed over the full window height. In a wide window the body makes room for it, top bar included, so nothing is covered. */
 .workarea { flex: 1 1 auto; min-height: 0; display: flex; position: relative; }
 .workmain { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-.side-panel { flex: 0 0 240px; width: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: var(--espace-groupe); padding: var(--espace-12) var(--espace-16) var(--espace-16); background: var(--glass); border-left: 1px solid var(--line); box-shadow: -6px 0 24px rgba(90, 47, 214, 0.06); z-index: 5; }
+.side-panel { position: fixed; top: 0; right: 0; bottom: 0; box-sizing: border-box; width: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: var(--espace-groupe); padding: var(--espace-12) var(--espace-16) var(--espace-16); background: var(--glass); border-left: 1px solid var(--line); box-shadow: -6px 0 24px rgba(90, 47, 214, 0.06); z-index: 5; }
 .side-panel[hidden] { display: none; }
+body:has(#side-panel:not([hidden])) { padding-right: 240px; }
+html[dir="rtl"] .side-panel { right: auto; left: 0; border-left: none; border-right: 1px solid var(--line); }
+html[dir="rtl"] body:has(#side-panel:not([hidden])) { padding-right: 0; padding-left: 240px; }
 .side-head { display: flex; justify-content: flex-end; }
 .side-body { display: flex; flex-direction: column; gap: var(--espace-groupe); }
 .side-panel .side-body > :is(.side-title, .side-gauge) { margin: 0; }
@@ -1331,9 +1334,10 @@ html.welcoming .tip-banner, html.tutorial .tip-banner { display: none; }
 .side-gauge-top b { color: var(--deep); font-size: 1rem; }
 .side-gauge .gauge-label { margin: 0; }
 .side-panel .muted { font-size: 0.82rem; margin: var(--espace-4) 0; }
-/* very narrow window: no room beside the content, so the panel floats over it. The default 600 px window keeps it docked. */
-@media (max-width: 520px) {
-  .side-panel { position: absolute; top: 0; right: 0; bottom: 0; background: var(--fond-surface); box-shadow: -10px 0 40px rgba(90, 47, 214, 0.18); max-width: 90vw; }
+/* narrow window (the default 600 px one included): docking would squeeze the composer, so the panel floats over the content. */
+@media (max-width: 860px) {
+  body:has(#side-panel:not([hidden])), html[dir="rtl"] body:has(#side-panel:not([hidden])) { padding: 0; }
+  .side-panel { z-index: 8; background: var(--fond-surface); box-shadow: -10px 0 40px rgba(90, 47, 214, 0.18); max-width: 90vw; }
 }
 
 /* external profile source (Settings > Ton profil) */

@@ -225,7 +225,7 @@ Page « 03 · Écrans », tableaux de 1280 × 800.
 | Note / Notes améliorées | une note, onglet Notes améliorées | `#note-view`, `public/notes.js` |
 | Note / Transcription | une note, onglet Transcription | `#note-view`, `public/notes.js` |
 | Note / Mes notes | une note, onglet Mes notes | `#note-view`, `public/notes.js` |
-| Dialogue / Mon ordinateur | vue Dialogue avec le panneau latéral ouvert : il pousse le contenu, la roue dentée se cache, la croix est seule en haut, « Paramètres » est en bas | `#side-panel`, `setSidePanel` dans `public/app.js` |
+| Dialogue / Mon ordinateur | vue Dialogue avec le panneau latéral ouvert sur toute la hauteur : en fenêtre large il pousse le contenu et la barre du haut, sous 860 px il passe par-dessus ; la roue dentée se cache, la croix est seule en haut, « Paramètres » est en bas | `#side-panel`, `setSidePanel` dans `public/app.js` |
 | Agenda / Ouvert | tiroir Agenda ouvert | `#agenda` (`.drawer-right`), `public/app.js` |
 | Historique / Ouvert | tiroir Historique ouvert | `#drawer`, `public/app.js` |
 | Focus / Configuration | modale Mode focus | `#focus`, `public/focus-ui.js` |
