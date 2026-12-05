@@ -90,6 +90,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Réglages > Mon ordinateur montre la mémoire, le processeur et l'espace libre : utile pour le mode local.": "Settings > My computer shows memory, processor and free space: handy for local mode.",
     "Tu peux choisir le dossier où sont rangées tes notes dans Réglages > Général > Dossier de tes notes.": "You can choose the folder where your notes are stored in Settings > General > Your notes folder.",
     "Bandeau orange « La transcription est bloquée » ? Corrige la cause puis clique « Réessayer les morceaux en échec ».": "Orange “Transcription is blocked” banner? Fix the cause, then click “Retry the failed chunks”.",
+    "Après une mise à jour, Jarvis te montre une fois les nouveautés de la version à la place de l'astuce : ferme-les quand tu les as lues.": "After an update, Jarvis shows you what's new in that version once, in place of the tip: close it when you have read it.",
     "Tu peux revoir le guide de démarrage à tout moment dans Réglages > Général.": "You can replay the start-up guide at any time in Settings > General.",
     // AI choice (ai-setup.js)
     "Ta voix et tes réunions restent chez toi. Gratuit, mais il faut un ordinateur récent et un téléchargement.": "Your voice and your meetings stay at home. Free, but it needs a recent computer and a download.",
@@ -711,6 +712,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     [/^([\d.,]+) (Go|Mo)$/, (m, n, u) => n + (u === "Go" ? " GB" : " MB")],
     [/^(.+) · ([\d.,]+) (Go|Mo)$/, (m, a, n, u) => a + " · " + n + (u === "Go" ? " GB" : " MB")],
     [/^Rappel prévu à (.+?) : (.+) \(fenêtre de Jarvis ouverte\)$/, "Reminder set for $1: $2 (Jarvis window open)"],
+    [/^Nouveautés de la version (.+)$/, "What's new in version $1"],
     [/^Rappel manqué : (.+)$/, "Missed reminder: $1"], [/^Rappel : (.+)$/, "Reminder: $1"], [/^Rappel (\d.+?) · (.+)$/, "Reminder $1 · $2"],
     [/^Minuteur lancé : (.+), (.+) min$/, "Timer started: $1, $2 min"],
     [/^C'est l'heure ! Le minuteur « (.+) » est terminé\.$/, "Time's up! The “$1” timer is done."],

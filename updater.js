@@ -92,4 +92,27 @@ function createUpdateChecker(deps) {
   return { check, lastError: () => lastError };
 }
 
-module.exports = { createUpdateChecker, parseVersion, newerThan, reasonOf, RELEASES_API, RELEASES_PAGE, ASSET_PREFIX, UPDATE_EVERY };
+// Release notes of the installed version (issue #118): from the update cache when it holds that very release,
+// else from the GitHub release tagged v<version>. deps: fetch, readCache(), readSaved(), writeSaved(obj), timeoutMs. Never throws.
+function createWhatsNew(deps) {
+  const doFetch = deps.fetch || ((...a) => fetch(...a));
+  const timeoutMs = deps.timeoutMs || 10000;
+  return async function whatsNew(version) {
+    const out = (notes) => ({ version, notes: String(notes || "").slice(0, 6000) });
+    try {
+      const c = deps.readCache() || {};
+      if (c.latest && c.latest.version === version && c.latest.notes) return out(c.latest.notes);
+      const saved = deps.readSaved() || {};
+      if (saved.version === version && saved.notes) return out(saved.notes);
+      if (!parseVersion(version)) return out("");
+      const res = await doFetch("https://api.github.com/repos/vianmora/jarvis/releases/tags/v" + version, { headers: { Accept: "application/vnd.github+json", ...UA }, signal: AbortSignal.timeout(timeoutMs) });
+      if (!res.ok) return out("");
+      const r = await res.json();
+      const notes = String((r && r.body) || "").slice(0, 6000);
+      if (notes) { try { deps.writeSaved({ version, notes }); } catch (_) {} }   // only cache a success: a failure is retried next launch
+      return out(notes);
+    } catch (_) { return out(""); }
+  };
+}
+
+module.exports = { createWhatsNew, createUpdateChecker, parseVersion, newerThan, reasonOf, RELEASES_API, RELEASES_PAGE, ASSET_PREFIX, UPDATE_EVERY };

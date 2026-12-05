@@ -65,6 +65,7 @@ I18N_PACKS.ja = {
     "Réglages > Mon ordinateur montre la mémoire, le processeur et l'espace libre : utile pour le mode local.": "「設定 > このコンピューター」でメモリ、プロセッサ、空き容量が分かります。ローカルモードに便利です。",
     "Tu peux choisir le dossier où sont rangées tes notes dans Réglages > Général > Dossier de tes notes.": "ノートの保存先フォルダは「設定 > 一般 > ノートのフォルダー」で選べます。",
     "Bandeau orange « La transcription est bloquée » ? Corrige la cause puis clique « Réessayer les morceaux en échec ».": "オレンジの「文字起こしが止まっています」バナーが出たら、原因を直して「失敗した部分を再試行」を押しましょう。",
+    "Après une mise à jour, Jarvis te montre une fois les nouveautés de la version à la place de l'astuce : ferme-les quand tu les as lues.": "アップデート後、Jarvis はヒントの代わりにそのバージョンの新機能を一度だけ表示します。読み終えたら閉じてください。",
     "Tu peux revoir le guide de démarrage à tout moment dans Réglages > Général.": "スタートガイドは「設定 > 一般」からいつでも見直せます。",
     // AI choice (ai-setup.js)
     "Ta voix et tes réunions restent chez toi. Gratuit, mais il faut un ordinateur récent et un téléchargement.": "声と会議は手元にとどまります。無料ですが、新しめのパソコンとダウンロードが必要です。",
@@ -975,6 +976,7 @@ I18N_PACKS.ja = {
   rules: {
     "^Erreur HTTP (\\d+)$": "HTTP エラー $1",
     "^Rappel prévu à (.+?) : (.+) \\(fenêtre de Jarvis ouverte\\)$": "$1 にリマインダーを設定しました：$2（Jarvis のウィンドウを開いたままにしてください）",
+    "^Nouveautés de la version (.+)$": "バージョン $1 の新機能",
     "^Rappel manqué : (.+)$": "見逃したリマインダー：$1",
     "^Rappel : (.+)$": "リマインダー：$1",
     "^Rappel (\\d.+?) · (.+)$": "リマインダー $1 · $2",

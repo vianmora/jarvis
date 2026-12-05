@@ -65,6 +65,7 @@ I18N_PACKS.ar = {
     "Réglages > Mon ordinateur montre la mémoire, le processeur et l'espace libre : utile pour le mode local.": "الإعدادات > حاسوبي تعرض الذاكرة والمعالج والمساحة الحرة: مفيدة للوضع المحلي.",
     "Tu peux choisir le dossier où sont rangées tes notes dans Réglages > Général > Dossier de tes notes.": "يمكنك اختيار المجلد الذي تُحفظ فيه ملاحظاتك من الإعدادات > عام > مجلد ملاحظاتك.",
     "Bandeau orange « La transcription est bloquée » ? Corrige la cause puis clique « Réessayer les morceaux en échec ».": "ظهر شريط برتقالي «التفريغ متوقف»؟ أصلح السبب ثم انقر «إعادة محاولة المقاطع الفاشلة».",
+    "Après une mise à jour, Jarvis te montre une fois les nouveautés de la version à la place de l'astuce : ferme-les quand tu les as lues.": "بعد التحديث، يعرض لك Jarvis مرة واحدة ما الجديد في الإصدار بدلاً من النصيحة: أغلقه بعد قراءته.",
     "Tu peux revoir le guide de démarrage à tout moment dans Réglages > Général.": "يمكنك مراجعة دليل البدء في أي وقت من الإعدادات > عام.",
     // AI choice (ai-setup.js)
     "Ta voix et tes réunions restent chez toi. Gratuit, mais il faut un ordinateur récent et un téléchargement.": "يبقى صوتك واجتماعاتك في منزلك. مجاني، لكنه يتطلب حاسوبًا حديثًا وتنزيلًا.",
@@ -975,6 +976,7 @@ I18N_PACKS.ar = {
   rules: {
     "^Erreur HTTP (\\d+)$": "خطأ HTTP $1",
     "^Rappel prévu à (.+?) : (.+) \\(fenêtre de Jarvis ouverte\\)$": "تم ضبط تذكير في $1: $2 (مع إبقاء نافذة Jarvis مفتوحة)",
+    "^Nouveautés de la version (.+)$": "الجديد في الإصدار $1",
     "^Rappel manqué : (.+)$": "تذكير فائت: $1",
     "^Rappel : (.+)$": "تذكير: $1",
     "^Rappel (\\d.+?) · (.+)$": "تذكير $1 · $2",

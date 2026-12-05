@@ -65,6 +65,7 @@ I18N_PACKS.ru = {
     "Réglages > Mon ordinateur montre la mémoire, le processeur et l'espace libre : utile pour le mode local.": "Настройки > Мой компьютер показывают память, процессор и свободное место: полезно для локального режима.",
     "Tu peux choisir le dossier où sont rangées tes notes dans Réglages > Général > Dossier de tes notes.": "Папку для заметок можно выбрать в Настройках > Общие > Папка твоих заметок.",
     "Bandeau orange « La transcription est bloquée » ? Corrige la cause puis clique « Réessayer les morceaux en échec ».": "Оранжевый баннер «Транскрипция заблокирована»? Устрани причину и нажми «Повторить неудавшиеся фрагменты».",
+    "Après une mise à jour, Jarvis te montre une fois les nouveautés de la version à la place de l'astuce : ferme-les quand tu les as lues.": "После обновления Jarvis один раз показывает новинки версии вместо совета: закройте их, когда прочитаете.",
     "Tu peux revoir le guide de démarrage à tout moment dans Réglages > Général.": "Руководство по началу работы можно пересмотреть в любой момент в Настройках > Общие.",
     // AI choice (ai-setup.js)
     "Ta voix et tes réunions restent chez toi. Gratuit, mais il faut un ordinateur récent et un téléchargement.": "Твой голос и встречи остаются дома. Бесплатно, но нужен современный компьютер и загрузка.",
@@ -975,6 +976,7 @@ I18N_PACKS.ru = {
   rules: {
     "^Erreur HTTP (\\d+)$": "Ошибка HTTP $1",
     "^Rappel prévu à (.+?) : (.+) \\(fenêtre de Jarvis ouverte\\)$": "Напоминание на $1: $2 (окно Jarvis открыто)",
+    "^Nouveautés de la version (.+)$": "Что нового в версии $1",
     "^Rappel manqué : (.+)$": "Пропущенное напоминание: $1",
     "^Rappel : (.+)$": "Напоминание: $1",
     "^Rappel (\\d.+?) · (.+)$": "Напоминание $1 · $2",

@@ -65,6 +65,7 @@ I18N_PACKS.es = {
     "Réglages > Mon ordinateur montre la mémoire, le processeur et l'espace libre : utile pour le mode local.": "Ajustes > Mi ordenador muestra la memoria, el procesador y el espacio libre: útil para el modo local.",
     "Tu peux choisir le dossier où sont rangées tes notes dans Réglages > Général > Dossier de tes notes.": "Puedes elegir la carpeta donde se guardan tus notas en Ajustes > General > Carpeta de tus notas.",
     "Bandeau orange « La transcription est bloquée » ? Corrige la cause puis clique « Réessayer les morceaux en échec ».": "¿Aviso naranja «La transcripción está bloqueada»? Corrige la causa y pulsa «Reintentar los fragmentos fallidos».",
+    "Après une mise à jour, Jarvis te montre une fois les nouveautés de la version à la place de l'astuce : ferme-les quand tu les as lues.": "Tras una actualización, Jarvis te muestra una sola vez las novedades de la versión en lugar del consejo: ciérralas cuando las hayas leído.",
     "Tu peux revoir le guide de démarrage à tout moment dans Réglages > Général.": "Puedes volver a ver la guía de inicio cuando quieras en Ajustes > General.",
     // AI choice (ai-setup.js)
     "Ta voix et tes réunions restent chez toi. Gratuit, mais il faut un ordinateur récent et un téléchargement.": "Tu voz y tus reuniones se quedan en casa. Gratis, pero necesitas un ordenador reciente y una descarga.",
@@ -975,6 +976,7 @@ I18N_PACKS.es = {
   rules: {
     "^Erreur HTTP (\\d+)$": "Error HTTP $1",
     "^Rappel prévu à (.+?) : (.+) \\(fenêtre de Jarvis ouverte\\)$": "Recordatorio programado a las $1: $2 (ventana de Jarvis abierta)",
+    "^Nouveautés de la version (.+)$": "Novedades de la versión $1",
     "^Rappel manqué : (.+)$": "Recordatorio perdido: $1",
     "^Rappel : (.+)$": "Recordatorio: $1",
     "^Rappel (\\d.+?) · (.+)$": "Recordatorio $1 · $2",
