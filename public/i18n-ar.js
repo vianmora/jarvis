@@ -7,7 +7,7 @@ I18N_PACKS.ar = {
     "Astuces": "نصائح",
     "Afficher une astuce « Le saviez-vous ? » à chaque ouverture de Jarvis": "عرض نصيحة «هل تعلم؟» عند كل فتح لـ Jarvis",
     "Micro très faible ? Un message apparaît sous la pastille d'enregistrement : vérifie le niveau d'entrée de ton PC.": "الميكروفون ضعيف جدًا؟ تظهر رسالة تحت شريط التسجيل: تحقق من مستوى الإدخال في جهازك.",
-    "Un petit bouton « Mises à jour » apparaît en haut à gauche quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes.": "يظهر زر صغير «التحديثات» في أعلى اليسار عند صدور إصدار جديد: «تحديث» يحتفظ بمفتاحك وإعداداتك وملاحظاتك.",
+    "Un petit bouton « Mises à jour » apparaît en haut à droite quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes.": "يظهر زر صغير «التحديثات» في أعلى اليسار عند صدور إصدار جديد: «تحديث» يحتفظ بمفتاحك وإعداداتك وملاحظاتك.",
     "Réglages > Général > Mises à jour : « Vérifier maintenant » te dit si Jarvis est à jour, et affiche la version installée.": "الإعدادات > عام > التحديثات: «تحقق الآن» يخبرك إن كان Jarvis محدّثًا ويعرض الإصدار المثبّت.",
     "« Passage ignoré : silence ou micro trop faible » dans une note marque un moment sans son : rien n'est cassé.": "«مقطع متجاوَز: صمت أو ميكروفون ضعيف جدًا» في ملاحظة يشير إلى لحظة بلا صوت: لا شيء معطّل.",
     "Astuce utile, en proposer davantage": "نصيحة مفيدة، اعرض المزيد منها",

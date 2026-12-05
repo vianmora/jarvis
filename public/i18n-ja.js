@@ -7,7 +7,7 @@ I18N_PACKS.ja = {
     "Astuces": "ヒント",
     "Afficher une astuce « Le saviez-vous ? » à chaque ouverture de Jarvis": "Jarvis を開くたびに「ご存じですか？」のヒントを表示する",
     "Micro très faible ? Un message apparaît sous la pastille d'enregistrement : vérifie le niveau d'entrée de ton PC.": "マイクの音が小さすぎる？ 録音バーの下にメッセージが出ます。PC の入力レベルを確認してください。",
-    "Un petit bouton « Mises à jour » apparaît en haut à gauche quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes.": "新しいバージョンが出ると、左上に小さな「アップデート」ボタンが表示されます。「更新」してもキー、設定、ノートはそのまま残ります。",
+    "Un petit bouton « Mises à jour » apparaît en haut à droite quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes.": "新しいバージョンが出ると、右上に小さな「アップデート」ボタンが表示されます。「更新」してもキー、設定、ノートはそのまま残ります。",
     "Réglages > Général > Mises à jour : « Vérifier maintenant » te dit si Jarvis est à jour, et affiche la version installée.": "設定 > 一般 > アップデート：「今すぐ確認」で Jarvis が最新かどうかが分かり、インストール済みのバージョンも表示されます。",
     "« Passage ignoré : silence ou micro trop faible » dans une note marque un moment sans son : rien n'est cassé.": "ノートの「スキップした区間：無音またはマイクが小さすぎます」は音のない時間の目印です。何も壊れていません。",
     "Astuce utile, en proposer davantage": "役に立つヒント。似たものをもっと表示",

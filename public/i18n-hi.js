@@ -7,7 +7,7 @@ I18N_PACKS.hi = {
     "Astuces": "सुझाव",
     "Afficher une astuce « Le saviez-vous ? » à chaque ouverture de Jarvis": "Jarvis खुलने पर हर बार “क्या आप जानते हैं?” सुझाव दिखाएँ",
     "Micro très faible ? Un message apparaît sous la pastille d'enregistrement : vérifie le niveau d'entrée de ton PC.": "माइक की आवाज़ बहुत धीमी है? रिकॉर्डिंग पट्टी के नीचे एक संदेश दिखता है: अपने PC का इनपुट स्तर जाँचें।",
-    "Un petit bouton « Mises à jour » apparaît en haut à gauche quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes.": "नया संस्करण आने पर ऊपर बाईं ओर एक छोटा «अपडेट» बटन दिखता है: «अपडेट करें» आपकी कुंजी, सेटिंग और नोट्स सुरक्षित रखता है।",
+    "Un petit bouton « Mises à jour » apparaît en haut à droite quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes.": "नया संस्करण आने पर ऊपर दाईं ओर एक छोटा «अपडेट» बटन दिखता है: «अपडेट करें» आपकी कुंजी, सेटिंग और नोट्स सुरक्षित रखता है।",
     "Réglages > Général > Mises à jour : « Vérifier maintenant » te dit si Jarvis est à jour, et affiche la version installée.": "सेटिंग > सामान्य > अपडेट: «अभी जाँचें» बताता है कि Jarvis अप-टू-डेट है या नहीं, और इंस्टॉल किया संस्करण दिखाता है।",
     "« Passage ignoré : silence ou micro trop faible » dans une note marque un moment sans son : rien n'est cassé.": "नोट में «छोड़ा गया अंश: मौन या माइक बहुत धीमा» बिना आवाज़ वाले पल का निशान है: कुछ टूटा नहीं है।",
     "Astuce utile, en proposer davantage": "उपयोगी सुझाव, ऐसे और दिखाएँ",

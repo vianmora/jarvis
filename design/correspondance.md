@@ -176,7 +176,7 @@ l'application Windows (Segoe UI n'existe pas dans Penpot). Mono : JetBrains Mono
 | Onglet / Affichage | | `.tseg` (bascule d'affichage) | `public/notes.js` |
 | Navigation / Sélecteur de vue | Vue : Notes, Dialogue | `.view-switch` | `public/index.html` |
 | Navigation / Bascule d'affichage | | bascule Notes améliorées / Transcription | `public/notes.js` |
-| Navigation / Barre du haut | Vue : Notes, Dialogue | `.topbar` | `public/index.html` |
+| Navigation / Barre du haut | Vue : Notes, Dialogue | `.topbar` ; « + Nouvelle session » et la dernière question sous le sélecteur (`.brand`) ; « Mises à jour » (`#update-chip`) avant Focus. Fenêtre étroite : la pastille passe à gauche de ☰, puis se réduit au rond (`placeUpdateChip`, classes `chip-left` / `chip-dot`) | `public/index.html`, `public/app.js` |
 | Contenu / Chip | | `.chip` | `public/app.js`, `public/notes.js` |
 | Contenu / Touche | | `kbd` | `public/index.html` |
 | Contenu / Raccourcis | | aide aux raccourcis sous la barre | `public/index.html` |
@@ -225,7 +225,7 @@ Page « 03 · Écrans », tableaux de 1280 × 800.
 | Note / Notes améliorées | une note, onglet Notes améliorées | `#note-view`, `public/notes.js` |
 | Note / Transcription | une note, onglet Transcription | `#note-view`, `public/notes.js` |
 | Note / Mes notes | une note, onglet Mes notes | `#note-view`, `public/notes.js` |
-| Dialogue / Mon ordinateur | vue Dialogue avec le panneau latéral ouvert | `#side-panel`, `public/app.js` |
+| Dialogue / Mon ordinateur | vue Dialogue avec le panneau latéral ouvert : il pousse le contenu, la roue dentée se cache, la croix est seule en haut, « Paramètres » est en bas | `#side-panel`, `setSidePanel` dans `public/app.js` |
 | Agenda / Ouvert | tiroir Agenda ouvert | `#agenda` (`.drawer-right`), `public/app.js` |
 | Historique / Ouvert | tiroir Historique ouvert | `#drawer`, `public/app.js` |
 | Focus / Configuration | modale Mode focus | `#focus`, `public/focus-ui.js` |
