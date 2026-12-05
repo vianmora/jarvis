@@ -183,14 +183,17 @@ static class JarvisSetup
     static void StopRunningJarvis()
     {
         string needle = Dest.ToLowerInvariant();
+        string browserNeedle = "\\jarvis\\navigateur";
         try
         {
-            using (var s = new ManagementObjectSearcher("SELECT ProcessId, ExecutablePath, CommandLine FROM Win32_Process WHERE Name='Jarvis.exe' OR Name='node.exe'"))
+            using (var s = new ManagementObjectSearcher("SELECT ProcessId, ExecutablePath, CommandLine FROM Win32_Process WHERE Name='Jarvis.exe' OR Name='node.exe' OR Name='chrome.exe' OR Name='msedge.exe'"))
             {
                 foreach (ManagementObject p in s.Get())
                 {
-                    string path = ((p["ExecutablePath"] as string) ?? "") + " " + ((p["CommandLine"] as string) ?? "");
-                    if (!path.ToLowerInvariant().Contains(needle)) continue;
+                    string path = (((p["ExecutablePath"] as string) ?? "") + " " + ((p["CommandLine"] as string) ?? "")).ToLowerInvariant();
+                    // The Jarvis browser window (--user-data-dir=...\Jarvis\Navigateur) would otherwise survive the update and keep the old page.
+                    // Only browsers using that profile match, never the user's other Chrome/Edge windows.
+                    if (!path.Contains(needle) && !path.Contains(browserNeedle)) continue;
                     try { Process.GetProcessById(Convert.ToInt32(p["ProcessId"])).Kill(); } catch { }
                 }
             }
