@@ -1,0 +1,236 @@
+# Correspondance maquettes Penpot ↔ code
+
+Fichier Penpot : **Jarvis — Maquettes** (projet « Jarvis » sur design.penpot.app,
+file-id `7d5e2cb5-c062-80eb-8009-0c74c5328daa`).
+
+Ce document relie chaque élément des maquettes à l'endroit du code qui le produit.
+Quand une maquette change, il dit quoi modifier dans le code.
+
+> **Dans le code**, les tokens sont un bloc `:root` en tête de `public/style.css`
+> (entre « Tokens » et « Fin des tokens »). Ils ne sont pas dans un fichier à part,
+> car l'installateur Windows liste un par un les fichiers de `public/`.
+> Un primitif Penpot `couleur.violet.500` devient `--couleur-violet-500`, un sémantique
+> `texte.principal` devient `--texte-principal`. Les sémantiques pointent vers les
+> primitifs avec `var()`, comme dans Penpot.
+>
+> Ce qui est déjà branché : toutes les couleurs égales à un token, les espacements
+> (`padding`, `margin`, `gap`) et les arrondis de l'échelle. Les anciennes variables
+> (`--ink`, `--accent`, `--line`…) restent et pointent vers les tokens.
+> Ce qui reste en dur : les couleurs proches de la palette sans y être exactement
+> (par exemple `#8a83a3` au lieu de `#8b84a0`), les tailles de texte en `rem`, les
+> espacements hors échelle (10px, 14px…). `test/style-tokens.js` liste ces couleurs
+> et échoue si une nouvelle couleur brute apparaît.
+>
+> La colonne « CSS actuel » dit où la valeur était avant la tokenisation. La
+> colonne « Variable CSS proposée » est la variable qui porte le token.
+>
+> **Quand un token change dans Penpot**, on change sa ligne dans le bloc de tokens
+> de `style.css`. Toutes les règles qui l'utilisent suivent.
+
+## 1. Tokens
+
+Il y a deux niveaux de tokens dans Penpot (onglet « Tokens ») :
+
+- **Primitifs** : la palette brute (`couleur.violet.500`, `espace.16`, `taille.15`…).
+  Les maquettes ne s'en servent jamais directement.
+- **Semantiques** : le rôle de chaque valeur (`texte.principal`, `fond.surface`…).
+  Toutes les maquettes utilisent uniquement ces tokens-là.
+
+Règle de nommage : pas d'accents (Penpot les refuse), des points pour les groupes.
+La variable CSS proposée remplace les points par des tirets.
+
+### 1.1 Couleurs
+
+| Token sémantique | Primitif | Valeur | CSS actuel | Variable CSS proposée |
+|---|---|---|---|---|
+| `fond.page` | gris.50 | #FDFCFF | `body` (fond) | `--fond-page` |
+| `fond.surface` | gris.0 | #FFFFFF | `#fff` (cartes, modales, boutons) | `--fond-surface` |
+| `fond.surface-douce` | violet.50 | #FAF8FF | `--bg1`, `#faf8ff`, `#fbfaff` (tiroirs, champs, menu Réglages) | `--fond-surface-douce` |
+| `fond.lavande` | violet.100 | #F3EFFF | `--lav` | `--fond-lavande` |
+| `fond.accent-doux` | violet.150 | #EFE8FF | `--soft`, `#f1edfc` | `--fond-accent-doux` |
+| `fond.neutre` | gris.100 | #F4F2F8 | `--lav-2` | `--fond-neutre` |
+| `fond.bulle-utilisateur` | violet.100 | #F3EFFF | `.msg.user` | `--fond-bulle-utilisateur` |
+| `fond.bulle-jarvis` | gris.100 | #F4F2F8 | `.msg.jarvis` | `--fond-bulle-jarvis` |
+| `fond.champ-creux` | gris.100 | #F4F2F8 | champ de recherche | `--fond-champ-creux` |
+| `fond.creux` | encre-voile | rgba(40,30,80,.06) | fonds en creux | `--fond-creux` |
+| `fond.voile-modale` | encre-voile-25 | rgba(42,33,64,.25) | `.modal` (voile derrière les modales) | `--fond-voile-modale` |
+| `fond.navigation` | violet.50 | #FAF8FF | `.set-nav` | `--fond-navigation` |
+| `texte.principal` | gris.900 | #1F1835 | `--ink` | `--texte-principal` |
+| `texte.secondaire` | gris.500 | #8B84A0 | `--muted` | `--texte-secondaire` |
+| `texte.discret` | gris.400 | #A39DB5 | textes d'aide, placeholders | `--texte-discret` |
+| `texte.attenue` | gris.600 | #6B6585 | `#6b6585`, `#5d5775` | `--texte-attenue` |
+| `texte.desactive` | gris.300 | #C9C1D9 | états désactivés | `--texte-desactive` |
+| `texte.accent` | violet.600 | #6C3FE8 | `#6c3fe8` (liens, boutons secondaires) | `--texte-accent` |
+| `texte.accent-vif` | violet.500 | #7C4DFF | `--accent` en texte | `--texte-accent-vif` |
+| `texte.accent-fort` | violet.700 | #5A2FD6 | `--deep` (titres de tiroir et de modale) | `--texte-accent-fort` |
+| `texte.accent-sombre` | violet.900 | #3A2A72 | `#3a2a72` (éléments actifs) | `--texte-accent-sombre` |
+| `texte.bulle-utilisateur` | violet.900 | #3A2A72 | `.msg.user` | `--texte-bulle-utilisateur` |
+| `texte.sur-accent` | gris.0 | #FFFFFF | texte sur dégradé | `--texte-sur-accent` |
+| `icone.defaut` | gris.900 | #1F1835 | icônes | `--icone-defaut` |
+| `icone.attenue` | gris.600 | #6B6585 | icônes secondaires | `--icone-attenue` |
+| `icone.discret` | gris.500 | #8B84A0 | `#9a92b6` (menu Réglages) | `--icone-discret` |
+| `icone.accent` | violet.500 | #7C4DFF | icônes actives | `--icone-accent` |
+| `icone.accent-fort` | violet.600 | #6C3FE8 | | `--icone-accent-fort` |
+| `icone.sur-accent` | gris.0 | #FFFFFF | icône du bouton Envoyer | `--icone-sur-accent` |
+| `bordure.discrete` | gris.200 | #ECE8F4 | `--line` | `--bordure-discrete` |
+| `bordure.accent` | violet.200 | #E2D9FB | | `--bordure-accent` |
+| `bordure.accent-forte` | violet.300 | #CDBDF9 | `#b9a6f5` (durée choisie) | `--bordure-accent-forte` |
+| `bordure.focus` | violet.500 | #7C4DFF | `--accent` en bordure (survol, focus) | `--bordure-focus` |
+| `action.principale` | violet.500 | #7C4DFF | `--accent` | `--action-principale` |
+| `action.principale-survol` | violet.600 | #6C3FE8 | | `--action-principale-survol` |
+| `action.secondaire` | orange.500 | #FF9240 | `--accent-2` | `--action-secondaire` |
+| `anneau.focus` | violet.500-voile | rgba(124,77,255,.14) | anneau de focus | `--anneau-focus` |
+| `etat.danger` / `-fond` / `-vif` | rouge.600 / 50 / 500 | #D0445A… | `--danger` | `--etat-danger…` |
+| `etat.succes` / `-fond` / `-vif` | vert.700 / 50 / 500 | #1D8A5A… | `#1d8a5a`, `#2fb36d` | `--etat-succes…` |
+| `etat.avertissement` / `-fond` | ambre.900 / 50 | | `--amber` | `--etat-avertissement…` |
+| `etat.erreur-texte` / `-fond` / `-bordure` | orange.800 / 50 / 200 | | bulle d'erreur | `--etat-erreur…` |
+| `etat.memo-texte` / `-fond` / `-bordure` | orange.700 / 50 / 200 | | bulle mémo | `--etat-memo…` |
+| `etat.info` / `-fond` | bleu.700 / 50 | | | `--etat-info…` |
+| `etat.reflexion` | orange.600 | #E5782A | statut « je réfléchis » | `--etat-reflexion` |
+| `etat.en-cours` | orange.400 | #FF8A5C | `--coral` | `--etat-en-cours` |
+| `etat.surlignage` | ambre.300 | #FDE68A | `.tseg-text mark` | `--etat-surlignage` |
+| `degrade.debut` → `degrade.fin` | violet.500, magenta.500, rose.500, orange.500 | | `--grad` | `--degrade` |
+
+Le dégradé (`--grad`) ne peut pas être un token Penpot : les quatre couleurs le sont,
+mais le dégradé lui-même est posé à la main sur les boutons principaux.
+
+### 1.2 Espacements, arrondis, traits
+
+| Token sémantique | Valeur | Usage (CSS actuel) |
+|---|---|---|
+| `espace.micro` | 2 | entre titre et méta d'une ligne |
+| `espace.icone` | 6 | entre icône et libellé |
+| `espace.liste` | 8 | entre lignes d'une liste |
+| `espace.groupe` | 12 | entre éléments d'un groupe |
+| `espace.bloc` | 16 | entre blocs |
+| `espace.section` | 24 | entre sections |
+| `espace.page` / `espace.tiroir` | 16 | marge intérieure de la page, des tiroirs (`.drawer` padding 16px) |
+| `espace.modale` | 24 | marge intérieure des modales (`.modal-box` 20px 24px) |
+| `espace.carte-v` / `-h` | 8 / 12 | `.sess`, `.agenda-item` (10px 12px) |
+| `espace.bouton-v` / `-h` | 8 / 16 | `.btn-ghost` |
+| `espace.bouton-principal-v` / `-h` | 12 / 20 | `.btn-primary` |
+| `espace.champ-v` / `-h` | 12 / 16 | champs de saisie |
+| `espace.bulle-v` / `-h` | 12 / 20 | `.msg` (12px 18px) |
+| `espace.chip-v` / `-h` | 6 / 12 | `.chip` |
+| `espace.ligne-v` / `-h` | 16 / 24 | `.home-row` |
+| `espace.navigation-v` / `-h` | 8 / 12 | `.set-nav button` (9px 12px) |
+| `arrondi.mini` / `arrondi.touche` | 4 | `kbd` |
+| `arrondi.petit` / `arrondi.champ-creux` / `arrondi.navigation` | 8 | petits champs, menu Réglages |
+| `arrondi.carte` / `arrondi.menu` | 12 | `.sess`, `.agenda-item`, menus |
+| `arrondi.bulle` / `arrondi.liste` / `arrondi.modale` | 20 | `.msg`, `.list-card`, `.modal-box` (18px) |
+| `arrondi.bouton` / `arrondi.champ` / `arrondi.chip` | pilule (999) | boutons, champs, chips |
+| `trait.1` / `2` / `3` | 1 / 2 / 3 | bordures |
+| `trait.icone-16` / `-18` / `-20` | épaisseur du trait des icônes selon leur taille |
+
+### 1.3 Ombres
+
+| Token | Usage |
+|---|---|
+| `ombre.xs` → `ombre.xl` | de la plus légère (boutons) à la plus forte (modales, `0 30px 80px`) |
+| `ombre.tiroir` | `.drawer` (`10px 0 40px`) |
+| `ombre.accent` | bouton principal, bouton Envoyer |
+| `ombre.anneau-focus` | anneau de focus, événement en cours (`.agenda-item.now`) |
+
+### 1.4 Typographie
+
+Police : **Inter** dans Penpot (`police.texte`), à la place de Segoe UI utilisée par
+l'application Windows (Segoe UI n'existe pas dans Penpot). Mono : JetBrains Mono.
+
+| Token | Taille / graisse | Usage |
+|---|---|---|
+| `typo.display` | 34 regular | grands titres |
+| `typo.titre-page` / `typo.titre-note` | 34 semi-gras | titre des pages Notes, titre d'une note |
+| `typo.titre-l` / `-m` / `-s` | 24 / 22 / 18 semi-gras | titres de section |
+| `typo.titre-modale` | 24 regular, espacé | `.modal-box h2` |
+| `typo.titre-tiroir` | 18 regular, espacé | `.drawer-head h2` |
+| `typo.titre-champ` | 14 semi-gras | `.field-label`, `.f-label` |
+| `typo.corps` / `typo.corps-fort` | 16 | texte courant |
+| `typo.lecture` / `typo.lecture-titre` | 16 | synthèse d'une note |
+| `typo.ui` | 15 | boutons, champs, bulles |
+| `typo.ui-compact` / `typo.ui-fort` | 14 | boutons secondaires, menus |
+| `typo.petit` / `typo.petit-fort` | 13 | méta, heures |
+| `typo.legende` | 12 | légendes |
+| `typo.etiquette` | 12 semi-gras, majuscules | titres de liste (`.day`) |
+| `typo.touche` | 12 | `kbd` |
+| `typo.marque` | 16, très espacé, majuscules | logo JARVIS |
+| `typo.ligne-titre` | 16 medium | titre d'une ligne de liste |
+| `typo.heure` | 16 semi-gras | heures (transcription) |
+| `typo.transcription` | 15 | texte de la transcription |
+
+## 2. Composants
+
+| Composant Penpot | Variantes | Classe CSS | Fichier qui le produit |
+|---|---|---|---|
+| Icône 16 / 18 / 20 / … | 33 icônes par taille | `<svg>` en ligne | `public/index.html`, `public/app.js` |
+| Bouton / Icône rond | Défaut, Survol, Désactivé | `.icon-btn` | `public/index.html` |
+| Bouton / Icône carré | | `.icon-btn` (carré) | `public/index.html` |
+| Bouton / Icône de barre | | boutons de la barre de saisie | `public/index.html` |
+| Bouton / Envoyer | | `#send` | `public/index.html` |
+| Bouton / Micro | | `#mic` | `public/index.html` |
+| Bouton / Pilule | Défaut, Survol, Principal, Danger | `.pill-btn` | `public/index.html`, `public/tools-ui.js`, `public/templates-ui.js` |
+| Bouton / Pilule secondaire | Défaut, Survol, Désactivé | `.btn-ghost.small` | `public/notes.js` |
+| Bouton / Principal | Défaut, Survol | `.btn-primary`, `.pill-btn.primary` | `public/index.html`, `public/notes.js` |
+| Bouton / Secondaire | Défaut, Survol | `.btn-ghost` | `public/app.js` (bouton « Préparer ») |
+| Bouton / Lien | Défaut, Survol | `.link-btn` | `public/index.html` (« Actualiser ») |
+| Onglet / Vue | | `.view-switch button` | `public/index.html` |
+| Onglet / Affichage | | `.tseg` (bascule d'affichage) | `public/notes.js` |
+| Navigation / Sélecteur de vue | Vue : Notes, Dialogue | `.view-switch` | `public/index.html` |
+| Navigation / Bascule d'affichage | | bascule Notes améliorées / Transcription | `public/notes.js` |
+| Navigation / Barre du haut | Vue : Notes, Dialogue | `.topbar` | `public/index.html` |
+| Contenu / Chip | | `.chip` | `public/app.js`, `public/notes.js` |
+| Contenu / Touche | | `kbd` | `public/index.html` |
+| Contenu / Raccourcis | | aide aux raccourcis sous la barre | `public/index.html` |
+| Contenu / Durée | Défaut, Actif | `.f-durations button` | `public/index.html`, `public/focus-ui.js` |
+| Contenu / Pastille | Succès, Erreur | coche verte des Réglages IA | `public/ai-setup.js` |
+| Synthèse / Titre de section | | `.summary-body h2` | `public/notes.js` |
+| Synthèse / Paragraphe | Source : Mes notes, Ajouté | paragraphes de synthèse | `public/notes.js` |
+| Note / Carte synthèse | | `.summary-card` | `public/notes.js` |
+| Note / En-tête | | en-tête de `.note-view` | `public/index.html`, `public/notes.js` |
+| Saisie / Menu transcription | Défaut, Survol, Ouvert | menu « Transcription » | `public/notes.js` |
+| Saisie / Barre de question | | barre « Pose une question sur cette note » | `public/notes.js` |
+| Saisie / Barre de dialogue | | `.composer` | `public/index.html`, `public/app.js` |
+| Saisie / Recherche | | recherche dans la transcription | `public/notes.js` |
+| Champ / Zone de texte | Défaut, Focus | `.modal-box textarea` | `public/index.html` |
+| Champ / Texte | Pilule, Compact | `input[type=text]` | `public/index.html`, `public/ai-setup.js` |
+| Champ / Liste déroulante | Défaut, Ouvert | `.rich-select-label` | `public/rich-select.js` |
+| Orbe / Miniature, Avatar, Grande | | `.orb`, sphère animée | `public/sphere.js`, `public/app.js` |
+| Message / Bulle | Type : Utilisateur, Jarvis, Système, Erreur, Mémo | `.msg` | `public/app.js` |
+| Liste / Ligne | Maintenant, À venir, En cours, Note | `.home-row` | `public/notes.js` |
+| Liste / Séparateur | | séparateur de `.list-card` | `public/notes.js` |
+| Liste / Titre de section | | `.day` | `public/app.js`, `public/notes.js` |
+| Transcription / Segment | Locuteur : Moi, Autre | `.tseg` | `public/notes.js` |
+| Agenda / Événement | Défaut, En cours, Passé | `.agenda-item` (`.now`, `.past`) | `public/app.js` |
+| Historique / Session | Défaut, Actuelle | `.sess` (`.current`) | `public/app.js` |
+| Tiroir / En-tête | Type : Agenda, Historique | `.drawer-head` | `public/index.html` |
+| Modale / En-tête | | `.modal-box h2` + `.modal-x` | `public/index.html` |
+| Réglages / Entrée | Défaut, Survol, Actif | `.set-nav button` (`.on`) | `public/index.html`, `public/app.js` |
+| Contenu / Étapes | Étape : 1, 2, 3, 4 | `.wel-dots` | `public/index.html`, `public/welcome.js` |
+| Contenu / Mises à jour | Défaut, Survol | `.update-chip` | `public/index.html`, `public/app.js` |
+| Focus / Session | | `#focus-history` (liste « Mes sessions » de la modale Focus) | `public/index.html`, `public/focus-ui.js` |
+| Réglages / Choix d'IA | Défaut, Choisi | `.ai-preset` (`aria-checked`), `.ai-tag` | `public/index.html` (`#ai-tpl`), `public/ai-setup.js` |
+| Contenu / Étiquette | Couleur : Orange, Vert, Bleu, Lavande | étiquettes « En cours », « Traitée chez Google » des lignes | `public/notes.js` |
+| Contenu / Chip statut | | chip « Traitée chez Google » de l'en-tête de note | `public/notes.js` |
+| Panneau / En-tête | | `.side-head` (`.side-settings`, `.side-close`) | `public/index.html` |
+| Panneau / Jauge | Type : Avec détail, Simple | `.side-gauge` (`.gauge-bar`, `.gauge-fill`) | `public/index.html`, `public/app.js` |
+
+## 3. Écrans
+
+Page « 03 · Écrans », tableaux de 1280 × 800.
+
+| Écran Penpot | Vue dans l'application | Où dans le code |
+|---|---|---|
+| Dialogue / Vide | vue Dialogue au démarrage | `<main class="stage">`, `public/app.js` |
+| Dialogue / Conversation | vue Dialogue avec messages | `<main class="stage">`, `public/app.js` |
+| Notes / Liste | vue Notes, accueil | `#notes-home`, `public/notes.js` |
+| Note / Notes améliorées | une note, onglet Notes améliorées | `#note-view`, `public/notes.js` |
+| Note / Transcription | une note, onglet Transcription | `#note-view`, `public/notes.js` |
+| Note / Mes notes | une note, onglet Mes notes | `#note-view`, `public/notes.js` |
+| Dialogue / Mon ordinateur | vue Dialogue avec le panneau latéral ouvert | `#side-panel`, `public/app.js` |
+| Agenda / Ouvert | tiroir Agenda ouvert | `#agenda` (`.drawer-right`), `public/app.js` |
+| Historique / Ouvert | tiroir Historique ouvert | `#drawer`, `public/app.js` |
+| Focus / Configuration | modale Mode focus | `#focus`, `public/focus-ui.js` |
+| Réglages / Intelligence artificielle | modale Réglages, section IA | `#setup` (`.set-box`), `public/app.js`, `public/ai-setup.js` |
+| Bienvenue / Langue | modale de premier lancement, étape 1 | `#welcome` (`.wel-box`), `public/welcome.js` |
+
+L'application n'a pas de routes : chaque « écran » est une vue ou un panneau
+affiché par JavaScript dans la même page (`public/index.html`).
