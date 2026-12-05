@@ -57,6 +57,7 @@
     { id: "update-chip", text: "Un petit bouton « Mises à jour » apparaît en haut à gauche quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes." },
     { id: "update-check", text: "Réglages > Général > Mises à jour : « Vérifier maintenant » te dit si Jarvis est à jour, et affiche la version installée." },
     { id: "silent-passage", text: "« Passage ignoré : silence ou micro trop faible » dans une note marque un moment sans son : rien n'est cassé." },
+    { id: "whats-new", text: "Après une mise à jour, Jarvis te montre une fois les nouveautés de la version à la place de l'astuce : ferme-les quand tu les as lues." },
     { id: "welcome-again", text: "Tu peux revoir le guide de démarrage à tout moment dans Réglages > Général." },
   ];
   const $ = (id) => document.getElementById(id);
@@ -103,7 +104,48 @@
     $("tip-up").setAttribute("aria-pressed", v === 1 ? "true" : "false");
     $("tip-down").setAttribute("aria-pressed", v === -1 ? "true" : "false");
   }
-  function hide() { box.hidden = true; }
+  function hide() { box.hidden = true; box.classList.remove("whatsnew"); }
+
+  // Release notes shown once after an update, in place of a tip (issue #118). Rendered as text only, never as HTML.
+  const SEEN_VERSION_KEY = "jarvis.seenVersion";
+  let noteVersion = "";
+  function cleanNotes(md) {
+    // GitHub's generated notes: keep only the user-facing PR titles
+    return String(md || "").replace(/\r/g, "").split("\n")
+      .filter((l) => !/^\s*(#+\s*What's Changed|\*\*Full Changelog\*\*|#+\s*New Contributors)/i.test(l))
+      .filter((l) => !/^\s*[-*+]\s+(chore: release|Release \d+\.\d+\.\d+)/i.test(l))
+      .map((l) => l.replace(/ by @[\w-]+ in https:\/\/\S+$/, "").replace(/^(\s*[-*+]\s+)\w+(\([^)]*\))?!?:\s*/, "$1"))
+      .join("\n")
+      .replace(/^\s{0,3}#{1,6}\s*(.*?)\s*#*\s*$/gm, "$1")   // headings -> plain line
+      .replace(/^(\s*)[-*+]\s+/gm, "$1• ")                      // bullets
+      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")             // links -> their text
+      .replace(/(\*\*|__|`)/g, "")
+      .replace(/\n{3,}/g, "\n\n").trim();
+  }
+  async function showWhatsNew() {
+    const done = localStorage.getItem("jarvis.welcome") === "done";
+    let info = null;
+    try { const r = await fetch("/api/whatsnew"); if (r.ok) info = await r.json(); } catch (_) {}
+    if (!info || !info.version) return false;
+    const seenV = localStorage.getItem(SEEN_VERSION_KEY);
+    if (seenV === info.version) return false;
+    const notes = cleanNotes(info.notes);
+    // first install (guide not done yet) or nothing to tell: just remember the version
+    if ((seenV === null && !done) || !notes) { localStorage.setItem(SEEN_VERSION_KEY, info.version); return false; }
+    if (busy()) return false;
+    noteVersion = info.version;
+    $("wn-title").textContent = "Nouveautés de la version " + info.version;
+    $("wn-text").textContent = notes;
+    box.classList.add("whatsnew");
+    box.hidden = false;
+    return true;
+  }
+  const wnClose = $("wn-close");
+  if (wnClose) wnClose.addEventListener("click", () => {
+    if (noteVersion) localStorage.setItem(SEEN_VERSION_KEY, noteVersion);
+    hide();
+  });
+
   function show() {
     if (!on() || busy()) return;
     current = pick();
@@ -138,5 +180,5 @@
     });
   }
   // the welcome guide decides asynchronously (it asks the server first): wait for it before showing anything
-  setTimeout(show, 2500);
+  setTimeout(async () => { if (!(await showWhatsNew())) show(); }, 2500);
 })();

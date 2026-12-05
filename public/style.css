@@ -1021,6 +1021,10 @@ html.welcoming .update-card, html.welcoming .update-chip { display: none; }
 .tip-text { margin: 0; line-height: 1.4; }
 .tip-banner .link-btn { font-size: 0.8rem; color: var(--muted); }
 .tip-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.wn { display: none; flex-direction: column; gap: 4px; }
+.tip-banner.whatsnew .wn { display: flex; }
+.tip-banner.whatsnew > .tip-head, .tip-banner.whatsnew > .tip-text, .tip-banner.whatsnew > .tip-foot { display: none; }
+.wn-text { white-space: pre-wrap; max-height: 40vh; overflow-y: auto; }
 .tip-votes { display: flex; gap: 2px; }
 .tip-vote { background: none; border: none; color: var(--muted); cursor: pointer; padding: 3px 5px; border-radius: 8px; line-height: 0; }
 .tip-vote:hover { color: var(--ink); background: var(--line); }

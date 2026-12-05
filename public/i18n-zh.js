@@ -65,6 +65,7 @@ I18N_PACKS.zh = {
     "Réglages > Mon ordinateur montre la mémoire, le processeur et l'espace libre : utile pour le mode local.": "“设置 > 我的电脑”会显示内存、处理器和可用空间，对本地模式很有帮助。",
     "Tu peux choisir le dossier où sont rangées tes notes dans Réglages > Général > Dossier de tes notes.": "你可以在“设置 > 常规 > 笔记文件夹”中选择存放笔记的文件夹。",
     "Bandeau orange « La transcription est bloquée » ? Corrige la cause puis clique « Réessayer les morceaux en échec ».": "看到橙色的“转录已被阻止”横幅？先排除原因，再点击“重试失败的片段”。",
+    "Après une mise à jour, Jarvis te montre une fois les nouveautés de la version à la place de l'astuce : ferme-les quand tu les as lues.": "更新后，Jarvis 会在提示的位置只显示一次该版本的新功能：读完后关闭即可。",
     "Tu peux revoir le guide de démarrage à tout moment dans Réglages > Général.": "你可以随时在“设置 > 常规”中重新查看入门指南。",
     // AI choice (ai-setup.js)
     "Ta voix et tes réunions restent chez toi. Gratuit, mais il faut un ordinateur récent et un téléchargement.": "你的声音和会议留在家里。免费，但需要一台较新的电脑并下载一些文件。",
@@ -975,6 +976,7 @@ I18N_PACKS.zh = {
   rules: {
     "^Erreur HTTP (\\d+)$": "HTTP 错误 $1",
     "^Rappel prévu à (.+?) : (.+) \\(fenêtre de Jarvis ouverte\\)$": "已设置 $1 的提醒：$2（Jarvis 窗口需保持打开）",
+    "^Nouveautés de la version (.+)$": "版本 $1 的新功能",
     "^Rappel manqué : (.+)$": "错过的提醒：$1",
     "^Rappel : (.+)$": "提醒：$1",
     "^Rappel (\\d.+?) · (.+)$": "提醒 $1 · $2",

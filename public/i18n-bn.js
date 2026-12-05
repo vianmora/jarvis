@@ -65,6 +65,7 @@ I18N_PACKS.bn = {
     "Réglages > Mon ordinateur montre la mémoire, le processeur et l'espace libre : utile pour le mode local.": "সেটিংস > আমার কম্পিউটার মেমোরি, প্রসেসর ও ফাঁকা জায়গা দেখায়: লোকাল মোডের জন্য কাজের।",
     "Tu peux choisir le dossier où sont rangées tes notes dans Réglages > Général > Dossier de tes notes.": "আপনার নোট কোন ফোল্ডারে থাকবে তা সেটিংস > সাধারণ > নোটের ফোল্ডারে বেছে নিতে পারেন।",
     "Bandeau orange « La transcription est bloquée » ? Corrige la cause puis clique « Réessayer les morceaux en échec ».": "কমলা ব্যানার “ট্রান্সক্রিপশন আটকে আছে” দেখলে কারণ ঠিক করুন, তারপর “ব্যর্থ অংশগুলো আবার চেষ্টা করুন” চাপুন।",
+    "Après une mise à jour, Jarvis te montre une fois les nouveautés de la version à la place de l'astuce : ferme-les quand tu les as lues.": "আপডেটের পর Jarvis টিপসের জায়গায় একবার সেই সংস্করণের নতুন কী আছে তা দেখায়: পড়া হলে বন্ধ করে দিন।",
     "Tu peux revoir le guide de démarrage à tout moment dans Réglages > Général.": "আপনি যেকোনো সময় সেটিংস > সাধারণে শুরুর গাইড আবার দেখতে পারেন।",
     // AI choice (ai-setup.js)
     "Ta voix et tes réunions restent chez toi. Gratuit, mais il faut un ordinateur récent et un téléchargement.": "তোমার কণ্ঠ আর মিটিং বাড়িতেই থাকে। বিনামূল্যে, তবে একটি নতুন কম্পিউটার আর একটি ডাউনলোড লাগবে।",
@@ -975,6 +976,7 @@ I18N_PACKS.bn = {
   rules: {
     "^Erreur HTTP (\\d+)$": "HTTP ত্রুটি $1",
     "^Rappel prévu à (.+?) : (.+) \\(fenêtre de Jarvis ouverte\\)$": "$1-এর জন্য রিমাইন্ডার সেট: $2 (Jarvis উইন্ডো খোলা রাখুন)",
+    "^Nouveautés de la version (.+)$": "সংস্করণ $1-এর নতুন কী",
     "^Rappel manqué : (.+)$": "মিস হওয়া রিমাইন্ডার: $1",
     "^Rappel : (.+)$": "রিমাইন্ডার: $1",
     "^Rappel (\\d.+?) · (.+)$": "রিমাইন্ডার $1 · $2",
