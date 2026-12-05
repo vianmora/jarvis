@@ -110,7 +110,12 @@
   const SEEN_VERSION_KEY = "jarvis.seenVersion";
   let noteVersion = "";
   function cleanNotes(md) {
-    return String(md || "").replace(/\r/g, "")
+    // GitHub's generated notes: keep only the user-facing PR titles
+    return String(md || "").replace(/\r/g, "").split("\n")
+      .filter((l) => !/^\s*(#+\s*What's Changed|\*\*Full Changelog\*\*|#+\s*New Contributors)/i.test(l))
+      .filter((l) => !/^\s*[-*+]\s+(chore: release|Release \d+\.\d+\.\d+)/i.test(l))
+      .map((l) => l.replace(/ by @[\w-]+ in https:\/\/\S+$/, "").replace(/^(\s*[-*+]\s+)\w+(\([^)]*\))?!?:\s*/, "$1"))
+      .join("\n")
       .replace(/^\s{0,3}#{1,6}\s*(.*?)\s*#*\s*$/gm, "$1")   // headings -> plain line
       .replace(/^(\s*)[-*+]\s+/gm, "$1• ")                      // bullets
       .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")             // links -> their text
