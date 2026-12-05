@@ -4,14 +4,15 @@
 
 # Jarvis
 
-**Your meeting notes write themselves, with no bot in the call.**
+**Meeting notes and summaries, with no bot in the call**
 
-Jarvis listens to the meeting from your computer, writes down who said what,
-and hands you a clear summary the moment you hang up. Free.
+Jarvis listens to the meeting from your computer, writes down who said what, and offers a clear summary at the end
 
 <a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Setup.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Windows-6c3fe8?style=for-the-badge" alt="Download for Windows" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-macOS.dmg"><img src="https://img.shields.io/badge/%E2%AC%87%20macOS-6c3fe8?style=for-the-badge" alt="Download for macOS" height="44"></a>&nbsp;<a href="https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-x64.deb"><img src="https://img.shields.io/badge/%E2%AC%87%20Linux-6c3fe8?style=for-the-badge" alt="Download for Linux (Ubuntu, Debian, Mint)" height="44"></a>
 
-Free · no bot joins your meeting · works with Zoom, Meet, Teams… and in person · your notes are saved on your computer ([where your data goes](#where-your-data-goes))
+Jarvis is completely free, and meant as a digital commons. I build it in my spare time, for my own use, and I'm sharing it with everyone.
+
+Works with Zoom, Meet, Teams… and even in person! Your notes are saved on your computer, and with the right AI settings you can count on full privacy ([where your data goes](#where-your-data-goes))
 
 [Lire en français](README.fr.md)
 
