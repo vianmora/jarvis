@@ -20,7 +20,7 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("Jarvis")]
 [assembly: System.Reflection.AssemblyProduct("Jarvis")]
-[assembly: System.Reflection.AssemblyVersion("1.23.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.23.1.0")]
 
 static class JarvisLauncher
 {
@@ -379,6 +379,8 @@ class TrayContext : ApplicationContext
         if (fg == h || fgPid == Win.WindowPid(h)) { jarvisWasActive = true; return; }
         if (!jarvisWasActive) return;
         if (fgPid == myPid || Win.IsShellWindow(fg)) return;
+        // A screen capture tool covers everything while selecting: keep Jarvis visible so it can be captured.
+        if (Win.IsCaptureTool(fgPid)) return;
         if (!Win.Covers(fg, h)) return;
         if (!idle || (DateTime.UtcNow - idleSince).TotalMilliseconds < 600) return;
         Win.Minimize(h);
@@ -2534,6 +2536,22 @@ static class Win
         uint pid;
         GetWindowThreadProcessId(h, out pid);
         return pid;
+    }
+
+    static readonly string[] captureTools = { "snippingtool", "screenclippinghost", "screensketch", "sharex", "greenshot", "lightshot", "snagit32", "snagiteditor", "flameshot" };
+    static uint lastCapturePid;
+    static bool lastCaptureResult;
+
+    // Snipping Tool (Win + Shift + S, Print Screen) and common third-party capture tools.
+    public static bool IsCaptureTool(uint pid)
+    {
+        if (pid == 0) return false;
+        if (pid == lastCapturePid) return lastCaptureResult;
+        bool hit = false;
+        try { using (var p = Process.GetProcessById((int)pid)) hit = Array.IndexOf(captureTools, p.ProcessName.ToLowerInvariant()) >= 0; } catch { }
+        lastCapturePid = pid;
+        lastCaptureResult = hit;
+        return hit;
     }
 
     public static bool IsShellWindow(IntPtr h)
