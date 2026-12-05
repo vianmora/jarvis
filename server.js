@@ -19,7 +19,7 @@ const focus = require("./focus");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
-const VERSION = "1.23.1";
+const VERSION = "1.24.0";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -801,6 +801,12 @@ const updateChecker = updater.createUpdateChecker({
   isEnabled: () => readSettings().updateCheck,
   log: (m) => console.error("[jarvis] " + m),
 });
+const WHATSNEW_FILE = path.join(DATA_DIR, "nouveautes.json");
+const whatsNew = updater.createWhatsNew({
+  readCache: readUpdateCache,
+  readSaved: () => { try { return JSON.parse(fs.readFileSync(WHATSNEW_FILE, "utf8")); } catch (_) { return {}; } },
+  writeSaved: (o) => { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(WHATSNEW_FILE, JSON.stringify(o), "utf8"); },
+});
 const checkForUpdate = (force) => updateChecker.check(force);
 // one-click update: only for the installed Windows app (Jarvis.exe next to server.js) and the official installer
 const canSelfUpdate = () => process.platform === "win32" && fs.existsSync(EXE);
@@ -1188,6 +1194,7 @@ const server = http.createServer(async (req, res) => {
       const force = /[?&]refresh=1/.test(req.url);
       return sendJson(res, 200, updateState(await checkForUpdate(force)));
     }
+    if (req.method === "GET" && url === "/api/whatsnew") return sendJson(res, 200, await whatsNew(VERSION));
     if (req.method === "PUT" && url === "/api/update/settings") {
       const { enabled } = await readBody(req);
       saveSettings({ updateCheck: !!enabled });

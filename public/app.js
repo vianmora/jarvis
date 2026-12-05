@@ -2012,3 +2012,17 @@ $("update-now").addEventListener("click", async () => {
 });
 refreshUpdate(false);
 setInterval(() => refreshUpdate(false), 6 * 60 * 60 * 1000);
+
+// After an update the browser window may keep the old page: reload when the server reports a different version than at load.
+let loadedVersion = null;
+async function checkServerVersion() {
+  try {
+    const u = await (await fetch("/api/update")).json();
+    if (!u || !u.current) return;
+    if (loadedVersion === null) loadedVersion = u.current;
+    else if (u.current !== loadedVersion) location.reload();
+  } catch (_) { /* server restarting: try again later */ }
+}
+checkServerVersion();
+setInterval(checkServerVersion, 30 * 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkServerVersion(); });
