@@ -1,202 +1,552 @@
-// Settings > AI > "Backup AIs": two ordered chains (dialog, meeting transcription).
-// Each line is one provider with its key, its daily request cap (with today's count) and its checked models, in order.
+// Settings > AI and the first-launch "Ajoute ta première IA" step:
+// 1. the AIs added (one card each, "Ajouter une IA" menu), 2. one ordered list of models per use (dictation,
+// meeting transcription, chat and summaries), reordered by drag and drop or the arrow keys, 3. where the data goes (ai-setup.js).
 // Texts are written in French like the rest of the page: i18n.js translates them.
 (function () {
+  const NO_SERVER = "Impossible de joindre le moteur de Jarvis.";
   async function api(method, url, body) {
     try {
       const r = await fetch(url, { method, headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
       const data = await r.json().catch(() => ({}));
-      if (!r.ok && !data.error) data.error = r.status === 404 ? "Cette version de Jarvis ne connaît pas encore ce réglage." : "Impossible de joindre le moteur de Jarvis.";
+      if (!r.ok && !data.error) data.error = r.status === 404 ? "Cette version de Jarvis ne connaît pas encore ce réglage." : NO_SERVER;
       return data;
-    } catch (_) { return { error: "Impossible de joindre le moteur de Jarvis." }; }
+    } catch (_) { return { error: NO_SERVER }; }
   }
 
-  const KINDS = { chat: "Conversation", transcription: "Transcription des réunions" };
-  const STT_NAMES = { local: "Sur ce PC (whisper.cpp)", custom: "Autre service compatible OpenAI" };
+  const USES = ["dictation", "transcription", "chat"];
+  // The one place that reads the server's answer (GET /api/ai, #134, documented in CONTRIBUTING.md "AI settings API"):
+  // the rest of this file only sees this shape.
+  const BLOCKED = { key: "key", model: "missing" };
+  function normalize(r) {
+    const chains = r.chains || {};
+    const entry = (e) => ({ provider: String(e.provider || ""), model: String(e.model || ""), ...(e.baseUrl ? { baseUrl: String(e.baseUrl) } : {}), label: e.label || "", ready: e.ready !== false });
+    const ai = {
+      providers: (r.providers || []).map((p) => ({
+        id: p.id,
+        added: p.configured !== undefined ? !!p.configured : p.added !== undefined ? !!p.added : !!(p.hasKey || p.detected),
+        keyState: p.keyState || (p.hasKey ? "ok" : "none"),
+        detected: !!p.detected,
+        keyHelp: p.keyHelp || "",
+        baseUrl: p.baseUrl || "",
+        credit: p.credit || null,
+      })),
+      chains: {}, compatible: {}, states: {},
+      local: r.local || {},
+    };
+    // each item carries its own state; older drafts sent a separate map keyed "provider:model"
+    const stateOf = (s) => {
+      if (!s || !s.state || s.state === "ok") return null;
+      const until = typeof s.until === "number" ? s.until : s.until ? Date.parse(s.until) : 0;
+      return { state: s.state === "blocked" ? BLOCKED[s.reason] || "key" : s.state, until, reason: s.reason || "" };
+    };
+    for (const [k, s] of Object.entries(r.states || {})) { const x = stateOf(s); if (x) ai.states[k] = x; }
+    for (const u of USES) {
+      ai.chains[u] = (chains[u] || []).map(entry);
+      ai.compatible[u] = ((r.compatible || {})[u] || []).map(entry);
+      for (const e of chains[u] || []) { const x = stateOf(e.state); if (x) ai.states[String(e.provider) + ":" + String(e.model || "")] = x; }
+    }
+    return ai;
+  }
+  // what PUT /api/ai/chains takes back
+  const bare = (list) => list.map((e) => ({ provider: e.provider, model: e.model, ...(e.baseUrl ? { baseUrl: e.baseUrl } : {}) }));
+  const keyOf = (e) => e.provider + ":" + e.model;
+  const sameEntry = (a, b) => keyOf(a) === keyOf(b) && (a.baseUrl || "") === (b.baseUrl || "");
+
+  // Where each key is created, in case the server does not say.
+  const KEY_URL = {
+    gemini: "https://aistudio.google.com/apikey", openai: "https://platform.openai.com/api-keys", anthropic: "https://platform.claude.com/settings/keys",
+    mistral: "https://console.mistral.ai/api-keys", groq: "https://console.groq.com/keys", openrouter: "https://openrouter.ai/keys",
+  };
+  const OLLAMA_URL = "http://127.0.0.1:11434/v1";
+  const TABS = { dictation: "Dictée", transcription: "Transcription de réunion", chat: "Conversation et synthèses" };
+  const COMPATIBLE = { dictation: "Compatibles avec la dictée", transcription: "Compatibles avec la transcription de réunion", chat: "Compatibles avec la conversation et les synthèses" };
+  const INTRO = {
+    dictation: "Quand tu dictes ou parles à Jarvis, il essaie ces modèles dans l'ordre.",
+    transcription: "Pour transcrire tes réunions, Jarvis essaie ces modèles dans l'ordre.",
+    chat: "Pour te répondre et écrire les synthèses de tes réunions, Jarvis essaie ces modèles dans l'ordre.",
+  };
+  const WHY = {
+    dictation: "Seuls les modèles qui savent écouter de l'audio apparaissent (Whisper, Voxtral, Gemini, ce PC), et seulement ceux des IA ajoutées à l'étape 1.",
+    transcription: "Seuls les modèles qui savent écouter de l'audio apparaissent (Whisper, Voxtral, Gemini, ce PC), et seulement ceux des IA ajoutées à l'étape 1.",
+    chat: "Seuls les modèles qui écrivent du texte apparaissent, et seulement ceux des IA ajoutées à l'étape 1.",
+  };
+  const t = (s) => (typeof window.tr === "function" ? window.tr(s) : s);
 
   function el(tag, props = {}, ...kids) {
     const e = document.createElement(tag);
     for (const [k, v] of Object.entries(props)) {
       if (k === "dataset") Object.assign(e.dataset, v);
-      else if (k in e) e[k] = v;
+      else if (k in e && k !== "role") e[k] = v;
       else e.setAttribute(k, v);
     }
     for (const c of kids) if (c != null) e.append(c);
     return e;
   }
+  const logo = (id, cls = "ai-logo") => el("img", { src: AiSetup.logoUrl(id), alt: "", className: cls, width: 24, height: 24 });
+  const GRIP = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
 
-  function mount(root, { onSaved } = {}) {
-    let st = null;
-    const lists = { chat: [], transcription: [] };
-    const keys = {};
-    const box = el("div", { className: "chain-ui" });
-    root.appendChild(box);
+  function modelLabel(e) {
+    if (e.label && e.provider !== "chrome" && e.provider !== "local") return e.label;
+    if (e.provider === "chrome") return "Chrome (reconnaissance vocale de la page)";
+    if (e.provider === "local") return "Ce PC (whisper.cpp)";
+    const p = AiSetup.placeOf(e);
+    return (p.name || AiSetup.metaOf(e.provider).short) + (e.model ? " · " + e.model : "");
+  }
+  function untilText(ms) {
+    const d = new Date(ms), now = new Date();
+    const sameDay = d.toDateString() === now.toDateString();
+    return d.toLocaleString(LOCALE, sameDay ? { hour: "numeric", minute: "2-digit" } : { weekday: "long", hour: "numeric", minute: "2-digit" });
+  }
 
-    const nameOf = (kind, id) => {
-      if (kind === "transcription" && STT_NAMES[id]) return STT_NAMES[id];
-      const p = st.providers.find((x) => x.id === id);
-      return p ? p.name : id;
-    };
-    const metaOf = (id) => st.providers.find((x) => x.id === id) || {};
-    const hasKey = (kind, id) => (kind === "transcription" && id === "custom" ? st.hasTranscriptionKey : !!st.hasKey[id]);
-    const keyId = (kind, id) => (kind === "transcription" && id === "custom" ? "transcription" : id);
-    const available = (kind) => (kind === "transcription" ? st.transcriptionProviders : st.providers.map((p) => p.id));
+  function mount(root, { welcome = false, onChange } = {}) {
+    let ai = null, tab = "dictation", adding = null, menuOpen = false, dragging = false;
+    let saving = Promise.resolve();
+    const box = el("div", { className: "ai-flow" + (welcome ? " ai-welcome" : "") });
+    const live = el("p", { className: "sr-only", "aria-live": "polite" });
+    root.append(box, live);
+    const msg = el("p", { className: "ai-msg" });
+    const say = (text, kind) => { msg.className = "ai-msg " + (kind || "warn"); msg.textContent = text; };
 
     async function refresh() {
-      const r = await api("GET", "/api/chain");
-      if (r.error || !r.chat) { box.textContent = ""; box.append(el("p", { className: "muted", textContent: r.error || "Impossible de joindre le moteur de Jarvis." })); return; }
-      st = r;
-      lists.chat = r.chat.map((e) => ({ ...e }));
-      lists.transcription = r.transcription.map((e) => ({ ...e }));
+      const r = await api("GET", "/api/ai");
+      if (r.error || !r.providers) { box.textContent = ""; box.append(el("p", { className: "warn", textContent: r.error || NO_SERVER })); return; }
+      ai = normalize(r);
       render();
+      if (onChange) onChange({ ready: chatReady() });
     }
+    // a model whose key is missing is skipped, so it does not make the chat usable
+    const chatReady = () => !!(ai && ai.chains.chat.some((e) => e.ready));
+    function changed() {
+      if (onChange) onChange({ ready: chatReady() });
+      if (typeof window.refreshSttEngine === "function") window.refreshSttEngine();
+    }
+
+    // Saves are queued so a fast series of moves reaches the server in order.
+    function saveChains(chains, use) {
+      ai.chains = chains;
+      render();
+      saving = saving.then(async () => {
+        const body = {};
+        for (const u of USES) body[u] = bare(chains[u]);
+        const r = await api("PUT", "/api/ai/chains", body);
+        if (r.error || !r.providers) { await refresh(); say(r.error || NO_SERVER); return; }
+        ai = normalize(r);
+        if (!dragging) render();
+        flash(use);
+        changed();
+      });
+      return saving;
+    }
+    function flash(use) {
+      const m = box.querySelector(`.ai-saved[data-use="${use}"]`);
+      if (!m) return;
+      m.textContent = "✓ Enregistré.";
+      clearTimeout(m._t);
+      m._t = setTimeout(() => { m.textContent = ""; }, 2000);
+    }
+
+    const providerOf = (id) => ai.providers.find((p) => p.id === id) || { id };
+    const addedIds = () => ai.providers.filter((p) => p.added && AiSetup.AIS[p.id]).map((p) => p.id);
 
     function render() {
+      if (!ai) return;
+      const focus = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset.focus : "";
       box.textContent = "";
-      box.append(
-        el("h4", { textContent: "IA de secours et plafonds" }),
-        el("p", { className: "muted", textContent: "Jarvis essaie les IA dans l'ordre. Il passe à la suivante quand l'une est surchargée, a épuisé son quota, ne répond pas à temps ou a atteint ton plafond du jour (remis à zéro à minuit). Plafond vide = pas de plafond." }),
-      );
-      for (const kind of Object.keys(KINDS)) box.append(renderKind(kind));
-      const msg = el("span", { className: "chain-msg" });
-      const save = el("button", { type: "button", className: "pill-btn primary", textContent: "Enregistrer" });
-      save.addEventListener("click", async () => {
-        msg.className = "chain-msg muted"; msg.textContent = "Je vérifie…";
-        const body = { keys: {} };
-        for (const kind of Object.keys(KINDS)) body[kind] = lists[kind].map(({ provider, baseUrl, models, cap }) => ({ provider, baseUrl, models, cap }));
-        for (const [k, v] of Object.entries(keys)) if (v.trim()) body.keys[k] = v.trim();
-        const r = await api("PUT", "/api/chain", body);
-        if (r.error) { msg.className = "chain-msg warn"; msg.textContent = r.error; return; }
-        for (const k of Object.keys(keys)) delete keys[k];
-        st = r;
-        lists.chat = r.chat.map((e) => ({ ...e }));
-        lists.transcription = r.transcription.map((e) => ({ ...e }));
-        render();
-        const m = box.querySelector(".chain-msg");
-        m.className = "chain-msg ok-msg"; m.textContent = "✓ Enregistré.";
-        if (onSaved) onSaved();
-      });
-      box.append(el("div", { className: "row save-row" }, msg, save));
-    }
-
-    function renderKind(kind) {
-      const list = lists[kind];
-      const sec = el("div", { className: "chain-kind" }, el("h5", { textContent: KINDS[kind] }));
-      const ol = el("ol", { className: "chain-list" });
-      list.forEach((entry, i) => ol.append(renderEntry(kind, entry, i)));
-      sec.append(ol);
-      const left = available(kind).filter((id) => !list.some((e) => e.provider === id));
-      if (left.length) {
-        const sel = el("select", { className: "chain-add-sel" });
-        for (const id of left) sel.add(new Option(nameOf(kind, id), id));
-        const add = el("button", { type: "button", className: "pill-btn", textContent: "Ajouter" });
-        add.addEventListener("click", () => {
-          const id = sel.value;
-          const defs = (st.defaults[kind] || {})[id] || [];
-          list.push({ provider: id, baseUrl: "", models: defs.slice(), cap: 0, used: 0 });
-          render();
-        });
-        sec.append(el("div", { className: "row chain-add" }, sel, add));
-      }
-      return sec;
-    }
-
-    function renderEntry(kind, entry, i) {
-      const list = lists[kind];
-      const meta = metaOf(entry.provider);
-      const li = el("li", { className: "chain-entry" });
-      const move = (d) => { const j = i + d; if (j < 0 || j >= list.length) return; [list[i], list[j]] = [list[j], list[i]]; render(); };
-      const up = el("button", { type: "button", className: "chain-btn", title: "Monter", textContent: "↑", disabled: i === 0 });
-      const down = el("button", { type: "button", className: "chain-btn", title: "Descendre", textContent: "↓", disabled: i === list.length - 1 });
-      const del = el("button", { type: "button", className: "chain-btn", title: "Retirer", textContent: "✕", disabled: list.length === 1 });
-      up.addEventListener("click", () => move(-1));
-      down.addEventListener("click", () => move(1));
-      del.addEventListener("click", () => { list.splice(i, 1); render(); });
-      li.append(el("div", { className: "chain-head" },
-        el("span", { className: "chain-rank", textContent: String(i + 1) }),
-        el("strong", { className: "chain-name", textContent: nameOf(kind, entry.provider) }),
-        up, down, del));
-
-      const fields = el("div", { className: "chain-fields" });
-      if (entry.provider !== "local" && entry.provider !== "ollama") {
-        const k = keyId(kind, entry.provider);
-        const input = el("input", { type: "password", autocomplete: "off", spellcheck: false, className: "chain-key",
-          placeholder: hasKey(kind, entry.provider) ? "Clé enregistrée (colles-en une autre pour la remplacer)" : meta.keyOptional ? "Clé d'API (si le service en demande une)" : "Colle ta clé d'API" });
-        input.value = keys[k] || "";
-        input.addEventListener("input", () => { keys[k] = input.value; });
-        fields.append(input);
-        if (meta.keyHelp && !hasKey(kind, entry.provider)) {
-          fields.append(el("a", { href: meta.keyHelp, target: "_blank", rel: "noopener", className: "chain-keyhelp", textContent: "Obtenir une clé" }));
+      if (welcome) {
+        box.append(el("p", { className: "muted", textContent: "Jarvis se sert d'une IA pour comprendre ta voix, te répondre et transcrire tes réunions. Choisis-en une pour commencer." }));
+        box.append(renderAdded());
+        if (!addedIds().length || adding) box.append(adding ? renderAddForm() : renderMenu(true));
+        box.append(msg);
+        if (addedIds().length) {
+          const recap = el("div");
+          AiSetup.renderRecap(recap, ai.chains);
+          box.append(recap, el("p", { className: "muted small", textContent: "L'ordre des modèles et les autres IA se règlent ensuite dans Réglages > Intelligence artificielle." }));
         }
+      } else {
+        const s1 = el("section", { className: "ai-step" }, el("h4", { textContent: "Ajoute tes IA" }));
+        s1.append(renderAdded(), adding ? renderAddForm() : renderAddButton(), msg, renderLocalEngine());
+        const s2 = el("section", { className: "ai-step" }, el("h4", { textContent: "Choisis leurs actions" }), renderTabs(), renderHow());
+        const s3 = el("section", { className: "ai-step" });
+        AiSetup.renderRecap(s3, ai.chains);
+        s3.className = "ai-step ai-summary";
+        box.append(s1, s2, s3);
       }
-      if (entry.provider === "custom" || entry.provider === "ollama") {
-        const url = el("input", { type: "url", className: "chain-url", placeholder: meta.defaultUrl ? "Adresse (par défaut : " + meta.defaultUrl + ")" : "Adresse du service, par exemple https://…/v1" });
-        url.value = entry.baseUrl || "";
-        url.addEventListener("input", () => { entry.baseUrl = url.value.trim(); });
-        fields.append(url);
+      if (focus) { const f = box.querySelector(`[data-focus="${focus}"]`); if (f) f.focus(); }
+    }
+
+    // ---------- 1. the AIs added ----------
+    function renderAdded() {
+      const list = el("div", { className: "ai-cards" });
+      for (const p of ai.providers.filter((x) => x.added && AiSetup.AIS[x.id])) list.append(renderCard(p));
+      if (ai.local.installed && !welcome) {
+        list.append(el("div", { className: "ai-card" }, logo("local"),
+          el("div", { className: "ai-card-text" }, el("strong", { textContent: "Ce PC (whisper.cpp)" }), el("span", { className: "ai-card-state ok", textContent: "Reconnu sur ce PC · aucune clé nécessaire" }))));
       }
-      const cap = el("input", { type: "number", min: "0", step: "1", className: "chain-cap", placeholder: "Aucun" });
-      cap.value = entry.cap ? String(entry.cap) : "";
-      const count = el("span", { className: "chain-count", dataset: { noi18n: "" } });
-      const showCount = () => { count.textContent = entry.cap ? `${entry.used || 0} / ${entry.cap}` : String(entry.used || 0); count.classList.toggle("full", !!entry.cap && (entry.used || 0) >= entry.cap); };
-      cap.addEventListener("input", () => { const n = Math.floor(Number(cap.value)); entry.cap = n > 0 ? n : 0; showCount(); });
-      showCount();
-      fields.append(el("label", { className: "chain-caprow" }, el("span", { textContent: "Plafond par jour" }), cap),
-        el("span", { className: "chain-used" }, count, el("span", { className: "muted", textContent: " requêtes aujourd'hui" })));
-      li.append(fields);
-      if (entry.provider !== "local") li.append(renderModels(kind, entry));
+      return list;
+    }
+    function renderCard(p) {
+      const meta = AiSetup.metaOf(p.id);
+      const name = p.id === "custom" && p.baseUrl ? el("strong", { textContent: AiSetup.placeOf({ provider: "custom", baseUrl: p.baseUrl }).name, dataset: { noi18n: "" } }) : el("strong", { textContent: meta.name });
+      const state = p.keyState === "refused" ? el("span", { className: "ai-card-state bad", textContent: "Clé refusée" })
+        : p.detected || p.id === "ollama" ? el("span", { className: "ai-card-state ok", textContent: "Reconnu sur ce PC · aucune clé nécessaire" })
+        : el("span", { className: "ai-card-state ok", textContent: "Clé enregistrée ✓" });
+      const text = el("div", { className: "ai-card-text" }, name, state);
+      const c = p.credit;
+      if (c && c.remaining != null) text.append(el("span", { className: "ai-card-state" }, el("span", { textContent: "Crédit restant :" }), " ", el("span", { textContent: "$" + Number(c.remaining).toLocaleString(LOCALE, { maximumFractionDigits: 2 }), dataset: { noi18n: "" } })));
+      else if (c && c.freeRequestsLeft != null) text.append(el("span", { className: "ai-card-state" }, el("span", { textContent: "Requêtes gratuites restantes aujourd'hui :" }), " ", el("span", { textContent: String(c.freeRequestsLeft), dataset: { noi18n: "" } })));
+      const card = el("div", { className: "ai-card" }, logo(p.id), text);
+      if (p.keyState === "refused") {
+        const change = el("button", { type: "button", className: "link-btn", textContent: "Changer la clé", dataset: { focus: "change-" + p.id } });
+        change.addEventListener("click", () => openAdd(p.id));
+        card.append(change);
+      }
+      const remove = el("button", { type: "button", className: "pill-btn ai-remove", textContent: "Retirer", dataset: { focus: "remove-" + p.id } });
+      remove.addEventListener("click", async () => {
+        if (remove.dataset.armed !== "1") { remove.dataset.armed = "1"; remove.textContent = "Confirmer"; return; }
+        remove.disabled = true;
+        const r = await api("DELETE", "/api/ai/providers/" + encodeURIComponent(p.id));
+        if (r.error || !r.providers) return say(r.error || NO_SERVER);
+        ai = normalize(r);
+        say("", "muted");
+        render();
+        changed();
+      });
+      card.append(remove);
+      return card;
+    }
+
+    function renderAddButton() {
+      const wrap = el("div", { className: "ai-add-wrap" });
+      if (!AiSetup.AIS || !menuIds().length) return wrap;
+      const btn = el("button", { type: "button", className: "pill-btn", textContent: "+ Ajouter une IA", "aria-haspopup": "menu", "aria-expanded": String(menuOpen), dataset: { focus: "add" } });
+      btn.addEventListener("click", () => { menuOpen = !menuOpen; render(); if (menuOpen) { const f = box.querySelector(".ai-menu [role=menuitem]"); if (f) f.focus(); } });
+      wrap.append(btn);
+      if (menuOpen) wrap.append(renderMenu(false));
+      return wrap;
+    }
+    const menuIds = () => Object.keys(AiSetup.AIS).filter((id) => !providerOf(id).added);
+
+    // The "Ajouter une IA" menu: a popup in Settings, always open in the first-launch guide.
+    function renderMenu(inline) {
+      const menu = el("div", { className: "ai-menu" + (inline ? " inline" : ""), role: "menu", "aria-label": "Ajouter une IA" });
+      for (const id of menuIds()) {
+        const meta = AiSetup.AIS[id];
+        const item = el("button", { type: "button", className: "ai-option", role: "menuitem", dataset: { focus: "opt-" + id } }, logo(id),
+          el("span", { className: "ai-option-text" }, el("strong", { textContent: meta.name }), meta.sub ? el("span", { className: "ai-option-sub", textContent: meta.sub }) : null));
+        item.addEventListener("click", () => openAdd(id));
+        menu.append(item);
+      }
+      menu.addEventListener("keydown", (e) => {
+        const items = [...menu.querySelectorAll("[role=menuitem]")];
+        const i = items.indexOf(document.activeElement);
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length].focus(); }
+        else if (e.key === "Home") { e.preventDefault(); items[0].focus(); }
+        else if (e.key === "End") { e.preventDefault(); items[items.length - 1].focus(); }
+        else if (e.key === "Escape" && !inline) { e.preventDefault(); e.stopPropagation(); menuOpen = false; render(); const b = box.querySelector('[data-focus="add"]'); if (b) b.focus(); }
+      });
+      return menu;
+    }
+    document.addEventListener("click", (e) => { if (menuOpen && !e.target.closest(".ai-add-wrap")) { menuOpen = false; render(); } });
+
+    function openAdd(id) {
+      adding = id; menuOpen = false;
+      say("", "muted");
+      render();
+      const f = box.querySelector(".ai-add input");
+      if (f) f.focus();
+      if (id === "ollama") submitAdd();
+    }
+
+    // Key (and address) of the AI picked in the menu, checked by the server before anything is saved.
+    function renderAddForm() {
+      const id = adding, meta = AiSetup.metaOf(id), p = providerOf(id);
+      const form = el("form", { className: "ai-add", autocomplete: "off" });
+      form.append(el("div", { className: "ai-add-head" }, logo(id), el("strong", { textContent: meta.name })));
+      if (meta.sub && id === "gemini") form.append(el("p", { className: "muted small", textContent: meta.sub }));
+      if (id === "ollama") {
+        form.append(el("p", { className: "muted small", textContent: "Jarvis cherche Ollama sur ce PC. Il n'a pas besoin de clé." }),
+          el("div", { className: "row" }, el("input", { type: "text", name: "url", value: p.baseUrl || OLLAMA_URL, "aria-label": "Adresse d'Ollama" })));
+        const help = el("p", { className: "muted small" }, "Pas encore installé ? ", el("a", { href: "https://ollama.com/download", target: "_blank", rel: "noopener", textContent: "ollama.com/download" }));
+        form.append(help);
+      } else {
+        const url = p.keyHelp || KEY_URL[id];
+        if (url) form.append(el("p", { className: "small" }, el("a", { href: url, target: "_blank", rel: "noopener", textContent: "Obtenir une clé" }), " ", el("span", { className: "muted", textContent: "Elle reste sur ton PC (fichier privé)." })));
+        if (id === "custom") form.append(el("div", { className: "row" }, el("input", { type: "text", name: "url", value: p.baseUrl || "", placeholder: "Adresse du service, par exemple https://…/v1" })));
+        form.append(el("div", { className: "row" }, el("input", { type: "password", name: "key", spellcheck: false, placeholder: id === "custom" ? "Clé d'API (si le service en demande une)" : "Colle ta clé ici", "aria-label": "Clé d'API" })));
+      }
+      const cancel = el("button", { type: "button", className: "link-btn", textContent: "Annuler" });
+      cancel.addEventListener("click", () => { adding = null; say("", "muted"); render(); });
+      form.append(el("div", { className: "row ai-add-actions" },
+        el("button", { type: "submit", className: "pill-btn primary", textContent: id === "ollama" ? "Tester la connexion" : "Vérifier" }),
+        cancel));
+      form.addEventListener("submit", (e) => { e.preventDefault(); submitAdd(); });
+      return form;
+    }
+    async function submitAdd() {
+      const id = adding, form = box.querySelector(".ai-add");
+      if (!form) return;
+      const key = form.key ? form.key.value.trim() : "";
+      const baseUrl = form.url ? form.url.value.trim() : "";
+      if (form.key && !key && id !== "custom" && providerOf(id).keyState !== "refused") return say("Colle d'abord ta clé dans la case.");
+      say(id === "ollama" ? "Je teste la connexion…" : "Je vérifie ta clé…", "muted");
+      const first = !addedIds().length;
+      const body = { id };
+      if (key) body.key = key;
+      if (baseUrl && !(id === "ollama" && baseUrl === OLLAMA_URL)) body.baseUrl = baseUrl;
+      const r = await api("POST", "/api/ai/providers", body);
+      if (r.error || !r.providers) return say(r.error || NO_SERVER);
+      ai = normalize(r);
+      adding = null;
+      say(id === "ollama" ? "✓ Prêt. Tes conversations restent sur ton ordinateur." : key ? "✓ Clé vérifiée et enregistrée." : "✓ C'est réglé.", "ok-msg");
+      if (welcome && first) await fillFirst(id);
+      render();
+      changed();
+    }
+    // First AI of the guide: every list gets its compatible models, Chrome first for dictation, this PC last.
+    // The server does the same (#134); this only fills what it left empty.
+    async function fillFirst(id) {
+      const next = {};
+      let touched = false;
+      for (const u of USES) {
+        // models skipped for lack of a key (the defaults of a fresh install) would only confuse the recap
+        let list = ai.chains[u].filter((e) => e.ready || e.provider === id);
+        if (!list.some((e) => e.provider === id)) list.push(...ai.compatible[u].filter((e) => e.provider === id));
+        const chrome = ai.compatible[u].find((e) => e.provider === "chrome");
+        if (u === "dictation" && chrome && list[0] && list[0].provider !== "chrome") list = [chrome, ...list.filter((e) => e.provider !== "chrome")];
+        const local = ai.compatible[u].find((e) => e.provider === "local");
+        if (local && ai.local.installed) list = [...list.filter((e) => e.provider !== "local"), local];
+        if (!list.length) list = ai.chains[u].slice();
+        if (list.map(keyOf).join() !== ai.chains[u].map(keyOf).join()) touched = true;
+        next[u] = list;
+      }
+      if (!touched) return;
+      const body = {};
+      for (const u of USES) body[u] = bare(next[u]);
+      const r = await api("PUT", "/api/ai/chains", body);
+      if (!r.error && r.providers) ai = normalize(r);
+    }
+
+    // ---------- whisper.cpp on this PC ----------
+    let localSt = null, machine = null, localTimer = 0, wantModel = "", showLocal = false;
+    const gb = (mb) => (mb >= 1000 ? (Math.round(mb / 100) / 10).toLocaleString(LOCALE) + " Go" : Math.round(mb) + " Mo");
+    const pct = (p) => (typeof p === "number" ? p : p && typeof p === "object" ? (p.percent ?? (p.total ? (p.done / p.total) * 100 : 0)) : 0);
+    function renderLocalEngine() {
+      if (ai.local.installed && !showLocal && !(localSt && localSt.progress != null)) return el("div", { hidden: true });
+      const d = el("details", { className: "ai-local" });
+      d.append(el("summary", { textContent: "Transcrire sur ce PC, sans Internet" }));
+      d.append(el("p", { className: "muted small", textContent: "Jarvis télécharge un moteur de transcription (whisper.cpp) et un modèle : ta voix et tes réunions restent sur ton ordinateur. Il faut un ordinateur récent." }));
+      const body = el("div", { className: "ai-local-body" });
+      d.append(body);
+      d.addEventListener("toggle", () => { if (d.open) loadLocal(body); });
+      if (showLocal || (localSt && localSt.progress != null)) { d.open = true; loadLocal(body); }
+      return d;
+    }
+    async function loadLocal(body) {
+      const [e, m] = await Promise.all([api("GET", "/api/engines"), machine ? Promise.resolve(machine) : api("GET", "/api/machine")]);
+      if (!m.error) machine = m;
+      localSt = e.local || (m && m.local) || null;
+      drawLocal(body);
+    }
+    function drawLocal(body) {
+      body.textContent = "";
+      const local = localSt || {};
+      if (local.supported === false || !(local.models || []).length) { body.append(el("p", { className: "muted", textContent: "La transcription sur ce PC n'est pas disponible sur cet ordinateur." })); return; }
+      if (machine && machine.ramGb) body.append(el("p", { className: "muted small" }, el("span", { textContent: "Mémoire :" }), " ", el("b", { textContent: machine.ramGb + " Go" }), " · ", el("span", { textContent: "Espace libre :" }), " ", el("b", { textContent: machine.freeDiskGb == null ? "?" : machine.freeDiskGb + " Go" })));
+      const sel = el("select", { className: "ai-local-model", "aria-label": "Modèle de transcription", dataset: { native: "" } });
+      let best = local.models[0];
+      for (const x of local.models) {
+        sel.add(new Option((x.name || x.id) + (x.sizeMb ? " · " + gb(x.sizeMb) : ""), x.id));
+        if (machine && x.minRamGb && x.minRamGb <= machine.ramGb && (!best.minRamGb || x.minRamGb >= best.minRamGb)) best = x;
+      }
+      if (local.models.some((x) => x.id === local.recommended)) best = local.models.find((x) => x.id === local.recommended);
+      sel.value = wantModel && local.models.some((x) => x.id === wantModel) ? wantModel : local.model || (best && best.id);
+      const installing = local.progress != null && !local.installed && !local.error;
+      const go = el("button", { type: "button", className: "pill-btn primary", textContent: "Télécharger", disabled: installing });
+      const meter = el("div", { className: "wel-meter ai-meter", hidden: !installing }, el("span", { style: "width:" + Math.min(100, pct(local.progress)) + "%" }));
+      const note = el("p", { className: "muted small" });
+      if (local.error) { note.className = "warn small"; note.textContent = local.error; }
+      else if (installing) note.textContent = local.progress.step === "program" ? "Téléchargement du programme… tu peux continuer pendant ce temps." : "Téléchargement en cours… tu peux continuer pendant ce temps.";
+      else note.textContent = "Le modèle conseillé pour ton ordinateur est déjà choisi.";
+      go.addEventListener("click", () => installLocal(body, sel.value));
+      body.append(el("div", { className: "row" }, sel, go), meter, note);
+      if (wantModel) { sel.scrollIntoView({ block: "center" }); sel.focus(); wantModel = ""; }
+    }
+    async function installLocal(body, model) {
+      const r = await api("POST", "/api/local-engine/install", { model });
+      if (r.error) { localSt = { ...(localSt || {}), error: r.error }; return drawLocal(body); }
+      if (r.local) localSt = r.local;
+      drawLocal(body);
+      clearTimeout(localTimer);
+      const tick = async () => {
+        const e = await api("GET", "/api/engines");
+        if (e.local) { localSt = e.local; if (body.isConnected) drawLocal(body); }
+        if (e.local && e.local.progress) { localTimer = setTimeout(tick, 1000); return; }
+        if (e.local && e.local.installed && !e.local.error) {
+          await api("PUT", "/api/engines", { localModel: model });
+          // the server puts the new engine last in both audio lists; older servers get it from the page
+          const added = await api("POST", "/api/ai/providers", { id: "local" });
+          if (!added.error && added.providers) { ai = normalize(added); showLocal = false; render(); changed(); return; }
+          await refresh();
+          const next = { ...ai.chains };
+          let touched = false;
+          for (const u of ["dictation", "transcription"]) {
+            const local = ai.compatible[u].find((x) => x.provider === "local") || { provider: "local", model: "" };
+            if (!next[u].some((x) => x.provider === "local")) { next[u] = [...next[u], local]; touched = true; }
+          }
+          if (touched) saveChains(next, "transcription");
+        }
+      };
+      localTimer = setTimeout(tick, 1000);
+    }
+    // Settings > My computer, "switch to a lighter model": open the local engine with that model selected.
+    async function pickLocalModel(id) {
+      wantModel = id || ""; showLocal = true;
+      await refresh();
+      const d = box.querySelector(".ai-local");
+      if (d && !d.open) d.open = true;
+    }
+
+    // ---------- 2. one ordered list per use ----------
+    function renderTabs() {
+      const wrap = el("div", { className: "ai-tabs-wrap" });
+      const bar = el("div", { className: "ai-tabs", role: "tablist", "aria-label": "Choisis leurs actions" });
+      for (const u of USES) {
+        const b = el("button", { type: "button", role: "tab", id: "ai-tab-" + u, className: "ai-tab" + (u === tab ? " on" : ""), "aria-selected": String(u === tab), "aria-controls": "ai-panel-" + u, tabIndex: u === tab ? 0 : -1, textContent: TABS[u], dataset: { focus: "tab-" + u } });
+        b.addEventListener("click", () => { tab = u; render(); });
+        bar.append(b);
+      }
+      bar.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        e.preventDefault();
+        const rtl = document.documentElement.dir === "rtl";
+        const step = (e.key === "ArrowRight") !== rtl ? 1 : USES.length - 1;
+        tab = USES[(USES.indexOf(tab) + step) % USES.length];
+        render();
+        box.querySelector(`[data-focus="tab-${tab}"]`).focus();
+      });
+      wrap.append(bar, renderPanel(tab));
+      return wrap;
+    }
+
+    function stateOf(use, e, i, list) {
+      const s = ai.states[keyOf(e)] || {};
+      if (s.state === "key") return el("span", { className: "ai-state bad", textContent: "Clé refusée" });
+      if (s.state === "missing") return el("span", { className: "ai-state bad", textContent: "Modèle introuvable" });
+      if (s.state === "paused" && s.until && s.until > Date.now()) return el("span", { className: "ai-state wait" }, el("span", { textContent: "En pause jusqu'à" }), " ", el("span", { textContent: untilText(s.until), dataset: { noi18n: "" } }));
+      if (!e.ready) return el("span", { className: "ai-state bad", textContent: e.provider === "local" ? "Pas installé" : "Clé manquante" });
+      if (e.provider === "local" && i === list.length - 1 && list.length > 1) return el("span", { className: "ai-state last", textContent: "Dernier recours" });
+      return el("span", { className: "ai-state ok", textContent: "Disponible" });
+    }
+
+    function renderPanel(use) {
+      const list = ai.chains[use];
+      const panel = el("div", { className: "ai-panel-use", role: "tabpanel", id: "ai-panel-" + use, "aria-labelledby": "ai-tab-" + use });
+      panel.append(el("p", { className: "muted small", textContent: INTRO[use] }));
+      const ol = el("ol", { className: "ai-rows" });
+      list.forEach((e, i) => ol.append(renderRow(use, e, i)));
+      panel.append(ol);
+      if (!list.length) panel.append(el("p", { className: "warn small", textContent: use === "chat" ? "Aucun modèle : Jarvis ne peut pas te répondre. Ajoute-en un." : "Aucun modèle pour cet usage." }));
+      const left = ai.compatible[use].filter((c) => !list.some((e) => sameEntry(e, c)));
+      const foot = el("div", { className: "row ai-rows-foot" });
+      if (left.length) {
+        const add = el("button", { type: "button", className: "link-btn", textContent: "+ Ajouter un modèle", dataset: { focus: "addmodel-" + use } });
+        add.addEventListener("click", () => {
+          // a new model goes before this PC, which stays the last resort
+          const at = list.length && list[list.length - 1].provider === "local" ? list.length - 1 : list.length;
+          const next = [...list.slice(0, at), left[0], ...list.slice(at)];
+          saveChains({ ...ai.chains, [use]: next }, use).then(() => { const s = box.querySelectorAll(".ai-rows select"); if (s[at]) s[at].focus(); });
+        });
+        foot.append(add);
+      }
+      foot.append(el("span", { className: "ai-saved ok-msg", dataset: { use } }));
+      panel.append(foot, el("p", { className: "muted small ai-why", textContent: WHY[use] }));
+      return panel;
+    }
+
+    function renderRow(use, e, i) {
+      const list = ai.chains[use];
+      const li = el("li", { className: "ai-row", dataset: { index: String(i) } });
+      const handle = el("button", { type: "button", className: "ai-handle", "aria-label": `Rang ${i + 1} sur ${list.length}`, title: "Glisse pour changer l'ordre, ou utilise les flèches haut et bas", dataset: { focus: `handle-${use}-${i}` } });
+      handle.innerHTML = GRIP;
+      handle.addEventListener("keydown", (ev) => {
+        const d = ev.key === "ArrowUp" ? -1 : ev.key === "ArrowDown" ? 1 : 0;
+        if (!d) return;
+        ev.preventDefault();
+        const j = i + d;
+        if (j < 0 || j >= list.length) return;
+        const next = list.slice();
+        [next[i], next[j]] = [next[j], next[i]];
+        saveChains({ ...ai.chains, [use]: next }, use);
+        const h = box.querySelector(`[data-focus="handle-${use}-${j}"]`);
+        if (h) h.focus();
+        live.textContent = `Rang ${j + 1} sur ${list.length}`;
+      });
+      handle.addEventListener("pointerdown", (ev) => startDrag(ev, use, li));
+
+      // Only models this use can run; one no longer offered (its AI was removed) stays visible until changed.
+      const sel = el("select", { className: "ai-model", "aria-label": TABS[use] + " " + (i + 1), dataset: { native: "", focus: `model-${use}-${i}` } });
+      const group = el("optgroup", { label: t(COMPATIBLE[use]) });
+      const offered = ai.compatible[use].filter((c) => sameEntry(c, e) || !list.some((x) => sameEntry(x, c)));
+      if (!offered.some((c) => sameEntry(c, e))) offered.unshift(e);
+      offered.forEach((c, k) => { const o = new Option(modelLabel(c), String(k)); o.selected = sameEntry(c, e); group.append(o); });
+      sel.append(group);
+      sel.addEventListener("change", () => {
+        const next = list.slice();
+        next[i] = offered[Number(sel.value)];
+        saveChains({ ...ai.chains, [use]: next }, use);
+      });
+
+      // the server keeps at least one model in each list
+      const only = list.length === 1;
+      const del = el("button", { type: "button", className: "ai-row-del", title: only ? "Garde au moins un modèle dans chaque liste." : "Retirer ce modèle de la liste", "aria-label": "Retirer ce modèle de la liste", textContent: "✕", disabled: only, dataset: { focus: `del-${use}-${i}` } });
+      del.addEventListener("click", () => saveChains({ ...ai.chains, [use]: list.filter((_, k) => k !== i) }, use));
+      li.append(handle, el("span", { className: "ai-rank", textContent: String(i + 1), "aria-hidden": "true" }), logo(e.provider), sel, stateOf(use, e, i, list), del);
       return li;
     }
 
-    // Checked models first, in the order they will be tried; the others below, to tick.
-    function renderModels(kind, entry) {
-      const d = el("details", { className: "chain-models" });
-      const sum = el("summary", { textContent: "Modèles" });
-      const chosen = el("span", { className: "chain-chosen", dataset: { noi18n: "" } });
-      const showChosen = () => { chosen.textContent = entry.models.length ? " · " + entry.models.join(", ") : ""; };
-      showChosen();
-      sum.append(chosen);
-      d.append(sum);
-      const body = el("div", { className: "chain-models-body" });
-      d.append(body);
-      let offered = null;
-      const draw = () => {
-        body.textContent = "";
-        if (!entry.models.length) body.append(el("p", { className: "muted", textContent: "Aucun modèle coché : Jarvis choisit tout seul." }));
-        const all = [...entry.models, ...(offered || []).map((m) => m.id).filter((id) => !entry.models.includes(id))];
-        for (const id of all) {
-          const on = entry.models.includes(id);
-          const box2 = el("input", { type: "checkbox", checked: on });
-          box2.addEventListener("change", () => {
-            entry.models = box2.checked ? [...entry.models, id] : entry.models.filter((m) => m !== id);
-            showChosen(); draw();
-          });
-          const row = el("div", { className: "chain-model" + (on ? " on" : "") }, el("label", {}, box2, el("span", { textContent: id, dataset: { noi18n: "" } })));
-          if (on && entry.models.indexOf(id) > 0) {
-            const upb = el("button", { type: "button", className: "chain-btn", title: "Essayer avant", textContent: "↑" });
-            upb.addEventListener("click", () => { const j = entry.models.indexOf(id); [entry.models[j - 1], entry.models[j]] = [entry.models[j], entry.models[j - 1]]; showChosen(); draw(); });
-            row.append(upb);
-          }
-          body.append(row);
-        }
+    // Mouse and touch: the row follows the pointer, the others make room; the new order is saved on release.
+    // Listened on the window: moving the row in the page drops a pointer capture set on its handle.
+    function startDrag(ev, use, li) {
+      if (ev.button !== 0) return;
+      ev.preventDefault();
+      const ol = li.parentElement;
+      dragging = true;
+      li.classList.add("dragging");
+      const move = (e) => {
+        const rows = [...ol.children].filter((r) => r !== li);
+        const before = rows.find((r) => { const b = r.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; });
+        if (before) { if (li.nextElementSibling !== before) ol.insertBefore(li, before); }
+        else if (ol.lastElementChild !== li) ol.append(li);
       };
-      d.addEventListener("toggle", async () => {
-        if (!d.open || offered) return;
-        body.textContent = "";
-        body.append(el("p", { className: "muted", textContent: "Je cherche les modèles…" }));
-        const q = new URLSearchParams({ kind, provider: entry.provider, baseUrl: entry.baseUrl || "" });
-        const r = await api("GET", "/api/chain/models?" + q);
-        offered = r.models || [];
-        draw();
-        if (r.error) body.prepend(el("p", { className: "warn", textContent: r.error }));
-      });
-      draw();
-      return d;
+      const end = (e) => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", end);
+        window.removeEventListener("pointercancel", end);
+        dragging = false;
+        li.classList.remove("dragging");
+        const list = ai.chains[use];
+        const order = [...ol.children].map((r) => Number(r.dataset.index));
+        if (e.type === "pointercancel" || order.every((n, k) => n === k)) { render(); return; }
+        const j = order.indexOf(Number(li.dataset.index));
+        saveChains({ ...ai.chains, [use]: order.map((n) => list[n]) }, use);
+        const h = box.querySelector(`[data-focus="handle-${use}-${j}"]`);
+        if (h) h.focus();
+        live.textContent = `Rang ${j + 1} sur ${list.length}`;
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", end);
+      window.addEventListener("pointercancel", end);
+    }
+
+    function renderHow() {
+      return el("div", { className: "ai-how" },
+        el("strong", { textContent: "Comment Jarvis change de modèle" }),
+        el("p", { textContent: "Jarvis essaie le premier modèle disponible de la liste. Quand un service dit qu'une limite est atteinte, qu'il est surchargé ou qu'il ne répond pas à temps, Jarvis met ce modèle en pause et passe au suivant. Il y revient tout seul à la fin de la pause. Il n'y a rien à régler." }));
     }
 
     refresh();
-    return { refresh };
+    return { refresh, stop: () => clearTimeout(localTimer), pickLocalModel };
   }
 
-  window.ChainUi = { mount };
+  window.ChainUi = { mount, normalize };
 })();

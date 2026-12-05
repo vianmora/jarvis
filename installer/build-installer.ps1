@@ -97,7 +97,18 @@ $res = @(
   "/resource:$root\public\chain-ui.js,chain-ui.js",
   "/resource:$root\public\manifest.webmanifest,manifest.webmanifest",
   "/resource:$root\public\icon-192.png,icon-192.png",
-  "/resource:$root\public\icon-512.png,icon-512.png"
+  "/resource:$root\public\icon-512.png,icon-512.png",
+  "/resource:$root\public\logos\gemini.svg,logo-gemini.svg",
+  "/resource:$root\public\logos\openai.svg,logo-openai.svg",
+  "/resource:$root\public\logos\claude.svg,logo-claude.svg",
+  "/resource:$root\public\logos\mistral.svg,logo-mistral.svg",
+  "/resource:$root\public\logos\groq.svg,logo-groq.svg",
+  "/resource:$root\public\logos\openrouter.svg,logo-openrouter.svg",
+  "/resource:$root\public\logos\ollama.svg,logo-ollama.svg",
+  "/resource:$root\public\logos\other.svg,logo-other.svg",
+  "/resource:$root\public\logos\pc.svg,logo-pc.svg",
+  "/resource:$root\public\logos\chrome.svg,logo-chrome.svg",
+  "/resource:$root\public\logos\CREDITS.md,logos-CREDITS.md"
 )
 $target = Join-Path $dist 'Jarvis-Setup.exe'
 & $csc /nologo /target:winexe /optimize+ "/win32icon:$ico" `

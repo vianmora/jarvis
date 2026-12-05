@@ -302,10 +302,19 @@ function handleRecError(e, r, retry) {
 // Dictation engine for push-to-talk. Hands-free and the "Jarvis" wake word stay on Chrome's recognition:
 // they need continuous listening with live results, which a clip sent on release cannot give.
 let sttEngine = "chrome";
+// Chrome first in the dictation list: when its recognition fails (offline, service down), push-to-talk sends
+// clips to the next models of the list through the server for a while (#134).
+let sttFallback = false, chromeDownUntil = 0;
+const CHROME_DOWN_MS = 5 * 60 * 1000;
+const useClip = () => sttEngine !== "chrome" || (sttFallback && Date.now() < chromeDownUntil);
 async function refreshSttEngine() {
   try {
     const r = await fetch("/api/engines");
     if (r.ok) sttEngine = ((await r.json()).dictation || {}).engine || "chrome";
+  } catch (_) {}
+  try {
+    const r = await fetch("/api/ai");
+    if (r.ok) sttFallback = (((await r.json()).chains || {}).dictation || []).some((e) => e.provider !== "chrome" && e.ready !== false);
   } catch (_) {}
   if (sttEngine === "chrome") clipRec.release();
   else whenVisible(() => clipRec.warm().then(() => clipRec.idleSoon(), () => {}));
@@ -533,7 +542,7 @@ function pttStatus(dictate) {
 
 function startPTT(dictate = false) {
   if (!dictate && busy && !isSpeaking()) return;
-  if (sttEngine !== "chrome") {
+  if (useClip()) {
     stopSpeaking();
     stopRecognition();
     pttDictate = dictate;
@@ -569,6 +578,11 @@ function startPTT(dictate = false) {
   };
   r.onaudiostart = () => { micRetry = 0; };
   r.onerror = (e) => {
+    if (e.error === "network" && sttFallback) {
+      chromeDownUntil = Date.now() + CHROME_DOWN_MS;
+      addMsg("error", "La reconnaissance vocale de Chrome ne répond pas : Jarvis passe au modèle suivant de ta liste. Recommence ta phrase.");
+      return;
+    }
     if (handleRecError(e, r, () => { if (listenMode === "ptt") startPTT(pttDictate); }) && rec === r) rec = null;
   };
   r.onend = () => {
@@ -874,7 +888,9 @@ const TR_REASONS = {
   localDown: "La transcription sur ce PC ne répond pas pour le moment. Réessaie dans un instant.",
   localMissing: "La transcription sur ce PC n'est pas encore installée : ouvre les réglages pour l'installer.",
   localStart: "La transcription sur ce PC n'a pas pu démarrer. Essaie un modèle plus léger dans les réglages.",
-  cap: "Plafond du jour atteint pour toutes les IA de transcription : la transcription reprendra demain, ou relève un plafond dans les réglages.",
+  // every model of the transcription list is paused (limit reached, overloaded): chunks wait on disk
+  allPaused: "Toutes les IA de transcription sont en pause ; la transcription reprendra dès qu'une sera disponible.",
+  noModel: "Aucune IA n'est choisie pour la transcription : ajoute-en une dans les réglages.",
   noKey: "Il manque la clé du service de transcription : ajoute-la dans les réglages.",
 };
 const TR_GENERIC = "La transcription a échoué. Vérifie les réglages de l'IA, puis réessaie.";
@@ -1240,7 +1256,7 @@ async function refreshMachineInfo() {
     console.error("Failed to fetch machine info:", e);
   } finally { machineBusy = false; }
 }
-// the local model is picked in Settings > Artificial intelligence, on the "on your computer" choice
+// the local model is picked in Settings > Artificial intelligence, under "Transcrire sur ce PC, sans Internet"
 $("machine-switch-model").addEventListener("click", () => {
   showSetupSection("ia");
   loadProvider();
@@ -1531,14 +1547,11 @@ $("mail-remove").addEventListener("click", async (e) => {
   loadMail();
 });
 
-// Settings > AI reuses the first-launch picker (ai-setup.js).
+// Settings > AI: the AIs added and one ordered list of models per use (chain-ui.js), as in the first-launch guide.
 let aiSettings = null;
-let chainSettings = null;
 function loadProvider() {
-  if (!aiSettings) aiSettings = AiSetup.mount($("set-ai"), { onChange: () => { if (!$("composer-panel").hidden) loadComposerPrefs(); } });
+  if (!aiSettings) aiSettings = ChainUi.mount($("set-ai"), { onChange: () => { if (!$("composer-panel").hidden) loadComposerPrefs(); } });
   else aiSettings.refresh();
-  if (!chainSettings && window.ChainUi) chainSettings = ChainUi.mount($("set-chain"), { onSaved: () => aiSettings && aiSettings.refresh() });
-  else if (chainSettings) chainSettings.refresh();
 }
 
 // Donation link (issue #69): the ONE place to paste the Stripe Payment Link ("customer chooses price"). Empty = link hidden. See docs/funding.md.
