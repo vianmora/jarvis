@@ -30,7 +30,7 @@ L'architecture, les fichiers et l'emplacement des données sont décrits dans [C
 ## Diagnostiquer chez moi
 
 L'app installée tourne depuis `%LOCALAPPDATA%\Programs\Jarvis` ; ses données sont dans `%APPDATA%\Jarvis` :
-`jarvis.log` (journal de Jarvis.exe), `reglages.json`, `reunions/<id>/reunion.json` (`chunks` avec `micPeak`/`sysPeak`/`transcribed`, `transcript`).
+`jarvis.log` (journal de Jarvis.exe), `transcription.log` (serveur : chaque morceau de réunion mis en file, appel, retour avec durée `ms`, moteur et nombre de segments, ou échec avec code), `reglages.json`, `reunions/<id>/reunion.json` (`chunks` avec `micPeak`/`sysPeak`/`transcribed`/`transcribedAt`/`transcribeMs`, `transcript`).
 Commence par là. Ne montre jamais le contenu de `MES_CLES.txt` (masque les valeurs).
 Gemini (fournisseur par défaut) est parfois surchargé (503) : mesure avant d'accuser le code.
 

@@ -17,6 +17,30 @@ let notifyHealth = () => {};
 // Meetings whose transcription is blocked: id -> { code, error }. Kept until no chunk is stuck any more, so the
 // banner survives a page reload and chunks given up after 6 tries stay visible.
 const health = new Map();
+// transcription.log in the data folder: one line per chunk event, so a late transcript can be measured at the user's.
+// Never a key nor transcribed text: ids, timings, engine, counts and a sanitised error only.
+let logFile = null;
+const LOG_MAX = 512 * 1024;
+
+function log(event, j, fields = {}) {
+  if (!logFile) return;
+  const parts = [new Date().toISOString(), event, `${j.id} r${j.rec} #${j.index}`];
+  for (const [k, v] of Object.entries(fields)) if (v !== undefined && v !== null && v !== "") parts.push(`${k}=${v}`);
+  try {
+    // Simple rotation: past the size limit the file becomes transcription.old.log (one previous file kept).
+    if (fs.existsSync(logFile) && fs.statSync(logFile).size > LOG_MAX) fs.renameSync(logFile, logFile.replace(/\.log$/, ".old.log"));
+    fs.appendFileSync(logFile, parts.join(" ") + "\n", "utf8");
+  } catch (_) {}
+}
+
+// Error details come from the provider: strip anything that looks like a key and keep one short line.
+function cleanError(e) {
+  return JSON.stringify(String(e || "")
+    .replace(/(key|token|authorization|bearer)[=: ]+\S+/gi, "$1=***")
+    .replace(/\b(AIza[\w-]{10,}|sk-[\w-]{10,}|gsk_[\w-]{10,})/g, "***")
+    .replace(/\s+/g, " ")
+    .slice(0, 200));
+}
 
 function init(opts) {
   meetings = opts.meetings;
@@ -24,6 +48,10 @@ function init(opts) {
   if (opts.getLanguage) getLanguage = opts.getLanguage;
   if (opts.onFinal) onFinal = opts.onFinal;
   if (opts.onHealth) notifyHealth = opts.onHealth;
+  if (opts.dataDir) {
+    try { fs.mkdirSync(opts.dataDir, { recursive: true }); } catch (_) {}
+    logFile = path.join(opts.dataDir, "transcription.log");
+  }
   setTimeout(resumePending, 5000);
   setInterval(resumePending, 5 * 60000).unref();
 }
@@ -31,7 +59,12 @@ function init(opts) {
 const key = (j) => `${j.id}|${j.rec}|${j.index}`;
 function enqueue(id, entry) {
   const j = { id, rec: entry.rec || 1, index: entry.index };
-  if (!queue.some((q) => key(q) === key(j))) queue.push(j);
+  if (!queue.some((q) => key(q) === key(j))) {
+    queue.push(j);
+    log("queued", j, { queue: queue.length });
+    // Tell the page right away, so the dots show from the first chunk instead of after its transcript comes back.
+    notify(id, { pending: pendingCount(id) });
+  }
   pump();
 }
 
@@ -110,6 +143,7 @@ async function pump() {
       if (r && r.retry) {
         // The chunk stays at the head of the queue, so a quota or network error retries it later.
         j.tries = (j.tries || 0) + 1;
+        log(j.tries >= 6 ? "gave-up" : "failed", j, { ms: r.ms, code: r.code || "unknown", try: j.tries, error: cleanError(r.error) });
         if (j.tries >= 6) { queue.shift(); console.error("[Jarvis] Transcription abandonnée pour l'instant :", r.error); }
         else pauseUntil = Date.now() + Math.min(5 * 60000, 20000 * j.tries);
         setHealth(j.id, r.code || "unknown", r.error || "");
@@ -162,10 +196,15 @@ async function handle(j) {
   const pc = hasPc ? wav(dir, c.sys) : null;
   let segments = [];
   let used = null;
+  let ms = 0;
   if (mic || pc) {
-    const r = await stt.transcribeChunk({ mic, pc }, { language: getLanguage() || "fr", attendees: m.attendees || [], duration: c.duration || 30 });
-    if (r.retry) return r;
-    segments = r.segments;
+    log("start", j, { tracks: [mic && "mic", pc && "pc"].filter(Boolean).join("+"), bytes: (mic ? mic.length : 0) + (pc ? pc.length : 0) });
+    const t0 = Date.now();
+    const r = await stt.transcribeChunk({ mic, pc }, { language: getLanguage() || "fr", attendees: m.attendees || [], duration: c.duration || 30 })
+      .catch((e) => ({ retry: true, error: e.message }));
+    ms = Date.now() - t0;
+    if (r.retry) return { ...r, ms };
+    segments = r.segments || [];
     used = r.used;
   }
   // A backup service of the chain may have answered: the privacy badge must name it.
@@ -202,12 +241,15 @@ async function handle(j) {
     .concat(added)
     .sort((a, b) => a.at.localeCompare(b.at));
   fc.transcribed = true;
+  fc.transcribedAt = new Date().toISOString();
+  if (mic || pc) fc.transcribeMs = ms;
   // Both tracks under the threshold: nothing was sent, and the note marks the passage instead of showing nothing.
   if (!hasMic && !hasPc) fc.silent = true;
   fc.engine = engine;
   fresh.engines = [...new Set([...(fresh.engines || []), engine])];
   if (host) fresh.engineHosts = [...new Set([...(fresh.engineHosts || []), host])];
   cleanupAudio(fresh, fc);
+  log(mic || pc ? "done" : "silent", j, mic || pc ? { ms, engine, host, segments: added.length } : {});
   const final = finalPass(fresh);
   meetings.write(fresh);
   clearHealth(j.id);
