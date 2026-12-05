@@ -101,24 +101,52 @@ function rememberModel(models, used) {
   }
 }
 
+// Transcribing needs no reasoning, and unbounded thinking made each chunk slow enough for the queue to fall behind.
+// Each model gets its lowest accepted setting: Gemini 3 Flash-Lite takes "minimal", Flash only "low",
+// 2.5 Flash takes a zero budget. A model that refuses a setting (400) is asked the next one, down to none,
+// and the setting that went through is remembered for the next chunks.
+const THINKING_LEVELS = [{ thinkingLevel: "minimal" }, { thinkingLevel: "low" }, null];
+function thinkingSteps(model) {
+  if (/^gemini-(1\.|2\.0)/.test(model)) return [null]; // no thinking at all
+  if (/^gemini-2\.5-flash/.test(model)) return [{ thinkingBudget: 0 }, null];
+  if (/^gemini-2\.5-pro/.test(model)) return [{ thinkingBudget: 128 }, null]; // cannot be turned off
+  return THINKING_LEVELS;
+}
+const thinkingStep = new Map(); // model -> index in thinkingSteps(model)
+const refusesThinking = (status, err) =>
+  status === 400 && !/API key/i.test(err.message || "") && (/thinking/i.test(err.message || "") || err.status === "INVALID_ARGUMENT");
+
 async function callGemini(apiKey, models, parts, generationConfig, spend) {
   if (!apiKey) return fail("noGeminiKey");
   let last = fail("geminiDown");
   let quota = null;
   for (const model of models) {
     if (spend && !spend()) return { retry: true, capped: true, error: MSG.cap, code: "cap" };
-    let res, data;
+    const steps = thinkingSteps(model);
+    const first = Math.min(thinkingStep.get(model) || 0, steps.length - 1);
+    const started = Date.now();
+    let res, data, step = first;
     try {
-      res = await fetch(`${GEMINI_API}/models/${model}:generateContent`, {
-        signal: AbortSignal.timeout(120000),
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-        body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig }),
-      });
-      data = await res.json().catch(() => ({}));
+      for (;;) {
+        const thinkingConfig = steps[step];
+        res = await fetch(`${GEMINI_API}/models/${model}:generateContent`, {
+          signal: AbortSignal.timeout(Math.max(5000, 120000 - (Date.now() - started))),
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: thinkingConfig ? { ...generationConfig, thinkingConfig } : generationConfig }),
+        });
+        data = await res.json().catch(() => ({}));
+        if (thinkingConfig && step < steps.length - 1 && refusesThinking(res.status, data.error || {})) { step++; continue; }
+        break;
+      }
     } catch (e) {
       last = fail("geminiDown", `${model} ${e.name} ${e.message}`);
       continue;
+    }
+    // Only blame the setting when the request went through without it (a 400 can come from the audio too).
+    if (step !== first && res.status !== 400) {
+      thinkingStep.set(model, step);
+      console.log(`[Jarvis] Transcription : ${model} refuse ce niveau de réflexion, envoyé avec ${JSON.stringify(steps[step] || "aucun")}`);
     }
     if (res.status === 200) {
       rememberModel(models, model);
@@ -575,5 +603,5 @@ module.exports = {
   configure, transcribeChunk, transcribeClip, isReady, currentEngine, transcriptionHost, local,
   TRANSCRIPTION_ENGINES, DICTATION_ENGINES,
   LOCAL_MODELS, MSG,
-  _test: { geminiPrompt, segmentsFrom, dropEcho, isHallucination },
+  _test: { geminiPrompt, segmentsFrom, dropEcho, isHallucination, thinkingStep },
 };
