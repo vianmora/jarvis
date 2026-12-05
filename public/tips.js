@@ -48,7 +48,7 @@
     { id: "focus-distraction", text: "En mode focus, Jarvis te rappelle ta tâche quand un site qui distrait (YouTube, Instagram…) passe devant." },
     { id: "tools", text: "Réglages > Connecteurs et outils > Outils : branche Slack, Teams, un webhook, Brevo… pour que Jarvis agisse pour toi." },
     { id: "confirm-actions", text: "Jarvis ne fait jamais partir une action tout seul : rien n'est envoyé avant que tu cliques « Confirmer »." },
-    { id: "private-mode", text: "Dans Réglages > Intelligence artificielle, le mode « Confidentiel, sur ton ordinateur » garde ta voix et tes réunions chez toi." },
+    { id: "ai-chains", text: "Range tes IA par usage : Jarvis passe tout seul à la suivante quand l'une atteint sa limite." },
     { id: "data-flow", text: "Le cadre « Où vont tes données » te dit, pour chaque usage, où part ce que tu dis." },
     { id: "languages", text: "Jarvis parle dix langues : change-la dans Réglages > Général, l'interface, la voix et les réponses suivent." },
     { id: "my-computer", text: "Réglages > Mon ordinateur montre la mémoire, le processeur et l'espace libre : utile pour le mode local." },

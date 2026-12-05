@@ -4,18 +4,19 @@ const fs = require("fs");
 const path = require("path");
 const { languageName } = require("./languages");
 const chain = require("./chain");
-const { PROVIDERS } = require("./providers");
+const { rateHeaders } = require("./providers");
 
-const GEMINI_API = "https://generativelanguage.googleapis.com/v1beta";
+const GEMINI_API = chain.GEMINI_BASE;
 const TRANSCRIPTION_ENGINES = ["gemini", "openai", "local"];
-const DICTATION_ENGINES = ["chrome", "openai", "local"];
+const DICTATION_ENGINES = ["chrome", "gemini", "openai", "local"];
 
-// counters: shared daily request counts (chain.js); without them, caps are not applied.
-let cfg = { dataDir: __dirname, getSettings: () => ({}), getKeys: () => ({}), getGeminiModel: () => "", getProviderKey: () => "", counters: null };
+// states: the model states of chain.js; without them, no model is ever paused.
+let cfg = { dataDir: __dirname, getSettings: () => ({}), getKeys: () => ({}), states: null };
 function configure(opts) { cfg = { ...cfg, ...opts }; }
 
 const ctx = (o = {}) => ({ settings: o.settings || cfg.getSettings(), keys: o.keys || cfg.getKeys(), language: o.language || (o.settings || cfg.getSettings()).language || "fr" });
 const toBuffer = (x) => (Buffer.isBuffer(x) ? x : x && fs.existsSync(x) ? fs.readFileSync(x) : null);
+const listOf = (usage, settings) => (settings.chains && Array.isArray(settings.chains[usage]) ? settings.chains[usage] : chain.listsOf(settings)[usage]);
 
 // Every message the page may show: fixed French sentences, translated by the page (public/i18n*.js).
 // The technical detail (status, exception) goes to the server log only.
@@ -38,23 +39,18 @@ const MSG = {
   installMac: "Sur Mac, installe d'abord le programme whisper-cpp avec Homebrew (commande : brew install whisper-cpp), puis réessaie.",
   installUnsupported: "La transcription sur ce PC n'est pas disponible pour ce type d'ordinateur.",
   unknownModel: "Modèle inconnu.",
-  cap: "Plafond du jour atteint pour toutes les IA de transcription : la transcription reprendra demain, ou relève un plafond dans les réglages.",
+  allPaused: "Toutes les IA de transcription sont en pause pour le moment : la transcription reprendra toute seule.",
   noKey: "Il manque la clé du service de transcription : ajoute-la dans les réglages.",
+  noModel: "Aucune IA n'est choisie pour la transcription : ajoute-en une dans les réglages.",
+  noClipEngine: "Aucune IA n'est choisie pour la dictée sur le serveur : ajoute-en une dans les réglages.",
+  tooSlow: "La dictée a mis trop de temps à répondre. Réessaie dans un instant.",
 };
-function fail(code, detail) {
+// info: { status, headers, body, timedOut } of the failed request, read by chain.js to pause the model.
+function fail(code, detail, info = {}) {
   if (detail) console.error("[Jarvis] Transcription (" + code + ") :", detail);
-  return { retry: true, error: MSG[code], code };
+  return { retry: true, error: MSG[code], code, ...info };
 }
 const clipError = (r) => ({ error: r.error, code: r.code });
-
-// Falls back to the chat provider's key when the user points transcription at the same service.
-function apiKeyFor(kind, settings, keys) {
-  const own = keys[kind === "dictation" ? "DICTATION_API_KEY" : "TRANSCRIPTION_API_KEY"];
-  if (own) return own;
-  const base = String(settings[kind === "dictation" ? "dictationBaseUrl" : "transcriptionBaseUrl"] || "").replace(/\/+$/, "");
-  return base ? cfg.getProviderKey(base) || "" : "";
-}
-
 
 const SCHEMA = {
   type: "OBJECT",
@@ -77,60 +73,55 @@ const SCHEMA = {
   required: ["segments"],
 };
 
-// When the usual model is overloaded (503, 429), the one that answered is kept ~10 min,
-// so each chunk does not pay the wait again; then the usual model is tried again.
-const FALLBACK_MS = 10 * 60 * 1000;
-let fallback = null; // { from, to, at }
-
-// checked: the models ticked for Gemini in the transcription chain; when empty, the usual automatic list.
-function geminiModels(keys, checked = []) {
-  const preferred = checked[0] || keys.GEMINI_MODEL || cfg.getGeminiModel() || "gemini-flash-latest";
-  const list = checked.length ? checked.slice() : [preferred, "gemini-flash-lite-latest", "gemini-flash-latest"];
-  if (fallback && fallback.from === preferred && Date.now() - fallback.at < FALLBACK_MS && (!checked.length || checked.includes(fallback.to))) list.unshift(fallback.to);
-  const models = [...new Set(list)];
-  models.preferred = preferred; // read by callGemini to remember the fallback
-  return models;
+// Transcribing needs no reasoning, and unbounded thinking made each chunk slow enough for the queue to fall behind.
+// Each model gets its lowest accepted setting: Gemini 3 Flash-Lite takes "minimal", Flash only "low",
+// 2.5 Flash takes a zero budget. A model that refuses a setting (400) is asked the next one, down to none,
+// and the setting that went through is remembered for the next chunks.
+const THINKING_LEVELS = [{ thinkingLevel: "minimal" }, { thinkingLevel: "low" }, null];
+function thinkingSteps(model) {
+  if (/^gemini-(1\.|2\.0)/.test(model)) return [null]; // no thinking at all
+  if (/^gemini-2\.5-flash/.test(model)) return [{ thinkingBudget: 0 }, null];
+  if (/^gemini-2\.5-pro/.test(model)) return [{ thinkingBudget: 128 }, null]; // cannot be turned off
+  return THINKING_LEVELS;
 }
+const thinkingStep = new Map(); // model -> index in thinkingSteps(model)
+const refusesThinking = (status, err) =>
+  status === 400 && !/API key/i.test(err.message || "") && (/thinking/i.test(err.message || "") || err.status === "INVALID_ARGUMENT");
 
-function rememberModel(models, used) {
-  const from = models.preferred || models[0];
-  if (used === from) fallback = null;
-  else if (!fallback || fallback.from !== from || fallback.to !== used) {
-    fallback = { from, to: used, at: Date.now() };
-    console.log(`[Jarvis] Transcription : ${from} indisponible, ${used} utilisé pendant 10 min`);
-  }
-}
-
-async function callGemini(apiKey, models, parts, generationConfig, spend) {
+// One Gemini model: the list in chain.js decides which one comes next.
+async function callGemini(apiKey, model, parts, generationConfig, timeout = 120000) {
   if (!apiKey) return fail("noGeminiKey");
-  let last = fail("geminiDown");
-  let quota = null;
-  for (const model of models) {
-    if (spend && !spend()) return { retry: true, capped: true, error: MSG.cap, code: "cap" };
-    let res, data;
-    try {
+  const steps = thinkingSteps(model);
+  const first = Math.min(thinkingStep.get(model) || 0, steps.length - 1);
+  const started = Date.now();
+  let res, data, step = first;
+  try {
+    for (;;) {
+      const thinkingConfig = steps[step];
       res = await fetch(`${GEMINI_API}/models/${model}:generateContent`, {
-        signal: AbortSignal.timeout(120000),
+        signal: AbortSignal.timeout(Math.max(3000, timeout - (Date.now() - started))),
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-        body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig }),
+        body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: thinkingConfig ? { ...generationConfig, thinkingConfig } : generationConfig }),
       });
       data = await res.json().catch(() => ({}));
-    } catch (e) {
-      last = fail("geminiDown", `${model} ${e.name} ${e.message}`);
-      continue;
+      if (thinkingConfig && step < steps.length - 1 && refusesThinking(res.status, data.error || {})) { step++; continue; }
+      break;
     }
-    if (res.status === 200) {
-      rememberModel(models, model);
-      return { text: (data.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("") };
-    }
-    const msg = (data.error && data.error.message) || "";
-    // Each free model has its own quota: a 429 moves on to the next one.
-    if (res.status === 429) { quota = fail("geminiQuota", `${model} 429 ${msg}`); continue; }
-    if (res.status === 404 || res.status >= 500) { last = fail("geminiDown", `${model} ${res.status} ${msg}`); continue; }
-    return fail(res.status === 400 && /API key/i.test(msg) || res.status === 403 ? "badKey" : "refused", `Gemini ${res.status} ${msg}`);
+  } catch (e) {
+    return fail("geminiDown", `${model} ${e.name} ${e.message}`, { status: 0, timedOut: e.name === "TimeoutError" });
   }
-  return quota || last;
+  // Only blame the setting when the request went through without it (a 400 can come from the audio too).
+  if (step !== first && res.status !== 400) {
+    thinkingStep.set(model, step);
+    console.log(`[Jarvis] Transcription : ${model} refuse ce niveau de réflexion, envoyé avec ${JSON.stringify(steps[step] || "aucun")}`);
+  }
+  if (res.status === 200) return { text: (data.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join(""), headers: rateHeaders(res) };
+  const msg = (data.error && data.error.message) || "";
+  const info = { status: res.status, headers: rateHeaders(res), body: data };
+  if (res.status === 429) return fail("geminiQuota", `${model} 429 ${msg}`, info);
+  if (res.status === 404 || res.status >= 500) return fail("geminiDown", `${model} ${res.status} ${msg}`, info);
+  return fail(res.status === 400 && /API key/i.test(msg) || res.status === 403 ? "badKey" : "refused", `Gemini ${model} ${res.status} ${msg}`, info);
 }
 
 function geminiPrompt({ language, attendees = [], hasMic, hasPc }) {
@@ -151,34 +142,35 @@ function geminiPrompt({ language, attendees = [], hasMic, hasPc }) {
   ].join("\n");
 }
 
+const geminiModel = (item) => item.model || chain.STT_DEFAULTS.gemini[0];
+
 // Gemini hears both tracks in one call, which lets it drop the echo of the speakers in the mic.
-async function geminiChunk(tracks, { language, attendees, keys, models, spend }) {
+async function geminiChunk(tracks, { language, attendees, keys, model }) {
   const mic = tracks.mic && tracks.mic.toString("base64");
   const pc = tracks.pc && tracks.pc.toString("base64");
   const parts = [{ text: geminiPrompt({ language, attendees, hasMic: !!mic, hasPc: !!pc }) }];
   if (mic) parts.push({ text: "Piste « micro » :" }, { inlineData: { mimeType: "audio/wav", data: mic } });
   if (pc) parts.push({ text: "Piste « pc » :" }, { inlineData: { mimeType: "audio/wav", data: pc } });
-  const r = await callGemini(keys.GEMINI_API_KEY, geminiModels(keys, models), parts,
-    { temperature: 0, maxOutputTokens: 16384, responseMimeType: "application/json", responseSchema: SCHEMA }, spend);
+  const r = await callGemini(keys.GEMINI_API_KEY, model, parts,
+    { temperature: 0, maxOutputTokens: 16384, responseMimeType: "application/json", responseSchema: SCHEMA });
   if (r.retry) return r;
   try {
     const segs = JSON.parse(r.text).segments || [];
-    return { segments: segs.map((s) => ({ track: s.track === "micro" ? "mic" : "pc", speaker: s.speaker, start_time: +s.start || 0, end_time: +s.end || +s.start || 0, text: s.text })) };
+    return { headers: r.headers, segments: segs.map((s) => ({ track: s.track === "micro" ? "mic" : "pc", speaker: s.speaker, start_time: +s.start || 0, end_time: +s.end || +s.start || 0, text: s.text })) };
   } catch (_) { return fail("unreadable", "Gemini: " + String(r.text).slice(0, 200)); }
 }
 
-async function geminiClip(buf, { mime, language, keys }) {
+async function geminiClip(buf, { mime, language, keys, model, timeout }) {
   const prompt = `Transcris mot à mot ce que dit la personne (le plus souvent en ${languageName(language || "fr")}), avec la ponctuation. Renvoie seulement le texte, sans commentaire. S'il n'y a aucune parole, renvoie un texte vide.`;
-  const r = await callGemini(keys.GEMINI_API_KEY, geminiModels(keys),
-    [{ text: prompt }, { inlineData: { mimeType: mime || "audio/webm", data: buf.toString("base64") } }], { temperature: 0, maxOutputTokens: 4096 });
-  return r.retry ? clipError(r) : { text: String(r.text || "").trim() };
+  return callGemini(keys.GEMINI_API_KEY, model,
+    [{ text: prompt }, { inlineData: { mimeType: mime || "audio/webm", data: buf.toString("base64") } }], { temperature: 0, maxOutputTokens: 4096 }, timeout);
 }
 
-// OpenAI-compatible /audio/transcriptions: OpenAI, Mistral Voxtral, Scaleway, and the local whisper-server.
+// OpenAI-compatible /audio/transcriptions: OpenAI, Groq, Mistral Voxtral, Scaleway, and the local whisper-server.
 
 const EXT = { "audio/wav": "wav", "audio/x-wav": "wav", "audio/webm": "webm", "audio/ogg": "ogg", "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/flac": "flac" };
 
-async function openaiTranscribe(buf, { baseUrl, model, apiKey, mime = "audio/wav", language, local: isLocal = false, verbose = true }) {
+async function openaiTranscribe(buf, { baseUrl, model, apiKey, mime = "audio/wav", language, local: isLocal = false, verbose = true, timeout = 180000 }) {
   const base = String(baseUrl || "").replace(/\/+$/, "");
   if (!base) return fail("noUrl");
   const form = new FormData();
@@ -188,21 +180,25 @@ async function openaiTranscribe(buf, { baseUrl, model, apiKey, mime = "audio/wav
   if (language) form.append("language", String(language).slice(0, 2));
   form.append("temperature", "0");
   if (verbose) { form.append("response_format", "verbose_json"); form.append("timestamp_granularities[]", "segment"); }
+  const started = Date.now();
   let res, data;
   try {
-    res = await fetch(`${base}/audio/transcriptions`, { method: "POST", body: form, headers: apiKey ? { Authorization: "Bearer " + apiKey } : {}, signal: AbortSignal.timeout(180000) });
+    res = await fetch(`${base}/audio/transcriptions`, { method: "POST", body: form, headers: apiKey ? { Authorization: "Bearer " + apiKey } : {}, signal: AbortSignal.timeout(timeout) });
     const raw = await res.text();
     try { data = JSON.parse(raw); } catch (_) { data = { text: raw }; }
   } catch (e) {
-    return fail(isLocal ? "localDown" : "down", `${base} ${e.name} ${e.message}`);
+    return fail(isLocal ? "localDown" : "down", `${base} ${e.name} ${e.message}`, { status: 0, timedOut: e.name === "TimeoutError" });
   }
-  if (res.status === 200) return { data };
+  const headers = rateHeaders(res);
+  if (res.status === 200) return { data, headers };
   const msg = (data && data.error && (data.error.message || data.error)) || "";
   // Some services (gpt-4o-transcribe, Voxtral) refuse verbose_json: plain text still works.
-  if (verbose && res.status === 400 && /response_format|verbose|timestamp/i.test(String(msg))) return openaiTranscribe(buf, { baseUrl, model, apiKey, mime, language, local: isLocal, verbose: false });
-  if (res.status === 401 || res.status === 403) return fail("badKey", `${base} ${res.status} ${msg}`);
-  if (res.status === 429) return fail("quota", `${base} ${res.status} ${msg}`);
-  return fail(res.status >= 500 ? (isLocal ? "localDown" : "down") : "refused", `${base} ${res.status} ${typeof msg === "string" ? msg : JSON.stringify(msg)}`);
+  if (verbose && res.status === 400 && /response_format|verbose|timestamp/i.test(String(msg)))
+    return openaiTranscribe(buf, { baseUrl, model, apiKey, mime, language, local: isLocal, verbose: false, timeout: Math.max(3000, timeout - (Date.now() - started)) });
+  const info = { status: res.status, headers, body: data };
+  if (res.status === 401 || res.status === 403) return fail("badKey", `${base} ${res.status} ${msg}`, info);
+  if (res.status === 429) return fail("quota", `${base} ${res.status} ${msg}`, info);
+  return fail(res.status >= 500 ? (isLocal ? "localDown" : "down") : "refused", `${base} ${res.status} ${typeof msg === "string" ? msg : JSON.stringify(msg)}`, info);
 }
 
 function segmentsFrom(data, duration) {
@@ -230,15 +226,17 @@ function dropEcho(mic, pc) {
 
 async function perTrack(tracks, run) {
   const out = {};
+  let headers;
   for (const track of ["mic", "pc"]) {
     if (!tracks[track]) continue;
     const r = await run(tracks[track], track);
     if (r.retry) return r;
     out[track] = r.segments;
+    headers = r.headers;
   }
   const pc = (out.pc || []).map((s) => ({ ...s, track: "pc", speaker: "Les autres" }));
   const mic = dropEcho(out.mic || [], pc).map((s) => ({ ...s, track: "mic", speaker: "Moi" }));
-  return { segments: mic.concat(pc).sort((a, b) => a.start_time - b.start_time) };
+  return { headers, segments: mic.concat(pc).sort((a, b) => a.start_time - b.start_time) };
 }
 
 
@@ -247,121 +245,122 @@ function normaliseTracks(input, track) {
   return { mic: toBuffer(input && input.mic), pc: toBuffer(input && input.pc) };
 }
 
-// One entry of the transcription chain. Failures that need the user (no key, no address) are marked missing,
-// so the next entry is tried without hiding the error of the ones that really failed.
+// Failures that need the user (no key, no address, engine not installed) are marked missing:
+// the next model is tried without hiding the error of the ones that really failed.
 const MISSING = new Set(["noGeminiKey", "noUrl", "noKey", "localMissing"]);
-const asStep = (r) => (r.retry && !r.capped ? { ...r, status: 503, missing: MISSING.has(r.code) } : r);
+const asStep = (r) => ({ ...r, missing: MISSING.has(r.code) });
+const isLocalUrl = (u) => /^http:\/\/(127\.0\.0\.1|localhost|\[::1\])/.test(u);
 
-function entryBase(entry) {
-  return entry.provider === "custom" ? entry.baseUrl : (PROVIDERS[entry.provider] || {}).base || "";
-}
-function entryKey(entry, settings, keys) {
-  if (entry.provider === "custom") return apiKeyFor("transcription", { ...settings, transcriptionBaseUrl: entry.baseUrl }, keys);
-  const own = keys[PROVIDERS[entry.provider].keyName];
-  if (own) return own;
-  // TRANSCRIPTION_API_KEY was saved for the service set in the engines form.
-  const set = String(settings.transcriptionBaseUrl || "").replace(/\/+$/, "");
-  return set && set === entryBase(entry) ? keys.TRANSCRIPTION_API_KEY || "" : "";
+// The address and key of an online model, or a failure when one is missing.
+function online(usage, item, settings, keys) {
+  const baseUrl = chain.baseOf(item);
+  if (!baseUrl) return { fail: asStep(fail("noUrl")) };
+  const apiKey = chain.keyFor(usage, item, keys, settings);
+  if (!apiKey && !isLocalUrl(baseUrl)) return { fail: asStep(fail("noKey")) };
+  return { baseUrl, apiKey, model: item.model || (chain.STT_DEFAULTS[item.provider] || [])[0] || "" };
 }
 
-async function chunkWith(entry, tracks, { settings, keys, language, opts, spend }) {
-  if (entry.provider === "gemini") {
-    const r = await geminiChunk(tracks, { language, attendees: opts.attendees, keys, models: entry.models, spend });
-    return r.retry ? asStep(r) : { ok: true, segments: r.segments };
+// One model of the transcription list.
+async function chunkWith(item, tracks, { settings, keys, language, opts }) {
+  if (item.provider === "gemini") {
+    const r = await geminiChunk(tracks, { language, attendees: opts.attendees, keys, model: geminiModel(item) });
+    return r.retry ? asStep(r) : { ok: true, segments: r.segments, headers: r.headers };
   }
   let run;
-  if (entry.provider === "local") {
+  if (item.provider === "local") {
     const ready = await local.ensureRunning();
     if (ready.error) return asStep({ retry: true, error: ready.error, code: ready.code });
     run = (buf) => openaiTranscribe(buf, { baseUrl: ready.baseUrl, language, local: true });
   } else {
-    const baseUrl = entryBase(entry);
-    if (!baseUrl) return asStep(fail("noUrl"));
-    const apiKey = entryKey(entry, settings, keys);
-    if (!apiKey && !/^http:\/\/(127\.0\.0\.1|localhost)/.test(baseUrl)) return asStep(fail("noKey"));
-    const models = entry.models.length ? entry.models : chain.STT_DEFAULTS[entry.provider].length ? chain.STT_DEFAULTS[entry.provider] : [""];
-    let last = null;
-    for (const model of models) {
-      const r = await perTrack(tracks, async (buf) => {
-        if (!spend()) return { retry: true, capped: true, error: MSG.cap, code: "cap" };
-        const x = await openaiTranscribe(buf, { baseUrl, model, apiKey, language });
-        return x.retry ? x : { segments: segmentsFrom(x.data, opts.duration) };
-      });
-      if (!r.retry) return { ok: true, segments: r.segments };
-      if (r.capped) return r;
-      last = r;
-    }
-    return asStep(last);
+    const o = online("transcription", item, settings, keys);
+    if (o.fail) return o.fail;
+    run = (buf) => openaiTranscribe(buf, { baseUrl: o.baseUrl, model: o.model, apiKey: o.apiKey, language, local: isLocalUrl(o.baseUrl) });
   }
   const r = await perTrack(tracks, async (buf) => {
-    if (!spend()) return { retry: true, capped: true, error: MSG.cap, code: "cap" };
     const x = await run(buf);
-    return x.retry ? x : { segments: segmentsFrom(x.data, opts.duration) };
+    return x.retry ? x : { segments: segmentsFrom(x.data, opts.duration), headers: x.headers };
   });
-  return r.retry ? asStep(r) : { ok: true, segments: r.segments };
+  return r.retry ? asStep(r) : { ok: true, segments: r.segments, headers: r.headers };
 }
 
-function usedBy(entry) {
-  if (entry.provider === "gemini" || entry.provider === "local") return { engine: entry.provider, host: "" };
-  let host = "";
-  try { host = new URL(entryBase(entry)).hostname; } catch (_) {}
-  return { engine: "openai", host };
+function usedBy(item) {
+  if (item.provider === "gemini" || item.provider === "local") return { engine: item.provider, host: "" };
+  return { engine: "openai", host: chain.hostOf(item) };
 }
+
+const keyPrint = (usage, settings, keys) => (item) => chain.fingerprint(chain.keyFor(usage, item, keys, settings));
 
 // input: a WAV (path or Buffer) with { track }, or { mic, pc } for both tracks of the same chunk.
-// The transcription chain is walked in order: the next service is tried when one is out of quota, down or at its cap.
-// Returns { segments: [{ track, speaker, start_time, end_time, text }], used: { engine, host } } with times from the start of the chunk,
-// or { retry: true, error } when no service could do it: the caller keeps the audio and tries again later.
+// The transcription list is walked in order, skipping paused models: any failure moves on to the next model.
+// Returns { segments: [{ track, speaker, start_time, end_time, text }], used: { engine, host }, via } with times from the start of the chunk,
+// or { retry: true, error } when no model could do it: the caller keeps the audio and tries again later.
 async function transcribeChunk(input, opts = {}) {
   const { settings, keys, language } = ctx(opts);
   const tracks = normaliseTracks(input, opts.track);
   if (!tracks.mic && !tracks.pc) return { segments: [] };
-  const r = await chain.run("transcription", chain.transcriptionChainOf(settings), cfg.counters,
-    (entry, spend) => chunkWith(entry, tracks, { settings, keys, language, opts, spend }));
-  if (r.ok) return { segments: r.segments, used: usedBy(r.entry) };
-  if (!r.error) return fail("cap");
+  const r = await chain.run(listOf("transcription", settings), (item) => chunkWith(item, tracks, { settings, keys, language, opts }),
+    { states: cfg.states, keyPrint: keyPrint("transcription", settings, keys), switchAll: true });
+  if (r.ok) return { segments: r.segments, used: usedBy(r.item), via: chain.labelOf(r.item) };
+  if (r.empty) return fail("noModel");
+  if (r.paused) return fail("allPaused");
   return { retry: true, error: r.error, code: r.code };
 }
 
-// A short clip for dictation. Returns { text } or { error }.
+// A dictation clip is short: a model slower than this moves on to the next one (and is paused like an overload).
+const clipTimeout = (bytes) => Math.min(30000, 8000 + Math.round(bytes / 20));
+
+async function clipWith(item, buf, { settings, keys, language, mime, timeout }) {
+  let r;
+  if (item.provider === "gemini") r = await geminiClip(buf, { mime, language, keys, model: geminiModel(item), timeout });
+  else if (item.provider === "local") {
+    const ready = await local.ensureRunning();
+    if (ready.error) return asStep({ retry: true, error: ready.error, code: ready.code });
+    r = await openaiTranscribe(buf, { baseUrl: ready.baseUrl, mime, language, local: true, verbose: false, timeout });
+  } else {
+    const o = online("dictation", item, settings, keys);
+    if (o.fail) return o.fail;
+    r = await openaiTranscribe(buf, { baseUrl: o.baseUrl, model: o.model, apiKey: o.apiKey, mime, language, local: isLocalUrl(o.baseUrl), verbose: false, timeout });
+  }
+  if (r.retry) return asStep(r.timedOut ? { ...r, error: MSG.tooSlow, code: "tooSlow" } : r);
+  return { ok: true, text: String((r.data ? r.data.text : r.text) || "").trim(), headers: r.headers };
+}
+
+// A short clip for dictation, sent by the page when Chrome's recognition is not first or failed.
+// The dictation list is walked in order, Chrome's recognition left out. Returns { text, via } or { error, code }.
 async function transcribeClip(buf, opts = {}) {
   const { settings, keys, language } = ctx(opts);
   if (!buf || !buf.length) return { text: "" };
-  const engine = opts.engine || settings.dictationEngine;
   const mime = opts.mime || "audio/webm";
-  if (engine === "openai") {
-    const r = await openaiTranscribe(buf, { baseUrl: settings.dictationBaseUrl, model: settings.dictationModel, apiKey: apiKeyFor("dictation", settings, keys), mime, language, verbose: false });
-    return r.retry ? clipError(r) : { text: String(r.data.text || "").trim() };
-  }
-  if (engine === "local") {
-    const ready = await local.ensureRunning();
-    if (ready.error) return clipError(ready);
-    const r = await openaiTranscribe(buf, { baseUrl: ready.baseUrl, mime, language, local: true, verbose: false });
-    return r.retry ? clipError(r) : { text: String(r.data.text || "").trim() };
-  }
-  // "chrome" dictation runs in the page; a clip sent here then goes to Gemini.
-  return geminiClip(buf, { mime, language, keys });
+  const items = listOf("dictation", settings).filter((i) => i.provider !== "chrome");
+  const r = await chain.run(items, (item) => clipWith(item, buf, { settings, keys, language, mime, timeout: clipTimeout(buf.length) }),
+    { states: cfg.states, keyPrint: keyPrint("dictation", settings, keys), switchAll: true });
+  if (r.ok) return { text: r.text, via: chain.labelOf(r.item) };
+  if (r.empty) return clipError(fail("noClipEngine"));
+  if (r.paused) return { error: MSG.allPaused, code: "allPaused" };
+  return { error: r.error, code: r.code };
 }
 
+// The head of the transcription list, for notes transcribed before "used" was recorded.
 function currentEngine(settings = cfg.getSettings()) {
-  return TRANSCRIPTION_ENGINES.includes(settings.transcriptionEngine) ? settings.transcriptionEngine : "gemini";
+  return chain.engineOf(listOf("transcription", settings)[0]).engine || "gemini";
 }
 
 // Where meeting audio goes when it leaves this PC, kept on each note for its privacy badge.
 function transcriptionHost(settings = cfg.getSettings()) {
-  if (currentEngine(settings) !== "openai") return "";
-  try { return new URL(settings.transcriptionBaseUrl).hostname; } catch (_) { return ""; }
+  const head = listOf("transcription", settings)[0];
+  return head && currentEngine(settings) === "openai" ? chain.hostOf(head) : "";
 }
 
+// Whether one model of the list can be used now (key present, engine installed).
+function usable(usage, item, settings, keys) {
+  if (item.provider === "chrome") return true;
+  if (item.provider === "local") return local.status().installed;
+  if (item.provider === "gemini") return Boolean(keys.GEMINI_API_KEY);
+  const base = chain.baseOf(item);
+  return Boolean(base && (chain.keyFor(usage, item, keys, settings) || isLocalUrl(base)));
+}
 function isReady(kind, settings = cfg.getSettings(), keys = cfg.getKeys()) {
-  const engine = kind === "dictation" ? settings.dictationEngine : settings.transcriptionEngine;
-  if (engine === "chrome") return true;
-  if (engine === "local") return local.status().installed;
-  if (engine === "openai") {
-    const base = kind === "dictation" ? settings.dictationBaseUrl : settings.transcriptionBaseUrl;
-    return Boolean(base && (apiKeyFor(kind, settings, keys) || /^http:\/\/(127\.0\.0\.1|localhost)/.test(base)));
-  }
-  return Boolean(keys.GEMINI_API_KEY);
+  return listOf(kind, settings).some((i) => usable(kind, i, settings, keys));
 }
 
 // Local engine: whisper.cpp's whisper-server, downloaded on first use and run on 127.0.0.1 only.
@@ -572,8 +571,8 @@ const local = (() => {
 })();
 
 module.exports = {
-  configure, transcribeChunk, transcribeClip, isReady, currentEngine, transcriptionHost, local,
+  configure, transcribeChunk, transcribeClip, isReady, usable, currentEngine, transcriptionHost, local,
   TRANSCRIPTION_ENGINES, DICTATION_ENGINES,
   LOCAL_MODELS, MSG,
-  _test: { geminiPrompt, segmentsFrom, dropEcho, isHallucination },
+  _test: { geminiPrompt, segmentsFrom, dropEcho, isHallucination, thinkingStep, clipTimeout },
 };

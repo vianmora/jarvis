@@ -761,7 +761,8 @@ window.onTranscript = (msg) => {
   if (typeof msg.pending === "number") openNote.pending = msg.pending;
   if (Array.isArray(msg.missing)) openNote.missing = msg.missing;
   if (Array.isArray(msg.silent)) openNote.silent = msg.silent;
-  transcriptError = msg.error || "";
+  // A "pending only" message (chunk just queued) must not clear an error shown for an earlier chunk.
+  if ("error" in msg) transcriptError = msg.error || "";
   renderTranscript(false);
   if (recState.active && recState.recording && recState.id === openNote.id && (openNote.transcript || []).length) openPanel();
   renderRecBar();
