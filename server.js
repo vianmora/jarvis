@@ -727,6 +727,7 @@ stt.configure({
 });
 transcribe.init({
   meetings,
+  dataDir: DATA_DIR,
   getLanguage: () => readSettings().language,
   notify: sendTranscript,
   onHealth: sendTranscriptionHealth,
