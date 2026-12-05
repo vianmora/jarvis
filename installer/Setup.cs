@@ -72,6 +72,17 @@ static class JarvisSetup
         { "manifest.webmanifest", @"public\manifest.webmanifest" },
         { "icon-192.png", @"public\icon-192.png" },
         { "icon-512.png", @"public\icon-512.png" },
+        { "logo-gemini.svg", @"public\logos\gemini.svg" },
+        { "logo-openai.svg", @"public\logos\openai.svg" },
+        { "logo-claude.svg", @"public\logos\claude.svg" },
+        { "logo-mistral.svg", @"public\logos\mistral.svg" },
+        { "logo-groq.svg", @"public\logos\groq.svg" },
+        { "logo-openrouter.svg", @"public\logos\openrouter.svg" },
+        { "logo-ollama.svg", @"public\logos\ollama.svg" },
+        { "logo-other.svg", @"public\logos\other.svg" },
+        { "logo-pc.svg", @"public\logos\pc.svg" },
+        { "logo-chrome.svg", @"public\logos\chrome.svg" },
+        { "logos-CREDITS.md", @"public\logos\CREDITS.md" },
     };
 
     [STAThread]
@@ -111,6 +122,7 @@ static class JarvisSetup
     {
         StopRunningJarvis();
         Directory.CreateDirectory(Path.Combine(Dest, "public"));
+        Directory.CreateDirectory(Path.Combine(Dest, @"public\logos"));
         Directory.CreateDirectory(Path.Combine(Dest, "node"));
         for (int i = 0; i < Files.GetLength(0); i++)
             Extract(Files[i, 0], Path.Combine(Dest, Files[i, 1]), false);

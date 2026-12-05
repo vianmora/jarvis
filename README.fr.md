@@ -92,15 +92,15 @@ Jarvis n'apparaît pas dans la liste des participants. C'est plus confortable po
 
 Ce qui se passe avec le son : chaque minute d'audio est transcrite, puis **effacée aussitôt** de ton ordinateur. Il ne reste que le texte, enregistré chez toi.
 Par défaut, l'audio est transcrit par Gemini (Google) ; avec une clé gratuite, Google peut l'utiliser pour améliorer ses produits.
-Pour des échanges confidentiels, choisis **Confidentiel, sur ton ordinateur** : l'audio de tes réunions ne quitte plus ton ordinateur. Le détail, usage par usage, est juste en dessous.
+Pour des échanges confidentiels, mets **Ce PC** en tête de la transcription (**Réglages > Intelligence artificielle**) : l'audio de tes réunions ne quitte plus ton ordinateur. Le détail, usage par usage, est juste en dessous.
 
 ## Où vont tes données
 
 Jarvis n'a pas de serveur à lui et tu n'as pas de compte à créer. Tes notes, tes transcriptions, tes conversations, ce que Jarvis a retenu sur toi et tes clés
 sont enregistrés **sur ton ordinateur**, et nulle part ailleurs.
 
-Au premier lancement, tu choisis où travaille l'IA de Jarvis : **Gratuit, avec Google**, **Confidentiel, sur ton ordinateur**, **Confidentiel, hébergé en France**,
-ta propre clé, ou un choix différent pour chaque usage. Tu peux changer d'avis dans **Réglages > Intelligence artificielle**. Voici ce qui part, et où :
+Au premier lancement, tu ajoutes une IA (Gemini, gratuite, est proposée en premier). Dans **Réglages > Intelligence artificielle**, tu en ajoutes d'autres et tu ranges
+leurs modèles pour chaque usage : si l'un atteint sa limite, Jarvis passe au suivant. L'encadré « Où vont tes données » résume tout. Voici ce qui part, et où :
 
 | Quand tu… | Ce qui part | Où ça part | Ce que tu peux choisir |
 |---|---|---|---|
@@ -111,12 +111,12 @@ ta propre clé, ou un choix différent pour chaque usage. Tu peux changer d'avis
 | **Relies ton agenda** | Rien de tes notes : Jarvis lit ton agenda | Google Agenda, par ton lien secret iCal | Ne pas relier d'agenda |
 | **Partages une note ou confirmes une action** | Ce que tu as choisi d'envoyer, après ton clic | Le service que tu as branché : Notion, Slack, Teams, Discord, Google Chat, ta messagerie, Brevo ou ton webhook | Rien ne part tant que tu n'as pas cliqué sur **Envoyer** ou **Confirmer** |
 
-**Confidentiel, sur ton ordinateur** transcrit ta dictée et tes réunions sans rien envoyer. La conversation et les synthèses ne restent chez toi qu'avec Ollama :
+**Ce PC** (le moteur de transcription de Jarvis, à installer dans **Réglages > Intelligence artificielle**) transcrit ta dictée et tes réunions sans rien envoyer. La conversation et les synthèses ne restent chez toi qu'avec Ollama :
 si tu choisis Gemini ou Scaleway pour te répondre, elles partent chez eux. La première fois, Jarvis télécharge le moteur de transcription (depuis GitHub) et son modèle (depuis Hugging Face) ; rien sur toi n'est envoyé.
 
 Pour vérifier les mises à jour, Jarvis pose aussi une question anonyme à GitHub (ni clé, ni note). Tu peux la couper dans **Réglages > Général**.
 
-**Avec une clé Gemini gratuite, Google peut utiliser ce que tu lui envoies pour améliorer ses produits.** Pour des sujets sensibles, choisis un mode confidentiel,
+**Avec une clé Gemini gratuite, Google peut utiliser ce que tu lui envoies pour améliorer ses produits.** Pour des sujets sensibles, transcris sur ton ordinateur,
 prends une clé payante, ou n'enregistre pas.
 
 ## Et en plus, un assistant vocal
@@ -147,7 +147,7 @@ Jarvis parle **10 langues** : français, anglais, espagnol, portugais, russe, ch
      clique sur **OK**, ouvre **Réglages Système > Confidentialité et sécurité**, descends et clique sur **Ouvrir quand même** à côté de Jarvis (sur macOS 14 ou plus ancien : clic droit sur Jarvis > **Ouvrir**).
    - **Linux** (Ubuntu, Debian, Mint…) : double-clique sur le fichier et clique sur **Installer** (ou tape `sudo apt install ./Jarvis-Linux-x64.deb`).
      Pour un Raspberry Pi ou un portable ARM, prends le [paquet arm64](https://github.com/vianmora/jarvis/releases/latest/download/Jarvis-Linux-arm64.deb).
-2. **Ouvre Jarvis**. Un petit guide t'accompagne : ta langue, ton IA (gratuite avec ton compte Google, confidentielle sur ton ordinateur ou hébergée en France),
+2. **Ouvre Jarvis**. Un petit guide t'accompagne : ta langue, ta première IA (Gemini, gratuite avec ton compte Google, ou une autre : Ollama sur ton ordinateur, Mistral, OpenAI…),
    ton micro et un essai de la voix.
 3. **Prends ta première note** : passe en mode **Notes** et clique sur **+ Nouvelle note** à ta prochaine réunion.
 
@@ -168,7 +168,7 @@ Il télécharge sa propre copie de Node.js si ton ordinateur n'en a pas, et la v
 ## Questions
 
 **C'est vraiment gratuit ?**
-Oui. Par défaut, Jarvis utilise une clé Gemini gratuite de Google pour transcrire et résumer, et la reconnaissance vocale de Chrome. Le mode confidentiel sur ton ordinateur est gratuit aussi ;
+Oui. Par défaut, Jarvis utilise une clé Gemini gratuite de Google pour transcrire et résumer, et la reconnaissance vocale de Chrome. Transcrire sur ton ordinateur est gratuit aussi ;
 l'hébergement en France est payant à l'usage, facturé par le fournisseur. La clé Gemini gratuite a des limites par jour :
 si l'une est atteinte pendant une réunion, l'audio est gardé et la transcription reprend toute seule plus tard.
 
@@ -181,12 +181,12 @@ Non, aucun robot ne rejoint l'appel. C'est pour ça qu'il faut les prévenir toi
 
 **Où vont mes données ?**
 Tes notes, tes transcriptions et tes clés restent sur ton ordinateur. Par défaut, l'audio des réunions passe par Gemini et ta voix par Chrome (Google).
-En mode **Confidentiel, sur ton ordinateur**, ta dictée et tes réunions ne sortent plus ; la conversation aussi, si tu utilises Ollama.
+Avec **Ce PC** en tête des listes, ta dictée et tes réunions ne sortent plus ; la conversation aussi, si tu utilises Ollama.
 Le détail est dans [Où vont tes données](#où-vont-tes-données).
 
 **Je peux utiliser une autre IA ?**
-Oui, au premier lancement ou dans les réglages, pour la dictée, la conversation et la transcription : ton ordinateur (avec Ollama pour la conversation),
-Scaleway (France), Mistral (Europe), ou ta propre clé (OpenAI, Claude, OpenRouter, ou un service compatible OpenAI comme Infomaniak en Suisse).
+Oui : Google (Gemini), OpenAI, Anthropic (Claude), Mistral AI, Groq, OpenRouter, Ollama sur ton ordinateur, ou un service compatible OpenAI (Scaleway en France, Infomaniak en Suisse…).
+Dans **Réglages > Intelligence artificielle**, tu ranges leurs modèles pour la dictée, la transcription et la conversation ; Jarvis passe tout seul au suivant quand l'un atteint sa limite.
 
 ![Choisir l'IA dans les réglages](docs/screenshots/settings.png)
 

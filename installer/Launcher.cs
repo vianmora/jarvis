@@ -202,7 +202,7 @@ static class JarvisLauncher
         try { Directory.Delete(LocalDir, true); } catch { }
 
         if (JarvisBox.Show(null,
-                JarvisLauncher.L("Jarvis est désinstallé.\n\nSupprimer aussi votre clé Gemini et l'historique de vos conversations ?\n(Non = ils seront conservés si vous réinstallez Jarvis.)", "Jarvis is uninstalled.\n\nAlso delete your Gemini key and your conversation history?\n(No = they are kept if you reinstall Jarvis.)"),
+                JarvisLauncher.L("Jarvis est désinstallé.\n\nSupprimer aussi vos clés d'IA et l'historique de vos conversations ?\n(Non = ils seront conservés si vous réinstallez Jarvis.)", "Jarvis is uninstalled.\n\nAlso delete your AI keys and your conversation history?\n(No = they are kept if you reinstall Jarvis.)"),
                 JarvisBoxKind.Question, true, true) == DialogResult.Yes)
         {
             try { Directory.Delete(DataDir, true); } catch { }

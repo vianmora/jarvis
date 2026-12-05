@@ -1,4 +1,4 @@
-// Guided first launch: language, browser check, AI choice (ai-setup.js), microphone, voice test.
+// Guided first launch: language, browser check, first AI (chain-ui.js fills the three lists), microphone, voice test.
 // Shown once, on a fresh install (no key yet); it can be replayed from Settings > General.
 // Texts are written in French like the rest of the page: i18n.js translates them.
 (function () {
@@ -23,7 +23,7 @@
     if (step !== "mic") stopMic();
     if (step === "lang") checkBrowser();
     if (step === "voice") checkVoices();
-    if (step === "ai" && !aiSetup) aiSetup = AiSetup.mount($("wel-ai"), { onChange: (s) => { $("wel-ai-next").disabled = !s.ready; } });
+    if (step === "ai" && !aiSetup) aiSetup = ChainUi.mount($("wel-ai"), { welcome: true, onChange: (s) => { $("wel-ai-next").disabled = !s.ready; } });
   }
   function close() {
     stopMic();

@@ -207,7 +207,12 @@ l'application Windows (Segoe UI n'existe pas dans Penpot). Mono : JetBrains Mono
 | Contenu / Étapes | Étape : 1, 2, 3, 4 | `.wel-dots` | `public/index.html`, `public/welcome.js` |
 | Contenu / Mises à jour | Défaut, Survol | `.update-chip` | `public/index.html`, `public/app.js` |
 | Focus / Session | | `#focus-history` (liste « Mes sessions » de la modale Focus) | `public/index.html`, `public/focus-ui.js` |
-| Réglages / Choix d'IA | Défaut, Choisi | `.ai-preset` (`aria-checked`), `.ai-tag` | `public/index.html` (`#ai-tpl`), `public/ai-setup.js` |
+| Réglages IA / Logos | Gemini, OpenAI, Claude, Mistral, Groq, OpenRouter, Ollama, Autre, Ce PC, Chrome | `.ai-logo` (`<img>` de `/logos/*.svg`) | `public/logos/` (Lobe Icons, voir `CREDITS.md`), `logoUrl` dans `public/ai-setup.js` |
+| Réglages IA / IA ajoutée | Clé enregistrée, Clé refusée, Reconnu sur ce PC, Retirer → Confirmer | `.ai-card` | `public/chain-ui.js` |
+| Réglages IA / Option d'IA | Défaut, Survol, Focus | `.ai-option` dans `.ai-menu` (`role=menu`) | `AIS` dans `public/ai-setup.js`, `public/chain-ui.js` |
+| Réglages IA / Modèle rangé | Disponible, En pause, Clé refusée, Modèle introuvable, Clé manquante, Dernier recours ; En glissement | `.ai-row` (`.ai-handle`, `.ai-state.ok/.wait/.bad/.last`, `.ai-row-del`) | `public/chain-ui.js` |
+| Réglages IA / Où vont tes données | | `.ai-summary` (`.ai-recap`, `.ai-tag`) | `renderRecap` dans `public/ai-setup.js` |
+| Réglages / Outil | Défaut, En attente | `.tool-item` | `public/tools-ui.js` |
 | Contenu / Étiquette | Couleur : Orange, Vert, Bleu, Lavande | étiquettes « En cours », « Traitée chez Google » des lignes | `public/notes.js` |
 | Contenu / Chip statut | | chip « Traitée chez Google » de l'en-tête de note | `public/notes.js` |
 | Panneau / En-tête | | `.side-head` (`.side-settings`, `.side-close`) | `public/index.html` |
@@ -229,7 +234,12 @@ Page « 03 · Écrans », tableaux de 1280 × 800.
 | Agenda / Ouvert | tiroir Agenda ouvert | `#agenda` (`.drawer-right`), `public/app.js` |
 | Historique / Ouvert | tiroir Historique ouvert | `#drawer`, `public/app.js` |
 | Focus / Configuration | modale Mode focus | `#focus`, `public/focus-ui.js` |
-| Réglages / Intelligence artificielle | modale Réglages, section IA | `#setup` (`.set-box`), `public/app.js`, `public/ai-setup.js` |
+| Réglages / IA · Parcours | modale Réglages, section IA : 1. Ajoute tes IA, 2. Choisis leurs actions, 3. Où vont tes données | `#set-ai` (`.ai-flow`), `ChainUi.mount` dans `public/chain-ui.js`, appelé par `loadProvider` (`public/app.js`) |
+| Réglages / IA · Ajouter une IA | menu « + Ajouter une IA » ouvert, puis formulaire de clé | `.ai-menu`, `.ai-add`, `public/chain-ui.js` |
+| Réglages / IA · Dictée | étape 2, onglet Dictée | `.ai-tabs`, `.ai-rows`, `public/chain-ui.js` |
+| Réglages / IA · Transcription de réunion | étape 2, onglet Transcription de réunion | `.ai-tabs`, `.ai-rows`, `public/chain-ui.js` |
+| Réglages / Connecteurs et outils | modale Réglages, section Connecteurs et outils | `section[data-sec="connecteurs"]`, `public/tools-ui.js`, `public/mail-ui.js` |
+| Bienvenue / IA | modale de premier lancement, étape 2 : même parcours en plus court | `#wel-ai`, `ChainUi.mount(…, { welcome: true })` dans `public/welcome.js` |
 | Bienvenue / Langue | modale de premier lancement, étape 1 | `#welcome` (`.wel-box`), `public/welcome.js` |
 
 L'application n'a pas de routes : chaque « écran » est une vue ou un panneau
