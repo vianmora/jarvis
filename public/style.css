@@ -243,6 +243,7 @@ a { color: var(--deep); }
 .brand-name { font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; font-weight: 400; letter-spacing: 0.5em; color: var(--ink); font-size: 1.05rem; padding-left: 0.5em; }
 .session-label { font-size: 0.78rem; color: var(--muted); margin-top: var(--espace-2); max-width: 46vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .top-actions { display: flex; gap: var(--espace-8); align-items: center; }
+.icon-btn[hidden] { display: none; }
 .icon-btn {
   width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line);
   background: var(--fond-surface); color: var(--ink); box-shadow: 0 4px 14px var(--couleur-violet-700-ombre); cursor: pointer;
@@ -637,7 +638,8 @@ kbd { border-color: var(--line); color: var(--texte-accent); }
   .view-switch button { padding: 9px 13px; }
 }
 
-.brand #new-session-btn { margin-top: var(--espace-8); padding: 5px 14px; font-size: 0.84rem; }
+.brand #new-session-btn { margin-top: var(--espace-20); padding: var(--espace-bouton-v) var(--espace-bouton-h); font-size: 0.875rem; }
+.brand #new-session-btn + .session-label { margin-top: var(--espace-liste); font-size: 0.8125rem; }
 .session-label:empty { display: none; }
 
 body { display: flex; flex-direction: column; height: 100vh; }
@@ -1183,8 +1185,8 @@ ol.steps a { color: var(--texte-accent); }
 /* the update card (and the tips banner) wait until the tutorial is closed */
 html.tutoring .update-card, html.tutoring .update-chip, html.tutoring .tip-banner { display: none; }
 
-/* a new version is out (issue #20): small card in the top corner, under the drawer and dialogs, away from the text bar */
-.update-card { position: fixed; left: 16px; top: 100px; z-index: 25; width: min(340px, calc(100vw - 32px)); padding: var(--espace-12) 14px; background: var(--fond-surface); border: 1px solid var(--line); border-radius: var(--arrondi-16); box-shadow: 0 12px 34px var(--couleur-encre-ombre-forte); font-size: 0.9rem; display: flex; flex-direction: column; gap: var(--espace-6); }
+/* a new version is out (issue #20): small card under the "Mises à jour" chip, top right, under the drawer and dialogs */
+.update-card { position: fixed; right: 16px; top: 76px; z-index: 25; width: min(340px, calc(100vw - 32px)); padding: var(--espace-12) 14px; background: var(--fond-surface); border: 1px solid var(--line); border-radius: var(--arrondi-16); box-shadow: 0 12px 34px var(--couleur-encre-ombre-forte); font-size: 0.9rem; display: flex; flex-direction: column; gap: var(--espace-6); }
 .update-card[hidden] { display: none; }
 .update-head { display: flex; align-items: baseline; gap: var(--espace-8); }
 .update-version { color: var(--deep); font-weight: 600; }
@@ -1197,12 +1199,16 @@ html.tutoring .update-card, html.tutoring .update-chip, html.tutoring .tip-banne
 .update-card #update-msg:empty { display: none; }
 .update-actions { display: flex; align-items: center; gap: var(--espace-12); flex-wrap: wrap; margin-top: var(--espace-2); }
 .update-actions .pill-btn:disabled { opacity: .6; cursor: default; }
-.update-chip { position: fixed; left: 16px; top: 64px; z-index: 25; display: inline-flex; align-items: center; gap: var(--espace-6); padding: 3px 11px; font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--deep); background: var(--fond-surface); border: 1px solid var(--line); border-radius: var(--arrondi-pilule); cursor: pointer; box-shadow: 0 2px 8px rgba(40, 20, 90, .10); }
+.update-chip { display: inline-flex; align-items: center; gap: var(--espace-icone); margin: 0 var(--espace-12); padding: var(--espace-micro) var(--espace-chip-h); font: inherit; font-size: 0.8125rem; font-weight: 600; white-space: nowrap; color: var(--deep); background: var(--fond-surface); border: 1px solid var(--line); border-radius: var(--arrondi-pilule); cursor: pointer; box-shadow: var(--ombre-xs); }
+/* no room left beside the round buttons: app.js moves the chip to the left, beside ☰ (chip-left), then shrinks it to its dot (chip-dot) */
+.topbar { position: relative; }
+.topbar.chip-left .update-chip { position: absolute; margin: 0; }
+.topbar.chip-dot .update-chip { padding: var(--espace-icone); }
+.topbar.chip-dot .update-chip-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .update-chip:hover { border-color: var(--accent); }
 .update-chip[hidden] { display: none; }
 .update-chip-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--grad); }
-[dir="rtl"] .update-chip { left: auto; right: 16px; }
-[dir="rtl"] .update-card { left: auto; right: 16px; }
+[dir="rtl"] .update-card { right: auto; left: 16px; }
 [dir="rtl"] .update-x { margin-left: 0; margin-right: auto; }
 
 /* Settings > Updates elements mirroring the card */
@@ -1310,10 +1316,12 @@ html.welcoming .tip-banner, html.tutorial .tip-banner { display: none; }
 /* Right side panel (gear): docked in the layout so the main content shrinks beside it instead of being covered. */
 .workarea { flex: 1 1 auto; min-height: 0; display: flex; position: relative; }
 .workmain { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-.side-panel { flex: 0 0 240px; width: 240px; overflow-y: auto; padding: var(--espace-12) var(--espace-16) var(--espace-16); background: var(--glass); border-left: 1px solid var(--line); box-shadow: -6px 0 24px rgba(90, 47, 214, 0.06); z-index: 5; }
+.side-panel { flex: 0 0 240px; width: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: var(--espace-groupe); padding: var(--espace-12) var(--espace-16) var(--espace-16); background: var(--glass); border-left: 1px solid var(--line); box-shadow: -6px 0 24px rgba(90, 47, 214, 0.06); z-index: 5; }
 .side-panel[hidden] { display: none; }
-.side-head { display: flex; align-items: center; gap: var(--espace-8); margin-bottom: var(--espace-8); }
-.side-settings { flex: 1; display: flex; align-items: center; gap: var(--espace-8); padding: 9px var(--espace-12); border: 1px solid var(--line); border-radius: var(--arrondi-12); background: var(--fond-surface); color: var(--deep); font-weight: 600; cursor: pointer; text-align: left; }
+.side-head { display: flex; justify-content: flex-end; }
+.side-body { display: flex; flex-direction: column; gap: var(--espace-groupe); }
+.side-panel .side-body > :is(.side-title, .side-gauge) { margin: 0; }
+.side-settings { margin-top: auto; flex: 0 0 auto; display: flex; align-items: center; gap: var(--espace-8); padding: 9px var(--espace-12); border: 1px solid var(--line); border-radius: var(--arrondi-12); background: var(--fond-surface); color: var(--deep); font-weight: 600; cursor: pointer; text-align: left; }
 .side-settings:hover, .side-close:hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(--couleur-violet-500-voile); }
 .side-close { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; background: var(--fond-surface); color: var(--muted); cursor: pointer; }
 .side-title { margin: 14px 0 var(--espace-8); font-size: 0.8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }

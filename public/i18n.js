@@ -32,7 +32,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Astuces": "Tips",
     "Afficher une astuce « Le saviez-vous ? » à chaque ouverture de Jarvis": "Show a “Did you know?” tip each time Jarvis opens",
     "Micro très faible ? Un message apparaît sous la pastille d'enregistrement : vérifie le niveau d'entrée de ton PC.": "Very low mic? A message appears under the recording pill: check your PC's input level.",
-    "Un petit bouton « Mises à jour » apparaît en haut à gauche quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes.": "A small “Updates” button appears at the top left when a new version is out: “Update” keeps your key, settings and notes.",
+    "Un petit bouton « Mises à jour » apparaît en haut à droite quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes.": "A small “Updates” button appears at the top right when a new version is out: “Update” keeps your key, settings and notes.",
     "Réglages > Général > Mises à jour : « Vérifier maintenant » te dit si Jarvis est à jour, et affiche la version installée.": "Settings > General > Updates: “Check now” tells you whether Jarvis is up to date, and shows the installed version.",
     "« Passage ignoré : silence ou micro trop faible » dans une note marque un moment sans son : rien n'est cassé.": "“Passage skipped: silence or mic too low” in a note marks a moment with no sound: nothing is broken.",
     "Astuce utile, en proposer davantage": "Useful tip, show more like it",

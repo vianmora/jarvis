@@ -7,7 +7,7 @@ I18N_PACKS.ru = {
     "Astuces": "Подсказки",
     "Afficher une astuce « Le saviez-vous ? » à chaque ouverture de Jarvis": "Показывать подсказку «Знаешь ли ты?» при каждом запуске Jarvis",
     "Micro très faible ? Un message apparaît sous la pastille d'enregistrement : vérifie le niveau d'entrée de ton PC.": "Микрофон слишком тихий? Под плашкой записи появится сообщение: проверь уровень входа на ПК.",
-    "Un petit bouton « Mises à jour » apparaît en haut à gauche quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes.": "Когда выходит новая версия, вверху слева появляется кнопка «Обновления»: «Обновить» сохраняет твой ключ, настройки и заметки.",
+    "Un petit bouton « Mises à jour » apparaît en haut à droite quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes.": "Когда выходит новая версия, вверху справа появляется кнопка «Обновления»: «Обновить» сохраняет твой ключ, настройки и заметки.",
     "Réglages > Général > Mises à jour : « Vérifier maintenant » te dit si Jarvis est à jour, et affiche la version installée.": "Настройки > Общие > Обновления: «Проверить сейчас» скажет, актуальна ли версия Jarvis, и покажет установленную.",
     "« Passage ignoré : silence ou micro trop faible » dans une note marque un moment sans son : rien n'est cassé.": "«Фрагмент пропущен: тишина или микрофон слишком тихий» в заметке отмечает момент без звука: ничего не сломано.",
     "Astuce utile, en proposer davantage": "Полезный совет, показывать больше таких",
