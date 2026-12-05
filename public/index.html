@@ -26,6 +26,8 @@
     </div>
     <div class="top-actions">
       <button id="new-session-btn" class="pill-btn" title="Nouvelle session (repartir de zéro)">+ Nouvelle session</button>
+      <!-- a new version is out: a discreet chip, before the scripts so app.js wires it up as soon as it loads (#100) -->
+      <button type="button" id="update-chip" class="update-chip" hidden aria-haspopup="dialog" aria-expanded="false" aria-controls="update-card" title="Une nouvelle version est disponible."><span class="update-chip-dot" aria-hidden="true"></span><span class="update-chip-label">Mises à jour</span></button>
       <button id="focus-btn" class="icon-btn" title="Mode focus" aria-label="Mode focus">
  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><i class="focus-dot"></i>
       </button>
@@ -270,12 +272,9 @@
 
   <aside id="side-panel" class="side-panel" aria-label="Paramètres et état de l'ordinateur" hidden>
     <div class="side-head">
-      <button type="button" id="side-settings" class="side-settings">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
-        <span>Paramètres</span>
-      </button>
       <button type="button" id="side-close" class="side-close" title="Fermer le panneau" aria-label="Fermer le panneau">✕</button>
     </div>
+    <div class="side-body">
     <h3 class="side-title">Mon ordinateur</h3>
     <div class="side-gauge">
       <div class="side-gauge-top"><span class="gauge-label">Mémoire (RAM)</span><b id="side-machine-ram-used">—</b></div>
@@ -303,6 +302,11 @@
       <p class="muted" id="side-machine-engine-idle" hidden>Le moteur local est arrêté, il ne consomme rien.</p>
       <p class="muted" id="side-machine-engine-use" hidden><span>Consommation du moteur local :</span> <b id="side-machine-engine-ram"></b> <span>de mémoire</span><span id="side-machine-engine-cpu-wrap"> · <b id="side-machine-engine-cpu"></b> <span>du processeur</span></span></p>
     </div>
+    </div>
+    <button type="button" id="side-settings" class="side-settings">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
+      <span>Paramètres</span>
+    </button>
   </aside>
   </div>
 
@@ -796,9 +800,7 @@
     </div>
   </aside>
 
-  <!-- a new version is out (issue #20, #46, #65): a discreet chip, the card is its popover.
-       Before the scripts: app.js wires them up as soon as it loads (#100). -->
-  <button type="button" id="update-chip" class="update-chip" hidden aria-haspopup="dialog" aria-expanded="false" aria-controls="update-card" title="Une nouvelle version est disponible."><span class="update-chip-dot" aria-hidden="true"></span>Mises à jour</button>
+  <!-- a new version is out (issue #20, #46, #65): the card is the popover of the "Mises à jour" chip in the top bar. -->
   <aside id="update-card" class="update-card" hidden aria-live="polite">
     <div class="update-head">
       <strong>Nouvelle version de Jarvis</strong>

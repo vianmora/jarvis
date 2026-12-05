@@ -7,7 +7,7 @@ I18N_PACKS.bn = {
     "Astuces": "টিপস",
     "Afficher une astuce « Le saviez-vous ? » à chaque ouverture de Jarvis": "Jarvis খোলার সময় প্রতিবার “আপনি কি জানেন?” টিপ দেখান",
     "Micro très faible ? Un message apparaît sous la pastille d'enregistrement : vérifie le niveau d'entrée de ton PC.": "মাইক খুব দুর্বল? রেকর্ডিং বারের নিচে একটি বার্তা দেখা যায়: আপনার পিসির ইনপুট স্তর দেখে নিন।",
-    "Un petit bouton « Mises à jour » apparaît en haut à gauche quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes.": "নতুন সংস্করণ এলে উপরে বাঁয়ে একটি ছোট «আপডেট» বোতাম দেখা যায়: «আপডেট করুন» আপনার কী, সেটিংস ও নোট রেখে দেয়।",
+    "Un petit bouton « Mises à jour » apparaît en haut à droite quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes.": "নতুন সংস্করণ এলে উপরে ডানে একটি ছোট «আপডেট» বোতাম দেখা যায়: «আপডেট করুন» আপনার কী, সেটিংস ও নোট রেখে দেয়।",
     "Réglages > Général > Mises à jour : « Vérifier maintenant » te dit si Jarvis est à jour, et affiche la version installée.": "সেটিংস > সাধারণ > আপডেট: «এখনই দেখুন» জানায় Jarvis হালনাগাদ কি না, এবং ইনস্টল করা সংস্করণ দেখায়।",
     "« Passage ignoré : silence ou micro trop faible » dans une note marque un moment sans son : rien n'est cassé.": "নোটে «বাদ দেওয়া অংশ: নীরবতা বা মাইক খুব দুর্বল» শব্দহীন একটি মুহূর্ত চিহ্নিত করে: কিছু ভাঙেনি।",
     "Astuce utile, en proposer davantage": "কাজের পরামর্শ, এমন আরও দেখান",
