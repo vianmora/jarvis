@@ -23,6 +23,14 @@ I18N_PACKS.pt = {
     "Tu as déjà envoyé plusieurs messages : réessaie dans une heure.": "Você já enviou várias mensagens: tente de novo em uma hora.",
     "Impossible d'envoyer le message : vérifie ta connexion, puis réessaie.": "Não foi possível enviar a mensagem: verifique sua conexão e tente de novo.",
     "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail.": "Um problema ou uma ideia? No painel da direita, «Um problema, uma ideia?» me envia sua mensagem por e-mail.",
+    // macOS and Linux: shortcuts inside Jarvis's window (#177)
+    "maintenus : parler": "mantidas: falar",
+    "(dans une autre fenêtre : dictée)": "(em outra janela: ditado)",
+    "Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.": "Neste computador, esses atalhos funcionam quando a janela do Jarvis está em primeiro plano. Em outro app, por enquanto só funcionam no Windows.",
+    "Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.": "Para ativar o modo mãos livres de qualquer lugar: abra o app Atalhos, crie um atalho com a ação “Executar Script de Shell” e o comando abaixo, e atribua a ele um atalho de teclado.",
+    "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "Para ativar o modo mãos livres de qualquer lugar: nas configurações do teclado, crie um atalho personalizado com o comando abaixo.",
+    "Maintiens les touches pour parler à Jarvis, ou pour dicter dans la note ouverte.": "Mantenha as teclas para falar com o Jarvis, ou para ditar na nota aberta.",
+    "Jarvis t'écoute sans que tu tiennes les touches, ou dicte en continu dans la note ouverte.": "O Jarvis te escuta sem que você segure as teclas, ou dita continuamente na nota aberta.",
     // meetings: live transcription (notes.js, tips.js)
     "En direct": "Ao vivo",
     "Transcription en direct : le texte apparaît quelques secondes après avoir été dit. Elle demande plus d'appels à l'IA ; si elle ne suit pas, Jarvis revient aux morceaux de 15 à 30 secondes.": "Transcrição ao vivo: o texto aparece alguns segundos depois de ser dito. Faz mais chamadas à IA; se ela não acompanhar, o Jarvis volta a trechos de 15 a 30 segundos.",

@@ -23,6 +23,14 @@ I18N_PACKS.hi = {
     "Tu as déjà envoyé plusieurs messages : réessaie dans une heure.": "आप कई संदेश भेज चुके हैं: एक घंटे बाद फिर कोशिश करें।",
     "Impossible d'envoyer le message : vérifie ta connexion, puis réessaie.": "संदेश नहीं भेजा जा सका: अपना कनेक्शन जाँचें और फिर कोशिश करें।",
     "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail.": "कोई समस्या या सुझाव? दाएँ पैनल में «कोई समस्या या सुझाव?» आपका संदेश मुझे ईमेल से भेज देता है।",
+    // macOS and Linux: shortcuts inside Jarvis's window (#177)
+    "maintenus : parler": "दबाए रखें: बात करें",
+    "(dans une autre fenêtre : dictée)": "(किसी दूसरी विंडो में: डिक्टेशन)",
+    "Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.": "इस कंप्यूटर पर ये शॉर्टकट तभी काम करते हैं जब Jarvis की विंडो सामने हो। किसी दूसरे ऐप से, ये अभी केवल Windows पर काम करते हैं।",
+    "Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.": "कहीं से भी हैंड्स-फ़्री मोड चालू करने के लिए: Shortcuts ऐप खोलें, “Run Shell Script” ऐक्शन और नीचे दिए कमांड के साथ एक शॉर्टकट बनाएँ, फिर उसे कोई कीबोर्ड शॉर्टकट दें।",
+    "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "कहीं से भी हैंड्स-फ़्री मोड चालू करने के लिए: कीबोर्ड सेटिंग्स में नीचे दिए कमांड के साथ एक कस्टम शॉर्टकट बनाएँ।",
+    "Maintiens les touches pour parler à Jarvis, ou pour dicter dans la note ouverte.": "Jarvis से बात करने के लिए, या खुले नोट में डिक्टेट करने के लिए कुंजियाँ दबाए रखें।",
+    "Jarvis t'écoute sans que tu tiennes les touches, ou dicte en continu dans la note ouverte.": "Jarvis बिना कुंजियाँ दबाए सुनता है, या खुले नोट में लगातार डिक्टेट करता है।",
     // meetings: live transcription (notes.js, tips.js)
     "En direct": "लाइव",
     "Transcription en direct : le texte apparaît quelques secondes après avoir été dit. Elle demande plus d'appels à l'IA ; si elle ne suit pas, Jarvis revient aux morceaux de 15 à 30 secondes.": "लाइव ट्रांसक्रिप्शन: बोलने के कुछ सेकंड बाद टेक्स्ट दिखता है। इसमें AI को ज़्यादा बार बुलाया जाता है; अगर वह साथ न दे पाए, तो Jarvis 15 से 30 सेकंड के हिस्सों पर लौट आता है।",

@@ -25,6 +25,7 @@ const assistant = require("./assistant");
 const { createStats } = require("./stats");
 const { createFeedback } = require("./feedback");
 const localTools = require("./local-tools");
+const openUrl = require("./open-url");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
@@ -1870,6 +1871,15 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
       meetings.sendRecorder({ cmd: "dictation-state", on: false });
       broadcast("continuous-dictation-off");
       return sendJson(res, 200, { ok: true });
+    }
+
+    // A web link of the page, opened in the default browser (#179). Same guard as the computer actions:
+    // the exact Origin of Jarvis's page plus a custom header, which a foreign page cannot send without CORS.
+    if (req.method === "POST" && url === "/api/open-url") {
+      const fromPage = req.headers.origin && ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) && req.headers["x-jarvis"] === "1";
+      if (!fromPage) return sendJson(res, 403, { error: "Refusé." });
+      const r = await openUrl.openUrl(((await readBody(req)) || {}).url);
+      return sendJson(res, r.error ? 400 : 200, r);
     }
 
     if (req.method === "POST" && url === "/api/view") {

@@ -23,6 +23,14 @@ I18N_PACKS.ja = {
     "Tu as déjà envoyé plusieurs messages : réessaie dans une heure.": "すでに複数のメッセージを送信しました。1 時間後にもう一度お試しください。",
     "Impossible d'envoyer le message : vérifie ta connexion, puis réessaie.": "メッセージを送信できませんでした。接続を確認してもう一度お試しください。",
     "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail.": "問題や要望は？右パネルの「問題や要望はありますか？」からメールで届きます。",
+    // macOS and Linux: shortcuts inside Jarvis's window (#177)
+    "maintenus : parler": "押したまま：話す",
+    "(dans une autre fenêtre : dictée)": "（別のウィンドウでは：音声入力）",
+    "Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.": "このコンピュータでは、これらのショートカットは Jarvis のウィンドウが前面にあるときに使えます。ほかのアプリからは、今のところ Windows でのみ使えます。",
+    "Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.": "どこからでもハンズフリーモードを起動するには：ショートカット App を開き、「シェルスクリプトを実行」アクションと下のコマンドでショートカットを作成し、キーボードショートカットを割り当ててください。",
+    "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "どこからでもハンズフリーモードを起動するには：キーボード設定で、下のコマンドを使ったカスタムショートカットを作成してください。",
+    "Maintiens les touches pour parler à Jarvis, ou pour dicter dans la note ouverte.": "キーを押したまま Jarvis に話しかけるか、開いているメモに音声入力します。",
+    "Jarvis t'écoute sans que tu tiennes les touches, ou dicte en continu dans la note ouverte.": "キーを押し続けなくても Jarvis が聞き取ります。開いているメモでは連続して音声入力します。",
     // meetings: live transcription (notes.js, tips.js)
     "En direct": "ライブ",
     "Transcription en direct : le texte apparaît quelques secondes après avoir été dit. Elle demande plus d'appels à l'IA ; si elle ne suit pas, Jarvis revient aux morceaux de 15 à 30 secondes.": "ライブ文字起こし：話してから数秒で文字が表示されます。AI の呼び出しが増えます。追いつかない場合、Jarvis は 15〜30 秒ごとの区切りに戻ります。",

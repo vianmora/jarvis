@@ -1494,3 +1494,5 @@ html[data-view="perso"] #history-btn { visibility: hidden; }
 .feedback-form .pill-btn:disabled { opacity: .6; cursor: default; }
 #feedback-status:empty { display: none; }
 #feedback-status.error { color: var(--danger); }
+/* what only one system does (data-os set by platform.js, #177) */
+html:not([data-os="win"]) .win-only, html:not([data-os="mac"]) .mac-only, html:not([data-os="linux"]) .linux-only { display: none; }

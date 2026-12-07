@@ -112,6 +112,8 @@ $res = @(
   "/resource:$root\shortcuts.js,shortcuts.js",
   "/resource:$root\assistant.js,assistant.js",
   "/resource:$root\public\shortcuts-ui.js,shortcuts-ui.js",
+  "/resource:$root\public\platform.js,platform.js",
+  "/resource:$root\open-url.js,open-url.js",
   "/resource:$root\public\manifest.webmanifest,manifest.webmanifest",
   "/resource:$root\public\icon-192.png,icon-192.png",
   "/resource:$root\public\icon-512.png,icon-512.png",
