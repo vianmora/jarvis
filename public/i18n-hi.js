@@ -7,6 +7,13 @@ I18N_PACKS.hi = {
     "En direct : le texte apparaît quelques secondes après avoir été dit.": "लाइव: बोलने के कुछ सेकंड बाद टेक्स्ट दिखता है।",
     "Le direct ne suivait plus : Jarvis est revenu aux morceaux de 15 à 30 secondes.": "लाइव साथ नहीं दे पा रहा था: Jarvis 15 से 30 सेकंड के हिस्सों पर लौट आया।",
     "Dans une réunion, le bouton « En direct » de la transcription fait apparaître le texte quelques secondes après avoir été dit. Si l'IA ne suit pas, Jarvis revient tout seul aux morceaux de 15 à 30 secondes.": "मीटिंग में, ट्रांसक्रिप्शन का «लाइव» बटन बोलने के कुछ सेकंड बाद टेक्स्ट दिखाता है। अगर AI साथ न दे पाए, तो Jarvis अपने-आप 15 से 30 सेकंड के हिस्सों पर लौट आता है।",
+    // settings: connectors list, AI quota (connectors.js, chain-ui.js)
+    "Aucun connecteur": "कोई कनेक्टर नहीं",
+    "Connecter": "कनेक्ट करें",
+    "Renommer ce connecteur": "इस कनेक्टर का नाम बदलें",
+    "Quota atteint : Jarvis passe aux autres IA jusqu'à": "कोटा पूरा हो गया: Jarvis अन्य AI इस्तेमाल करेगा, तब तक",
+    "En pause": "रुका हुआ",
+    "Quota de l'IA atteint : voir l'avertissement sur sa carte, plus haut": "AI का कोटा पूरा हो गया: ऊपर उसके कार्ड पर चेतावनी देखें",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "कंप्यूटर नियंत्रण",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis आपके कंप्यूटर पर काम कर सकता है: ऐप या वेबसाइट खोलना, वेब पर खोजना, दस्तावेज़ डाउनलोड और प्रिंट करना, विंडो पढ़ना, कीबोर्ड चलाना, एक अलग ब्राउज़र चलाना। हर कार्य पहले आपको सुझाया जाता है: क्लिक या आवाज़ से आपकी पुष्टि के बिना कुछ नहीं होता।",

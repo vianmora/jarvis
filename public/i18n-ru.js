@@ -7,6 +7,13 @@ I18N_PACKS.ru = {
     "En direct : le texte apparaît quelques secondes après avoir été dit.": "В реальном времени: текст появляется через несколько секунд после сказанного.",
     "Le direct ne suivait plus : Jarvis est revenu aux morceaux de 15 à 30 secondes.": "Режим реального времени не успевал: Jarvis вернулся к фрагментам по 15–30 секунд.",
     "Dans une réunion, le bouton « En direct » de la transcription fait apparaître le texte quelques secondes après avoir été dit. Si l'IA ne suit pas, Jarvis revient tout seul aux morceaux de 15 à 30 secondes.": "На встрече кнопка «В реальном времени» в расшифровке показывает текст через несколько секунд после сказанного. Если ИИ не успевает, Jarvis сам возвращается к фрагментам по 15–30 секунд.",
+    // settings: connectors list, AI quota (connectors.js, chain-ui.js)
+    "Aucun connecteur": "Нет коннекторов",
+    "Connecter": "Подключить",
+    "Renommer ce connecteur": "Переименовать этот коннектор",
+    "Quota atteint : Jarvis passe aux autres IA jusqu'à": "Квота исчерпана: Jarvis использует другие ИИ до",
+    "En pause": "На паузе",
+    "Quota de l'IA atteint : voir l'avertissement sur sa carte, plus haut": "Квота ИИ исчерпана: см. предупреждение на его карточке выше",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "Управление компьютером",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis может действовать на вашем компьютере: открыть приложение или сайт, искать в интернете, скачать и распечатать документ, прочитать окно, пользоваться клавиатурой, управлять отдельным браузером. Каждое действие сначала предлагается вам: ничего не происходит без вашего подтверждения, щелчком или голосом.",

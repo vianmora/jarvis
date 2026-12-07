@@ -7,6 +7,13 @@ I18N_PACKS.es = {
     "En direct : le texte apparaît quelques secondes après avoir été dit.": "En directo: el texto aparece unos segundos después de decirlo.",
     "Le direct ne suivait plus : Jarvis est revenu aux morceaux de 15 à 30 secondes.": "El directo no daba abasto: Jarvis volvió a fragmentos de 15 a 30 segundos.",
     "Dans une réunion, le bouton « En direct » de la transcription fait apparaître le texte quelques secondes après avoir été dit. Si l'IA ne suit pas, Jarvis revient tout seul aux morceaux de 15 à 30 secondes.": "En una reunión, el botón «En directo» de la transcripción hace que el texto aparezca unos segundos después de decirlo. Si la IA no da abasto, Jarvis vuelve solo a fragmentos de 15 a 30 segundos.",
+    // settings: connectors list, AI quota (connectors.js, chain-ui.js)
+    "Aucun connecteur": "Ningún conector",
+    "Connecter": "Conectar",
+    "Renommer ce connecteur": "Renombrar este conector",
+    "Quota atteint : Jarvis passe aux autres IA jusqu'à": "Cuota alcanzada: Jarvis usa las otras IA hasta",
+    "En pause": "En pausa",
+    "Quota de l'IA atteint : voir l'avertissement sur sa carte, plus haut": "Cuota de la IA alcanzada: mira el aviso en su tarjeta, arriba",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "Control del ordenador",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis puede actuar en tu ordenador: abrir una app o un sitio web, buscar en la web, descargar e imprimir un documento, leer una ventana, usar el teclado, manejar un navegador aparte. Cada acción se te propone primero: no se hace nada hasta que confirmes, con un clic o con la voz.",

@@ -7,6 +7,13 @@ I18N_PACKS.bn = {
     "En direct : le texte apparaît quelques secondes après avoir été dit.": "লাইভ: বলার কয়েক সেকেন্ড পরে লেখা দেখা যায়।",
     "Le direct ne suivait plus : Jarvis est revenu aux morceaux de 15 à 30 secondes.": "লাইভ তাল রাখতে পারছিল না: Jarvis ১৫ থেকে ৩০ সেকেন্ডের অংশে ফিরে গেছে।",
     "Dans une réunion, le bouton « En direct » de la transcription fait apparaître le texte quelques secondes après avoir été dit. Si l'IA ne suit pas, Jarvis revient tout seul aux morceaux de 15 à 30 secondes.": "মিটিংয়ে, ট্রান্সক্রিপশনের «লাইভ» বোতাম বলার কয়েক সেকেন্ড পরে লেখা দেখায়। AI তাল না রাখতে পারলে Jarvis নিজেই ১৫ থেকে ৩০ সেকেন্ডের অংশে ফিরে যায়।",
+    // settings: connectors list, AI quota (connectors.js, chain-ui.js)
+    "Aucun connecteur": "কোনো কানেক্টর নেই",
+    "Connecter": "সংযুক্ত করুন",
+    "Renommer ce connecteur": "এই কানেক্টরের নাম বদলান",
+    "Quota atteint : Jarvis passe aux autres IA jusqu'à": "কোটা শেষ: Jarvis অন্য এআই ব্যবহার করবে, পর্যন্ত",
+    "En pause": "বিরতিতে",
+    "Quota de l'IA atteint : voir l'avertissement sur sa carte, plus haut": "এআই-এর কোটা শেষ: উপরে তার কার্ডে সতর্কবার্তা দেখুন",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "কম্পিউটার নিয়ন্ত্রণ",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis আপনার কম্পিউটারে কাজ করতে পারে: অ্যাপ বা ওয়েবসাইট খোলা, ওয়েবে খোঁজা, নথি ডাউনলোড ও প্রিন্ট করা, উইন্ডো পড়া, কীবোর্ড চালানো, আলাদা একটি ব্রাউজার চালানো। প্রতিটি কাজ আগে আপনাকে প্রস্তাব করা হয়: ক্লিক বা কণ্ঠে আপনার নিশ্চিতকরণ ছাড়া কিছুই হয় না।",

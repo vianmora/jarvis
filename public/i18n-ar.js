@@ -7,6 +7,13 @@ I18N_PACKS.ar = {
     "En direct : le texte apparaît quelques secondes après avoir été dit.": "مباشر: يظهر النص بعد ثوانٍ من قوله.",
     "Le direct ne suivait plus : Jarvis est revenu aux morceaux de 15 à 30 secondes.": "لم يواكب النسخ المباشر: عاد Jarvis إلى مقاطع من 15 إلى 30 ثانية.",
     "Dans une réunion, le bouton « En direct » de la transcription fait apparaître le texte quelques secondes après avoir été dit. Si l'IA ne suit pas, Jarvis revient tout seul aux morceaux de 15 à 30 secondes.": "في الاجتماع، يجعل زر «مباشر» في النسخ النص يظهر بعد ثوانٍ من قوله. وإن لم يواكب الذكاء الاصطناعي، يعود Jarvis تلقائيًا إلى مقاطع من 15 إلى 30 ثانية.",
+    // settings: connectors list, AI quota (connectors.js, chain-ui.js)
+    "Aucun connecteur": "لا يوجد موصل",
+    "Connecter": "اتصال",
+    "Renommer ce connecteur": "إعادة تسمية هذا الموصل",
+    "Quota atteint : Jarvis passe aux autres IA jusqu'à": "تم بلوغ الحصة: يستخدم Jarvis الذكاءات الاصطناعية الأخرى حتى",
+    "En pause": "متوقف مؤقتًا",
+    "Quota de l'IA atteint : voir l'avertissement sur sa carte, plus haut": "تم بلوغ حصة الذكاء الاصطناعي: راجع التنبيه على بطاقته أعلاه",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "التحكم في الحاسوب",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "يستطيع Jarvis التصرف على حاسوبك: فتح تطبيق أو موقع، البحث على الويب، تنزيل مستند وطباعته، قراءة نافذة، استخدام لوحة المفاتيح، قيادة متصفح منفصل. يُقترح عليك كل إجراء أولاً: لا يحدث شيء قبل تأكيدك بنقرة أو بالصوت.",

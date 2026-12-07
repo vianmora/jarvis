@@ -32,6 +32,13 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "En direct : le texte apparaît quelques secondes après avoir été dit.": "Live: the text appears a few seconds after it was said.",
     "Le direct ne suivait plus : Jarvis est revenu aux morceaux de 15 à 30 secondes.": "Live transcription couldn't keep up: Jarvis went back to chunks of 15 to 30 seconds.",
     "Dans une réunion, le bouton « En direct » de la transcription fait apparaître le texte quelques secondes après avoir été dit. Si l'IA ne suit pas, Jarvis revient tout seul aux morceaux de 15 à 30 secondes.": "In a meeting, the transcript's “Live” button makes the text appear a few seconds after it was said. If the AI can't keep up, Jarvis goes back to chunks of 15 to 30 seconds by itself.",
+    // settings: connectors list, AI quota (connectors.js, chain-ui.js)
+    "Aucun connecteur": "No connector",
+    "Connecter": "Connect",
+    "Renommer ce connecteur": "Rename this connector",
+    "Quota atteint : Jarvis passe aux autres IA jusqu'à": "Quota reached: Jarvis uses the other AIs until",
+    "En pause": "Paused",
+    "Quota de l'IA atteint : voir l'avertissement sur sa carte, plus haut": "AI quota reached: see the warning on its card, above",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "Computer control",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis can act on your computer: open an app or a website, search the web, download and print a document, read a window, use the keyboard, drive a separate browser. Each action is proposed to you first: nothing happens until you confirm, with a click or by voice.",
