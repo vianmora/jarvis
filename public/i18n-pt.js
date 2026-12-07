@@ -1145,4 +1145,13 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Le webhook met trop de temps à répondre.": "O webhook está demorando demais para responder.",
   "Impossible de joindre le webhook (vérifie ta connexion).": "Não foi possível acessar o webhook (verifique sua conexão).",
   "Notion met trop de temps à répondre.": "O Notion está demorando demais para responder.",
+  // editable AI prompts (chain-ui.js, #158)
+  "Consignes de l'IA": "Instruções da IA",
+  "Consigne de nettoyage de la dictée": "Instruções de limpeza do ditado",
+  "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement.": "Serve para corrigir o texto ditado em outro aplicativo (vícios de linguagem, pontuação, autocorreções) sem nunca obedecer ao que você dita. Seu perfil é adicionado automaticamente.",
+  "Consigne de Jarvis (Dialogue)": "Instruções do Jarvis (Diálogo)",
+  "Sa personnalité et sa façon de répondre. Garde {{date}} et {{longueur}} : Jarvis y met la date et la longueur choisie. Ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement.": "Sua personalidade e seu jeito de responder. Mantenha {{date}} e {{longueur}}: o Jarvis coloca ali a data e o tamanho escolhido. Seu perfil, suas preferências, sua memória, sua agenda e as ações (lembretes, notas…) são adicionados automaticamente.",
+  "Nettoyer le texte dicté dans les autres applis avec l'IA (un peu plus lent, le texte brut est écrit si l'IA ne répond pas)": "Limpar com a IA o texto ditado em outros aplicativos (um pouco mais lento; o texto bruto é digitado se a IA não responder)",
+  "Revenir au texte par défaut": "Voltar ao texto padrão",
+  "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original.": "Configurações > Inteligência artificial, bem no fim: edite as instruções de limpeza do ditado e as do Jarvis; «Voltar ao texto padrão» restaura o original.",
 });

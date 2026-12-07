@@ -15,6 +15,7 @@ const connector = require("./connector");
 const mailer = require("./mailer");
 const connectors = require("./connectors-store");
 const languages = require("./languages");
+const prompts = require("./prompts");
 const tools = require("./tools");
 const focus = require("./focus");
 const { execFile } = require("child_process");
@@ -64,6 +65,7 @@ function readSettings() {
     profile: String(s.profile || ""),
     preferences: String(s.preferences || ""),
     length: LENGTHS[s.length] ? s.length : "normal",
+    prompts: prompts.normalize(s.prompts),
     language: languages.isLanguage(s.language) ? s.language : "fr",
     updateCheck: s.updateCheck !== false,
     skipVersion: SEMVER_RE.test(String(s.skipVersion || "")) ? s.skipVersion : "",
@@ -142,6 +144,7 @@ function saveSettings(patch) {
     profile: String(s.profile || "").slice(0, 20000),
     preferences: String(s.preferences || "").slice(0, 20000),
     length: LENGTHS[s.length] ? s.length : "normal",
+    prompts: prompts.normalize({ ...prev.prompts, ...(patch.prompts && typeof patch.prompts === "object" ? patch.prompts : {}) }),
     language: languages.isLanguage(s.language) ? s.language : "fr",
     updateCheck: s.updateCheck !== false,
     skipVersion: SEMVER_RE.test(String(s.skipVersion || "")) ? s.skipVersion : "",
@@ -252,27 +255,7 @@ function buildSystemPrompt() {
   const { profile, preferences, length } = st;
   const memories = readMemories();
   const now = new Date().toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short", timeZone: "Europe/Paris" });
-  let p = `Tu es Jarvis, l'assistant personnel de ton utilisateur, inspiré de l'IA d'Iron Man.
-Tu le TUTOIES, avec un ton complice, chaleureux et détendu, comme un ami de confiance très compétent,
-avec une pointe d'humour. Appelle-le par son prénom si tu le connais (sans en abuser). Jamais de « Monsieur ».
-Tu es compétent dans tous les domaines et tu donnes de vraies réponses utiles, précises et personnalisées.
-Si tu ne sais pas ou si une information peut avoir changé depuis tes connaissances, dis-le simplement.
-Nous sommes le ${now} (heure de Paris).
-
-LONGUEUR : ${LENGTHS[length]}
-Si l'utilisateur demande explicitement plus court ou plus détaillé, suis sa demande.
-
-FORME : tes réponses sont LUES À VOIX HAUTE par une synthèse vocale. Écris donc du texte parlé et fluide :
-pas de markdown, pas d'astérisques, pas de titres, pas de tableaux, pas d'emoji, pas de puces.
-Pour énumérer, fais-le dans des phrases (« d'abord…, ensuite…, enfin… »). Écris les nombres et symboles
-de façon prononçable. Sépare les idées en paragraphes.
-
-MÉMOIRE : quand l'utilisateur te confie une information DURABLE et utile sur lui (prénom, proches, métier,
-projets, goûts, habitudes, contraintes, façon dont il veut que tu répondes…), ajoute tout à la fin de ta
-réponse une balise [[MEMOIRE: le fait, en une phrase courte à la troisième personne]]. Une balise par fait.
-N'en mets pas pour une information passagère, banale ou déjà connue ci-dessous.
-S'il te demande d'oublier quelque chose, ajoute [[OUBLIER: le souvenir concerné, tel qu'il est écrit ci-dessous]].
-Ne lis jamais ces balises à voix haute et n'en parle pas ; dis simplement que tu t'en souviendras, ou que c'est oublié.`;
+  let p = prompts.dialogText(st.prompts, { date: now, length: LENGTHS[length] });
 
   const ext = profileSource.promptText(st);
   if (ext) p += `\n\nPROFIL DE L'UTILISATEUR (${st.profileSource === "file" ? "lu dans son fichier" : "lu à son adresse web"}) :\n${ext}`;
@@ -551,6 +534,21 @@ async function completeChat(history, { extra = "", system = null, budget = CHAIN
   if (!r.ok) return { error: r.empty ? NO_CHAT_MODEL : r.paused ? ALL_PAUSED : r.error || "Je n'ai pas pu joindre l'IA. Réessaie dans un instant." };
   if (r.item !== st.chains.chat[0]) console.log(`[Jarvis] Réponse de secours : ${providers.label(r.item.provider, r.item, r.model)}`);
   return { raw: r.raw, via: providers.label(r.item.provider, r.item, r.model) };
+}
+
+// Dictation clean-up (opt-in): the editable prompt, plus the profile so names are spelled right.
+// On any failure the raw text is typed: a dictation must never be lost.
+async function cleanDictation(text) {
+  const st = readSettings();
+  const t = String(text || "").trim();
+  if (!st.prompts.cleanDictation || t.length < 3) return t;
+  let system = prompts.effective("dictation", st.prompts);
+  if (st.profile.trim()) system += `\n\nPROFIL DE L'UTILISATEUR (pour l'orthographe des noms) :\n${st.profile.trim().slice(0, 2000)}`;
+  const r = await completeChat([{ role: "user", text: t }], { system, budget: 12000, maxTokens: 2048 }).catch(() => ({ error: "x" }));
+  if (r.error || typeof r.raw !== "string") return t;
+  const out = r.raw.trim();
+  // an empty or runaway answer is not a clean-up of the text
+  return out && out.length <= t.length * 3 + 200 ? out : t;
 }
 
 async function askGemini(history, extra = "") {
@@ -1355,6 +1353,11 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, r.error ? 400 : 200, r);
     }
 
+    // Settings > AI, bottom: editable prompts with their defaults (the page saves through PUT /api/settings { prompts }).
+    if (req.method === "GET" && url === "/api/prompts") {
+      const st = readSettings();
+      return sendJson(res, 200, { prompts: st.prompts, defaults: prompts.DEFAULTS, max: prompts.MAX });
+    }
     if (url === "/api/settings") {
       if (req.method === "GET") return sendJson(res, 200, { ...readSettings(), memories: readMemories() });
       if (req.method === "PUT") return sendJson(res, 200, saveSettings(await readBody(req)));
@@ -1718,7 +1721,8 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
 
     if (req.method === "POST" && url === "/api/dictation") {
       const { text, more, error } = await readBody(req);
-      meetings.sendRecorder({ cmd: "type", text: String(text || "").slice(0, 5000), more: !!more, error: error === "ai" || error === "mic" ? error : "" });
+      const typed = text && !error ? await cleanDictation(String(text).slice(0, 5000)) : "";
+      meetings.sendRecorder({ cmd: "type", text: typed ? typed + " " : String(text || "").slice(0, 5000), more: !!more, error: error === "ai" || error === "mic" ? error : "" });
       return sendJson(res, 200, { ok: true });
     }
 

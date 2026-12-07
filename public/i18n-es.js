@@ -1145,4 +1145,13 @@ Object.assign(I18N_PACKS.es.strings, {
   "Le webhook met trop de temps à répondre.": "El webhook tarda demasiado en responder.",
   "Impossible de joindre le webhook (vérifie ta connexion).": "No se puede contactar con el webhook (revisa tu conexión).",
   "Notion met trop de temps à répondre.": "Notion tarda demasiado en responder.",
+  // editable AI prompts (chain-ui.js, #158)
+  "Consignes de l'IA": "Instrucciones de la IA",
+  "Consigne de nettoyage de la dictée": "Instrucciones de limpieza del dictado",
+  "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement.": "Sirve para corregir el texto dictado en otra aplicación (muletillas, puntuación, autocorrecciones) sin obedecer nunca lo que dictas. Tu perfil se añade automáticamente.",
+  "Consigne de Jarvis (Dialogue)": "Instrucciones de Jarvis (Diálogo)",
+  "Sa personnalité et sa façon de répondre. Garde {{date}} et {{longueur}} : Jarvis y met la date et la longueur choisie. Ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement.": "Su personalidad y su forma de responder. Conserva {{date}} y {{longueur}}: Jarvis pone ahí la fecha y la longitud elegida. Tu perfil, tus preferencias, tu memoria, tu agenda y las acciones (recordatorios, notas…) se añaden automáticamente.",
+  "Nettoyer le texte dicté dans les autres applis avec l'IA (un peu plus lent, le texte brut est écrit si l'IA ne répond pas)": "Limpiar con la IA el texto dictado en otras aplicaciones (algo más lento; si la IA no responde se escribe el texto sin procesar)",
+  "Revenir au texte par défaut": "Volver al texto predeterminado",
+  "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original.": "Ajustes > Inteligencia artificial, al final: edita las instrucciones de limpieza del dictado y las de Jarvis; «Volver al texto predeterminado» restaura el original.",
 });

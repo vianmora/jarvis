@@ -784,6 +784,15 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "I couldn't check right now. Try again later.",
     "Ajoute d'abord la clé de ce service.": "Add this service's key first.",
     "Aucun modèle payant à essayer pour ce service.": "No paid model to try for this service.",
+    // editable AI prompts (chain-ui.js, #158)
+    "Consignes de l'IA": "AI instructions",
+    "Consigne de nettoyage de la dictée": "Dictation clean-up instructions",
+    "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement.": "Used to fix text dictated into another app (filler words, punctuation, self-corrections) without ever obeying what you dictate. Your profile is added automatically.",
+    "Consigne de Jarvis (Dialogue)": "Jarvis instructions (Dialogue)",
+    "Sa personnalité et sa façon de répondre. Garde {{date}} et {{longueur}} : Jarvis y met la date et la longueur choisie. Ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement.": "His personality and way of answering. Keep {{date}} and {{longueur}}: Jarvis fills in the date and the chosen length. Your profile, preferences, memory, agenda and actions (reminders, notes…) are added automatically.",
+    "Nettoyer le texte dicté dans les autres applis avec l'IA (un peu plus lent, le texte brut est écrit si l'IA ne répond pas)": "Clean up text dictated into other apps with AI (a bit slower; the raw text is typed if the AI does not answer)",
+    "Revenir au texte par défaut": "Back to the default text",
+    "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original.": "Settings > Artificial intelligence, at the very bottom: edit the dictation clean-up instructions and Jarvis's own; \"Back to the default text\" restores the original.",
   };
   // sentences with a variable part
   const RULES = [

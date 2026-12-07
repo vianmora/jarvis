@@ -45,6 +45,7 @@ flowchart LR
 | [tools.js](tools.js) | Webhooks and Brevo actions the AI may propose, sent only after the user confirms |
 | [focus.js](focus.js) | Focus mode: steps, timer, distraction detection |
 | [profile-source.js](profile-source.js) | Optional profile read from a local file or a web address (cached) |
+| [prompts.js](prompts.js) | Default and editable system prompts (dictation clean-up, Dialogue); `prompts` in `reglages.json` keeps only overrides (#158) |
 | [public/](public/) | The interface: `app.js` (dialog and voice), `notes.js` (meetings), `connectors.js` (Settings > Connectors and tools), `sphere.js` (the animated sphere), `welcome.js` (guided first launch), `tutorial.js` (5-card mini-tutorial after it), `tips.js` ("Did you know?" banner) |
 | [installer/Launcher.cs](installer/Launcher.cs) | `Jarvis.exe`: tray icon, keyboard hook, recording, floating sphere, focus window |
 | [installer/Setup.cs](installer/Setup.cs) | `Jarvis-Setup.exe`: per-user installer that embeds every file above and its own `node.exe` |

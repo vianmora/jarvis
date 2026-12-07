@@ -1145,4 +1145,13 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Le webhook met trop de temps à répondre.": "ওয়েবহুক উত্তর দিতে খুব বেশি সময় নিচ্ছে।",
   "Impossible de joindre le webhook (vérifie ta connexion).": "ওয়েবহুকে পৌঁছানো যাচ্ছে না (আপনার সংযোগ দেখুন)।",
   "Notion met trop de temps à répondre.": "Notion উত্তর দিতে খুব বেশি সময় নিচ্ছে।",
+  // editable AI prompts (chain-ui.js, #158)
+  "Consignes de l'IA": "AI-এর নির্দেশনা",
+  "Consigne de nettoyage de la dictée": "ডিক্টেশন পরিষ্কার করার নির্দেশনা",
+  "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement.": "অন্য অ্যাপে বলে লেখা টেক্সট ঠিক করতে ব্যবহৃত হয় (অপ্রয়োজনীয় শব্দ, যতিচিহ্ন, নিজের সংশোধন), আপনি যা বলেন তা কখনও পালন না করে। আপনার প্রোফাইল নিজে থেকেই যোগ হয়।",
+  "Consigne de Jarvis (Dialogue)": "Jarvis-এর নির্দেশনা (সংলাপ)",
+  "Sa personnalité et sa façon de répondre. Garde {{date}} et {{longueur}} : Jarvis y met la date et la longueur choisie. Ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement.": "তার ব্যক্তিত্ব ও উত্তর দেওয়ার ধরন। {{date}} ও {{longueur}} রেখে দিন: Jarvis সেখানে তারিখ ও নির্বাচিত দৈর্ঘ্য বসায়। আপনার প্রোফাইল, পছন্দ, স্মৃতি, এজেন্ডা ও কাজ (রিমাইন্ডার, নোট…) নিজে থেকেই যোগ হয়।",
+  "Nettoyer le texte dicté dans les autres applis avec l'IA (un peu plus lent, le texte brut est écrit si l'IA ne répond pas)": "অন্য অ্যাপে বলে লেখা টেক্সট AI দিয়ে পরিষ্কার করুন (একটু ধীর; AI সাড়া না দিলে মূল টেক্সটই লেখা হয়)",
+  "Revenir au texte par défaut": "ডিফল্ট টেক্সটে ফিরে যান",
+  "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original.": "সেটিংস > কৃত্রিম বুদ্ধিমত্তা, একদম নিচে: ডিক্টেশন পরিষ্কার করার নির্দেশনা ও Jarvis-এর নির্দেশনা বদলান; «ডিফল্ট টেক্সটে ফিরে যান» মূলটি ফিরিয়ে দেয়।",
 });
