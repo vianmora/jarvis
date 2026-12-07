@@ -191,6 +191,17 @@ Jarvis peut **agir sur ton ordinateur**, mais seulement si tu l'actives : **Rég
 **Journal** : chaque action (proposée, confirmée, refusée, arrêtée) est notée dans `%APPDATA%\Jarvis\actions.log` ; **Afficher le journal** dans les réglages.
 Sur macOS et Linux, l'impression, la lecture d'écran et le clavier ne sont pas encore disponibles.
 
+## Plugins MCP
+Un **serveur MCP** (Model Context Protocol) apporte de nouveaux outils à Jarvis : lire tes fichiers, chercher dans GitHub, interroger une base de données… Ce sont les mêmes « plugins » que dans Claude, ChatGPT ou Vibe.
+Tout se règle dans **Réglages > Connecteurs et outils > Serveurs MCP (plugins)** :
+- **+ Ajouter un serveur MCP** : donne-lui un nom, puis soit une **commande sur cet ordinateur** (par exemple `npx` avec les arguments `-y @modelcontextprotocol/server-filesystem C:\Users\moi\Documents`, et ses variables d'environnement), soit une **adresse web** (`https://…/mcp`) avec son en-tête d'authentification (par exemple `Authorization` = `Bearer …`). **Ajouter et tester** lance le serveur et liste ses outils.
+- **Récupérer depuis…** cherche les serveurs déjà réglés sur ton ordinateur et te laisse cocher ceux à importer : **Claude Desktop** (`claude_desktop_config.json`), **Claude Code** (`~/.claude.json` et les `.mcp.json` des projets qu'il connaît), **ChatGPT** desktop (il partage la configuration de Codex, `~/.codex/config.toml`) et **Mistral Vibe** (`~/.vibe/config.toml`). Les fichiers de ces applis ne sont jamais modifiés. Les serveurs à connexion OAuth et l'ancien type « SSE » ne sont pas encore pris en charge ; les extensions installées depuis l'appli Claude Desktop (et pas dans son fichier) ne sont pas visibles.
+- Clique sur un serveur pour l'**activer ou le désactiver**, voir ses **outils**, modifier ses réglages, le **Tester** ou le **Débrancher**.
+
+**Rien ne part sans toi** : quand un outil MCP peut t'aider, Jarvis te le propose dans la discussion (« Action proposée : … ») avec ses paramètres ; il ne s'exécute qu'après **Confirmer** (ou « oui » à la voix). Jarvis te répond ensuite avec le résultat.
+**Garde-fous** : ce qu'un outil renvoie est traité comme une donnée non fiable, jamais comme un ordre ; toute action proposée juste après est marquée « contenu non fiable » et doit être reconfirmée, et Jarvis ne peut pas écrire dans sa mémoire à partir de ce résultat. Un serveur lancé par une commande tourne sur ton ordinateur avec tes droits : n'ajoute que des serveurs de confiance. Il s'arrête après 10 minutes sans appel, et toujours avec Jarvis.
+**Secrets** : les valeurs des variables d'environnement et des en-têtes vont dans `MES_CLES.txt` (lignes `CONNECTOR_<ID>_ENV_…` et `CONNECTOR_<ID>_HEADER_…`), jamais dans `mcp.json` ni dans le journal ; la page des réglages n'affiche que leur nom.
+
 ## Mon ordinateur
 Le **panneau de droite** (bouton engrenage, en haut à droite) montre comment ton ordinateur tient le coup, ce qui compte surtout pour le mode local (whisper.cpp, Ollama) : mémoire (RAM), processeur, espace disque libre et batterie (sur un portable seulement).
 Quand le moteur local tourne, il affiche aussi ce qu'il consomme (mémoire et part du processeur) et le modèle choisi.
@@ -223,6 +234,7 @@ Jarvis te demande si tu veux aussi effacer ta clé et tes conversations.
 | Tes sessions de focus | `%APPDATA%\Jarvis\focus.json` |
 | Ton dictionnaire (mots et raccourcis texte) | `%APPDATA%\Jarvis\dictionnaire.json` |
 | Tes modèles de synthèse, tes outils et tes connecteurs | `%APPDATA%\Jarvis\modeles-synthese.json`, `%APPDATA%\Jarvis\outils.json`, `%APPDATA%\Jarvis\connectors.json` (les clés Notion, mots de passe d'e-mail, adresses Slack et des webhooks et la clé Brevo sont dans `MES_CLES.txt`) |
+| Tes serveurs MCP (plugins) | `%APPDATA%\Jarvis\mcp.json` (leurs variables d'environnement et en-têtes sont dans `MES_CLES.txt`) |
 
 ## En cas de souci
 | Message | Solution |
@@ -297,6 +309,7 @@ Où elles partent dépend de ton choix dans **Réglages > Intelligence artificie
 | Installation du moteur local | Rien sur toi : Jarvis télécharge une fois le moteur de transcription et son modèle | GitHub (whisper.cpp) et Hugging Face (le modèle) | Ne pas choisir **Confidentiel, sur ton ordinateur** |
 | Agenda | Rien : Jarvis lit ton agenda depuis ton ordinateur | Google Agenda, par ton adresse secrète iCal | Ne pas relier d'agenda |
 | Partage d'une note, outils | Ce que tu as choisi d'envoyer, après ton clic sur « Envoyer » ou « Confirmer » | Le service branché : Notion, Slack, Teams, Discord, Google Chat, ton serveur d'e-mail, Brevo, tes webhooks | Rien ne part sans ton clic |
+| Plugins MCP | Les paramètres de l'outil proposé, après ton clic sur « Confirmer » ; son résultat part ensuite à l'IA choisie | Le serveur MCP : un programme sur ton ordinateur, ou l'adresse web que tu as indiquée | Rien ne part sans ton clic ; désactive ou débranche le serveur |
 | Mises à jour | Une demande anonyme (ni clé, ni notes, ni identifiant) | GitHub | La couper dans Réglages > Général > Mises à jour |
 
 À retenir :

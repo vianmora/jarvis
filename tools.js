@@ -5,6 +5,7 @@ const mailer = require("./mailer");
 const connector = require("./connector");
 const store = require("./connectors-store");
 const local = require("./local-tools");
+const mcp = require("./mcp");
 
 let FILE = "", readKeys = () => ({}), saveKey = () => {};
 
@@ -122,7 +123,8 @@ function setBrevo({ key, senderEmail, senderName }) {
 }
 
 // The user's own tools, then the local tools that act on the computer (local-tools.js, off by default).
-function promptSection() { return userToolsSection() + local.promptSection(); }
+// ...and the tools of the user's MCP servers (mcp.js), with the results of the calls they confirmed.
+function promptSection() { return userToolsSection() + local.promptSection() + mcp.promptSection(); }
 function userToolsSection() {
   const d = read(), keys = readKeys(), s = setup(keys);
   const usable = d.tools.filter((t) => !missing(t, keys, s));
@@ -145,24 +147,32 @@ N'invente jamais d'adresse e-mail.\nOutils disponibles :`;
 function extract(raw) {
   const d = read();
   const proposals = [];
-  const text = String(raw || "").replace(/\[\[\s*OUTIL\s*:\s*([a-z0-9-]+)\s*\|?\s*([\s\S]*?)\]\]/gi, (_, id, json) => {
+  // after an MCP result (untrusted data) everything proposed is flagged, and the model cannot write Jarvis's memory
+  const afterMcp = mcp.hasResults(), source = afterMcp ? mcp.resultsSource() : "";
+  let text = String(raw || "");
+  if (afterMcp) text = text.replace(/\[\[\s*(MEMOIRE|OUBLIER)\s*:[\s\S]*?\]\]/gi, "");
+  text = text.replace(/\[\[\s*OUTIL\s*:\s*([a-z0-9-]+)\s*\|?\s*([\s\S]*?)\]\]/gi, (_, id, json) => {
     const t = d.tools.find((x) => x.id === id.toLowerCase());
     const isLocal = !t && local.isLocal(id);
-    if (!t && !isLocal) return "";
+    const m = !t && !isLocal ? mcp.find(id) : null;
+    if (!t && !isLocal && !m) return "";
     let args = {};
     try { args = JSON.parse(json.trim() || "{}"); } catch (_) { try { args = JSON.parse(json.trim().replace(/[“”]/g, '"')); } catch (__) { args = { texte: json.trim() }; } }
     if (!args || typeof args !== "object" || Array.isArray(args)) args = { valeur: args };
     const clean = {};
     for (const [k, v] of Object.entries(args).slice(0, 20)) clean[String(k).slice(0, 40)] = typeof v === "string" ? v.slice(0, 5000) : v;
     // local tools are checked and registered by server.js (local-tools.js), which knows whether the turn read untrusted content
-    if (isLocal) proposals.push({ tool: id.toLowerCase(), local: true, args: clean });
-    else proposals.push({ tool: t.id, name: t.name, kind: t.kind, args: clean });
+    const flag = afterMcp ? { untrusted: true, source } : {};
+    if (isLocal) proposals.push({ tool: id.toLowerCase(), local: true, args: clean, ...flag });
+    else if (m) proposals.push({ tool: id.toLowerCase(), name: m.server.name + " · " + (m.tool.title || m.tool.name), kind: "mcp", args: clean, ...flag });
+    else proposals.push({ tool: t.id, name: t.name, kind: t.kind, args: clean, ...flag });
     return "";
   }).trim();
   return { text, proposals };
 }
 
 async function run(id, args) {
+  if (/^mcp-/.test(String(id))) return mcp.call(id, args);
   const d = read(), keys = readKeys();
   const t = d.tools.find((x) => x.id === id);
   if (!t) return { error: "Cet outil n'existe plus." };

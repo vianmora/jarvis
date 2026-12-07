@@ -17,6 +17,7 @@ const connectors = require("./connectors-store");
 const languages = require("./languages");
 const prompts = require("./prompts");
 const tools = require("./tools");
+const mcp = require("./mcp");
 const dictionary = require("./dictionary-store");
 const focus = require("./focus");
 const notesPerso = require("./notes-perso");
@@ -42,6 +43,7 @@ const profileSource = require("./profile-source").createProfileSource({ dataDir:
 connectors.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a), removeKey: (...a) => removeKey(...a) });
 notesPerso.init(DATA_DIR);
 tools.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a) });
+mcp.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a), removeKey: (...a) => removeKey(...a) });
 
 const SETTINGS_FILE = path.join(DATA_DIR, "reglages.json");
 const MEMORY_FILE = path.join(DATA_DIR, "memoire.json");
@@ -591,7 +593,8 @@ async function askGemini(history, extra = "", images = false) {
   for (const [list, flagged] of [[trusted, false], [untrusted, true]]) {
     for (const p of list) {
       if (!p.local) { proposals.push(flagged ? { ...p, untrusted: true, source } : p); continue; }
-      const card = localTools.propose(p.tool, p.args, { untrusted: flagged, source: flagged ? source : "" });
+      // p.untrusted: proposed after an MCP tool result (tools.js)
+      const card = localTools.propose(p.tool, p.args, { untrusted: flagged || !!p.untrusted, source: flagged ? source : p.source || "" });
       const auto = await localTools.autoRun(card);
       if (auto) card.autoResult = auto;
       proposals.push(card);
@@ -1600,6 +1603,12 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 404, { error: "Introuvable." });
     }
 
+    // MCP servers (#174): they start commands on this computer, so only Jarvis's own page may call these (exact Origin + custom header)
+    if (url.startsWith("/api/mcp")) {
+      const fromPage = req.headers.origin ? ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) : req.method === "GET";
+      if (!fromPage || req.headers["x-jarvis"] !== "1") return sendJson(res, 403, { error: "Refusé." });
+      return mcp.route(req, res, url, { readBody, sendJson });
+    }
     if (url === "/api/tools" && req.method === "GET") return sendJson(res, 200, tools.list());
     if (url === "/api/tools" && req.method === "PUT") {
       const r = tools.add(await readBody(req));

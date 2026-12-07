@@ -1,4 +1,5 @@
 // Settings > Connectors and tools: the named connectors (E-mail, Notion, Slack, Webhook) a note can be sent to.
+// The MCP card and the list of MCP servers come from mcp-ui.js.
 // A list of the connected ones (click a row to open all its settings, pencil to rename), then the available ones as cards with a "Connecter" button.
 // Secrets are never sent back by the server: the page only knows whether one is saved.
 {
@@ -133,11 +134,8 @@
       card.append(strong, desc, b);
       grid.append(card);
     }
-    const soon = document.createElement("div");
-    soon.className = "kind-card conn-card soon";
-    soon.setAttribute("aria-disabled", "true");
-    soon.innerHTML = "<strong>MCP</strong><span>Bientôt</span>";
-    grid.append(soon);
+    // MCP servers have their own list and settings (mcp-ui.js)
+    if (window.mcpCard) window.mcpCard(grid);
   }
 
   async function connect(type, button) {
@@ -436,6 +434,7 @@
     list = r.connectors || [];
     renderCards();
     render();
+    if (window.loadMcpServers) window.loadMcpServers();
   }
 
   renderCards();
