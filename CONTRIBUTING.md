@@ -63,7 +63,7 @@ The installed app keeps everything in `%APPDATA%\Jarvis` (Windows), `~/Library/A
 | `reglages.json`, `memoire.json` | Profile, preferences, memories |
 | `sessions/`, `reunions/` | Conversations, meeting notes and transcripts (`reunions/` is the default notes folder; `dossier-notes.json` holds the one chosen in Settings > General) |
 | `profil-source.json` (cached web profile), `focus.json`, `outils.json`, `connectors.json`, `modeles-synthese.json` | Web profile cache, focus history, tools, connectors (no secret), summary templates. `notion.json` and `mail.json` are the older single Notion and SMTP settings, read once by the migration |
-| `etat-modeles.json` | State of each model of the lists (`provider:model`): paused until a date (quota, overload) or blocked (refused key, unknown model), with the reason. No key, only a short fingerprint of a refused one |
+| `etat-modeles.json` | State of each model of the lists (`provider:model`): paused until a date (quota, overload) or blocked (refused key, model not on this plan, unknown model), with the reason; `plan:<provider>` when a key reached a paid model. No key, only a short fingerprint |
 | `transcription.log` (+ `transcription.old.log`) | One line per meeting chunk event: `queued`, `start` (tracks, bytes), `done` (call time `ms`, engine/host, segment count), `silent`, `failed`/`gave-up` (code, sanitised error). Rotated past 512 KB. Never a key nor transcribed text |
 
 These names are in French because existing installs rely on them.
@@ -83,6 +83,7 @@ Audio lists accept `gemini`, `groq`, `openai`, `mistral`, `custom` and `local` (
 | 429, per-minute limit | `retry-after` (Gemini: `RetryInfo.retryDelay`; OpenRouter: `X-RateLimit-Reset`, ms since the epoch), else 60 s |
 | 429, daily quota (Gemini: a `QuotaFailure` whose `quotaId` says `PerDay`, or a "daily" message; Groq: `x-ratelimit-remaining-requests: 0`, which counts per day) | until the reset (Gemini: midnight, Pacific time) |
 | 5xx, no answer, time limit | 2 min, doubled at each failure up to 30 min, back to 0 at the first success |
+| Not on this plan (Gemini: 429 with a free-tier quota of `limit: 0`, or 403 `PERMISSION_DENIED` about the model; Groq: 403 model permission) | blocked for 7 days or until the key changes (reason `paid`); shown greyed with a "Payant" tag |
 | 401, 403 (and Gemini's 400 "API key") | blocked until the key changes (its fingerprint is kept) |
 | 404 | blocked until the lists are saved again |
 | 402 (credit used up) | 1 h |
@@ -91,6 +92,9 @@ Audio lists accept `gemini`, `groq`, `openai`, `mistral`, `custom` and `local` (
 Mistral documents no rate-limit header: only `retry-after`, if sent, and the rules above apply. whisper.cpp, Chrome, Ollama and any service on `127.0.0.1` are never paused.
 A missing key or address moves on without pausing. In the chat list, any other error (a 400) stops and is shown; in the audio lists, any failure moves on.
 When every model is paused, the dialog says so, and a meeting chunk stays on disk to be retried later.
+
+Models with no free tier are also listed in `PAID_ONLY` ([providers.js](providers.js), with its sources): Settings shows them greyed (`paid: true`) until the key reaches one.
+A success on one of them, or `POST /api/ai/plan` ("J'ai un abonnement payant"), records `plan:<provider>` with the key's fingerprint and lifts that list for this key. Jarvis never tries every model to find out.
 
 Settings written before the lists are migrated when read, without loss: `chain` → `chat`, `transcriptionChain` → `transcription`,
 `dictationEngine`/`dictationBaseUrl`/`dictationModel` → `dictation` (Chrome's dictation becomes Chrome then Gemini, as clips sent to the server went to Gemini).
@@ -126,12 +130,13 @@ The interface (Settings > AI, the first-launch guide, the data recap) uses these
   chains: {
     dictation: [item], transcription: [item], chat: [item],
     // item: { provider, model, baseUrl?, label: "Groq · whisper-large-v3-turbo", host, local, ready,
-    //         state: { state: "ok" | "paused" | "blocked", until: ISO date or null, reason } }
-    // reason: "" | "minute" | "day" | "limit" | "overload" | "credit" | "key" | "model"
+    //         state: { state: "ok" | "paused" | "blocked", until: ISO date or null, reason }, paid }
+    // reason: "" | "minute" | "day" | "limit" | "overload" | "credit" | "key" | "paid" | "model"
+    // paid: true when this key cannot use the model (static PAID_ONLY list, or the service said so)
     // ready: false when its key is missing or the engine is not installed (it is then skipped)
   },
   compatible: {                 // models each usage can use, from configured providers only
-    dictation: [{ provider: "chrome", model: "", label: "Chrome" }, { provider: "groq", model: "whisper-large-v3-turbo", label: "…" }],
+    dictation: [{ provider: "chrome", model: "", label: "Chrome" }, { provider: "groq", model: "whisper-large-v3-turbo", label: "…", paid: false }],
     transcription: [/* … */], chat: [/* … */],
   },
   local: { installed, running, model, supported, recommended, models: [/* … */] },  // whisper.cpp, as in /api/engines
@@ -141,6 +146,7 @@ The interface (Settings > AI, the first-launch guide, the data recap) uses these
 - `PUT /api/ai/chains` `{ dictation?, transcription?, chat? }`: each list given replaces the saved one (incompatible items dropped, none may end up empty); models blocked by a 404 are tried again. Answers like `GET /api/ai`.
 - `POST /api/ai/providers` `{ id, key?, baseUrl? }`: tests the key (a model list request), saves it, and adds the provider's default models at the end of each list it can serve, before whisper.cpp and Ollama. `id: "local"` adds whisper.cpp once installed (`POST /api/local-engine/install`). Answers like `GET /api/ai`.
 - `DELETE /api/ai/providers/:id`: forgets the key and removes the provider's models from every list. Answers like `GET /api/ai`.
+- `POST /api/ai/plan` `{ provider }` (Gemini, Groq): one tiny request to one model of the paid list, only when the user asks. Answers like `GET /api/ai`, plus `ok` and a `message`.
 - `POST /api/stt/clip` (body: the audio, `Content-Type` its type): walks the dictation list without `chrome`; a model slower than about 8 s for a clip moves on. Returns `{ text, via }` or `{ error, code }`.
   The page runs Chrome's recognition itself when `chrome` is first, and sends the clip here when it fails.
 

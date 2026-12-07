@@ -998,6 +998,20 @@ I18N_PACKS.es = {
     "Aucune IA n'est configurée.": "No hay ninguna IA configurada.",
     "Reconnaissance vocale de Chrome": "Reconocimiento de voz de Chrome",
     "Transcription sur ce PC (whisper.cpp)": "Transcripción en este PC (whisper.cpp)",
+    // AI settings labels and paid models (#145)
+    "Ollama (connecter en local)": "Ollama (conectar en local)",
+    "Whisper (installer en local)": "Whisper (instalar en local)",
+    "Transcrire la voix sur cet ordinateur sans internet": "Transcribir la voz en este ordenador sin internet",
+    "Payant": "De pago",
+    "Pas inclus dans l'offre gratuite de ta clé": "No incluido en la oferta gratuita de tu clave",
+    "Les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé.": "Los modelos marcados «De pago» no están incluidos en la oferta gratuita de tu clave.",
+    "J'ai un abonnement payant": "Tengo una suscripción de pago",
+    "Je vérifie l'accès aux modèles payants…": "Compruebo el acceso a los modelos de pago…",
+    "✓ Ta clé a accès aux modèles payants.": "✓ Tu clave tiene acceso a los modelos de pago.",
+    "Ta clé n'a pas accès aux modèles payants : elle reste sur l'offre gratuite.": "Tu clave no tiene acceso a los modelos de pago: sigue en la oferta gratuita.",
+    "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "No he podido comprobarlo por ahora. Inténtalo más tarde.",
+    "Ajoute d'abord la clé de ce service.": "Añade primero la clave de este servicio.",
+    "Aucun modèle payant à essayer pour ce service.": "No hay ningún modelo de pago que probar para este servicio.",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

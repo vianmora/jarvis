@@ -1,4 +1,4 @@
-// "Le saviez-vous ?" banner: one short tip each time Jarvis opens, to discover features little by little.
+// "Le saviez-vous ?" banner: one short tip every few hours (at load, or while the page stays open), to discover features little by little.
 // Tips are written in French like the rest of the page: i18n.js (and the i18n-<code>.js packs) translate them.
 // Not shown during the guided first launch (welcome.js) or a tutorial, and it can be turned off in Settings > General.
 (function () {
@@ -51,7 +51,7 @@
     { id: "ai-chains", text: "Range tes IA par usage : Jarvis passe tout seul à la suivante quand l'une atteint sa limite." },
     { id: "data-flow", text: "Le cadre « Où vont tes données » te dit, pour chaque usage, où part ce que tu dis." },
     { id: "languages", text: "Jarvis parle dix langues : change-la dans Réglages > Général, l'interface, la voix et les réponses suivent." },
-    { id: "my-computer", text: "Réglages > Mon ordinateur montre la mémoire, le processeur et l'espace libre : utile pour le mode local." },
+    { id: "my-computer-panel", text: "Le bouton à côté des réglages (« Paramètres et état de l'ordinateur ») ouvre un panneau avec la mémoire, le processeur et l'espace libre : utile pour le mode local." },
     { id: "notes-folder", text: "Tu peux choisir le dossier où sont rangées tes notes dans Réglages > Général > Dossier de tes notes." },
     { id: "transcript-blocked", text: "Bandeau orange « La transcription est bloquée » ? Corrige la cause puis clique « Réessayer les morceaux en échec »." },
     { id: "update-chip", text: "Un petit bouton « Mises à jour » apparaît en haut à droite quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes." },
@@ -66,6 +66,9 @@
   const OFF_KEY = "jarvis.tips";           // "0" = tips turned off
   const SEEN_KEY = "jarvis.tipsSeen";      // ids of the tips shown lately, oldest first
   const VOTES_KEY = "jarvis.tipsVotes";    // { tipId: 1 | -1 }, local only, never sent anywhere
+  const LAST_KEY = "jarvis.tipLastAt";     // ms timestamp of the last tip shown (what's-new does not count)
+  const MIN_GAP = 4 * 3600 * 1000;         // minimum delay between two tips
+  const CHECK_EVERY = 10 * 60 * 1000;      // how often an open page looks for a due tip
   const UP_WEIGHT = 3;                     // a liked tip is drawn this many times more often
   const on = () => localStorage.getItem(OFF_KEY) !== "0";
   const busy = () => {
@@ -146,10 +149,23 @@
     hide();
   });
 
+  // Jarvis is listening/thinking/speaking: app.js puts "·" in the window title (the launcher reads it too)
+  const active = () => document.title.includes("·");
+  const due = () => {
+    const last = Number(localStorage.getItem(LAST_KEY));
+    return !last || last > Date.now() || Date.now() - last >= MIN_GAP;   // a clock set back counts as due
+  };
+  // show a tip only if one is due, the window is visible and nothing else is going on
+  function maybeShow() {
+    if (document.hidden || !box.hidden || active() || !due()) return;
+    show();
+  }
+
   function show() {
     if (!on() || busy()) return;
     current = pick();
     if (!current) return;
+    localStorage.setItem(LAST_KEY, String(Date.now()));
     $("tip-text").textContent = current.text;
     paint();
     box.hidden = false;
@@ -180,5 +196,7 @@
     });
   }
   // the welcome guide decides asynchronously (it asks the server first): wait for it before showing anything
-  setTimeout(async () => { if (!(await showWhatsNew())) show(); }, 2500);
+  setTimeout(async () => { if (!(await showWhatsNew())) maybeShow(); }, 2500);
+  setInterval(maybeShow, CHECK_EVERY);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) maybeShow(); });
 })();

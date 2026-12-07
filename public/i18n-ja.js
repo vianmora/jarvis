@@ -998,6 +998,20 @@ I18N_PACKS.ja = {
     "Aucune IA n'est configurée.": "AI が設定されていません。",
     "Reconnaissance vocale de Chrome": "Chrome の音声認識",
     "Transcription sur ce PC (whisper.cpp)": "この PC で文字起こし（whisper.cpp）",
+    // AI settings labels and paid models (#145)
+    "Ollama (connecter en local)": "Ollama（ローカルで接続）",
+    "Whisper (installer en local)": "Whisper（ローカルにインストール）",
+    "Transcrire la voix sur cet ordinateur sans internet": "インターネットなしでこのパソコン上で音声を文字起こし",
+    "Payant": "有料",
+    "Pas inclus dans l'offre gratuite de ta clé": "このキーの無料プランには含まれていません",
+    "Les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé.": "「有料」と表示されたモデルは、このキーの無料プランには含まれていません。",
+    "J'ai un abonnement payant": "有料プランを契約している",
+    "Je vérifie l'accès aux modèles payants…": "有料モデルへのアクセスを確認しています…",
+    "✓ Ta clé a accès aux modèles payants.": "✓ このキーは有料モデルを利用できます。",
+    "Ta clé n'a pas accès aux modèles payants : elle reste sur l'offre gratuite.": "このキーは有料モデルを利用できません：無料プランのままです。",
+    "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "今は確認できませんでした。後でもう一度お試しください。",
+    "Ajoute d'abord la clé de ce service.": "先にこのサービスのキーを追加してください。",
+    "Aucun modèle payant à essayer pour ce service.": "このサービスで試せる有料モデルはありません。",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

@@ -998,6 +998,20 @@ I18N_PACKS.ar = {
     "Aucune IA n'est configurée.": "لم يُضبط أي ذكاء اصطناعي.",
     "Reconnaissance vocale de Chrome": "التعرّف على الكلام في Chrome",
     "Transcription sur ce PC (whisper.cpp)": "التفريغ على هذا الحاسوب (whisper.cpp)",
+    // AI settings labels and paid models (#145)
+    "Ollama (connecter en local)": "Ollama (اتصال محلي)",
+    "Whisper (installer en local)": "Whisper (تثبيت محلي)",
+    "Transcrire la voix sur cet ordinateur sans internet": "تحويل الصوت إلى نص على هذا الحاسوب دون إنترنت",
+    "Payant": "مدفوع",
+    "Pas inclus dans l'offre gratuite de ta clé": "غير مشمول في الخطة المجانية لمفتاحك",
+    "Les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé.": "النماذج الموسومة بـ«مدفوع» غير مشمولة في الخطة المجانية لمفتاحك.",
+    "J'ai un abonnement payant": "لدي اشتراك مدفوع",
+    "Je vérifie l'accès aux modèles payants…": "جارٍ التحقق من الوصول إلى النماذج المدفوعة…",
+    "✓ Ta clé a accès aux modèles payants.": "✓ مفتاحك يمكنه الوصول إلى النماذج المدفوعة.",
+    "Ta clé n'a pas accès aux modèles payants : elle reste sur l'offre gratuite.": "مفتاحك لا يمكنه الوصول إلى النماذج المدفوعة: يبقى على الخطة المجانية.",
+    "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "تعذّر التحقق الآن. أعد المحاولة لاحقًا.",
+    "Ajoute d'abord la clé de ce service.": "أضف أولًا مفتاح هذه الخدمة.",
+    "Aucun modèle payant à essayer pour ce service.": "لا يوجد نموذج مدفوع لتجربته في هذه الخدمة.",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

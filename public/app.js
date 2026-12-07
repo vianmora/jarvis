@@ -1172,23 +1172,21 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") { closeDrawer(); closeAgenda(); $("setup").hidden = true; $("focus").hidden = true; }
 });
 
-// "My computer": measured only while a view of it is open (the settings section or the side panel) and the page is visible.
-// Both views share one fetch and one renderer: the side panel reuses the section's ids with a "side-" prefix.
-let machineTimer = null, machineSec = "", machineBusy = false, machineLighter = "";
+// "My computer": measured only while the side panel is open and the page is visible.
+let machineTimer = null, machineBusy = false, machineLighter = "";
 const sideOpen = () => !$("side-panel").hidden;
-const machineActive = () => ((!$("setup").hidden && machineSec === "mon-ordinateur") || sideOpen()) && !document.hidden;
+const machineActive = () => sideOpen() && !document.hidden;
 function syncMachinePolling() {
   if (machineActive()) {
     if (!machineTimer) { refreshMachineInfo(); machineTimer = setInterval(refreshMachineInfo, 2000); }
   } else if (machineTimer) { clearInterval(machineTimer); machineTimer = null; }
 }
-// every way of closing the window (button, cross, Escape, click outside) just sets [hidden]
-new MutationObserver(syncMachinePolling).observe($("setup"), { attributes: true, attributeFilter: ["hidden"] });
+// closing the panel just sets [hidden]
 new MutationObserver(syncMachinePolling).observe($("side-panel"), { attributes: true, attributeFilter: ["hidden"] });
 document.addEventListener("visibilitychange", syncMachinePolling);
 const goFmt = (n) => n.toLocaleString(LOCALE, { maximumFractionDigits: 1 }) + " Go";
 const moFmt = (n) => (n >= 1000 ? goFmt(n / 1000) : Math.round(n) + " Mo");
-// the compact panel shows only part of the section: elements it lacks are skipped
+// elements missing from the panel are skipped
 const mEls = (id) => [$("machine-" + id), $("side-machine-" + id)].filter(Boolean);
 const mText = (id, t) => { for (const el of mEls(id)) el.textContent = t; };
 const mHide = (id, h) => { for (const el of mEls(id)) el.hidden = h; };
@@ -1248,17 +1246,17 @@ async function refreshMachineInfo() {
     const tooBig = model.minRamGb > ramTotal, lowFree = ramFree < needFree;
     const lighter = (loc.models || []).filter((x) => x.sizeMb < model.sizeMb).sort((a, b) => b.sizeMb - a.sizeMb)[0];
     machineLighter = lighter ? lighter.id : "";
-    $("machine-low-ram-warn").hidden = !(tooBig || lowFree);
-    $("machine-warn-total").hidden = !tooBig;
-    $("machine-warn-free").hidden = tooBig || !lowFree;
-    $("machine-switch-model").hidden = !lighter;
+    mHide("low-ram-warn", !(tooBig || lowFree));
+    mHide("warn-total", !tooBig);
+    mHide("warn-free", tooBig || !lowFree);
+    mHide("switch-model", !lighter);
   } catch (e) {
     console.error("Failed to fetch machine info:", e);
   } finally { machineBusy = false; }
 }
 // the local model is picked in Settings > Artificial intelligence, under "Transcrire sur ce PC, sans Internet"
-$("machine-switch-model").addEventListener("click", () => {
-  showSetupSection("ia");
+$("side-machine-switch-model").addEventListener("click", () => {
+  openSetup("", "ia");
   loadProvider();
   aiSettings.pickLocalModel(machineLighter);
 });
@@ -1270,8 +1268,6 @@ function showSetupSection(name) {
   localStorage.setItem("jarvis.setupSection", name);
   document.querySelector(".set-body").scrollTop = 0;
   if (name === "syntheses" && window.loadTemplates) window.loadTemplates();
-  machineSec = name;
-  syncMachinePolling();
 }
 $("set-nav").addEventListener("click", (e) => { const b = e.target.closest("[data-sec]"); if (b) showSetupSection(b.dataset.sec); });
 function openSetup(_msg = "", section = "") {

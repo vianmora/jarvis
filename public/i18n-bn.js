@@ -998,6 +998,20 @@ I18N_PACKS.bn = {
     "Aucune IA n'est configurée.": "কোনো AI সেট করা নেই।",
     "Reconnaissance vocale de Chrome": "Chrome ভয়েস শনাক্তকরণ",
     "Transcription sur ce PC (whisper.cpp)": "এই PC-তে ট্রান্সক্রিপশন (whisper.cpp)",
+    // AI settings labels and paid models (#145)
+    "Ollama (connecter en local)": "Ollama (লোকালি সংযোগ করুন)",
+    "Whisper (installer en local)": "Whisper (লোকালি ইনস্টল করুন)",
+    "Transcrire la voix sur cet ordinateur sans internet": "ইন্টারনেট ছাড়াই এই কম্পিউটারে কণ্ঠস্বর লিখিত রূপে আনুন",
+    "Payant": "পেইড",
+    "Pas inclus dans l'offre gratuite de ta clé": "আপনার কী-এর ফ্রি প্ল্যানে অন্তর্ভুক্ত নয়",
+    "Les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé.": "“পেইড” চিহ্নিত মডেলগুলো আপনার কী-এর ফ্রি প্ল্যানে অন্তর্ভুক্ত নয়।",
+    "J'ai un abonnement payant": "আমার পেইড সাবস্ক্রিপশন আছে",
+    "Je vérifie l'accès aux modèles payants…": "পেইড মডেলে প্রবেশাধিকার যাচাই করা হচ্ছে…",
+    "✓ Ta clé a accès aux modèles payants.": "✓ আপনার কী পেইড মডেল ব্যবহার করতে পারে।",
+    "Ta clé n'a pas accès aux modèles payants : elle reste sur l'offre gratuite.": "আপনার কী পেইড মডেল ব্যবহার করতে পারে না: এটি ফ্রি প্ল্যানেই আছে।",
+    "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "এখন যাচাই করা গেল না। পরে আবার চেষ্টা করুন।",
+    "Ajoute d'abord la clé de ce service.": "আগে এই সেবার কী যোগ করুন।",
+    "Aucun modèle payant à essayer pour ce service.": "এই সেবায় পরীক্ষা করার মতো কোনো পেইড মডেল নেই।",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

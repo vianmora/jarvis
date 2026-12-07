@@ -998,6 +998,20 @@ I18N_PACKS.zh = {
     "Aucune IA n'est configurée.": "尚未配置任何 AI。",
     "Reconnaissance vocale de Chrome": "Chrome 语音识别",
     "Transcription sur ce PC (whisper.cpp)": "本机转写（whisper.cpp）",
+    // AI settings labels and paid models (#145)
+    "Ollama (connecter en local)": "Ollama（本地连接）",
+    "Whisper (installer en local)": "Whisper（本地安装）",
+    "Transcrire la voix sur cet ordinateur sans internet": "在这台电脑上转写语音，无需联网",
+    "Payant": "付费",
+    "Pas inclus dans l'offre gratuite de ta clé": "不包含在你的密钥的免费方案中",
+    "Les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé.": "标记为“付费”的模型不包含在你的密钥的免费方案中。",
+    "J'ai un abonnement payant": "我有付费订阅",
+    "Je vérifie l'accès aux modèles payants…": "正在检查付费模型的访问权限…",
+    "✓ Ta clé a accès aux modèles payants.": "✓ 你的密钥可以使用付费模型。",
+    "Ta clé n'a pas accès aux modèles payants : elle reste sur l'offre gratuite.": "你的密钥无法使用付费模型：仍为免费方案。",
+    "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "暂时无法检查，请稍后再试。",
+    "Ajoute d'abord la clé de ce service.": "请先添加此服务的密钥。",
+    "Aucun modèle payant à essayer pour ce service.": "此服务没有可测试的付费模型。",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
