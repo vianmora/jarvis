@@ -5,12 +5,12 @@
   // Order of the "Ajouter une IA" menu: Gemini first, it is the free default.
   const AIS = {
     gemini: { name: "Google (Gemini)", short: "Gemini", logo: "gemini", sub: "IA gratuite, utilisée par défaut, attention à la confidentialité !", zone: "google", who: "Google" },
-    openai: { name: "OpenAI (ChatGPT)", short: "OpenAI", logo: "openai", zone: "openai", who: "OpenAI" },
+    openai: { name: "OpenAI", short: "OpenAI", logo: "openai", zone: "openai", who: "OpenAI" },
     anthropic: { name: "Anthropic (Claude)", short: "Claude", logo: "claude", zone: "anthropic", who: "Anthropic" },
     mistral: { name: "Mistral AI (Mistral)", short: "Mistral", logo: "mistral", sub: "IA française", zone: "europe", who: "Mistral AI" },
     groq: { name: "Groq", short: "Groq", logo: "groq", sub: "IA gratuite et très rapide", zone: "groq", who: "Groq" },
     openrouter: { name: "OpenRouter", short: "OpenRouter", logo: "openrouter", sub: "Comparez et utilisez différents modèles", zone: "openrouter", who: "OpenRouter" },
-    ollama: { name: "Ollama (local)", short: "Ollama", logo: "ollama", sub: "Votre IA qui tourne directement sur votre ordinateur", zone: "local" },
+    ollama: { name: "Ollama (connecter en local)", short: "Ollama", logo: "ollama", sub: "Votre IA qui tourne directement sur votre ordinateur", zone: "local" },
     custom: { name: "Autre service compatible OpenAI", short: "", logo: "other", sub: "Connectez votre fournisseur via son API (Scaleway, Infomaniak, etc.)", zone: "other" },
   };
   // Not in the menu: Chrome's speech recognition (dictation) and whisper.cpp run by Jarvis on this PC.
@@ -18,6 +18,8 @@
     chrome: { name: "Chrome", short: "Chrome", logo: "chrome", zone: "google", who: "Google" },
     local: { name: "Ce PC", short: "Ce PC", logo: "pc", zone: "local" },
   };
+  // Menu-only entry (#145): installs whisper.cpp on this PC; once installed it shows as BUILTIN.local.
+  const WHISPER = { name: "Whisper (installer en local)", logo: "pc", sub: "Transcrire la voix sur cet ordinateur sans internet" };
   const metaOf = (id) => AIS[id] || BUILTIN[id] || { name: id, short: id, logo: "other", zone: "other" };
   const logoUrl = (id) => "/logos/" + metaOf(id).logo + ".svg";
 
@@ -152,5 +154,5 @@
     return { zone: worst, label: BADGES[worst] || BADGES.other };
   }
 
-  window.AiSetup = { AIS, metaOf, logoUrl, placeOf, recap, renderRecap, noteBadge, zoneOfHost };
+  window.AiSetup = { AIS, WHISPER, metaOf, logoUrl, placeOf, recap, renderRecap, noteBadge, zoneOfHost };
 })();

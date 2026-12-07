@@ -998,6 +998,20 @@ I18N_PACKS.ru = {
     "Aucune IA n'est configurée.": "Ни один ИИ не настроен.",
     "Reconnaissance vocale de Chrome": "Распознавание речи Chrome",
     "Transcription sur ce PC (whisper.cpp)": "Расшифровка на этом ПК (whisper.cpp)",
+    // AI settings labels and paid models (#145)
+    "Ollama (connecter en local)": "Ollama (подключить локально)",
+    "Whisper (installer en local)": "Whisper (установить локально)",
+    "Transcrire la voix sur cet ordinateur sans internet": "Расшифровывать голос на этом компьютере без интернета",
+    "Payant": "Платно",
+    "Pas inclus dans l'offre gratuite de ta clé": "Не входит в бесплатный тариф вашего ключа",
+    "Les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé.": "Модели с пометкой «Платно» не входят в бесплатный тариф вашего ключа.",
+    "J'ai un abonnement payant": "У меня платная подписка",
+    "Je vérifie l'accès aux modèles payants…": "Проверяю доступ к платным моделям…",
+    "✓ Ta clé a accès aux modèles payants.": "✓ У вашего ключа есть доступ к платным моделям.",
+    "Ta clé n'a pas accès aux modèles payants : elle reste sur l'offre gratuite.": "У вашего ключа нет доступа к платным моделям: он остаётся на бесплатном тарифе.",
+    "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "Не удалось проверить сейчас. Попробуйте позже.",
+    "Ajoute d'abord la clé de ce service.": "Сначала добавьте ключ этого сервиса.",
+    "Aucun modèle payant à essayer pour ce service.": "Для этого сервиса нет платной модели для проверки.",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

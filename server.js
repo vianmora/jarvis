@@ -998,7 +998,7 @@ async function aiState() {
 
   const chains = {};
   for (const u of chain.USAGES) {
-    chains[u] = st.chains[u].map((i) => ({ ...i, label: chain.labelOf(i), host: chain.hostOf(i), local: chain.isLocal(i), ready: itemUsable(u, i, st, keys), state: states.get(i, printOf(u, i)) }));
+    chains[u] = st.chains[u].map((i) => ({ ...i, label: chain.labelOf(i), host: chain.hostOf(i), local: chain.isLocal(i), ready: itemUsable(u, i, st, keys), state: states.get(i, printOf(u, i)), paid: states.paid(i, printOf(u, i)) }));
   }
 
   const compatible = { dictation: [], transcription: [], chat: [] };
@@ -1012,7 +1012,7 @@ async function aiState() {
       jobs.push(catalog(prov.id, u, baseUrl, keys[p.keyName] || "").then((models) => {
         for (const model of models) {
           const item = { provider: prov.id, model, ...(baseUrl ? { baseUrl } : {}) };
-          compatible[u].push({ ...item, label: chain.labelOf(item) });
+          compatible[u].push({ ...item, label: chain.labelOf(item), paid: states.paid(item, printOf(u, item)) });
         }
       }));
     }
@@ -1021,6 +1021,31 @@ async function aiState() {
   const order = ["chrome", ...list.map((p) => p.id).filter((id) => id !== "chrome")];
   for (const u of chain.USAGES) compatible[u].sort((a, b) => order.indexOf(a.provider) - order.indexOf(b.provider));
   return { providers: list, chains, compatible, local };
+}
+
+// "J'ai un abonnement payant" (#145): one tiny request to one paid model, only when asked. A success lifts the static paid list
+// for this key (chain.js records it); a "no access" answer greys that model for a week.
+async function checkPaidPlan(body) {
+  const id = String((body && body.provider) || "");
+  const p = providers.PROVIDERS[id];
+  if (!providers.PAID_ONLY[id] || !p) return { error: "Fournisseur inconnu." };
+  const key = readKeys()[p.keyName] || "";
+  if (!key) return { error: "Ajoute d'abord la clé de ce service." };
+  const model = (await catalog(id, "chat", "", key)).find((m) => providers.paidOnly(id, m));
+  if (!model) return { error: "Aucun modèle payant à essayer pour ce service." };
+  const item = { provider: id, model };
+  const attempt = async () => {
+    try {
+      const res = id === "gemini"
+        ? await fetch(`${API}/models/${encodeURIComponent(model)}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "ok" }] }], generationConfig: { maxOutputTokens: 1 } }), signal: AbortSignal.timeout(20000) })
+        : await fetch(`${p.base}/chat/completions`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key }, body: JSON.stringify({ model, messages: [{ role: "user", content: "ok" }], max_tokens: 1 }), signal: AbortSignal.timeout(20000) });
+      const data = await res.json().catch(() => ({}));
+      return res.ok ? { ok: true } : { status: res.status, body: data };
+    } catch (e) { return { status: 0, timedOut: e && e.name === "TimeoutError" }; }
+  };
+  const r = await chain.run([item], attempt, { states, keyPrint: () => chain.fingerprint(key), switchAll: true });
+  const message = r.ok ? "✓ Ta clé a accès aux modèles payants." : r.kind === "paid" ? "Ta clé n'a pas accès aux modèles payants : elle reste sur l'offre gratuite." : "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.";
+  return { ok: !!r.ok, message, ...(await aiState()) };
 }
 
 async function testGeminiKey(key) {
@@ -1235,6 +1260,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && url === "/api/ai") return sendJson(res, 200, await aiState());
     if (req.method === "PUT" && url === "/api/ai/chains") { const r = await saveChains(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
     if (req.method === "POST" && url === "/api/ai/providers") { const r = await addProvider(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
+    if (req.method === "POST" && url === "/api/ai/plan") { const r = await checkPaidPlan(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
     const ap = url.match(/^\/api\/ai\/providers\/([a-z]{2,20})$/);
     if (req.method === "DELETE" && ap) { const r = await removeProvider(ap[1]); return sendJson(res, r.error ? 400 : 200, r); }
 

@@ -808,6 +808,8 @@ body.mode-speaking #composer-mic, body.mode-thinking #composer-mic { background:
 .ai-state.wait { color: var(--etat-avertissement); background: var(--etat-avertissement-fond); }
 .ai-state.bad { color: var(--etat-danger); background: var(--etat-danger-fond); }
 .ai-state.last { color: var(--texte-attenue); background: var(--fond-neutre); }
+.ai-state.paid { color: var(--texte-attenue); background: var(--fond-neutre); }
+.ai-paid-note { margin-top: var(--espace-8); }
 .ai-row-del { flex: none; width: 28px; height: 28px; border: none; border-radius: var(--arrondi-8); background: none; color: var(--icone-discret); cursor: pointer; }
 .ai-row-del:hover:not(:disabled) { color: var(--etat-danger); background: var(--etat-danger-fond); }
 .ai-row-del:disabled { opacity: 0.35; cursor: default; }
