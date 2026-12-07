@@ -113,7 +113,7 @@
     </div>
 
     <footer class="shortcuts">
-      <span><kbd>Ctrl</kbd> + <kbd>⊞ Win</kbd> maintenus : parler (dans une autre fenêtre : dictée)</span>
+      <span><kbd>Ctrl</kbd> + <kbd>⊞ Win</kbd> maintenus : parler<span class="win-only"> (dans une autre fenêtre : dictée)</span></span>
       <span><kbd>Ctrl</kbd> + <kbd>⊞ Win</kbd> <kbd>⊞ Win</kbd> : mains libres · <kbd>Ctrl</kbd> + <kbd>⊞ Win</kbd> : arrêter</span>
       <span>« nouvelle session » : repartir de zéro</span>
     </footer>
@@ -324,6 +324,19 @@
       <div><dt>Ensemble depuis (jours)</dt><dd id="stat-since">—</dd></div>
     </dl>
     <p class="muted">Ces compteurs restent sur ton ordinateur : ils ne sont jamais envoyés.</p>
+    <button type="button" id="feedback-toggle" class="link-btn feedback-toggle" aria-expanded="false" aria-controls="feedback-form">Un problème, une envie ?</button>
+    <form id="feedback-form" class="feedback-form" hidden>
+      <select id="feedback-type" aria-label="Type de message">
+        <option value="probleme">Problème</option>
+        <option value="envie">Envie</option>
+      </select>
+      <textarea id="feedback-message" rows="4" maxlength="4000" placeholder="Décris ton problème ou ton envie…" aria-label="Ton message" required></textarea>
+      <input id="feedback-name" type="text" maxlength="200" placeholder="Ton nom (facultatif)" aria-label="Ton nom (facultatif)" autocomplete="off">
+      <input id="feedback-email" type="email" maxlength="200" placeholder="Ton e-mail (facultatif)" aria-label="Ton e-mail (facultatif)" autocomplete="off">
+      <button type="submit" id="feedback-send" class="pill-btn primary">Envoyer</button>
+      <p id="feedback-status" class="muted" role="status" aria-live="polite"></p>
+      <p class="muted">Seul ce que tu écris ici est envoyé, avec la version de Jarvis et ton système.</p>
+    </form>
     </div>
     <button type="button" id="side-settings" class="side-settings">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
@@ -550,7 +563,13 @@
 
       <h3>Raccourcis clavier</h3>
       <p class="muted">Clique sur un raccourci, puis appuie sur les touches de ton choix et relâche-les. Pour un double appui, garde les autres touches enfoncées et appuie deux fois sur la dernière.</p>
-      <p id="shortcuts-na" class="muted small" hidden>Les raccourcis clavier ne marchent que dans l'application Windows pour l'instant.</p>
+      <div id="shortcuts-na" class="muted small" hidden>
+        <p>Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.</p>
+        <p class="mac-only">Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.</p>
+        <p class="mac-only"><code data-noi18n>/Applications/Jarvis.app/Contents/MacOS/Jarvis --toggle</code></p>
+        <p class="linux-only">Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.</p>
+        <p class="linux-only"><code data-noi18n>jarvis --toggle</code></p>
+      </div>
       <div id="shortcuts-box"></div>
       <p id="shortcuts-msg" class="ok-msg"></p>
 
@@ -751,6 +770,7 @@
   </aside>
 
   <script src="/i18n.js"></script>
+  <script src="/platform.js"></script>
   <script src="/sphere.js"></script>
   <script src="/app.js"></script>
   <script src="/perso-notes.js"></script>
@@ -770,6 +790,7 @@
   <script src="/welcome.js"></script>
   <script src="/tutorial.js"></script>
   <script src="/stats-ui.js"></script>
+  <script src="/feedback-ui.js"></script>
   <script src="/dictionary.js"></script>
   <script src="/tips.js"></script>
 </body>

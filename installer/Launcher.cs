@@ -1802,6 +1802,10 @@ class MeetingRecorder
     // and sentences are rarely split (#91). The tracks are read in 100 ms frames.
     public const int MinChunkSeconds = 15;      // never cut before this (except when stopping)
     public const int MaxChunkSeconds = 30;      // forced cut when nobody pauses
+    // "En direct" (live) mode: short chunks so the text follows the conversation; the server may switch back mid-recording.
+    public const int LiveMinChunkSeconds = 5;
+    public const int LiveMaxChunkSeconds = 10;
+    volatile bool live;
     const double PauseSeconds = 0.5;            // silence on both tracks long enough to cut
     const int FrameSamples = AudioTrack.Rate / 10;
     const double SpeechRms = 0.01;              // frame loudness above this (about -40 dBFS) = someone speaks on that track
@@ -1828,7 +1832,12 @@ class MeetingRecorder
 
     public bool Active { get { return active; } }
 
-    public void Start(string meetingId, string audioDir)
+    public void SetLive(string meetingId, bool on)
+    {
+        lock (lk) { if (active && meetingId == id) live = on; }
+    }
+
+    public void Start(string meetingId, string audioDir, bool liveMode)
     {
         lock (lk)
         {
@@ -1837,7 +1846,7 @@ class MeetingRecorder
             string full = Path.GetFullPath(audioDir);
             if (!full.StartsWith(Path.GetFullPath(JarvisLauncher.DataDir) + Path.DirectorySeparatorChar)) return;
             Directory.CreateDirectory(full);
-            id = meetingId; dir = full; index = 1; chunkStart = 0;
+            id = meetingId; dir = full; index = 1; chunkStart = 0; live = liveMode;
             writeError = ""; lostSeconds = 0;
             ResetScan();
             clock = Stopwatch.StartNew();
@@ -1899,7 +1908,8 @@ class MeetingRecorder
         int mc = mic.Count, sc = sys.Count;
         // A track that failed stops growing: then follow the other one.
         int avail = mic.Error == "" && sys.Error == "" ? Math.Min(mc, sc) : Math.Max(mc, sc);
-        int min = MinChunkSeconds * AudioTrack.Rate, max = MaxChunkSeconds * AudioTrack.Rate;
+        int min = (live ? LiveMinChunkSeconds : MinChunkSeconds) * AudioTrack.Rate;
+        int max = (live ? LiveMaxChunkSeconds : MaxChunkSeconds) * AudioTrack.Rate;
         while (scanned + FrameSamples <= avail)
         {
             int start = scanned;
@@ -2037,7 +2047,9 @@ static class RecorderLink
                             var msg = json.DeserializeObject(line.Substring(6)) as Dictionary<string, object>;
                             if (msg == null || !msg.ContainsKey("cmd")) continue;
                             string cmd = Convert.ToString(msg["cmd"]);
-                            if (cmd == "start") Recorder.Start(Convert.ToString(msg["id"]), Convert.ToString(msg["dir"]));
+                            bool liveOn = msg.ContainsKey("live") && msg["live"] is bool && (bool)msg["live"];
+                            if (cmd == "start") Recorder.Start(Convert.ToString(msg["id"]), Convert.ToString(msg["dir"]), liveOn);
+                            else if (cmd == "chunking") Recorder.SetLive(Convert.ToString(msg.ContainsKey("id") ? msg["id"] : ""), liveOn);
                             else if (cmd == "stop") ThreadPool.QueueUserWorkItem(_ => Recorder.Stop());
                             else if (cmd == "screen")
                             {

@@ -10,6 +10,7 @@ const recorderClients = new Set();
 let notifyPage = () => {};
 let onChunk = () => {};
 let onEnded = () => {};
+let liveMode = () => false;
 
 let current = null;
 
@@ -21,6 +22,7 @@ function init(dataDir, hooks = {}) {
   if (hooks.notifyPage) notifyPage = hooks.notifyPage;
   if (hooks.onChunk) onChunk = hooks.onChunk;
   if (hooks.onEnded) onEnded = hooks.onEnded;
+  if (hooks.liveMode) liveMode = hooks.liveMode;
   setInterval(() => {
     if (current && current.recording && Date.now() - current.lastBeat > 6000) {
       current.error = "L'enregistrement s'est interrompu (Jarvis.exe ne répond plus).";
@@ -102,10 +104,12 @@ function newId() {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}-${Math.random().toString(36).slice(2, 6)}`;
 }
 
+// live: the recorder cuts short chunks (a few seconds) instead of 15 to 30 s; liveFallback says why it went back.
 function publicState() {
-  if (!current) return { active: false, recorderReady: recorderClients.size > 0 };
-  const { id, title, startedAt, recording, stopping, mic, sys, elapsed, error, micError, sysError } = current;
-  return { active: true, id, title, startedAt, recording, stopping, mic, sys, elapsed, error, micError, sysError, recorderReady: recorderClients.size > 0 };
+  const mode = { liveMode: !!liveMode(), recorderReady: recorderClients.size > 0 };
+  if (!current) return { active: false, ...mode };
+  const { id, title, startedAt, recording, stopping, mic, sys, elapsed, error, micError, sysError, live, liveFallback } = current;
+  return { active: true, id, title, startedAt, recording, stopping, mic, sys, elapsed, error, micError, sysError, live: !!live, liveFallback: liveFallback || "", ...mode };
 }
 const push = () => notifyPage(publicState());
 
@@ -153,8 +157,9 @@ function start(body = {}) {
   write(m);
   const audioDir = path.join(dirOf(m.id), "audio", "r" + rec);
   fs.mkdirSync(audioDir, { recursive: true });
-  current = { id: m.id, rec, title: m.title, startedAt: now, recording: true, stopping: false, mic: 0, sys: 0, elapsed: 0, error: "", lastBeat: Date.now() };
-  sendRecorder({ cmd: "start", id: m.id, dir: audioDir });
+  const live = !!liveMode();
+  current = { id: m.id, rec, title: m.title, startedAt: now, recording: true, stopping: false, mic: 0, sys: 0, elapsed: 0, error: "", lastBeat: Date.now(), live, liveFallback: "" };
+  sendRecorder({ cmd: "start", id: m.id, dir: audioDir, live });
   push();
   return { ok: true, meeting: publicState(), id: m.id };
 }
@@ -166,6 +171,18 @@ function stop() {
   push();
   return { ok: true };
 }
+
+// Switches the current recording between short and normal chunks. reason ("slow", "error") = Jarvis fell back by itself.
+// A recorder that ignores the "chunking" command (older Jarvis.exe) keeps its chunk length: nothing breaks.
+function setLive(on, reason = "") {
+  if (!current || !current.recording || current.stopping || !!current.live === !!on) return false;
+  current.live = !!on;
+  current.liveFallback = on ? "" : reason;
+  sendRecorder({ cmd: "chunking", id: current.id, live: !!on });
+  push();
+  return true;
+}
+const isLive = (id) => !!(current && current.id === id && current.recording && current.live);
 
 function finish() {
   if (!current) return;
@@ -250,16 +267,11 @@ function missingChunks(m) {
   return m.chunks.filter((c) => c.audio && !c.transcribed).map((c) => ({ rec: c.rec || 1, index: c.index, offset: c.offset || 0, duration: c.duration || 30 }));
 }
 
-// Passages skipped because both tracks were under the silence threshold: the page marks them discreetly.
-function silentChunks(m) {
-  return m.chunks.filter((c) => c.silent).map((c) => ({ rec: c.rec || 1, index: c.index, offset: c.offset || 0 }));
-}
-
 function get(id) {
   const m = read(id);
   if (!m) return null;
   const { chunks, ...rest } = m;
-  return { ...rest, chunks: chunks.length, pending: chunks.filter((c) => c.audio && !c.transcribed).length, missing: missingChunks(m), silent: silentChunks(m), recording: !!(current && current.id === id && current.recording) };
+  return { ...rest, chunks: chunks.length, pending: chunks.filter((c) => c.audio && !c.transcribed).length, missing: missingChunks(m), recording: !!(current && current.id === id && current.recording) };
 }
 
 function save(id, { title, notes } = {}) {
@@ -299,6 +311,6 @@ function addRecorderClient(res) { recorderClients.add(res); push(); }
 function removeRecorderClient(res) { recorderClients.delete(res); push(); }
 
 module.exports = {
-  init, folderInfo, setFolder, create, start, stop, status, chunk, list, get, save, remove, removeSegment, missingChunks, silentChunks, read, write, dirOf, publicState,
+  init, folderInfo, setFolder, create, start, stop, status, chunk, list, get, save, remove, removeSegment, missingChunks, read, write, dirOf, publicState, setLive, isLive,
   addRecorderClient, removeRecorderClient, sendRecorder, ID_RE,
 };
