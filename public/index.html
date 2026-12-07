@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-view="perso">
+<html lang="fr" data-view="notes">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -19,9 +19,10 @@
     </button>
     <div class="brand">
       <div class="view-switch" role="tablist" aria-label="Mode de Jarvis">
-        <button type="button" id="view-perso" role="tab" class="on"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.38 5.63a1 1 0 0 0-3-3l-5.01 5.01a2 2 0 0 0-.51.85l-.84 2.87a.5.5 0 0 0 .62.62l2.87-.84a2 2 0 0 0 .85-.51z"/></svg><span>Notes</span></button>
+        <button type="button" id="view-notes" role="tab" class="on"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span>Réunions</span><span class="rec-dot" title="Enregistrement en cours"></span></button>
         <button type="button" id="view-dialog" role="tab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Dialogue</span></button>
-        <button type="button" id="view-notes" role="tab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span>Réunion</span><span class="rec-dot" title="Enregistrement en cours"></span></button>
+        <button type="button" id="view-perso" role="tab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.38 5.63a1 1 0 0 0-3-3l-5.01 5.01a2 2 0 0 0-.51.85l-.84 2.87a.5.5 0 0 0 .62.62l2.87-.84a2 2 0 0 0 .85-.51z"/></svg><span>Notes</span></button>
+        <button type="button" id="focus-btn" role="tab" title="Mode focus"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Focus</span><i class="focus-dot"></i></button>
       </div>
       <span id="session-label" class="session-label">Nouvelle session</span>
     </div>
@@ -29,14 +30,8 @@
       <button id="new-session-btn" class="pill-btn" title="Nouvelle session (repartir de zéro)">+ Nouvelle session</button>
       <!-- a new version is out: a discreet chip, before the scripts so app.js wires it up as soon as it loads (#100) -->
       <button type="button" id="update-chip" class="update-chip" hidden aria-haspopup="dialog" aria-expanded="false" aria-controls="update-card" title="Une nouvelle version est disponible."><span class="update-chip-dot" aria-hidden="true"></span><span class="update-chip-label">Mises à jour</span></button>
-      <button id="focus-btn" class="icon-btn" title="Mode focus" aria-label="Mode focus">
- <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><i class="focus-dot"></i>
-      </button>
       <button id="agenda-btn" class="icon-btn" title="Agenda" aria-label="Agenda">
  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
-      </button>
-      <button id="dict-btn" class="icon-btn" title="Dictionnaire : mots à reconnaître et raccourcis texte" aria-label="Dictionnaire : mots à reconnaître et raccourcis texte" aria-controls="dictionary" aria-haspopup="dialog">
- <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="m8 13 2.5-6L13 13"/><path d="M9 11h3"/></svg>
       </button>
       <button id="settings-btn" class="icon-btn" title="Paramètres et état de l'ordinateur" aria-label="Paramètres et état de l'ordinateur" aria-controls="side-panel" aria-expanded="false">
  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
@@ -119,7 +114,7 @@
     </footer>
   </main>
 
-  <section id="notes" class="notes" hidden>
+  <section id="notes" class="notes">
     <div id="notes-home" class="notes-home">
       <div class="notes-home-head">
         <h2>Réunions</h2>
@@ -316,12 +311,9 @@
     <h3 class="side-title">Statistiques</h3>
     <dl id="side-stats" class="side-stats">
       <div><dt>Mots dictés</dt><dd id="stat-words">—</dd></div>
-      <div><dt>Mots dictés ce mois-ci</dt><dd id="stat-words-month">—</dd></div>
-      <div><dt>Vitesse de dictée (mots par minute)</dt><dd id="stat-wpm">—</dd></div>
-      <div><dt>Réunions enregistrées</dt><dd id="stat-meetings">—</dd></div>
+      <div><dt>Mots par minute</dt><dd id="stat-wpm">—</dd></div>
       <div><dt>Durée des réunions</dt><dd id="stat-meetings-time">—</dd></div>
       <div><dt>Échanges en Dialogue</dt><dd id="stat-dialogues">—</dd></div>
-      <div><dt>Ensemble depuis (jours)</dt><dd id="stat-since">—</dd></div>
     </dl>
     <p class="muted">Ces compteurs restent sur ton ordinateur : ils ne sont jamais envoyés.</p>
     <button type="button" id="feedback-toggle" class="link-btn feedback-toggle" aria-expanded="false" aria-controls="feedback-form">Un problème, une envie ?</button>
@@ -338,6 +330,10 @@
       <p class="muted">Seul ce que tu écris ici est envoyé, avec la version de Jarvis et ton système.</p>
     </form>
     </div>
+    <button type="button" id="dict-btn" class="side-settings side-dict" title="Dictionnaire : mots à reconnaître et raccourcis texte" aria-controls="dictionary" aria-haspopup="dialog">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="m8 13 2.5-6L13 13"/><path d="M9 11h3"/></svg>
+      <span>Dictionnaire</span>
+    </button>
     <button type="button" id="side-settings" class="side-settings">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
       <span>Paramètres</span>

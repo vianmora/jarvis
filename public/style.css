@@ -880,6 +880,7 @@ body.mode-speaking #composer-mic, body.mode-thinking #composer-mic { background:
 #focus-btn { position: relative; }
 .focus-dot { display: none; position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--etat-succes-vif); box-shadow: 0 0 0 2px var(--couleur-gris-0); }
 body.focus-on .focus-dot { display: block; }
+.view-switch .focus-dot { top: 3px; right: 5px; }
 .focus-box { max-width: 520px; }
 .f-label { display: block; font-size: .88rem; font-weight: 600; color: var(--ink); margin: 14px 0 var(--espace-6); }
 #focus-task, #focus-distractions { width: 100%; }
@@ -1416,6 +1417,9 @@ html[dir="rtl"] body:has(#side-panel:not([hidden])) { padding-right: 0; padding-
 .side-body { display: flex; flex-direction: column; gap: var(--espace-groupe); }
 .side-panel .side-body > :is(.side-title, .side-gauge) { margin: 0; }
 .side-settings { margin-top: auto; flex: 0 0 auto; display: flex; align-items: center; gap: var(--espace-8); padding: 9px var(--espace-12); border: 1px solid var(--line); border-radius: var(--arrondi-12); background: var(--fond-surface); color: var(--deep); font-weight: 600; cursor: pointer; text-align: left; }
+/* Dictionary sits just above "Paramètres" at the bottom of the panel (#190). */
+.side-dict { margin-top: auto; }
+.side-dict + .side-settings { margin-top: var(--espace-8); }
 .side-settings:hover, .side-close:hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(--couleur-violet-500-voile); }
 .side-close { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; background: var(--fond-surface); color: var(--muted); cursor: pointer; }
 .side-title { margin: 14px 0 var(--espace-8); font-size: 0.8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -1473,10 +1477,11 @@ html[data-view="perso"] #history-btn { visibility: hidden; }
   .orb-wrap, .stage.has-conv .orb-wrap { margin-bottom: calc(var(--orb) * 0.12); }
   .stage.has-conv .orb-wrap { margin-bottom: var(--espace-4); }
 }
-.side-stats { margin: 0; display: flex; flex-direction: column; gap: var(--espace-8); }
-.side-stats > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--espace-8); }
-.side-stats dt { color: var(--muted); font-size: 0.82rem; }
-.side-stats dd { margin: 0; color: var(--deep); font-weight: 700; white-space: nowrap; }
+/* Four figures in a 2 x 2 grid, each number above its label (#189); column-reverse keeps dt before dd in the markup. */
+.side-stats { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--espace-12) var(--espace-8); }
+.side-stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; min-width: 0; }
+.side-stats dt { color: var(--muted); font-size: 0.78rem; line-height: 1.25; }
+.side-stats dd { margin: 0; color: var(--deep); font-weight: 700; font-size: 1.35rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Dictionary panel */
 .dict-box { max-width: 620px; }
 .dict-box h3 { margin-top: var(--espace-16); }

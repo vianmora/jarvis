@@ -582,7 +582,10 @@ function plan(tool, args, s = read(), depth = 0) {
 
 // ---- proposals, confirmation, execution ----
 const pending = new Map(); // id -> { tool, args, untrusted, source, at }
-let stoppedAt = 0, recent = [], running = 0, seqCancel = null;
+let stoppedAt = 0, recent = [], seqCancel = null;
+// One token per running action: the emergency stop clears the set, so an action that ends after it
+// cannot leave the page's banner on, nor turn it off while a newer action runs (#188).
+const running = new Set();
 
 // The page shows this card; nothing runs before the user confirms (or the target is "always allowed").
 function propose(tool, args, { untrusted = false, source = "" } = {}) {
@@ -596,17 +599,17 @@ function propose(tool, args, { untrusted = false, source = "" } = {}) {
   pending.set(id, { tool, args, untrusted, source: card.source, at: Date.now() });
   return { ...card, id, summary: p.summary, sensitive: !!p.sensitive || untrusted, alwaysKey: untrusted ? null : p.key || null, alwaysLabel: p.keyLabel || "", always: !untrusted && isAlways(p.key, s) };
 }
-function busy(label) { running++; toPage({ busy: true, label: clip(label, 200) }); }
-function idle() { running = Math.max(0, running - 1); if (!running) toPage({ busy: false }); }
+function busy(label) { const t = {}; running.add(t); toPage({ busy: true, label: clip(label, 200) }); return t; }
+function idle(t) { if (running.delete(t) && !running.size) toPage({ busy: false }); }
 function rateOk() { const now = Date.now(); recent = recent.filter((t) => now - t < 60000); if (recent.length >= RATE) return false; recent.push(now); return true; }
 
 async function execPlan(tool, p, by) {
   if (!rateOk()) return { error: "Trop d'actions d'affilée : attends une minute." };
   const started = Date.now();
-  busy(p.summary);
+  const token = busy(p.summary);
   let r;
   try { r = await p.exec(); } catch (e) { r = { error: "L'action a échoué." }; }
-  finally { idle(); }
+  finally { idle(token); }
   if (stoppedAt > started) r = { error: "Action arrêtée (arrêt d'urgence)." };
   log(tool, p.target, r.error ? "échec : " + r.error : "ok" + (r.message ? " : " + r.message : ""), by);
   return r;
@@ -659,14 +662,14 @@ async function runSequence(title, plans) {
 // Emergency stop: cancels pending proposals and the running sequence, releases keys, closes the piloted browser.
 function stop(source = "page") {
   stoppedAt = Date.now();
-  const had = pending.size + running;
+  const had = pending.size + running.size;
   pending.clear();
   if (seqCancel) seqCancel();
   if (IS_WIN && launcherReady()) toLauncher({ cmd: "act-stop" });
   if (browser && browser.isOpen && browser.isOpen()) browser.close().catch(() => {});
   for (const [, w] of waits) w({ error: "Action arrêtée (arrêt d'urgence)." });
   waits.clear();
-  running = 0;
+  running.clear();
   log("arret", source, had ? "actions annulées" : "rien en cours", source);
   toPage({ busy: false, stopped: true });
   return { ok: true };
