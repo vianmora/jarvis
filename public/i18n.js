@@ -26,6 +26,22 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
 
 (function () {
   const EN = {
+    // dictionary (dictionary.js)
+    "Dictionnaire : mots à reconnaître et raccourcis texte": "Dictionary: words to recognise and text shortcuts",
+    "Dictionnaire": "Dictionary",
+    "Mots à reconnaître": "Words to recognise",
+    "Noms, outils, acronymes que Jarvis doit toujours bien écrire en dictée et en réunion. Un mot par ligne.": "Names, tools and acronyms Jarvis must always spell right in dictation and meetings. One word per line.",
+    "Par exemple : Jarvis, Notion, RGPD": "For example: Jarvis, Notion, GDPR",
+    "Raccourcis texte": "Text shortcuts",
+    "Ce que tu ne devrais pas avoir à dire deux fois. Prononce le mot déclencheur en dictée : Jarvis le remplace par le texte enregistré (URL, intro, signature, prompt…). Rien n'est remplacé dans les réunions.": "What you should never have to say twice. Say the trigger word while dictating: Jarvis replaces it with the text you saved (URL, intro, signature, prompt…). Nothing is replaced in meetings.",
+    "+ Ajouter un raccourci": "+ Add a shortcut",
+    "Mot déclencheur (ex. : mon lien)": "Trigger word (e.g. my link)",
+    "Mot déclencheur": "Trigger word",
+    "Texte à écrire à la place (URL, intro, signature, prompt…)": "Text to write instead (URL, intro, signature, prompt…)",
+    "Texte à écrire": "Text to write",
+    "✓ Dictionnaire enregistré.": "✓ Dictionary saved.",
+    "Je n'ai pas pu enregistrer le dictionnaire. Réessaie.": "I couldn't save the dictionary. Try again.",
+    "Le bouton Dictionnaire (le livre, en haut à droite) retient tes noms et sigles, et des raccourcis : dis « mon lien » en dictée et Jarvis écrit l'URL enregistrée.": "The Dictionary button (the book, top right) keeps your names and acronyms, and shortcuts: say “my link” while dictating and Jarvis writes the saved URL.",
     // tips banner (tips.js)
     "Le saviez-vous ?": "Did you know?",
     "Ne plus afficher": "Stop showing",

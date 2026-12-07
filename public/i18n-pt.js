@@ -1,6 +1,22 @@
 // Português (pt) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.pt = {
   strings: {
+    // dictionary (dictionary.js)
+    "Dictionnaire : mots à reconnaître et raccourcis texte": "Dicionário: palavras a reconhecer e atalhos de texto",
+    "Dictionnaire": "Dicionário",
+    "Mots à reconnaître": "Palavras a reconhecer",
+    "Noms, outils, acronymes que Jarvis doit toujours bien écrire en dictée et en réunion. Un mot par ligne.": "Nomes, ferramentas e siglas que o Jarvis deve sempre escrever bem no ditado e nas reuniões. Uma palavra por linha.",
+    "Par exemple : Jarvis, Notion, RGPD": "Por exemplo: Jarvis, Notion, RGPD",
+    "Raccourcis texte": "Atalhos de texto",
+    "Ce que tu ne devrais pas avoir à dire deux fois. Prononce le mot déclencheur en dictée : Jarvis le remplace par le texte enregistré (URL, intro, signature, prompt…). Rien n'est remplacé dans les réunions.": "O que você não deveria ter de dizer duas vezes. Diga a palavra-gatilho ao ditar: o Jarvis a substitui pelo texto salvo (URL, introdução, assinatura, prompt…). Nada é substituído nas reuniões.",
+    "+ Ajouter un raccourci": "+ Adicionar um atalho",
+    "Mot déclencheur (ex. : mon lien)": "Palavra-gatilho (ex.: meu link)",
+    "Mot déclencheur": "Palavra-gatilho",
+    "Texte à écrire à la place (URL, intro, signature, prompt…)": "Texto a escrever no lugar (URL, introdução, assinatura, prompt…)",
+    "Texte à écrire": "Texto a escrever",
+    "✓ Dictionnaire enregistré.": "✓ Dicionário salvo.",
+    "Je n'ai pas pu enregistrer le dictionnaire. Réessaie.": "Não consegui salvar o dicionário. Tente de novo.",
+    "Le bouton Dictionnaire (le livre, en haut à droite) retient tes noms et sigles, et des raccourcis : dis « mon lien » en dictée et Jarvis écrit l'URL enregistrée.": "O botão Dicionário (o livro, no alto à direita) guarda seus nomes e siglas, e atalhos: diga «meu link» ao ditar e o Jarvis escreve a URL salva.",
     // tips banner (tips.js)
     "Le saviez-vous ?": "Você sabia?",
     "Ne plus afficher": "Não mostrar mais",
