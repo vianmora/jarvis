@@ -4,7 +4,7 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const { PROVIDERS } = require("./providers");
+const { PROVIDERS, paidOnly } = require("./providers");
 
 const USAGES = ["dictation", "transcription", "chat"];
 const MODEL_RE = /^[a-z0-9][a-z0-9._:\/@-]{1,120}$/i;
@@ -209,6 +209,7 @@ const OVERLOAD_MS = 2 * 60000;
 const OVERLOAD_MAX_MS = 30 * 60000;
 const CREDIT_MS = 60 * 60000;
 const MAX_WAIT_MS = 36 * 3600000;
+const PAID_MS = 7 * 24 * 3600000;
 
 // "2m59.56s", "7.66s", "1h0m0s", "6ms" (Groq, OpenAI), an RFC 3339 date (Anthropic), seconds or an HTTP date (retry-after).
 function parseReset(v, now) {
@@ -270,12 +271,38 @@ function geminiDetails(body) {
   return { day, retryDelay: info ? String(info.retryDelay || "") : "" };
 }
 
+// "Your plan does not include this model" (#145), as opposed to a refused key or a quota used up:
+// Gemini answers 429 with a free-tier quota of "limit: 0" (or a QuotaFailure whose quota value is 0), or 403 PERMISSION_DENIED
+// about the model; Groq answers 403 with a model permission error. Anything about the key itself stays a key error.
+function noAccess(item, r) {
+  const status = r.status || 0;
+  const err = (r.body && r.body.error) || {};
+  const msg = String(typeof err === "string" ? err : err.message || "");
+  if (item.provider === "gemini") {
+    const details = Array.isArray(err.details) ? err.details : [];
+    if (status === 429) {
+      return /\blimit: ?0\b/.test(msg) || details.some((d) => /QuotaFailure/.test(d["@type"] || "") && (d.violations || []).some((v) => String(v.quotaValue) === "0"));
+    }
+    if (status === 403) {
+      const keyIssue = /API[ _]?key|SERVICE_DISABLED|leaked|has not been used|is disabled/i.test(msg)
+        || details.some((d) => /API_KEY|SERVICE_DISABLED|CONSUMER|BILLING_DISABLED/.test(String(d.reason || "")));
+      return !keyIssue && /model/i.test(msg);
+    }
+    return false;
+  }
+  if (item.provider === "groq" && status === 403) {
+    return /model_permission|permission_denied/i.test(String(err.code || "")) || (/model/i.test(msg) && /access|permission|plan|blocked/i.test(msg));
+  }
+  return false;
+}
+
 // Sorts one failure into a kind, and the pause it calls for.
 // r: { status, headers, body, timedOut, missing } as returned by an attempt.
 function classify(item, r, now = Date.now()) {
   if (r.missing) return { kind: "missing" };
   const status = r.status || 0;
   const msg = String((r.body && r.body.error && (r.body.error.message || r.body.error)) || "");
+  if (noAccess(item, r)) return { kind: "paid" };
   if (status === 401 || status === 403 || (status === 400 && /API key/i.test(msg))) return { kind: "key" };
   if (status === 404) return { kind: "model" };
   if (status === 402) return { kind: "credit", until: now + CREDIT_MS };
@@ -299,10 +326,11 @@ function classify(item, r, now = Date.now()) {
 }
 
 // Kinds that move on to the next model of the list.
-const SWITCH = new Set(["missing", "key", "model", "credit", "minute", "day", "limit", "overload"]);
+const SWITCH = new Set(["missing", "key", "paid", "model", "credit", "minute", "day", "limit", "overload"]);
 
 // Model states, kept in memory and in a small file of the data folder.
-// Per "provider:model": { state: "paused" | "blocked", until (ms or null), reason, fails, key }.
+// Per "provider:model": { state: "paused" | "blocked", until (ms or null), reason, fails, key, at }.
+// Per "plan:provider": { key, at }: this key reached a model of the static paid list (#145), so that list no longer applies to it.
 function createStates(file, now = () => Date.now()) {
   let data = null;
   function load() {
@@ -319,7 +347,9 @@ function createStates(file, now = () => Date.now()) {
     const d = load();
     const e = d[itemKey(item)];
     if (!e) return null;
-    if (e.reason === "key" && e.key !== keyPrint) { delete d[itemKey(item)]; save(); return null; }
+    // a new key, or a plan that may have changed in a week, is tried again
+    const stale = (e.reason === "key" && e.key !== keyPrint) || (e.reason === "paid" && (e.key !== keyPrint || !(now() - (e.at || 0) < PAID_MS)));
+    if (stale) { delete d[itemKey(item)]; save(); return null; }
     return e;
   }
   // { state: "ok" | "paused" | "blocked", until: ISO date or null, reason }
@@ -335,10 +365,11 @@ function createStates(file, now = () => Date.now()) {
     d[itemKey(item)] = { ...(d[itemKey(item)] || {}), state: "paused", until, reason };
     save();
   }
-  function success(item, headers) {
+  function success(item, headers, keyPrint = "") {
     const d = load();
-    const had = !!d[itemKey(item)];
+    let had = !!d[itemKey(item)];
     delete d[itemKey(item)];
+    if (paidOnly(item.provider, item.model) && !paidPlan(item.provider, keyPrint)) { d["plan:" + item.provider] = { key: keyPrint, at: now() }; had = true; }
     const ex = isLocal(item) ? null : exhausted(item.provider, headers, now());
     if (ex) pause(item, ex.until, ex.kind);
     else if (had) save();
@@ -349,6 +380,11 @@ function createStates(file, now = () => Date.now()) {
     const k = itemKey(item);
     const prev = d[k] || {};
     if (c.kind === "key") d[k] = { state: "blocked", until: null, reason: "key", key: keyPrint };
+    else if (c.kind === "paid") {
+      d[k] = { state: "blocked", until: null, reason: "paid", key: keyPrint, at: now() };
+      const plan = d["plan:" + item.provider];
+      if (plan && plan.key === keyPrint && paidOnly(item.provider, item.model)) delete d["plan:" + item.provider];
+    }
     else if (c.kind === "model") d[k] = { state: "blocked", until: null, reason: "model" };
     else if (c.kind === "overload") {
       const fails = (prev.fails || 0) + 1;
@@ -364,13 +400,24 @@ function createStates(file, now = () => Date.now()) {
     for (const k of Object.keys(d)) if (d[k].reason === "model") { delete d[k]; changed = true; }
     if (changed) save();
   }
+  // The key reached a model of the static paid list: that list is ignored for this key.
+  function paidPlan(provider, keyPrint = "") {
+    const p = load()["plan:" + provider];
+    return !!(p && p.key === keyPrint);
+  }
+  // Greyed in Settings: the service said this key has no access, or the model is on the static paid list and the key never reached one.
+  function paid(item, keyPrint = "") {
+    const e = current(item, keyPrint);
+    if (e && e.reason === "paid") return true;
+    return paidOnly(item.provider, item.model) && !paidPlan(item.provider, keyPrint);
+  }
   function clearProvider(provider) {
     const d = load();
     let changed = false;
-    for (const k of Object.keys(d)) if (k.startsWith(provider + ":")) { delete d[k]; changed = true; }
+    for (const k of Object.keys(d)) if (k.startsWith(provider + ":") || k === "plan:" + provider) { delete d[k]; changed = true; }
     if (changed) save();
   }
-  return { get, available, success, failure, clearModels, clearProvider, _data: () => load() };
+  return { get, available, success, failure, clearModels, clearProvider, paid, paidPlan, _data: () => load() };
 }
 
 const shared = new Map();
@@ -396,7 +443,7 @@ async function run(items, attempt, { states = null, keyPrint = () => "", deadlin
       continue;
     }
     const r = (await attempt(item)) || { status: 0 };
-    if (r.ok) { if (states) states.success(item, r.headers); return { ...r, item }; }
+    if (r.ok) { if (states) states.success(item, r.headers, keyPrint(item)); return { ...r, item }; }
     const c = classify(item, r, now());
     if (states) states.failure(item, c, keyPrint(item));
     if (c.kind === "missing") firstMissing = firstMissing || { ...r, item, kind: c.kind };
@@ -411,5 +458,5 @@ module.exports = {
   compatible, normalizeItem, normalizeList, listsOf, migrate, legacyChat, legacyTranscription, legacyDictation,
   withItems, withoutProvider, withHead, toOldChain, fromOldEntries, engineOf, namedProvider,
   baseOf, hostOf, isLocal, labelOf, nameOf, itemKey, sameItem, keyFor, fingerprint,
-  parseReset, exhausted, nextPacificMidnight, classify, createStates, statesFor, run, SWITCH,
+  parseReset, exhausted, nextPacificMidnight, classify, noAccess, paidOnly, createStates, statesFor, run, SWITCH,
 };

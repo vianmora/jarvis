@@ -998,6 +998,20 @@ I18N_PACKS.hi = {
     "Aucune IA n'est configurée.": "कोई AI सेट नहीं है।",
     "Reconnaissance vocale de Chrome": "Chrome वॉइस पहचान",
     "Transcription sur ce PC (whisper.cpp)": "इस PC पर ट्रांसक्रिप्शन (whisper.cpp)",
+    // AI settings labels and paid models (#145)
+    "Ollama (connecter en local)": "Ollama (लोकल रूप से कनेक्ट करें)",
+    "Whisper (installer en local)": "Whisper (लोकल रूप से इंस्टॉल करें)",
+    "Transcrire la voix sur cet ordinateur sans internet": "बिना इंटरनेट के इसी कंप्यूटर पर आवाज़ को लिखित में बदलें",
+    "Payant": "पेड",
+    "Pas inclus dans l'offre gratuite de ta clé": "आपकी कुंजी के मुफ़्त प्लान में शामिल नहीं",
+    "Les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé.": "“पेड” चिह्नित मॉडल आपकी कुंजी के मुफ़्त प्लान में शामिल नहीं हैं।",
+    "J'ai un abonnement payant": "मेरे पास पेड सदस्यता है",
+    "Je vérifie l'accès aux modèles payants…": "पेड मॉडल की पहुँच जाँची जा रही है…",
+    "✓ Ta clé a accès aux modèles payants.": "✓ आपकी कुंजी को पेड मॉडल की पहुँच है।",
+    "Ta clé n'a pas accès aux modèles payants : elle reste sur l'offre gratuite.": "आपकी कुंजी को पेड मॉडल की पहुँच नहीं है: यह मुफ़्त प्लान पर ही है।",
+    "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "अभी जाँच नहीं हो सकी। बाद में फिर कोशिश करें।",
+    "Ajoute d'abord la clé de ce service.": "पहले इस सेवा की कुंजी जोड़ें।",
+    "Aucun modèle payant à essayer pour ce service.": "इस सेवा के लिए आज़माने को कोई पेड मॉडल नहीं है।",
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {

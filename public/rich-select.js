@@ -10,7 +10,7 @@
   // color: brand-ish background of the monogram; mono: letters shown; icon: inline SVG instead of letters
   const META = {
     gemini: { color: "#4285F4", mono: "G", desc: "Gratuit avec un compte Google" },
-    openai: { color: "#10A37F", mono: "O", desc: "ChatGPT" },
+    openai: { color: "#10A37F", mono: "O" },
     anthropic: { color: "#C8643C", mono: "A", desc: "Claude" },
     mistral: { color: "#F2701A", mono: "M", desc: "Modèles français" },
     openrouter: { color: "#5B5FEF", mono: "OR", desc: "Des centaines de modèles" },

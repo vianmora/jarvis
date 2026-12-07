@@ -3,13 +3,24 @@
 const PROVIDERS = {
   gemini: { name: "Gemini (Google, gratuit)", short: "Gemini", keyName: "GEMINI_API_KEY", keyHelp: "https://aistudio.google.com/apikey", free: true },
   groq: { name: "Groq (gratuit, très rapide)", short: "Groq", keyName: "GROQ_API_KEY", base: "https://api.groq.com/openai/v1", kind: "openai", keyHelp: "https://console.groq.com/keys", free: true },
-  openai: { name: "OpenAI (ChatGPT)", short: "OpenAI", keyName: "OPENAI_API_KEY", base: "https://api.openai.com/v1", kind: "openai", keyHelp: "https://platform.openai.com/api-keys" },
+  openai: { name: "OpenAI", short: "OpenAI", keyName: "OPENAI_API_KEY", base: "https://api.openai.com/v1", kind: "openai", keyHelp: "https://platform.openai.com/api-keys" },
   anthropic: { name: "Claude (Anthropic)", short: "Claude", keyName: "ANTHROPIC_API_KEY", base: "https://api.anthropic.com/v1", kind: "anthropic", def: "claude-opus-5-5", keyHelp: "https://platform.claude.com/settings/keys" },
   mistral: { name: "Mistral AI", short: "Mistral", keyName: "MISTRAL_API_KEY", base: "https://api.mistral.ai/v1", kind: "openai", def: "mistral-large-latest", keyHelp: "https://console.mistral.ai/api-keys" },
   openrouter: { name: "OpenRouter (des centaines de modèles)", short: "OpenRouter", keyName: "OPENROUTER_API_KEY", base: "https://openrouter.ai/api/v1", kind: "openai", keyHelp: "https://openrouter.ai/keys", free: true },
   ollama: { name: "Ollama (IA locale, sur ce PC)", short: "Ollama", keyName: "OLLAMA_API_KEY", base: "http://127.0.0.1:11434/v1", kind: "openai", keyOptional: true, free: true },
   custom: { name: "Autre service compatible OpenAI", short: "", keyName: "CUSTOM_API_KEY", kind: "openai", needsUrl: true, keyOptional: true },
 };
+
+// Models a free key cannot use (#145), shown greyed with a "Payant" tag until the key proves otherwise.
+// Checked in December 2026:
+// - Gemini: "Free Tier: Not available" on https://ai.google.dev/gemini-api/docs/pricing (Pro, image, Omni, Gemini 4 Carbon/Neon/Argon, Genie, Lyria).
+// - Groq: models tagged "Enterprise" (contact sales) on https://console.groq.com/docs/models; https://console.groq.com/docs/rate-limits lists the others.
+// The services' own answers are remembered per key on top of this list (chain.js, reason "paid").
+const PAID_ONLY = {
+  gemini: /(^|[-\/])pro([-.]|$)|image|nano-banana|omni|^gemini-4-(carbon|neon|argon)|^genie|^lyria/i,
+  groq: /^(llama-3\.1-8b-instant|llama-3\.3-70b-versatile|meta-models\/muse-spark-open|minimaxai\/minimax-m2\.7)$/i,
+};
+const paidOnly = (id, model) => !!(PAID_ONLY[id] && model && PAID_ONLY[id].test(String(model)));
 
 function publicList() {
   return Object.entries(PROVIDERS).map(([id, p]) => ({
@@ -167,4 +178,4 @@ async function openrouterKey(key) {
   } catch (_) { return null; }
 }
 
-module.exports = { PROVIDERS, publicList, listModels, defaultModel, chat, baseOf, label, rateHeaders, openrouterKey };
+module.exports = { PROVIDERS, PAID_ONLY, paidOnly, publicList, listModels, defaultModel, chat, baseOf, label, rateHeaders, openrouterKey };

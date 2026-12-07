@@ -723,6 +723,20 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Aucune IA n'est configurée.": "No AI is set up.",
     "Reconnaissance vocale de Chrome": "Chrome speech recognition",
     "Transcription sur ce PC (whisper.cpp)": "Transcription on this PC (whisper.cpp)",
+    // AI settings labels and paid models (#145)
+    "Ollama (connecter en local)": "Ollama (connect locally)",
+    "Whisper (installer en local)": "Whisper (install locally)",
+    "Transcrire la voix sur cet ordinateur sans internet": "Transcribe your voice on this computer without internet",
+    "Payant": "Paid",
+    "Pas inclus dans l'offre gratuite de ta clé": "Not included in your key's free tier",
+    "Les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé.": "Models marked “Paid” are not included in your key's free tier.",
+    "J'ai un abonnement payant": "I have a paid plan",
+    "Je vérifie l'accès aux modèles payants…": "Checking access to paid models…",
+    "✓ Ta clé a accès aux modèles payants.": "✓ Your key has access to paid models.",
+    "Ta clé n'a pas accès aux modèles payants : elle reste sur l'offre gratuite.": "Your key has no access to paid models: it stays on the free tier.",
+    "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "I couldn't check right now. Try again later.",
+    "Ajoute d'abord la clé de ce service.": "Add this service's key first.",
+    "Aucun modèle payant à essayer pour ce service.": "No paid model to try for this service.",
   };
   // sentences with a variable part
   const RULES = [
