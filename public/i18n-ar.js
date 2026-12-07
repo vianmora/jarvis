@@ -66,6 +66,9 @@ I18N_PACKS.ar = {
     "Bandeau orange « La transcription est bloquée » ? Corrige la cause puis clique « Réessayer les morceaux en échec ».": "ظهر شريط برتقالي «التفريغ متوقف»؟ أصلح السبب ثم انقر «إعادة محاولة المقاطع الفاشلة».",
     "Après une mise à jour, Jarvis te montre une fois les nouveautés de la version à la place de l'astuce : ferme-les quand tu les as lues.": "بعد التحديث، يعرض لك Jarvis مرة واحدة ما الجديد في الإصدار بدلاً من النصيحة: أغلقه بعد قراءته.",
     "Tu peux revoir le guide de démarrage à tout moment dans Réglages > Général.": "يمكنك مراجعة دليل البدء في أي وقت من الإعدادات > عام.",
+    "Le bouton à côté des réglages (« Paramètres et état de l'ordinateur ») ouvre un panneau avec la mémoire, le processeur et l'espace libre : utile pour le mode local.": "يفتح الزر المجاور للإعدادات («الإعدادات وحالة الحاسوب») لوحة تعرض الذاكرة والمعالج والمساحة الحرة: مفيد للوضع المحلي.",
+    "Réglages > Intelligence artificielle : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Ajouter une IA > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet.": "الإعدادات > الذكاء الاصطناعي: النماذج الموسومة «مدفوع» غير مشمولة في الخطة المجانية لمفتاحك. و«إضافة ذكاء اصطناعي > Whisper (تثبيت محلي)» يفرّغ صوتك على هذا الحاسوب دون إنترنت.",
+    "Réglages > Connecteurs et outils : branche plusieurs connecteurs E-mail, Notion, Slack ou Webhook, chacun avec son nom (« Notion · Asso A », « Slack · #direction »…). Le bouton « Envoyer vers » d'une note les propose tous.": "الإعدادات > الموصلات والأدوات: اربط عدة موصلات بريد إلكتروني أو Notion أو Slack أو Webhook، لكل منها اسمه («Notion · جمعية أ»، «Slack · #الإدارة»…). يعرضها كلها زر «إرسال إلى» في الملاحظة.",
     // AI choice (ai-setup.js)
     "Adresse d'Ollama": "عنوان Ollama",
     "Tester la connexion": "اختبار الاتصال",
