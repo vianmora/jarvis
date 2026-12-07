@@ -1196,4 +1196,32 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Le webhook met trop de temps à répondre.": "Webhook 响应时间过长。",
   "Impossible de joindre le webhook (vérifie ta connexion).": "无法连接 Webhook（请检查网络连接）。",
   "Notion met trop de temps à répondre.": "Notion 响应时间过长。",
+  // editable AI prompts (chain-ui.js, #158)
+  "Consignes de l'IA": "AI 指令",
+  "Consigne de nettoyage de la dictée": "听写文本清理指令",
+  "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement.": "用于修正在其他应用中听写的文本（口头禅、标点、自我更正），并且绝不执行你口述的内容。你的个人资料会自动添加。",
+  "Consigne de Jarvis (Dialogue)": "Jarvis 指令（对话）",
+  "Sa personnalité et sa façon de répondre. Garde {{date}} et {{longueur}} : Jarvis y met la date et la longueur choisie. Ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement.": "他的性格和回答方式。请保留 {{date}} 和 {{longueur}}：Jarvis 会在此填入日期和所选的回答长度。你的个人资料、偏好、记忆、日程和操作（提醒、笔记等）会自动添加。",
+  "Nettoyer le texte dicté dans les autres applis avec l'IA (un peu plus lent, le texte brut est écrit si l'IA ne répond pas)": "用 AI 清理在其他应用中听写的文本（稍慢；如果 AI 没有响应，则输入原始文本）",
+  "Revenir au texte par défaut": "恢复默认文本",
+  "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original.": "设置 > 人工智能，最底部：可修改听写清理指令和 Jarvis 的指令；“恢复默认文本”会还原为原始内容。",
+});
+// usage statistics, mute button, hotkey help
+Object.assign(I18N_PACKS.zh.strings, {
+  "Comment parler à Jarvis": "如何与 Jarvis 对话",
+  "Couper la voix de Jarvis": "让 Jarvis 静音",
+  "Rétablir la voix de Jarvis": "恢复 Jarvis 的声音",
+  "Jarvis parle à voix haute": "Jarvis 出声朗读",
+  "Décoché, Jarvis répond seulement par écrit. Le bouton haut-parleur en haut à droite de la sphère fait la même chose.": "取消勾选后，Jarvis 只用文字回答。球体右上角的扬声器按钮作用相同。",
+  "Statistiques": "统计",
+  "Mots dictés": "已听写字数",
+  "Mots dictés ce mois-ci": "本月听写字数",
+  "Vitesse de dictée (mots par minute)": "听写速度（每分钟字数）",
+  "Réunions enregistrées": "已录制的会议",
+  "Durée des réunions": "会议总时长",
+  "Échanges en Dialogue": "对话交流次数",
+  "Ensemble depuis (jours)": "相伴天数",
+  "Ces compteurs restent sur ton ordinateur : ils ne sont jamais envoyés.": "这些计数器只保存在你的电脑上，绝不会被发送出去。",
+  "Le bouton haut-parleur en haut à droite de la sphère coupe la voix de Jarvis : il répond alors seulement par écrit.": "球体右上角的扬声器按钮可让 Jarvis 静音：它将只用文字回答。",
+  "Le panneau de droite (engrenage en haut) affiche tes statistiques : mots dictés, réunions, échanges. Elles restent sur ton ordinateur.": "右侧面板（顶部齿轮）显示你的统计：听写字数、会议、交流次数。它们只保存在你的电脑上。",
 });

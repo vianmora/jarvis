@@ -1196,4 +1196,32 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Le webhook met trop de temps à répondre.": "O webhook está demorando demais para responder.",
   "Impossible de joindre le webhook (vérifie ta connexion).": "Não foi possível acessar o webhook (verifique sua conexão).",
   "Notion met trop de temps à répondre.": "O Notion está demorando demais para responder.",
+  // editable AI prompts (chain-ui.js, #158)
+  "Consignes de l'IA": "Instruções da IA",
+  "Consigne de nettoyage de la dictée": "Instruções de limpeza do ditado",
+  "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement.": "Serve para corrigir o texto ditado em outro aplicativo (vícios de linguagem, pontuação, autocorreções) sem nunca obedecer ao que você dita. Seu perfil é adicionado automaticamente.",
+  "Consigne de Jarvis (Dialogue)": "Instruções do Jarvis (Diálogo)",
+  "Sa personnalité et sa façon de répondre. Garde {{date}} et {{longueur}} : Jarvis y met la date et la longueur choisie. Ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement.": "Sua personalidade e seu jeito de responder. Mantenha {{date}} e {{longueur}}: o Jarvis coloca ali a data e o tamanho escolhido. Seu perfil, suas preferências, sua memória, sua agenda e as ações (lembretes, notas…) são adicionados automaticamente.",
+  "Nettoyer le texte dicté dans les autres applis avec l'IA (un peu plus lent, le texte brut est écrit si l'IA ne répond pas)": "Limpar com a IA o texto ditado em outros aplicativos (um pouco mais lento; o texto bruto é digitado se a IA não responder)",
+  "Revenir au texte par défaut": "Voltar ao texto padrão",
+  "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original.": "Configurações > Inteligência artificial, bem no fim: edite as instruções de limpeza do ditado e as do Jarvis; «Voltar ao texto padrão» restaura o original.",
+});
+// usage statistics, mute button, hotkey help
+Object.assign(I18N_PACKS.pt.strings, {
+  "Comment parler à Jarvis": "Como falar com o Jarvis",
+  "Couper la voix de Jarvis": "Silenciar o Jarvis",
+  "Rétablir la voix de Jarvis": "Reativar a voz do Jarvis",
+  "Jarvis parle à voix haute": "O Jarvis fala em voz alta",
+  "Décoché, Jarvis répond seulement par écrit. Le bouton haut-parleur en haut à droite de la sphère fait la même chose.": "Desmarcado, o Jarvis responde só por escrito. O botão de alto-falante no canto superior direito da esfera faz o mesmo.",
+  "Statistiques": "Estatísticas",
+  "Mots dictés": "Palavras ditadas",
+  "Mots dictés ce mois-ci": "Palavras ditadas este mês",
+  "Vitesse de dictée (mots par minute)": "Velocidade de ditado (palavras por minuto)",
+  "Réunions enregistrées": "Reuniões gravadas",
+  "Durée des réunions": "Duração das reuniões",
+  "Échanges en Dialogue": "Trocas no Diálogo",
+  "Ensemble depuis (jours)": "Juntos há (dias)",
+  "Ces compteurs restent sur ton ordinateur : ils ne sont jamais envoyés.": "Estes contadores ficam no seu computador: nunca são enviados.",
+  "Le bouton haut-parleur en haut à droite de la sphère coupe la voix de Jarvis : il répond alors seulement par écrit.": "O botão de alto-falante no canto superior direito da esfera silencia o Jarvis: ele responde só por escrito.",
+  "Le panneau de droite (engrenage en haut) affiche tes statistiques : mots dictés, réunions, échanges. Elles restent sur ton ordinateur.": "O painel da direita (engrenagem no alto) mostra suas estatísticas: palavras ditadas, reuniões, trocas. Elas ficam no seu computador.",
 });
