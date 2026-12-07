@@ -1,6 +1,14 @@
 // हिन्दी (hi) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.hi = {
   strings: {
+    // macOS and Linux: shortcuts inside Jarvis's window (#177)
+    "maintenus : parler": "दबाए रखें: बात करें",
+    "(dans une autre fenêtre : dictée)": "(किसी दूसरी विंडो में: डिक्टेशन)",
+    "Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.": "इस कंप्यूटर पर ये शॉर्टकट तभी काम करते हैं जब Jarvis की विंडो सामने हो। किसी दूसरे ऐप से, ये अभी केवल Windows पर काम करते हैं।",
+    "Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.": "कहीं से भी हैंड्स-फ़्री मोड चालू करने के लिए: Shortcuts ऐप खोलें, “Run Shell Script” ऐक्शन और नीचे दिए कमांड के साथ एक शॉर्टकट बनाएँ, फिर उसे कोई कीबोर्ड शॉर्टकट दें।",
+    "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "कहीं से भी हैंड्स-फ़्री मोड चालू करने के लिए: कीबोर्ड सेटिंग्स में नीचे दिए कमांड के साथ एक कस्टम शॉर्टकट बनाएँ।",
+    "Maintiens les touches pour parler à Jarvis, ou pour dicter dans la note ouverte.": "Jarvis से बात करने के लिए, या खुले नोट में डिक्टेट करने के लिए कुंजियाँ दबाए रखें।",
+    "Jarvis t'écoute sans que tu tiennes les touches, ou dicte en continu dans la note ouverte.": "Jarvis बिना कुंजियाँ दबाए सुनता है, या खुले नोट में लगातार डिक्टेट करता है।",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "कंप्यूटर नियंत्रण",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis आपके कंप्यूटर पर काम कर सकता है: ऐप या वेबसाइट खोलना, वेब पर खोजना, दस्तावेज़ डाउनलोड और प्रिंट करना, विंडो पढ़ना, कीबोर्ड चलाना, एक अलग ब्राउज़र चलाना। हर कार्य पहले आपको सुझाया जाता है: क्लिक या आवाज़ से आपकी पुष्टि के बिना कुछ नहीं होता।",

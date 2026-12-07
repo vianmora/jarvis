@@ -1,6 +1,14 @@
 // 日本語 (ja) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ja = {
   strings: {
+    // macOS and Linux: shortcuts inside Jarvis's window (#177)
+    "maintenus : parler": "押したまま：話す",
+    "(dans une autre fenêtre : dictée)": "（別のウィンドウでは：音声入力）",
+    "Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.": "このコンピュータでは、これらのショートカットは Jarvis のウィンドウが前面にあるときに使えます。ほかのアプリからは、今のところ Windows でのみ使えます。",
+    "Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.": "どこからでもハンズフリーモードを起動するには：ショートカット App を開き、「シェルスクリプトを実行」アクションと下のコマンドでショートカットを作成し、キーボードショートカットを割り当ててください。",
+    "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "どこからでもハンズフリーモードを起動するには：キーボード設定で、下のコマンドを使ったカスタムショートカットを作成してください。",
+    "Maintiens les touches pour parler à Jarvis, ou pour dicter dans la note ouverte.": "キーを押したまま Jarvis に話しかけるか、開いているメモに音声入力します。",
+    "Jarvis t'écoute sans que tu tiennes les touches, ou dicte en continu dans la note ouverte.": "キーを押し続けなくても Jarvis が聞き取ります。開いているメモでは連続して音声入力します。",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "パソコンの操作",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis はパソコンを操作できます：アプリやサイトを開く、ウェブ検索、文書のダウンロードと印刷、ウィンドウの読み取り、キーボード操作、別のブラウザの操作。どの操作もまず提案され、クリックか音声で確認するまで何も実行されません。",

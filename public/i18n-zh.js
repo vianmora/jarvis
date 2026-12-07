@@ -1,6 +1,14 @@
 // 中文（简体） (zh) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.zh = {
   strings: {
+    // macOS and Linux: shortcuts inside Jarvis's window (#177)
+    "maintenus : parler": "按住：说话",
+    "(dans une autre fenêtre : dictée)": "（在其他窗口中：听写）",
+    "Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.": "在这台电脑上，这些快捷键只在 Jarvis 窗口位于最前面时有效。在其他应用中，目前只有 Windows 支持。",
+    "Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.": "要从任何地方开启免提模式：打开“快捷指令”应用，新建一个使用“运行 Shell 脚本”操作和下方命令的快捷指令，然后为它设置键盘快捷键。",
+    "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "要从任何地方开启免提模式：在键盘设置中，用下方命令创建一个自定义快捷键。",
+    "Maintiens les touches pour parler à Jarvis, ou pour dicter dans la note ouverte.": "按住这些键与 Jarvis 对话，或在打开的笔记中听写。",
+    "Jarvis t'écoute sans que tu tiennes les touches, ou dicte en continu dans la note ouverte.": "Jarvis 无需你按住按键就能聆听，或在打开的笔记中连续听写。",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "电脑控制",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis 可以在你的电脑上操作：打开应用或网站、网页搜索、下载并打印文档、读取窗口、使用键盘、操控一个独立的浏览器。每个操作都会先向你提出：在你点击或语音确认之前，什么都不会发生。",

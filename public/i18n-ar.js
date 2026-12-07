@@ -1,6 +1,14 @@
 // العربية (ar) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ar = {
   strings: {
+    // macOS and Linux: shortcuts inside Jarvis's window (#177)
+    "maintenus : parler": "مع الضغط المستمر: تحدّث",
+    "(dans une autre fenêtre : dictée)": "(في نافذة أخرى: إملاء)",
+    "Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.": "على هذا الحاسوب، تعمل هذه الاختصارات عندما تكون نافذة Jarvis في المقدمة. من تطبيق آخر، لا تعمل حاليًا إلا على Windows.",
+    "Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.": "لتشغيل وضع التحدث الحر من أي مكان: افتح تطبيق الاختصارات، وأنشئ اختصارًا بالإجراء «تشغيل نص Shell» والأمر أدناه، ثم خصّص له اختصارًا من لوحة المفاتيح.",
+    "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "لتشغيل وضع التحدث الحر من أي مكان: في إعدادات لوحة المفاتيح، أنشئ اختصارًا مخصصًا بالأمر أدناه.",
+    "Maintiens les touches pour parler à Jarvis, ou pour dicter dans la note ouverte.": "اضغط على المفاتيح مع الاستمرار للتحدث إلى Jarvis، أو للإملاء في الملاحظة المفتوحة.",
+    "Jarvis t'écoute sans que tu tiennes les touches, ou dicte en continu dans la note ouverte.": "يستمع إليك Jarvis دون أن تضغط على المفاتيح، أو يملي باستمرار في الملاحظة المفتوحة.",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "التحكم في الحاسوب",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "يستطيع Jarvis التصرف على حاسوبك: فتح تطبيق أو موقع، البحث على الويب، تنزيل مستند وطباعته، قراءة نافذة، استخدام لوحة المفاتيح، قيادة متصفح منفصل. يُقترح عليك كل إجراء أولاً: لا يحدث شيء قبل تأكيدك بنقرة أو بالصوت.",

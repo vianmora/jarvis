@@ -26,6 +26,14 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
 
 (function () {
   const EN = {
+    // macOS and Linux: shortcuts inside Jarvis's window (#177)
+    "maintenus : parler": "held: talk",
+    "(dans une autre fenêtre : dictée)": "(in another window: dictation)",
+    "Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.": "On this computer, these shortcuts work while Jarvis's window is in front. From another app, they only work on Windows for now.",
+    "Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.": "To start hands-free mode from anywhere: open the Shortcuts app, create a shortcut with the “Run Shell Script” action and the command below, then give it a keyboard shortcut.",
+    "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "To start hands-free mode from anywhere: in the keyboard settings, create a custom shortcut with the command below.",
+    "Maintiens les touches pour parler à Jarvis, ou pour dicter dans la note ouverte.": "Hold the keys to talk to Jarvis, or to dictate into the open note.",
+    "Jarvis t'écoute sans que tu tiennes les touches, ou dicte en continu dans la note ouverte.": "Jarvis listens without you holding the keys, or dictates continuously into the open note.",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "Computer control",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis can act on your computer: open an app or a website, search the web, download and print a document, read a window, use the keyboard, drive a separate browser. Each action is proposed to you first: nothing happens until you confirm, with a click or by voice.",

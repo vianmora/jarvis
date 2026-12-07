@@ -1,6 +1,14 @@
 // Русский (ru) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ru = {
   strings: {
+    // macOS and Linux: shortcuts inside Jarvis's window (#177)
+    "maintenus : parler": "удерживать: говорить",
+    "(dans une autre fenêtre : dictée)": "(в другом окне: диктовка)",
+    "Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.": "На этом компьютере эти сочетания работают, когда окно Jarvis на переднем плане. Из другого приложения они пока работают только в Windows.",
+    "Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.": "Чтобы включать режим «без рук» откуда угодно: открой приложение «Быстрые команды», создай команду с действием «Запустить shell-скрипт» и командой ниже, затем назначь ей сочетание клавиш.",
+    "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "Чтобы включать режим «без рук» откуда угодно: в настройках клавиатуры создай своё сочетание клавиш с командой ниже.",
+    "Maintiens les touches pour parler à Jarvis, ou pour dicter dans la note ouverte.": "Удерживай клавиши, чтобы говорить с Jarvis или диктовать в открытую заметку.",
+    "Jarvis t'écoute sans que tu tiennes les touches, ou dicte en continu dans la note ouverte.": "Jarvis слушает, не требуя удерживать клавиши, или непрерывно диктует в открытую заметку.",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "Управление компьютером",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis может действовать на вашем компьютере: открыть приложение или сайт, искать в интернете, скачать и распечатать документ, прочитать окно, пользоваться клавиатурой, управлять отдельным браузером. Каждое действие сначала предлагается вам: ничего не происходит без вашего подтверждения, щелчком или голосом.",

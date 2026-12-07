@@ -113,7 +113,7 @@
     </div>
 
     <footer class="shortcuts">
-      <span><kbd>Ctrl</kbd> + <kbd>⊞ Win</kbd> maintenus : parler (dans une autre fenêtre : dictée)</span>
+      <span><kbd>Ctrl</kbd> + <kbd>⊞ Win</kbd> maintenus : parler<span class="win-only"> (dans une autre fenêtre : dictée)</span></span>
       <span><kbd>Ctrl</kbd> + <kbd>⊞ Win</kbd> <kbd>⊞ Win</kbd> : mains libres · <kbd>Ctrl</kbd> + <kbd>⊞ Win</kbd> : arrêter</span>
       <span>« nouvelle session » : repartir de zéro</span>
     </footer>
@@ -550,7 +550,13 @@
 
       <h3>Raccourcis clavier</h3>
       <p class="muted">Clique sur un raccourci, puis appuie sur les touches de ton choix et relâche-les. Pour un double appui, garde les autres touches enfoncées et appuie deux fois sur la dernière.</p>
-      <p id="shortcuts-na" class="muted small" hidden>Les raccourcis clavier ne marchent que dans l'application Windows pour l'instant.</p>
+      <div id="shortcuts-na" class="muted small" hidden>
+        <p>Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.</p>
+        <p class="mac-only">Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.</p>
+        <p class="mac-only"><code data-noi18n>/Applications/Jarvis.app/Contents/MacOS/Jarvis --toggle</code></p>
+        <p class="linux-only">Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.</p>
+        <p class="linux-only"><code data-noi18n>jarvis --toggle</code></p>
+      </div>
       <div id="shortcuts-box"></div>
       <p id="shortcuts-msg" class="ok-msg"></p>
 
@@ -757,6 +763,7 @@
   </aside>
 
   <script src="/i18n.js"></script>
+  <script src="/platform.js"></script>
   <script src="/sphere.js"></script>
   <script src="/app.js"></script>
   <script src="/perso-notes.js"></script>
