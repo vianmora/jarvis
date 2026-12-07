@@ -161,6 +161,24 @@ The **Dictionary** button (the book, top right, next to the gear) has two parts:
 
 Both are saved in `%APPDATA%\Jarvis\dictionnaire.json`, on your computer.
 
+## Computer control
+Jarvis can **act on your computer**, but only once you turn it on: **Settings > Computer control** (off by default).
+- **Open** an app from your list ("open the spreadsheet"), a folder or a file from your allowed folders, or a website.
+- **Search the web** ("find the manual of washing machine X"): Google by default (the search goes through your Gemini key), or DuckDuckGo, or Brave Search (`BRAVE_API_KEY` in `MES_CLES.txt`). Jarvis reads the results and answers with the links; it can also read a page.
+- **Download** a document (PDF, Word, Excel, images… never a program) into `Documents\Jarvis\Téléchargements`, 50 MB at most; Windows marks it as coming from the Internet.
+- **Print** a document from your allowed folders (Windows), on the default printer or the one you name, 1 to 5 copies. Printing goes through the app that opens that kind of file: if it can't print directly, Jarvis tells you.
+- **Read the active window** or the **clipboard** (Windows, text only) and send it to the AI to answer you.
+- **Keyboard and clicks** in an app from your list (Windows): type a text, press a key from a closed list (Ctrl + S, Tab, Enter…), scroll, click a button or fill a field by its name.
+- **Sequences**: a plan of numbered steps (up to 15) you approve in one go; Jarvis stops at the first step that fails.
+- **Driven browser**: a separate Chrome with its own empty profile (none of your accounts or passwords) to open a page, read it, click, fill a field and send a form.
+
+**Nothing happens without you**: each action shows in the conversation ("Jarvis wants to act on the computer") with **Confirm** / **Cancel**; you can also say "oui". Sensitive actions (keyboard, forms, or anything proposed after reading a web page) need "je confirme".
+**Always allow**: on a proposal to open or download, tick the box to stop confirming that kind of action on that target (that app, site or folder). The list is in the settings, where you can remove everything. Never for the keyboard, printing, sequences or anything coming from a web page.
+**Safeguards**: only your allowed apps and folders are reachable; never a free command (command prompt, PowerShell), installation, password or payment; Jarvis refuses sensitive windows (password managers, banks, account control) and local network addresses. The text of a web page is treated as plain data, never as an order.
+**Emergency stop**: **Ctrl + Alt + Esc** (Windows), the **Stop** button of the orange banner shown during an action, or saying "stop Jarvis".
+**Log**: every action (proposed, confirmed, refused, stopped) is written to `%APPDATA%\Jarvis\actions.log`; **Show the log** in the settings.
+On macOS and Linux, printing, screen reading and the keyboard are not available yet.
+
 ## My computer
 The **right-hand panel** (gear button, top right) shows how your computer is coping, which matters most for the local mode (whisper.cpp, Ollama): memory (RAM), processor, free disk space and battery (only on a laptop).
 When the local engine is running, it also shows what it uses (memory and share of the processor) and the model you chose.

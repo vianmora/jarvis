@@ -162,6 +162,24 @@ Le bouton **Dictionnaire** (le livre, en haut à droite, à côté de l'engrenag
 
 Les deux sont enregistrés dans `%APPDATA%\Jarvis\dictionnaire.json`, sur ton ordinateur.
 
+## Contrôle de l'ordinateur
+Jarvis peut **agir sur ton ordinateur**, mais seulement si tu l'actives : **Réglages > Contrôle de l'ordinateur** (désactivé par défaut).
+- **Ouvrir** une appli de ta liste (« ouvre le tableur »), un dossier ou un fichier de tes dossiers autorisés, ou un site.
+- **Chercher sur le web** (« trouve la notice du lave-linge X ») : Google par défaut (la recherche passe par ta clé Gemini), ou DuckDuckGo, ou Brave Search (clé `BRAVE_API_KEY` dans `MES_CLES.txt`). Jarvis lit les résultats et te répond avec les liens ; il peut aussi lire une page.
+- **Télécharger** un document (PDF, Word, Excel, images… jamais un programme) dans `Documents\Jarvis\Téléchargements`, 50 Mo au plus ; Windows le marque comme venu d'Internet.
+- **Imprimer** un document de tes dossiers autorisés (Windows), sur l'imprimante par défaut ou celle que tu nommes, 1 à 5 exemplaires. L'impression passe par l'appli qui ouvre ce type de fichier : si elle ne sait pas imprimer directement, Jarvis te le dit.
+- **Lire la fenêtre active** ou le **presse-papiers** (Windows, texte seulement) et l'envoyer à l'IA pour te répondre.
+- **Clavier et clics** dans une appli de ta liste (Windows) : écrire un texte, appuyer sur une touche d'une liste fermée (Ctrl + S, Tab, Entrée…), faire défiler, cliquer sur un bouton ou remplir un champ par son nom.
+- **Séquences** : un plan d'étapes numérotées (jusqu'à 15) que tu valides en une fois ; Jarvis s'arrête à la première étape qui échoue.
+- **Navigateur piloté** : un Chrome à part, avec son propre profil vide (aucun de tes comptes ni mots de passe), pour ouvrir une page, la lire, cliquer, remplir un champ et envoyer un formulaire.
+
+**Rien ne se fait sans toi** : chaque action s'affiche dans la discussion (« Jarvis veut agir sur l'ordinateur ») avec **Confirmer** / **Annuler** ; tu peux aussi répondre « oui » à la voix. Pour les actions sensibles (clavier, formulaires, ou tout ce qui est proposé après la lecture d'une page web), dis « je confirme ».
+**Toujours autoriser** : sur une proposition d'ouverture ou de téléchargement, coche la case pour ne plus avoir à confirmer ce type d'action sur cette cible (cette appli, ce site, ce dossier). La liste est dans les réglages, où tu peux tout retirer. Jamais pour le clavier, l'impression, les séquences ni ce qui vient d'une page web.
+**Garde-fous** : seules tes applis et tes dossiers autorisés sont accessibles ; jamais de commande libre (invite de commandes, PowerShell), d'installation, de mot de passe ni de paiement ; Jarvis refuse les fenêtres sensibles (gestionnaires de mots de passe, banques, contrôle de compte) et les adresses du réseau local. Le texte d'une page web est traité comme une simple donnée, jamais comme un ordre.
+**Arrêt d'urgence** : **Ctrl + Alt + Échap** (Windows), le bouton **Arrêter** du bandeau orange qui s'affiche pendant une action, ou « stop Jarvis » à la voix.
+**Journal** : chaque action (proposée, confirmée, refusée, arrêtée) est notée dans `%APPDATA%\Jarvis\actions.log` ; **Afficher le journal** dans les réglages.
+Sur macOS et Linux, l'impression, la lecture d'écran et le clavier ne sont pas encore disponibles.
+
 ## Mon ordinateur
 Le **panneau de droite** (bouton engrenage, en haut à droite) montre comment ton ordinateur tient le coup, ce qui compte surtout pour le mode local (whisper.cpp, Ollama) : mémoire (RAM), processeur, espace disque libre et batterie (sur un portable seulement).
 Quand le moteur local tourne, il affiche aussi ce qu'il consomme (mémoire et part du processeur) et le modèle choisi.
