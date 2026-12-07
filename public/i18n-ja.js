@@ -1,6 +1,12 @@
 // 日本語 (ja) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ja = {
   strings: {
+    // meetings: live transcription (notes.js, tips.js)
+    "En direct": "ライブ",
+    "Transcription en direct : le texte apparaît quelques secondes après avoir été dit. Elle demande plus d'appels à l'IA ; si elle ne suit pas, Jarvis revient aux morceaux de 15 à 30 secondes.": "ライブ文字起こし：話してから数秒で文字が表示されます。AI の呼び出しが増えます。追いつかない場合、Jarvis は 15〜30 秒ごとの区切りに戻ります。",
+    "En direct : le texte apparaît quelques secondes après avoir été dit.": "ライブ：話してから数秒で文字が表示されます。",
+    "Le direct ne suivait plus : Jarvis est revenu aux morceaux de 15 à 30 secondes.": "ライブが追いつきませんでした：Jarvis は 15〜30 秒ごとの区切りに戻りました。",
+    "Dans une réunion, le bouton « En direct » de la transcription fait apparaître le texte quelques secondes après avoir été dit. Si l'IA ne suit pas, Jarvis revient tout seul aux morceaux de 15 à 30 secondes.": "会議中、文字起こしの「ライブ」ボタンで、話してから数秒で文字が表示されます。AI が追いつかない場合、Jarvis は自動で 15〜30 秒ごとの区切りに戻ります。",
     // settings: connectors list, AI quota (connectors.js, chain-ui.js)
     "Aucun connecteur": "コネクタはありません",
     "Connecter": "接続",
@@ -176,7 +182,6 @@ I18N_PACKS.ja = {
     "Micro très faible ? Un message apparaît sous la pastille d'enregistrement : vérifie le niveau d'entrée de ton PC.": "マイクの音が小さすぎる？ 録音バーの下にメッセージが出ます。PC の入力レベルを確認してください。",
     "Un petit bouton « Mises à jour » apparaît en haut à droite quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes.": "新しいバージョンが出ると、右上に小さな「アップデート」ボタンが表示されます。「更新」してもキー、設定、ノートはそのまま残ります。",
     "Réglages > Général > Mises à jour : « Vérifier maintenant » te dit si Jarvis est à jour, et affiche la version installée.": "設定 > 一般 > アップデート：「今すぐ確認」で Jarvis が最新かどうかが分かり、インストール済みのバージョンも表示されます。",
-    "« Passage ignoré : silence ou micro trop faible » dans une note marque un moment sans son : rien n'est cassé.": "ノートの「スキップした区間：無音またはマイクが小さすぎます」は音のない時間の目印です。何も壊れていません。",
     "Astuce utile, en proposer davantage": "役に立つヒント。似たものをもっと表示",
     "Astuce peu utile, ne plus la proposer": "役に立たない。このヒントは二度と表示しない",
     "Astuce utile": "役に立つヒント",
@@ -514,7 +519,6 @@ I18N_PACKS.ja = {
     "Afficher / masquer la transcription": "文字起こしを表示 / 非表示",
     // meeting transcript: progress dots, skipped silent passages, quiet mic hint (notes.js)
     "Transcription en cours": "文字起こし中",
-    "Passage ignoré : silence ou micro trop faible": "スキップした区間：無音、またはマイクの音量が小さすぎます",
     "Micro très faible : vérifie le niveau d'entrée dans Windows.": "マイクの音量がとても小さいです：Windows で入力レベルを確認してください。",
     "Pose une question sur cette réunion…": "この会議について質問する…",
     "Pas d'enregistrement": "録音なし",

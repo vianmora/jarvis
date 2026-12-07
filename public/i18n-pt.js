@@ -1,6 +1,12 @@
 // Português (pt) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.pt = {
   strings: {
+    // meetings: live transcription (notes.js, tips.js)
+    "En direct": "Ao vivo",
+    "Transcription en direct : le texte apparaît quelques secondes après avoir été dit. Elle demande plus d'appels à l'IA ; si elle ne suit pas, Jarvis revient aux morceaux de 15 à 30 secondes.": "Transcrição ao vivo: o texto aparece alguns segundos depois de ser dito. Faz mais chamadas à IA; se ela não acompanhar, o Jarvis volta a trechos de 15 a 30 segundos.",
+    "En direct : le texte apparaît quelques secondes après avoir été dit.": "Ao vivo: o texto aparece alguns segundos depois de ser dito.",
+    "Le direct ne suivait plus : Jarvis est revenu aux morceaux de 15 à 30 secondes.": "O ao vivo não acompanhava: o Jarvis voltou a trechos de 15 a 30 segundos.",
+    "Dans une réunion, le bouton « En direct » de la transcription fait apparaître le texte quelques secondes après avoir été dit. Si l'IA ne suit pas, Jarvis revient tout seul aux morceaux de 15 à 30 secondes.": "Numa reunião, o botão «Ao vivo» da transcrição faz o texto aparecer alguns segundos depois de ser dito. Se a IA não acompanhar, o Jarvis volta sozinho a trechos de 15 a 30 segundos.",
     // settings: connectors list, AI quota (connectors.js, chain-ui.js)
     "Aucun connecteur": "Nenhum conector",
     "Connecter": "Conectar",
@@ -176,7 +182,6 @@ I18N_PACKS.pt = {
     "Micro très faible ? Un message apparaît sous la pastille d'enregistrement : vérifie le niveau d'entrée de ton PC.": "Microfone muito baixo? Uma mensagem aparece sob a pastilha de gravação: verifique o nível de entrada do seu PC.",
     "Un petit bouton « Mises à jour » apparaît en haut à droite quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes.": "Um pequeno botão «Atualizações» aparece no canto superior direito quando sai uma nova versão: «Atualizar» mantém a sua chave, as suas definições e as suas notas.",
     "Réglages > Général > Mises à jour : « Vérifier maintenant » te dit si Jarvis est à jour, et affiche la version installée.": "Definições > Geral > Atualizações: «Verificar agora» diz-lhe se o Jarvis está atualizado e mostra a versão instalada.",
-    "« Passage ignoré : silence ou micro trop faible » dans une note marque un moment sans son : rien n'est cassé.": "«Trecho ignorado: silêncio ou microfone fraco demais» numa nota marca um momento sem som: nada está quebrado.",
     "Astuce utile, en proposer davantage": "Dica útil, mostrar mais como esta",
     "Astuce peu utile, ne plus la proposer": "Pouco útil, não mostrar mais esta dica",
     "Astuce utile": "Dica útil",
@@ -514,7 +519,6 @@ I18N_PACKS.pt = {
     "Afficher / masquer la transcription": "Mostrar / ocultar a transcrição",
     // meeting transcript: progress dots, skipped silent passages, quiet mic hint (notes.js)
     "Transcription en cours": "Transcrição em andamento",
-    "Passage ignoré : silence ou micro trop faible": "Trecho ignorado: silêncio ou microfone baixo demais",
     "Micro très faible : vérifie le niveau d'entrée dans Windows.": "Microfone muito baixo: verifique o nível de entrada no Windows.",
     "Pose une question sur cette réunion…": "Faça uma pergunta sobre esta reunião…",
     "Pas d'enregistrement": "Sem gravação",

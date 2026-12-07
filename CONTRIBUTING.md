@@ -26,9 +26,10 @@ flowchart LR
 2. **The page** ([public/](public/)) listens with Chrome's built-in speech recognition, shows the answer, and reads it aloud with Chrome's voices.
 3. **The server** ([server.js](server.js)) builds the prompt (your profile, memories, calendar, recent notes),
    calls the AI, and saves the conversation. It only accepts requests from its own page on `127.0.0.1`.
-4. **Meetings**: `Jarvis.exe` records the mic and the PC sound (WASAPI loopback) in WAV chunks of 15 to 30 seconds, cut at pauses or when the voice moves from one track to the other;
+4. **Meetings**: `Jarvis.exe` records the mic and the PC sound (WASAPI loopback) in WAV chunks of 15 to 30 seconds, cut at pauses or when the voice moves from one track to the other (5 to 10 seconds in live mode, `transcriptionMode: "live"` in `reglages.json`, toggled by the transcript panel's "En direct" button through `POST /api/meeting/transcription-mode`);
    on macOS and Linux, [recorder.js](recorder.js) records the same tracks in 60-second chunks with `parec` / `pw-record` or [installer/macos/jarvis-audio.swift](installer/macos/jarvis-audio.swift) (ScreenCaptureKit).
    [transcribe.js](transcribe.js) queues each chunk, hands it to [stt.js](stt.js), adds the text to the note, and deletes the audio.
+   In live mode, more than 4 chunks waiting or one failed chunk sends the recorder back to normal chunks for the rest of the recording (`chunking` command, `liveFallback` in the meeting state).
    If the engine is unavailable, the audio stays on disk and the chunk is retried later.
    [summary.js](summary.js) writes the enhanced notes once the transcript is complete.
 
@@ -76,7 +77,7 @@ The installed app keeps everything in `%APPDATA%\Jarvis` (Windows), `~/Library/A
 | `dictionnaire.json` | Dictionary: `words` (names, tools, acronyms added to the transcription prompts of dictation and meetings, via [dictionary-store.js](dictionary-store.js)) and `snippets` (`{ trigger, text }`, a spoken trigger replaced by its text after a dictation, never in meetings: `applySnippets` in [public/dictionary.js](public/dictionary.js)). Routes `GET`/`PUT /api/dictionary` |
 | `etat-modeles.json` | State of each model of the lists (`provider:model`): paused until a date (quota, overload) or blocked (refused key, model not on this plan, unknown model), with the reason; `plan:<provider>` when a key reached a paid model. No key, only a short fingerprint |
 | `raccourcis.json` | Keyboard shortcuts of `Jarvis.exe` (`talk`, `handsfree`, `assistant`), written by [shortcuts.js](shortcuts.js) and reread by the launcher when the file changes |
-| `transcription.log` (+ `transcription.old.log`) | One line per meeting chunk event: `queued`, `start` (tracks, bytes), `done` (call time `ms`, engine/host, segment count), `silent`, `failed`/`gave-up` (code, sanitised error). Rotated past 512 KB. Never a key nor transcribed text |
+| `transcription.log` (+ `transcription.old.log`) | One line per meeting chunk event: `queued`, `start` (tracks, bytes), `done` (call time `ms`, engine/host, segment count), `silent`, `failed`/`gave-up` (code, sanitised error), `live-off` (reason `slow` or `error`). Rotated past 512 KB. Never a key nor transcribed text |
 
 | `actions.json` | Acting on the computer: `enabled` (false by default), `families`, allowed `folders` and `apps`, search `engine`, `downloadDomains`, `browserDomains`, `always` (the "always allow" keys `kind:type:target`) |
 | `actions.log` (+ `actions.log.1`) | One line per computer action: `date \| tool \| target \| result \| by` (`clic`, `voix`, `toujours`, `lecture`, `plan`, `raccourci`…). URLs without their query string, typed text as a length only. Rotated past 1 MB |
