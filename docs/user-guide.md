@@ -60,6 +60,7 @@ Jarvis starts with Windows and waits quietly (icon next to the clock).
 | Change the key or the voice | **Settings** button (gear) at the top right. |
 | Dictate into another app (Notion, e-mail…) | Click in the app, **hold Ctrl + Windows**, speak, let go: the text is typed where your cursor is. If the Jarvis window is active, the sentence goes to Jarvis instead. Alternatively, **hold Ctrl and press Windows twice** to dictate continuously. |
 | Dictate into a note | In Notes, with a note open, **hold Ctrl + Windows**: the text is inserted where the cursor is (or over the selected text) when you let go, with no switch to Dialog. With no note open, Jarvis says so and does nothing. |
+| Ask about your window | **Hold Alt + Windows** in any app, ask your question, let go: Jarvis captures that window, opens and answers with what it sees in mind. |
 | Stop Jarvis talking or thinking | **Pause** button in the text bar (or click the sphere). |
 | Answer length, AI model | **Sliders** button in the text bar. |
 
@@ -159,6 +160,10 @@ When you ask, Jarvis **proposes** the action in the chat with what it will send:
 **Quit completely**: right-click the Jarvis icon next to the clock > **Quitter Jarvis** (Quit Jarvis). The same menu stops Jarvis from starting with Windows.
 
 The usual Windows shortcuts (Ctrl + Windows + arrow, Ctrl + Windows + D…) keep working: Jarvis ignores them.
+
+**Change the shortcuts**: Settings > Voix (Voice) > Keyboard shortcuts. Click a shortcut, press the keys you want and let go; for a double press (like Ctrl + Windows + Windows), keep the other keys down and press the last one twice. Jarvis refuses a combination another shortcut already uses, or one that would get in the way of typing (Ctrl + C, a lone letter…). **Default** restores the original keys, **Turn off** disables hands-free or the assistant. The change works at once, without restarting. Shortcuts are kept in `raccourcis.json`. Jarvis's help texts still name the original shortcuts.
+
+**The assistant (Alt + Windows)**: the capture is only the window you are in (or, if that is Jarvis, the last one you used), taken when you press the keys. It goes with your question to the "Conversation and summaries" AI, which must read images (Gemini, Claude, GPT-4o…): otherwise Jarvis says so. It is never saved, and is forgotten if you say nothing. Jarvis refuses password managers (KeePass, Bitwarden, 1Password…) and private browsing, as for "Read the screen".
 
 ## Dictionary
 The **Dictionary** button (the book, top right, next to the gear) has two parts:
@@ -268,6 +273,7 @@ Where it goes depends on your choice in **Settings > AI** (the same as on first 
 | Call Jarvis by name | The microphone's sound, while the window is open (paused while a meeting is recorded) | Always Google, to spot the word "Jarvis" | Leave the option unticked (Settings > Voice) |
 | Chat, improved notes, questions about a note, suggested tasks | Your question with your profile, preferences, memories, appointments for the next 7 days and parts of your notes; for a summary, your notes and the transcript | The chosen AI: **Gemini (Google)** by default. Nothing leaves your computer **only with Ollama**, an AI on your computer | Ollama (Jarvis connects on its own if it is already running; otherwise **Connect Ollama**), Scaleway (France), Mistral (Europe), Groq, OpenAI, Claude, OpenRouter, or an OpenAI-compatible service (for example Infomaniak, hosted in Switzerland) |
 | Read the screen | A capture of the last window you used | The chosen AI | Don't ask on a window showing passwords or sensitive data |
+| Assistant shortcut (Alt + Windows) | A capture of the window you are in, with your question | The chosen AI | Turn it off in Settings > Voix, or don't use it on a sensitive window |
 | Meeting transcription | The audio, one minute at a time, deleted from your computer as soon as it is transcribed | Your choice: **Gemini (Google)** by default, **your computer** (nothing leaves it), or the chosen service (Scaleway, Mistral, OpenAI…). Each note's badge says where its audio was transcribed | The transcription engine |
 | Installing the local engine | Nothing about you: Jarvis downloads the transcription engine and its model once | GitHub (whisper.cpp) and Hugging Face (the model) | Don't pick **Private, on your computer** |
 | Calendar | Nothing: Jarvis reads your calendar from your computer | Google Calendar, through your secret iCal address | Don't connect a calendar |

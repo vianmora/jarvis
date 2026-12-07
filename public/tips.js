@@ -16,6 +16,7 @@
     { id: "wake-word", text: "Dans Réglages > Voix, coche « Appeler Jarvis par son nom » pour lui parler sans rien toucher : « Jarvis, … »." },
     { id: "floating-sphere", text: "Quand tu fermes la fenêtre, une petite sphère reste en bas à droite : clique dessus pour rouvrir Jarvis, glisse-la pour la déplacer." },
     { id: "screen-look", text: "Demande « qu'est-ce que tu vois ? » : Jarvis regarde la dernière fenêtre que tu utilisais et te répond." },
+    { id: "assistant-shortcut", text: "Maintiens Alt + Windows et pose ta question : Jarvis regarde la fenêtre où tu es et te répond. Change tes raccourcis dans Réglages > Voix." },
     { id: "reminder", text: "Dis « Rappelle-moi dans 20 minutes d'appeler Paul » : Jarvis te le dit à voix haute à l'heure dite." },
     { id: "timer-pomodoro", text: "Dis « Lance un minuteur de 10 minutes » ou « Lance un Pomodoro » : le temps restant s'affiche en haut à droite." },
     { id: "calc", text: "Jarvis sait calculer : « Combien font 18 % de 2 450 ? » ou « 5 miles en kilomètres ? »." },

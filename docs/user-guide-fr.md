@@ -58,6 +58,7 @@ Jarvis démarre avec Windows et attend discrètement (icône près de l'horloge)
 | Changer de clé ou de voix | Bouton **réglages** en haut à droite. |
 | Dicter dans une autre appli (Notion, mail…) | Clique dans l'appli, **maintiens Ctrl + Windows**, parle, relâche : le texte s'écrit là où est ton curseur. Si la fenêtre de Jarvis est active, la phrase part à Jarvis. Sinon, **maintiens Ctrl et appuie deux fois sur Windows** pour dicter en continu. |
 | Dicter dans une note | Dans Notes, avec une note ouverte, **maintiens Ctrl + Windows** : le texte s'insère au curseur (ou à la place du texte sélectionné) quand tu relâches, sans passer par Dialogue. Sans note ouverte, Jarvis te le dit et ne fait rien. |
+| Poser une question sur ta fenêtre | **Maintiens Alt + Windows** dans n'importe quelle appli, pose ta question, relâche : Jarvis capture cette fenêtre, s'ouvre et répond en tenant compte de ce qu'il voit. |
 | Arrêter Jarvis qui parle ou réfléchit | Bouton **pause** dans la barre de texte (ou clic sur la sphère). |
 | Longueur des réponses, modèle d'IA | Bouton **curseurs** dans la barre de texte. |
 
@@ -160,6 +161,10 @@ Quand tu lui demandes, Jarvis **propose** l'action dans la discussion avec ce qu
 **Quitter complètement** : clic droit sur l'icône Jarvis près de l'horloge > « Quitter Jarvis ». Le même menu permet d'empêcher Jarvis de démarrer avec Windows.
 
 Les raccourcis Windows habituels (Ctrl + Windows + flèche, Ctrl + Windows + D…) continuent de marcher : Jarvis les ignore.
+
+**Changer les raccourcis** : Réglages > Voix > Raccourcis clavier. Clique sur un raccourci, appuie sur les touches de ton choix et relâche-les ; pour un double appui (comme Ctrl + Windows + Windows), garde les autres touches enfoncées et appuie deux fois sur la dernière. Jarvis refuse une combinaison déjà prise par un autre raccourci, ou qui gênerait la frappe (Ctrl + C, une lettre seule…). « Par défaut » remet la combinaison d'origine, « Désactiver » coupe le mains libres ou l'assistant. Le changement marche tout de suite, sans redémarrer. Les raccourcis sont gardés dans `raccourcis.json`. Les textes d'aide de Jarvis citent toujours les raccourcis d'origine.
+
+**L'assistant (Alt + Windows)** : la capture ne concerne que la fenêtre où tu es (ou, si c'est Jarvis, la dernière que tu utilisais), prise au moment où tu appuies. Elle part avec ta question à l'IA de « Conversation et synthèses », qui doit savoir lire les images (Gemini, Claude, GPT-4o…) : sinon Jarvis te le dit. Elle n'est jamais enregistrée, et si tu ne dis rien elle est oubliée. Jarvis refuse les gestionnaires de mots de passe (KeePass, Bitwarden, 1Password…) et la navigation privée, comme pour « Lire l'écran ».
 
 ## Dictionnaire
 Le bouton **Dictionnaire** (le livre, en haut à droite, à côté de l'engrenage) a deux parties :
@@ -269,6 +274,7 @@ Où elles partent dépend de ton choix dans **Réglages > Intelligence artificie
 | « Appeler Jarvis par son nom » | Le son du micro, tant que la fenêtre est ouverte (pause pendant l'enregistrement d'une réunion) | Toujours Google, pour repérer le mot « Jarvis » | Laisser l'option décochée (Réglages > Voix) |
 | Conversation, notes améliorées, questions sur une note, tâches proposées | Ta question avec ton profil, tes préférences, tes souvenirs, tes rendez-vous des 7 prochains jours et des extraits de tes notes ; pour une synthèse, tes notes et la transcription | L'IA choisie : **Gemini (Google)** par défaut. Rien ne sort **seulement avec Ollama**, une IA sur ton ordinateur | Ollama (Jarvis s'y connecte tout seul s'il tourne déjà ; sinon **Connecter Ollama**), Scaleway (France), Mistral (Europe), Groq, OpenAI, Claude, OpenRouter, ou un service compatible OpenAI (par exemple Infomaniak, hébergé en Suisse) |
 | « Lire l'écran » | Une capture de la dernière fenêtre utilisée | L'IA choisie | Ne pas le demander sur une fenêtre qui montre des mots de passe ou des données sensibles |
+| Raccourci assistant (Alt + Windows) | Une capture de la fenêtre où tu es, avec ta question | L'IA choisie | Le désactiver dans Réglages > Voix, ou ne pas l'utiliser sur une fenêtre sensible |
 | Transcription des réunions | L'audio, par tranches d'une minute, effacé de ton ordinateur dès qu'il est transcrit | Selon ton choix : **Gemini (Google)** par défaut, **ton ordinateur** (rien ne sort), ou le service choisi (Scaleway, Mistral, OpenAI…). Le badge de chaque note dit où son audio a été transcrit | Le moteur de transcription |
 | Installation du moteur local | Rien sur toi : Jarvis télécharge une fois le moteur de transcription et son modèle | GitHub (whisper.cpp) et Hugging Face (le modèle) | Ne pas choisir **Confidentiel, sur ton ordinateur** |
 | Agenda | Rien : Jarvis lit ton agenda depuis ton ordinateur | Google Agenda, par ton adresse secrète iCal | Ne pas relier d'agenda |

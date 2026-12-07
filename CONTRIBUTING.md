@@ -47,6 +47,7 @@ flowchart LR
 | [stats.js](stats.js) | Usage counters (`statistiques.json`): `GET /api/stats`, `POST /api/stats/dictation` `{ words, seconds }` |
 | [focus.js](focus.js) | Focus mode: steps, timer, distraction detection |
 | [notes-perso.js](notes-perso.js) | Personal notes of the Notes tab: one JSON file per note, routes `GET`/`POST /api/notes`, `GET`/`PUT`/`DELETE /api/notes/<id>` |
+| [shortcuts.js](shortcuts.js), [assistant.js](assistant.js) | Keyboard shortcuts (format, rules, conflicts) and screen captures sent to the AI (models that read images, private windows, the assistant's capture) |
 | [profile-source.js](profile-source.js) | Optional profile read from a local file or a web address (cached) |
 | [prompts.js](prompts.js) | Default and editable system prompts (dictation clean-up, which also receives the dictionary words, and Dialogue); `prompts` in `reglages.json` keeps only overrides (#158) |
 | [public/](public/) | The interface: `app.js` (dialog and voice), `perso-notes.js` (Notes tab: personal notes, dictation at the cursor, « nouvelle note perso » command), `notes.js` (Réunion tab: meetings, and the switch between the three tabs), `connectors.js` (Settings > Connectors and tools), `sphere.js` (the animated sphere), `welcome.js` (guided first launch), `tutorial.js` (5-card mini-tutorial after it), `tips.js` ("Did you know?" banner), `dictionary.js` (Dictionary panel and snippet replacement in dictation) |
@@ -71,6 +72,7 @@ The installed app keeps everything in `%APPDATA%\Jarvis` (Windows), `~/Library/A
 | `statistiques.json` | Local usage counters shown in the side panel ([stats.js](stats.js)): words dictated per month, dictation time, meetings with their duration, dialogue exchanges, first use. Built once from the existing meetings and sessions, never sent anywhere |
 | `dictionnaire.json` | Dictionary: `words` (names, tools, acronyms added to the transcription prompts of dictation and meetings, via [dictionary-store.js](dictionary-store.js)) and `snippets` (`{ trigger, text }`, a spoken trigger replaced by its text after a dictation, never in meetings: `applySnippets` in [public/dictionary.js](public/dictionary.js)). Routes `GET`/`PUT /api/dictionary` |
 | `etat-modeles.json` | State of each model of the lists (`provider:model`): paused until a date (quota, overload) or blocked (refused key, model not on this plan, unknown model), with the reason; `plan:<provider>` when a key reached a paid model. No key, only a short fingerprint |
+| `raccourcis.json` | Keyboard shortcuts of `Jarvis.exe` (`talk`, `handsfree`, `assistant`), written by [shortcuts.js](shortcuts.js) and reread by the launcher when the file changes |
 | `transcription.log` (+ `transcription.old.log`) | One line per meeting chunk event: `queued`, `start` (tracks, bytes), `done` (call time `ms`, engine/host, segment count), `silent`, `failed`/`gave-up` (code, sanitised error). Rotated past 512 KB. Never a key nor transcribed text |
 
 These names are in French because existing installs rely on them.

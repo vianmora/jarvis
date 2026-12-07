@@ -640,7 +640,13 @@ function stopPTT() {
   } else { stopRecognition(); finishPTT(); }
 }
 
+// The assistant shortcut: Jarvis.exe captured the window it was held on; the spoken question goes with that capture.
+let pttAssistant = false;
+const dropAssistantShot = () => fetch("/api/screen/drop", { method: "POST" }).catch(() => {});
+
 function finishPTT(clipText, error = "") {
+  const withShot = pttAssistant;
+  pttAssistant = false;
   const text = clipText !== undefined ? clipText : (pttBuffer.trim() || pttInterim.trim());
   pttBuffer = pttInterim = "";
   interimEl.textContent = "";
@@ -659,8 +665,8 @@ function finishPTT(clipText, error = "") {
     setMode("off", text ? shown + (text.length > 60 ? text.slice(0, 57) + "…" : text) + " »" : "");
     return;
   }
-  if (text) handleUserText(text);
-  else idle();
+  if (text) handleUserText(text, { screen: withShot, fromShortcut: withShot });
+  else { if (withShot) dropAssistantShot(); idle(); }
 }
 
 function toggleHandsFree() {
@@ -829,7 +835,7 @@ function pauseJarvis() {
   return false;
 }
 
-async function handleUserText(text, { screen = false } = {}) {
+async function handleUserText(text, { screen = false, fromShortcut = false } = {}) {
   if (busy) return;
   const withScreen = screen || isScreenRequest(text);
   busy = true;
@@ -863,7 +869,7 @@ async function handleUserText(text, { screen = false } = {}) {
         signal: thinking.signal,
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ history: session.messages.map(({ role, text }) => ({ role, text })) }),
+        body: JSON.stringify({ history: session.messages.map(({ role, text }) => ({ role, text })), fromShortcut: withScreen && fromShortcut }),
       });
       reply = await res.json();
     } catch (_) {
@@ -970,6 +976,14 @@ function connectHotkeys() {
         if (window.showView) window.showView("dialog");
         if (listenMode === "handsfree") { toggleHandsFree(); ignorePttStop = true; }
         else startPTT();
+        break;
+      case "assistant-start":
+        if (window.showView) window.showView("dialog");
+        if (listenMode === "handsfree") toggleHandsFree();
+        startPTT();
+        pttAssistant = listenMode === "ptt";
+        if (pttAssistant) setMode("listening", "Je t'écoute, avec ta fenêtre sous les yeux… (relâche pour envoyer)");
+        else dropAssistantShot();
         break;
       case "dictate-note":
         // The next dictate-start / continuous-dictation-on writes into the open note instead of another app.
