@@ -869,6 +869,10 @@ body.mode-speaking #composer-mic, body.mode-thinking #composer-mic { background:
 .tr-btn { width: 32px; height: 32px; border: none; background: none; border-radius: 9px; cursor: pointer; color: var(--texte-attenue); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .tr-btn[hidden] { display: none; }
 .tr-btn:hover { background: var(--lav); color: var(--texte-accent-sombre); }
+/* "En direct" switch of the transcript panel */
+.tr-live { height: 28px; padding: 0 var(--espace-8); border: 1px solid var(--line); border-radius: 14px; background: none; font: inherit; font-size: .78rem; color: var(--texte-attenue); cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+.tr-live:hover { background: var(--lav); color: var(--texte-accent-sombre); }
+.tr-live.on { background: var(--lav); border-color: transparent; color: var(--texte-accent-sombre); font-weight: 600; }
 .tseg-text mark { background: var(--etat-surlignage); color: inherit; border-radius: 3px; padding: 0 1px; }
 .tseg-text mark.cur { background: var(--couleur-ambre-500); color: var(--texte-sur-accent); }
 
@@ -1001,7 +1005,10 @@ body.focus-on .focus-dot { display: block; }
 .tseg-bubble { position: relative; }
 .tseg-del { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border: none; border-radius: var(--arrondi-8); background: rgba(255, 255, 255, .9); color: #8a83a3; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .15s; }
-.tseg:hover .tseg-del, .tseg-del:focus-visible { opacity: 1; }
+.tseg-part { position: relative; }
+.tseg-part + .tseg-part { margin-top: var(--espace-6); }
+.tseg-part .tseg-del { top: -4px; right: -10px; }
+.tseg-part:hover .tseg-del, .tseg-del:focus-visible { opacity: 1; }
 .tseg-del:hover { color: var(--etat-danger); background: var(--etat-danger-fond); }
 .tseg-del.armed { opacity: 1; color: var(--texte-sur-accent); background: var(--etat-danger); }
 
@@ -1214,6 +1221,7 @@ ol.steps a { color: var(--texte-accent); }
 [dir="rtl"] .modal-x { float: left; margin: -4px 0 0 -8px; }
 [dir="rtl"] .set-box > .modal-x, [dir="rtl"] .card-x, [dir="rtl"] .tseg-del { right: auto; left: 12px; }
 [dir="rtl"] .tseg-del { left: 6px; }
+[dir="rtl"] .tseg-part .tseg-del { left: -10px; }
 [dir="rtl"] .ok-msg, [dir="rtl"] .summary-title, [dir="rtl"] .tool-status, [dir="rtl"] #mail-block .save-row #mail-msg, [dir="rtl"] .mailer-status { margin-right: 0; margin-left: auto; }
 [dir="rtl"] .copy-menu, [dir="rtl"] .note-actions, [dir="rtl"] .tpl-item .tpl-tag, [dir="rtl"] .summary-legend { margin-left: 0; margin-right: auto; }
 [dir="rtl"] .copy-menu { margin-left: var(--espace-8); }
@@ -1383,15 +1391,14 @@ html.welcoming .tip-banner, html.tutorial .tip-banner { display: none; }
 .rich-select-item[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
 .rich-select-item-status { display: flex; align-items: center; gap: var(--espace-8); flex-shrink: 0; }
 .rich-select-check { width: 1em; color: var(--deep); font-weight: 700; }
-.tr-health { margin: var(--espace-6) var(--espace-12) 0; padding: 10px 14px; background: var(--etat-avertissement-fond); border: 1px solid var(--etat-erreur-bordure); border-radius: var(--arrondi-12); display: flex; align-items: center; gap: var(--espace-12); font-size: 0.88rem; color: var(--etat-avertissement); }
+/* text on top, the two buttons below it: on one line the banner grew tall and covered the page on narrow windows */
+.tr-health { margin: var(--espace-6) var(--espace-12) 0; padding: 10px 14px; background: var(--etat-avertissement-fond); border: 1px solid var(--etat-erreur-bordure); border-radius: var(--arrondi-12); display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--espace-8) var(--espace-12); font-size: 0.88rem; color: var(--etat-avertissement); }
 .tr-health[hidden] { display: none; }
 .tr-health svg { flex-shrink: 0; }
-.tr-health-text { flex: 1; }
+.tr-health-text { flex: 1 1 0; min-width: 0; }
 .tr-health-text small { display: block; margin-top: var(--espace-2); color: var(--etat-erreur-texte); }
-.tr-health-actions { display: flex; gap: var(--espace-8); flex-shrink: 0; flex-wrap: wrap; }
+.tr-health-actions { display: flex; gap: var(--espace-8); flex-wrap: wrap; flex-basis: 100%; padding-inline-start: 30px; }
 .tseg-gap { align-self: center; margin: var(--espace-6) auto; padding: var(--espace-4) var(--espace-12); border: 1px dashed #d98a3d; border-radius: 10px; background: var(--etat-avertissement-fond); color: var(--etat-avertissement); font-size: 0.8rem; }
-/* passage skipped for silence (#90): discreet, unlike the orange "not transcribed" marker */
-.tseg-quiet { align-self: center; margin: var(--espace-2) auto; padding: var(--espace-2) 10px; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); font-size: 0.75rem; }
 /* three dots under the last segment while a chunk is being transcribed (#92) */
 .tr-dots { display: flex; gap: 5px; align-items: center; padding: var(--espace-6) 10px var(--espace-2); }
 .tr-dots[hidden] { display: none; }

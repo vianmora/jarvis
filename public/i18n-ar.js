@@ -1,6 +1,12 @@
 // العربية (ar) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ar = {
   strings: {
+    // meetings: live transcription (notes.js, tips.js)
+    "En direct": "مباشر",
+    "Transcription en direct : le texte apparaît quelques secondes après avoir été dit. Elle demande plus d'appels à l'IA ; si elle ne suit pas, Jarvis revient aux morceaux de 15 à 30 secondes.": "النسخ المباشر: يظهر النص بعد ثوانٍ من قوله. يتطلب استدعاءات أكثر للذكاء الاصطناعي؛ وإن لم يواكب، يعود Jarvis إلى مقاطع من 15 إلى 30 ثانية.",
+    "En direct : le texte apparaît quelques secondes après avoir été dit.": "مباشر: يظهر النص بعد ثوانٍ من قوله.",
+    "Le direct ne suivait plus : Jarvis est revenu aux morceaux de 15 à 30 secondes.": "لم يواكب النسخ المباشر: عاد Jarvis إلى مقاطع من 15 إلى 30 ثانية.",
+    "Dans une réunion, le bouton « En direct » de la transcription fait apparaître le texte quelques secondes après avoir été dit. Si l'IA ne suit pas, Jarvis revient tout seul aux morceaux de 15 à 30 secondes.": "في الاجتماع، يجعل زر «مباشر» في النسخ النص يظهر بعد ثوانٍ من قوله. وإن لم يواكب الذكاء الاصطناعي، يعود Jarvis تلقائيًا إلى مقاطع من 15 إلى 30 ثانية.",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "التحكم في الحاسوب",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "يستطيع Jarvis التصرف على حاسوبك: فتح تطبيق أو موقع، البحث على الويب، تنزيل مستند وطباعته، قراءة نافذة، استخدام لوحة المفاتيح، قيادة متصفح منفصل. يُقترح عليك كل إجراء أولاً: لا يحدث شيء قبل تأكيدك بنقرة أو بالصوت.",
@@ -169,7 +175,6 @@ I18N_PACKS.ar = {
     "Micro très faible ? Un message apparaît sous la pastille d'enregistrement : vérifie le niveau d'entrée de ton PC.": "الميكروفون ضعيف جدًا؟ تظهر رسالة تحت شريط التسجيل: تحقق من مستوى الإدخال في جهازك.",
     "Un petit bouton « Mises à jour » apparaît en haut à droite quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes.": "يظهر زر صغير «التحديثات» في أعلى اليسار عند صدور إصدار جديد: «تحديث» يحتفظ بمفتاحك وإعداداتك وملاحظاتك.",
     "Réglages > Général > Mises à jour : « Vérifier maintenant » te dit si Jarvis est à jour, et affiche la version installée.": "الإعدادات > عام > التحديثات: «تحقق الآن» يخبرك إن كان Jarvis محدّثًا ويعرض الإصدار المثبّت.",
-    "« Passage ignoré : silence ou micro trop faible » dans une note marque un moment sans son : rien n'est cassé.": "«مقطع متجاوَز: صمت أو ميكروفون ضعيف جدًا» في ملاحظة يشير إلى لحظة بلا صوت: لا شيء معطّل.",
     "Astuce utile, en proposer davantage": "نصيحة مفيدة، اعرض المزيد منها",
     "Astuce peu utile, ne plus la proposer": "غير مفيدة، لا تعرض هذه النصيحة مجددًا",
     "Astuce utile": "نصيحة مفيدة",
@@ -507,7 +512,6 @@ I18N_PACKS.ar = {
     "Afficher / masquer la transcription": "إظهار / إخفاء النص المفرّغ",
     // meeting transcript: progress dots, skipped silent passages, quiet mic hint (notes.js)
     "Transcription en cours": "جارٍ التفريغ",
-    "Passage ignoré : silence ou micro trop faible": "مقطع متروك: صمت أو ميكروفون منخفض جدًا",
     "Micro très faible : vérifie le niveau d'entrée dans Windows.": "الميكروفون منخفض جدًا: تحقّق من مستوى الإدخال في Windows.",
     "Pose une question sur cette réunion…": "اطرح سؤالًا عن هذا الاجتماع…",
     "Pas d'enregistrement": "لا يوجد تسجيل",

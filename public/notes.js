@@ -246,6 +246,7 @@ async function showHome() {
   openNote = null;
   localStorage.removeItem("jarvis.openNote");
   $("note-view").hidden = true;
+  window.reportView();
   $("notes-home").hidden = false;
   renderUpcoming();
   try { notesCache = await (await fetch("/api/meetings")).json(); } catch (_) { notesCache = []; }
@@ -414,6 +415,7 @@ function showNote(note) {
   chip.title = who.length ? "Participants : Moi, " + who.join(", ") : "";
   renderAiBadge(note);
   renderRecBar();
+  window.reportView();
 }
 
 function aiBadge(note) {
@@ -481,6 +483,41 @@ window.appendToOpenNote = (text) => {
   scheduleSave();
   return openNote.title || "Note sans titre";
 };
+
+// Ctrl + Windows dictation into the open meeting note: at the caret (or over the selection), else at the end.
+// perso-notes.js defines the same hooks for personal notes; the open view decides which note gets the text.
+function insertIntoMeetingNote(text) {
+  let t = String(text || "");
+  const sel = getSelection();
+  let range = sel.rangeCount && editor.contains(sel.getRangeAt(0).commonAncestorContainer) ? sel.getRangeAt(0).cloneRange() : null;
+  if (!range) {
+    range = document.createRange();
+    range.selectNodeContents(editor.lastElementChild || editor);
+    range.collapse(false);
+  }
+  // execCommand only edits the focused element: focus first, then put the caret back.
+  editor.focus();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  const b = caretBlock();
+  const before = b ? textBeforeCaret(b).text : "";
+  if (before && !/\s$/.test(before)) t = " " + t.trimStart();
+  if (!before.trim() || /[.!?…]\s*$/.test(before)) t = t.replace(/^(\s*)(\S)/, (m, sp, c) => sp + c.toLocaleUpperCase());
+  document.execCommand("insertText", false, t);
+  refreshPlaceholder();
+  scheduleSave();
+}
+{
+  const meetingNoteOpen = () => document.documentElement.dataset.view === "notes" && !!openNote && !$("note-view").hidden;
+  const persoInsert = window.insertDictation, persoCan = window.canDictateIntoNote;
+  window.insertDictation = (text) => (meetingNoteOpen() ? insertIntoMeetingNote(text) : persoInsert && persoInsert(text));
+  window.canDictateIntoNote = () => meetingNoteOpen() || !!(persoCan && persoCan());
+  // The launcher routes Ctrl + Windows by view: "notes" = dictate into the open note, "dialog" = talk to Jarvis.
+  window.reportView = () => {
+    const view = window.canDictateIntoNote() ? "notes" : "dialog";
+    fetch("/api/view", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ view }), signal: AbortSignal.timeout(5000) }).catch(() => {});
+  };
+}
 
 let noteSaveTimer = null, dirty = false;
 function scheduleSave() {
@@ -603,6 +640,42 @@ window.onMeetingState = (st) => {
 };
 
 let transcriptError = "";
+// Meetings listed by the orange banner (app.js): their reason and the count of waiting chunks are shown there only.
+let blockedIds = new Set();
+const transcriptBlocked = () => !!openNote && (blockedIds.has(openNote.id) || !!transcriptError);
+{
+  const showHealth = window.onTranscriptionHealth;
+  window.onTranscriptionHealth = (list) => {
+    showHealth(list);
+    blockedIds = new Set((Array.isArray(list) ? list : []).map((h) => h.id));
+    if (openNote) renderTranscript(false);
+  };
+}
+
+// "En direct": short chunks (5 to 10 s) instead of 15 to 30 s. Saved for the next recordings, applied at once to the current one.
+const liveBtn = document.createElement("button");
+liveBtn.type = "button";
+liveBtn.id = "tr-live";
+liveBtn.className = "tr-live";
+liveBtn.textContent = "En direct";
+liveBtn.title = "Transcription en direct : le texte apparaît quelques secondes après avoir été dit. Elle demande plus d'appels à l'IA ; si elle ne suit pas, Jarvis revient aux morceaux de 15 à 30 secondes.";
+$("tr-copy").before(liveBtn);
+function renderLiveToggle() {
+  const on = !!recState.liveMode;
+  liveBtn.classList.toggle("on", on);
+  liveBtn.setAttribute("aria-pressed", on ? "true" : "false");
+}
+liveBtn.addEventListener("click", async () => {
+  const mode = recState.liveMode ? "chunks" : "live";
+  try {
+    const r = await fetch("/api/meeting/transcription-mode", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode }), signal: AbortSignal.timeout(5000) });
+    const j = await r.json();
+    if (j.mode) recState.liveMode = j.mode === "live";
+  } catch (_) {}
+  renderLiveToggle();
+  renderTranscriptStatus();
+});
+
 let trQuery = "", trIndex = 0;
 const fold = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const hms = (iso) => new Date(iso).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -611,21 +684,20 @@ function renderTranscript(jump) {
   const box = $("transcript");
   const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
   box.innerHTML = "";
-  // Minutes whose audio is kept but not transcribed yet get a marker, in time order; the text replaces it once the retry succeeds.
   const items = ((openNote && openNote.transcript) || []).map((s) => ({ s, rec: s.rec || 1, t: s.start_time || 0 }));
-  for (const c of (openNote && openNote.missing) || []) items.push({ gap: c, rec: c.rec || 1, t: (c.offset || 0) - 0.001 });
-  // Passages skipped because the sound was under the silence threshold get a discreet marker, so an empty note explains itself.
-  for (const c of (openNote && openNote.silent) || []) items.push({ quiet: c, rec: c.rec || 1, t: (c.offset || 0) - 0.002 });
+  // Minutes kept on disk get a marker only while transcription is blocked: otherwise they are simply queued.
+  // Consecutive ones make a single marker, so an overload shows one line instead of one per chunk.
+  if (transcriptBlocked()) for (const c of openNote.missing || []) items.push({ gap: c, rec: c.rec || 1, t: (c.offset || 0) - 0.001 });
   items.sort((a, b) => a.rec - b.rec || a.t - b.t);
-  for (const { s, gap, quiet } of items) {
-    if (quiet) {
-      const row = document.createElement("div");
-      row.className = "tseg-quiet";
-      const qm = Math.floor(quiet.offset / 60), qs = Math.round(quiet.offset % 60);
-      row.textContent = `${tr("Passage ignoré : silence ou micro trop faible")} — ${qm}:${String(qs).padStart(2, "0")}`;
-      box.appendChild(row);
-      continue;
-    }
+  const rows = [];
+  for (const it of items) {
+    const p = rows[rows.length - 1];
+    if (it.gap && p && p.gap && p.gap.rec === it.rec) { p.gap.duration = it.gap.offset + (it.gap.duration || 30) - p.gap.offset; continue; }
+    // Consecutive segments of the same speaker share one bubble.
+    if (it.s && p && p.segs && p.rec === it.rec && p.segs[0].speaker === it.s.speaker && p.segs[0].attribution === it.s.attribution) { p.segs.push(it.s); continue; }
+    rows.push(it.gap ? { gap: { ...it.gap } } : { segs: [it.s], rec: it.rec });
+  }
+  for (const { gap, segs } of rows) {
     if (gap) {
       const row = document.createElement("div");
       row.className = "tseg-gap";
@@ -636,7 +708,7 @@ function renderTranscript(jump) {
       box.appendChild(row);
       continue;
     }
-    const me = s.attribution === "me";
+    const first = segs[0], me = first.attribution === "me";
     const row = document.createElement("div");
     row.className = "tseg " + (me ? "me" : "them");
     const bubble = document.createElement("div");
@@ -644,29 +716,10 @@ function renderTranscript(jump) {
     const head = document.createElement("span");
     head.className = "tseg-head";
     const who = document.createElement("b");
-    who.textContent = s.speaker || (me ? "Moi" : "Les autres");
-    head.append(who, " · " + hms(s.at));
-    const t = document.createElement("span");
-    t.className = "tseg-text";
-    markText(t, s.text);
-    const del = document.createElement("button");
-    del.type = "button";
-    del.className = "tseg-del";
-    del.title = "Supprimer ce bloc de la transcription";
-    del.setAttribute("aria-label", "Supprimer ce bloc");
-    del.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>';
-    const segIndex = openNote.transcript.indexOf(s);
-    del.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      if (!del.classList.contains("armed")) {
-        del.classList.add("armed");
-        del.title = "Cliquer encore pour supprimer";
-        setTimeout(() => { del.classList.remove("armed"); del.title = "Supprimer ce bloc de la transcription"; }, 3000);
-        return;
-      }
-      deleteSegment(segIndex, s);
-    });
-    bubble.append(head, t, del);
+    who.textContent = first.speaker || (me ? "Moi" : "Les autres");
+    head.append(who, " · " + hms(first.at));
+    bubble.append(head);
+    for (const s of segs) bubble.append(segmentPart(s));
     if (!me) {
       const av = document.createElement("img");
       av.className = "tseg-avatar";
@@ -685,6 +738,34 @@ function renderTranscript(jump) {
     focusHit(hits, false);
   } else if (jump || nearBottom) box.scrollTop = box.scrollHeight;
   renderTranscriptStatus();
+}
+
+// One segment inside a bubble, with its own delete button (two clicks).
+function segmentPart(s) {
+  const part = document.createElement("div");
+  part.className = "tseg-part";
+  const t = document.createElement("span");
+  t.className = "tseg-text";
+  markText(t, s.text);
+  const del = document.createElement("button");
+  del.type = "button";
+  del.className = "tseg-del";
+  del.title = "Supprimer ce bloc de la transcription";
+  del.setAttribute("aria-label", "Supprimer ce bloc");
+  del.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>';
+  const segIndex = openNote.transcript.indexOf(s);
+  del.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    if (!del.classList.contains("armed")) {
+      del.classList.add("armed");
+      del.title = "Cliquer encore pour supprimer";
+      setTimeout(() => { del.classList.remove("armed"); del.title = "Supprimer ce bloc de la transcription"; }, 3000);
+      return;
+    }
+    deleteSegment(segIndex, s);
+  });
+  part.append(t, del);
+  return part;
 }
 
 function markText(el, text) {
@@ -741,14 +822,19 @@ function renderTranscriptStatus() {
   if (!openNote) return;
   const p = openNote.pending || 0;
   const rec = recState.active && recState.recording && recState.id === openNote.id;
+  const banner = blockedIds.has(openNote.id);
   let t = "";
-  if (transcriptError) t = transcriptError;
+  if (banner) t = "";
+  else if (transcriptError) t = transcriptError;
   else if (p) t = `Transcription en cours… (${p} extrait${p > 1 ? "s" : ""} en attente)`;
+  else if (rec && recState.live) t = "En direct : le texte apparaît quelques secondes après avoir été dit.";
+  else if (rec && recState.liveFallback) t = "Le direct ne suivait plus : Jarvis est revenu aux morceaux de 15 à 30 secondes.";
   else if (rec) t = "Le texte apparaît 15 à 30 secondes après avoir été dit.";
   else if (!(openNote.transcript || []).length && openNote.chunks) t = "Aucune parole transcrite.";
   $("transcript-status").textContent = t;
-  // Three dots under the last segment while a chunk is queued or being transcribed; an error replaces them.
-  $("transcript-dots").hidden = !(p && !transcriptError);
+  // Three dots under the last segment while a chunk is queued or being transcribed; a blocked transcription hides them.
+  $("transcript-dots").hidden = !(p && !transcriptBlocked());
+  renderLiveToggle();
   updateSynthPill();
 }
 
@@ -765,7 +851,6 @@ window.onTranscript = (msg) => {
   if (Array.isArray(msg.segments)) openNote.transcript = msg.segments;
   if (typeof msg.pending === "number") openNote.pending = msg.pending;
   if (Array.isArray(msg.missing)) openNote.missing = msg.missing;
-  if (Array.isArray(msg.silent)) openNote.silent = msg.silent;
   // A "pending only" message (chunk just queued) must not clear an error shown for an earlier chunk.
   if ("error" in msg) transcriptError = msg.error || "";
   renderTranscript(false);

@@ -1,6 +1,12 @@
 // Español (es) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.es = {
   strings: {
+    // meetings: live transcription (notes.js, tips.js)
+    "En direct": "En directo",
+    "Transcription en direct : le texte apparaît quelques secondes après avoir été dit. Elle demande plus d'appels à l'IA ; si elle ne suit pas, Jarvis revient aux morceaux de 15 à 30 secondes.": "Transcripción en directo: el texto aparece unos segundos después de decirlo. Hace más llamadas a la IA; si no da abasto, Jarvis vuelve a fragmentos de 15 a 30 segundos.",
+    "En direct : le texte apparaît quelques secondes après avoir été dit.": "En directo: el texto aparece unos segundos después de decirlo.",
+    "Le direct ne suivait plus : Jarvis est revenu aux morceaux de 15 à 30 secondes.": "El directo no daba abasto: Jarvis volvió a fragmentos de 15 a 30 segundos.",
+    "Dans une réunion, le bouton « En direct » de la transcription fait apparaître le texte quelques secondes après avoir été dit. Si l'IA ne suit pas, Jarvis revient tout seul aux morceaux de 15 à 30 secondes.": "En una reunión, el botón «En directo» de la transcripción hace que el texto aparezca unos segundos después de decirlo. Si la IA no da abasto, Jarvis vuelve solo a fragmentos de 15 a 30 segundos.",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "Control del ordenador",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis puede actuar en tu ordenador: abrir una app o un sitio web, buscar en la web, descargar e imprimir un documento, leer una ventana, usar el teclado, manejar un navegador aparte. Cada acción se te propone primero: no se hace nada hasta que confirmes, con un clic o con la voz.",
@@ -169,7 +175,6 @@ I18N_PACKS.es = {
     "Micro très faible ? Un message apparaît sous la pastille d'enregistrement : vérifie le niveau d'entrée de ton PC.": "¿Micro muy bajo? Aparece un mensaje bajo la píldora de grabación: revisa el nivel de entrada de tu PC.",
     "Un petit bouton « Mises à jour » apparaît en haut à droite quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes.": "Aparece un pequeño botón «Actualizaciones» arriba a la derecha cuando sale una versión nueva: «Actualizar» conserva tu clave, tus ajustes y tus notas.",
     "Réglages > Général > Mises à jour : « Vérifier maintenant » te dit si Jarvis est à jour, et affiche la version installée.": "Ajustes > General > Actualizaciones: «Comprobar ahora» te dice si Jarvis está al día y muestra la versión instalada.",
-    "« Passage ignoré : silence ou micro trop faible » dans une note marque un moment sans son : rien n'est cassé.": "«Pasaje omitido: silencio o micro demasiado bajo» en una nota marca un momento sin sonido: nada está roto.",
     "Astuce utile, en proposer davantage": "Consejo útil, mostrar más como este",
     "Astuce peu utile, ne plus la proposer": "Poco útil, no volver a mostrar este consejo",
     "Astuce utile": "Consejo útil",
@@ -507,7 +512,6 @@ I18N_PACKS.es = {
     "Afficher / masquer la transcription": "Mostrar / ocultar la transcripción",
     // meeting transcript: progress dots, skipped silent passages, quiet mic hint (notes.js)
     "Transcription en cours": "Transcripción en curso",
-    "Passage ignoré : silence ou micro trop faible": "Pasaje omitido: silencio o micrófono demasiado bajo",
     "Micro très faible : vérifie le niveau d'entrée dans Windows.": "Micrófono muy bajo: revisa el nivel de entrada en Windows.",
     "Pose une question sur cette réunion…": "Haz una pregunta sobre esta reunión…",
     "Pas d'enregistrement": "Sin grabación",
