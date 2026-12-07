@@ -154,10 +154,6 @@
                 <div id="sv-tool" hidden>
                   <button type="button" class="np-back np-link">‹ Envoyer vers</button>
                   <p class="np-title" id="sv-tool-title"></p>
-                  <div id="sv-mail" hidden>
-                    <label>Destinataire<input id="sv-to" type="email" placeholder="prenom@exemple.fr" autocomplete="off" /></label>
-                    <label>Objet<input id="sv-subject" type="text" autocomplete="off" /></label>
-                  </div>
                   <p class="np-hint" id="sv-tool-hint"></p>
                   <div class="np-actions"><span></span><button type="button" id="sv-tool-send" class="pill-btn primary">Envoyer</button></div>
                 </div>
@@ -549,74 +545,18 @@
 
       </section>
       <section class="set-sec" data-sec="connecteurs" hidden>
-      <h3>Notion</h3>
-      <p class="muted">Jarvis range tes réunions et crée tes tâches directement dans Notion, avec ta propre clé. Tu choisis ici tes bases : rien n'est figé.</p>
-      <div id="notion-step1">
-        <ol class="steps">
-          <li>Ouvre <a href="https://www.notion.so/profile/integrations" target="_blank" rel="noopener">notion.so/profile/integrations</a>, clique sur <strong>Nouvelle intégration</strong> (type « Interne »), appelle-la « Jarvis » et choisis ton espace.</li>
-          <li>Copie le <strong>Secret</strong> (il commence par <code>ntn_</code>) et colle-le ci-dessous.</li>
-          <li>Dans Notion, ouvre la page qui contient tes bases (réunions, tâches, contacts, projets…), clique sur <strong>⋯</strong> &gt; <strong>Connexions</strong> et ajoute « Jarvis ». Toutes les bases rangées dessous deviennent visibles.</li>
-        </ol>
-        <div class="row">
-          <input id="notion-token" type="password" placeholder="ntn_…" autocomplete="off" />
-          <button type="button" id="notion-connect" class="pill-btn primary">Brancher</button>
+      <h3>Connecteurs et outils</h3>
+      <p class="muted">Jarvis s'adapte à ton organisation. Il peut envoyer tes notes directement là où tu en as le plus besoin.</p>
+      <div class="conn">
+        <div class="conn-side">
+          <div id="conn-pick" class="conn-pick empty">
+            <select id="conn-select" aria-label="Connecteur"></select>
+            <button type="button" id="conn-add-mini" class="pill-btn" title="Ajouter un connecteur" aria-label="Ajouter un connecteur">+</button>
+          </div>
+          <nav id="conn-list" class="conn-list" aria-label="Connecteurs"></nav>
+          <button type="button" id="conn-add" class="pill-btn conn-add">+ Ajouter un connecteur</button>
         </div>
-      </div>
-      <div id="notion-step2" hidden>
-        <p id="notion-state" class="ok-msg"></p>
-        <div class="field">
-          <span class="field-label">Base des réunions</span>
-          <select id="notion-meetings" data-noi18n></select>
-        </div>
-        <div class="field">
-          <span class="field-label">Base des tâches <span class="muted small">(facultatif : pour « Créer les tâches »)</span></span>
-          <select id="notion-tasks" data-noi18n></select>
-        </div>
-        <p class="muted small">Tu ne vois pas une base ? Dans Notion, ouvre-la (ou la page au-dessus), ⋯ &gt; Connexions &gt; ajoute « Jarvis », puis <button type="button" id="notion-refresh" class="link-btn">actualise la liste</button>.</p>
-        <div id="notion-fields-box" class="sub-block" hidden>
-          <h4>Champs proposés quand tu envoies une réunion</h4>
-          <p class="muted small">Lus dans ta base de réunions. Décoche ceux que tu ne veux pas voir. Le titre, la date et le compte rendu sont toujours remplis.</p>
-          <ul id="notion-fields" class="check-list"></ul>
-        </div>
-        <div class="row">
-          <button type="button" id="notion-remove" class="link-btn danger-link">Débrancher Notion</button>
-          <span id="notion-msg" class="ok-msg"></span>
-        </div>
-      </div>
-
-      <h3>E-mail</h3>
-      <p class="muted">Pour envoyer tes notes améliorées par e-mail depuis une note (« Envoyer vers » &gt; « E-mail »), Jarvis passe par ta propre boîte mail. Indique ici son serveur d'envoi.</p>
-      <div class="sub-block" id="mail-block">
-        <div class="field">
-          <span class="field-label">Ta messagerie</span>
-          <select id="mail-preset">
-            <option value="">— Choisis pour pré-remplir —</option>
-            <option value="smtp.gmail.com|587|starttls">Gmail</option>
-            <option value="smtp.office365.com|587|starttls">Outlook / Microsoft 365</option>
-            <option value="smtp-mail.outlook.com|587|starttls">Outlook.com / Hotmail</option>
-            <option value="ssl0.ovh.net|587|starttls">OVH</option>
-            <option value="smtp.ionos.fr|587|starttls">IONOS</option>
-            <option value="smtp.orange.fr|465|ssl">Orange</option>
-            <option value="smtp-relay.brevo.com|587|starttls">Brevo (SMTP)</option>
-            <option value="other">Autre</option>
-          </select>
-          <p id="mail-hint" class="muted small"></p>
-        </div>
-        <div class="mail-grid">
-          <label class="mg-wide">Serveur d'envoi<input id="mail-host" type="text" placeholder="smtp.exemple.fr" autocomplete="off" /></label>
-          <label>Port<input id="mail-port" type="number" min="1" max="65535" placeholder="587" /></label>
-          <label>Sécurité<select id="mail-security"><option value="ssl">SSL/TLS</option><option value="starttls">STARTTLS</option><option value="none">Aucune</option></select></label>
-          <label class="mg-half">Identifiant<input id="mail-user" type="text" placeholder="souvent ton adresse e-mail" autocomplete="off" /></label>
-          <label class="mg-half">Mot de passe<input id="mail-pass" type="password" placeholder="Mot de passe" autocomplete="new-password" /></label>
-          <label class="mg-half">Adresse d'expéditeur<input id="mail-from" type="email" placeholder="toi@exemple.fr" autocomplete="off" /></label>
-          <label class="mg-half">Nom affiché<input id="mail-name" type="text" placeholder="ex. Vianney" autocomplete="off" /></label>
-        </div>
-        <div class="row save-row">
-          <button type="button" id="mail-remove" class="link-btn danger-link" hidden>Retirer</button>
-          <span id="mail-msg" class="ok-msg"></span>
-          <button type="button" id="mail-test" class="pill-btn" hidden>Envoyer un test</button>
-          <button type="button" id="mail-save" class="pill-btn primary">Enregistrer</button>
-        </div>
+        <div id="conn-panel" class="conn-panel"></div>
       </div>
 
       <h3>Outils</h3>
@@ -824,6 +764,7 @@
   <script src="/templates-ui.js"></script>
   <script src="/tools-ui.js"></script>
   <script src="/mail-ui.js"></script>
+  <script src="/connectors.js"></script>
   <script src="/rich-select.js"></script>
 
   <script src="/ai-setup.js"></script>

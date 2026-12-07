@@ -429,7 +429,7 @@
     save(); render();
   };
 
-  window.buildTaskPicker = (noteId, title, voiceConfirm) => {
+  window.buildTaskPicker = (noteId, title, voiceConfirm, connector) => {
     const box = document.createElement("div");
     box.className = "task-picker";
     const status = document.createElement("p");
@@ -464,7 +464,7 @@
         if (!tasks.length) { res.textContent = "Aucune tâche cochée."; return; }
         ok.disabled = true; res.textContent = "Création dans Notion…";
         let c;
-        try { c = await (await fetch("/api/meeting/" + encodeURIComponent(noteId) + "/tasks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tasks }) })).json(); }
+        try { c = await (await fetch("/api/meeting/" + encodeURIComponent(noteId) + "/tasks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tasks, connector }) })).json(); }
         catch (_) { c = { error: "Impossible de joindre le moteur de Jarvis." }; }
         if (window.pendingToolConfirm === confirm) window.pendingToolConfirm = null;
         if (c.error) { res.textContent = "✗ " + c.error; ok.disabled = false; return; }
