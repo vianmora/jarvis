@@ -1,6 +1,13 @@
 // العربية (ar) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ar = {
   strings: {
+    // settings: connectors list, AI quota (connectors.js, chain-ui.js)
+    "Aucun connecteur": "لا يوجد موصل",
+    "Connecter": "اتصال",
+    "Renommer ce connecteur": "إعادة تسمية هذا الموصل",
+    "Quota atteint : Jarvis passe aux autres IA jusqu'à": "تم بلوغ الحصة: يستخدم Jarvis الذكاءات الاصطناعية الأخرى حتى",
+    "En pause": "متوقف مؤقتًا",
+    "Quota de l'IA atteint : voir l'avertissement sur sa carte, plus haut": "تم بلوغ حصة الذكاء الاصطناعي: راجع التنبيه على بطاقته أعلاه",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "التحكم في الحاسوب",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "يستطيع Jarvis التصرف على حاسوبك: فتح تطبيق أو موقع، البحث على الويب، تنزيل مستند وطباعته، قراءة نافذة، استخدام لوحة المفاتيح، قيادة متصفح منفصل. يُقترح عليك كل إجراء أولاً: لا يحدث شيء قبل تأكيدك بنقرة أو بالصوت.",

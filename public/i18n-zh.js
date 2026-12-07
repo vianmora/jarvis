@@ -1,6 +1,13 @@
 // 中文（简体） (zh) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.zh = {
   strings: {
+    // settings: connectors list, AI quota (connectors.js, chain-ui.js)
+    "Aucun connecteur": "没有连接器",
+    "Connecter": "连接",
+    "Renommer ce connecteur": "重命名此连接器",
+    "Quota atteint : Jarvis passe aux autres IA jusqu'à": "配额已用完：Jarvis 将使用其他 AI，直到",
+    "En pause": "已暂停",
+    "Quota de l'IA atteint : voir l'avertissement sur sa carte, plus haut": "AI 配额已用完：请查看上方其卡片上的提示",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "电脑控制",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis 可以在你的电脑上操作：打开应用或网站、网页搜索、下载并打印文档、读取窗口、使用键盘、操控一个独立的浏览器。每个操作都会先向你提出：在你点击或语音确认之前，什么都不会发生。",

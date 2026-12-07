@@ -1,6 +1,13 @@
 // हिन्दी (hi) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.hi = {
   strings: {
+    // settings: connectors list, AI quota (connectors.js, chain-ui.js)
+    "Aucun connecteur": "कोई कनेक्टर नहीं",
+    "Connecter": "कनेक्ट करें",
+    "Renommer ce connecteur": "इस कनेक्टर का नाम बदलें",
+    "Quota atteint : Jarvis passe aux autres IA jusqu'à": "कोटा पूरा हो गया: Jarvis अन्य AI इस्तेमाल करेगा, तब तक",
+    "En pause": "रुका हुआ",
+    "Quota de l'IA atteint : voir l'avertissement sur sa carte, plus haut": "AI का कोटा पूरा हो गया: ऊपर उसके कार्ड पर चेतावनी देखें",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "कंप्यूटर नियंत्रण",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis आपके कंप्यूटर पर काम कर सकता है: ऐप या वेबसाइट खोलना, वेब पर खोजना, दस्तावेज़ डाउनलोड और प्रिंट करना, विंडो पढ़ना, कीबोर्ड चलाना, एक अलग ब्राउज़र चलाना। हर कार्य पहले आपको सुझाया जाता है: क्लिक या आवाज़ से आपकी पुष्टि के बिना कुछ नहीं होता।",
