@@ -1161,6 +1161,15 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Le webhook met trop de temps à répondre.": "वेबहुक जवाब देने में बहुत समय ले रहा है।",
   "Impossible de joindre le webhook (vérifie ta connexion).": "वेबहुक से संपर्क नहीं हो पा रहा (अपना कनेक्शन जाँचें)।",
   "Notion met trop de temps à répondre.": "Notion जवाब देने में बहुत समय ले रहा है।",
+  // editable AI prompts (chain-ui.js, #158)
+  "Consignes de l'IA": "AI के निर्देश",
+  "Consigne de nettoyage de la dictée": "डिक्टेशन साफ़ करने के निर्देश",
+  "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement.": "दूसरे ऐप में बोले गए टेक्स्ट को ठीक करने के लिए (फ़ालतू शब्द, विराम चिह्न, ख़ुद की सुधारी बातें), बिना कभी वह मानें जो आप बोलते हैं। आपकी प्रोफ़ाइल अपने आप जुड़ जाती है।",
+  "Consigne de Jarvis (Dialogue)": "Jarvis के निर्देश (संवाद)",
+  "Sa personnalité et sa façon de répondre. Garde {{date}} et {{longueur}} : Jarvis y met la date et la longueur choisie. Ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement.": "उसका व्यक्तित्व और जवाब देने का तरीका। {{date}} और {{longueur}} रखें: Jarvis वहाँ तारीख़ और चुनी हुई लंबाई भरता है। आपकी प्रोफ़ाइल, पसंद, याददाश्त, एजेंडा और कार्रवाइयाँ (रिमाइंडर, नोट…) अपने आप जुड़ जाती हैं।",
+  "Nettoyer le texte dicté dans les autres applis avec l'IA (un peu plus lent, le texte brut est écrit si l'IA ne répond pas)": "दूसरे ऐप में बोले गए टेक्स्ट को AI से साफ़ करें (थोड़ा धीमा; AI जवाब न दे तो कच्चा टेक्स्ट लिखा जाता है)",
+  "Revenir au texte par défaut": "डिफ़ॉल्ट टेक्स्ट पर वापस जाएँ",
+  "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original.": "सेटिंग्स > कृत्रिम बुद्धिमत्ता, सबसे नीचे: डिक्टेशन साफ़ करने के निर्देश और Jarvis के निर्देश बदलें; «डिफ़ॉल्ट टेक्स्ट पर वापस जाएँ» मूल लौटा देता है।",
 });
 // usage statistics, mute button, hotkey help
 Object.assign(I18N_PACKS.hi.strings, {

@@ -1161,6 +1161,15 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Le webhook met trop de temps à répondre.": "يستغرق الـ Webhook وقتًا طويلًا للرد.",
   "Impossible de joindre le webhook (vérifie ta connexion).": "تعذّر الوصول إلى الـ Webhook (تحقق من اتصالك).",
   "Notion met trop de temps à répondre.": "يستغرق Notion وقتًا طويلًا للرد.",
+  // editable AI prompts (chain-ui.js, #158)
+  "Consignes de l'IA": "تعليمات الذكاء الاصطناعي",
+  "Consigne de nettoyage de la dictée": "تعليمات تنقية الإملاء الصوتي",
+  "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement.": "تُستخدم لتصحيح النص الذي تُمليه في تطبيق آخر (الحشو اللفظي وعلامات الترقيم والتصحيح الذاتي) دون أن تُنفَّذ أبدًا ما تقوله. يُضاف ملفك الشخصي تلقائيًا.",
+  "Consigne de Jarvis (Dialogue)": "تعليمات Jarvis (الحوار)",
+  "Sa personnalité et sa façon de répondre. Garde {{date}} et {{longueur}} : Jarvis y met la date et la longueur choisie. Ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement.": "شخصيته وطريقة إجابته. أبقِ {{date}} و{{longueur}}: يضع Jarvis فيهما التاريخ والطول المختار. تُضاف تلقائيًا ملفك الشخصي وتفضيلاتك وذاكرتك وأجندتك والإجراءات (التذكيرات والملاحظات…).",
+  "Nettoyer le texte dicté dans les autres applis avec l'IA (un peu plus lent, le texte brut est écrit si l'IA ne répond pas)": "تنقية النص الذي تُمليه في التطبيقات الأخرى بالذكاء الاصطناعي (أبطأ قليلًا؛ يُكتب النص الخام إذا لم يستجب الذكاء الاصطناعي)",
+  "Revenir au texte par défaut": "العودة إلى النص الافتراضي",
+  "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original.": "الإعدادات > الذكاء الاصطناعي، في الأسفل: عدّل تعليمات تنقية الإملاء الصوتي وتعليمات Jarvis؛ «العودة إلى النص الافتراضي» تعيد الأصل.",
 });
 // usage statistics, mute button, hotkey help
 Object.assign(I18N_PACKS.ar.strings, {

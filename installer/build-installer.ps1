@@ -68,6 +68,7 @@ $res = @(
   "/resource:$root\focus.js,focus.js",
   "/resource:$root\stats.js,stats.js",
   "/resource:$root\profile-source.js,profile-source.js",
+  "/resource:$root\prompts.js,prompts.js",
   "/resource:$root\dictionary-store.js,dictionary-store.js",
   "/resource:$root\public\index.html,index.html",
   "/resource:$root\public\style.css,style.css",

@@ -41,6 +41,7 @@ static class JarvisSetup
         { "focus.js", "focus.js" },
         { "stats.js", "stats.js" },
         { "profile-source.js", "profile-source.js" },
+        { "prompts.js", "prompts.js" },
         { "dictionary-store.js", "dictionary-store.js" },
         { "jarvis.ico", "jarvis.ico" },
         { "index.html", @"public\index.html" },

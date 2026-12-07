@@ -1161,6 +1161,15 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Le webhook met trop de temps à répondre.": "Вебхук слишком долго не отвечает.",
   "Impossible de joindre le webhook (vérifie ta connexion).": "Не удаётся связаться с вебхуком (проверьте подключение).",
   "Notion met trop de temps à répondre.": "Notion слишком долго не отвечает.",
+  // editable AI prompts (chain-ui.js, #158)
+  "Consignes de l'IA": "Инструкции для ИИ",
+  "Consigne de nettoyage de la dictée": "Инструкция по очистке диктовки",
+  "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement.": "Нужна, чтобы исправлять текст, продиктованный в другом приложении (слова-паразиты, пунктуация, самоисправления), никогда не выполняя то, что ты диктуешь. Твой профиль добавляется автоматически.",
+  "Consigne de Jarvis (Dialogue)": "Инструкция Jarvis (Диалог)",
+  "Sa personnalité et sa façon de répondre. Garde {{date}} et {{longueur}} : Jarvis y met la date et la longueur choisie. Ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement.": "Его характер и манера отвечать. Оставь {{date}} и {{longueur}}: Jarvis подставит туда дату и выбранную длину ответа. Твой профиль, предпочтения, память, календарь и действия (напоминания, заметки…) добавляются автоматически.",
+  "Nettoyer le texte dicté dans les autres applis avec l'IA (un peu plus lent, le texte brut est écrit si l'IA ne répond pas)": "Очищать с помощью ИИ текст, продиктованный в другие приложения (чуть медленнее; если ИИ не отвечает, вводится исходный текст)",
+  "Revenir au texte par défaut": "Вернуть текст по умолчанию",
+  "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original.": "Настройки > Искусственный интеллект, в самом низу: измени инструкцию очистки диктовки и инструкцию Jarvis; «Вернуть текст по умолчанию» восстанавливает оригинал.",
 });
 // usage statistics, mute button, hotkey help
 Object.assign(I18N_PACKS.ru.strings, {

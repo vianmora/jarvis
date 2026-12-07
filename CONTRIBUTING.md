@@ -47,6 +47,7 @@ flowchart LR
 | [stats.js](stats.js) | Usage counters (`statistiques.json`): `GET /api/stats`, `POST /api/stats/dictation` `{ words, seconds }` |
 | [focus.js](focus.js) | Focus mode: steps, timer, distraction detection |
 | [profile-source.js](profile-source.js) | Optional profile read from a local file or a web address (cached) |
+| [prompts.js](prompts.js) | Default and editable system prompts (dictation clean-up, which also receives the dictionary words, and Dialogue); `prompts` in `reglages.json` keeps only overrides (#158) |
 | [public/](public/) | The interface: `app.js` (dialog and voice), `notes.js` (meetings), `connectors.js` (Settings > Connectors and tools), `sphere.js` (the animated sphere), `welcome.js` (guided first launch), `tutorial.js` (5-card mini-tutorial after it), `tips.js` ("Did you know?" banner), `dictionary.js` (Dictionary panel and snippet replacement in dictation) |
 | [installer/Launcher.cs](installer/Launcher.cs) | `Jarvis.exe`: tray icon, keyboard hook, recording, floating sphere, focus window |
 | [installer/Setup.cs](installer/Setup.cs) | `Jarvis-Setup.exe`: per-user installer that embeds every file above and its own `node.exe` |

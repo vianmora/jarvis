@@ -1161,6 +1161,15 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Le webhook met trop de temps à répondre.": "Webhook 响应时间过长。",
   "Impossible de joindre le webhook (vérifie ta connexion).": "无法连接 Webhook（请检查网络连接）。",
   "Notion met trop de temps à répondre.": "Notion 响应时间过长。",
+  // editable AI prompts (chain-ui.js, #158)
+  "Consignes de l'IA": "AI 指令",
+  "Consigne de nettoyage de la dictée": "听写文本清理指令",
+  "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement.": "用于修正在其他应用中听写的文本（口头禅、标点、自我更正），并且绝不执行你口述的内容。你的个人资料会自动添加。",
+  "Consigne de Jarvis (Dialogue)": "Jarvis 指令（对话）",
+  "Sa personnalité et sa façon de répondre. Garde {{date}} et {{longueur}} : Jarvis y met la date et la longueur choisie. Ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement.": "他的性格和回答方式。请保留 {{date}} 和 {{longueur}}：Jarvis 会在此填入日期和所选的回答长度。你的个人资料、偏好、记忆、日程和操作（提醒、笔记等）会自动添加。",
+  "Nettoyer le texte dicté dans les autres applis avec l'IA (un peu plus lent, le texte brut est écrit si l'IA ne répond pas)": "用 AI 清理在其他应用中听写的文本（稍慢；如果 AI 没有响应，则输入原始文本）",
+  "Revenir au texte par défaut": "恢复默认文本",
+  "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original.": "设置 > 人工智能，最底部：可修改听写清理指令和 Jarvis 的指令；“恢复默认文本”会还原为原始内容。",
 });
 // usage statistics, mute button, hotkey help
 Object.assign(I18N_PACKS.zh.strings, {
