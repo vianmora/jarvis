@@ -16,10 +16,10 @@
   const USES = ["dictation", "transcription", "chat"];
   // The one place that reads the server's answer (GET /api/ai, #134, documented in CONTRIBUTING.md "AI settings API"):
   // the rest of this file only sees this shape.
-  const BLOCKED = { key: "key", model: "missing" };
+  const BLOCKED = { key: "key", model: "missing", paid: "paid" };
   function normalize(r) {
     const chains = r.chains || {};
-    const entry = (e) => ({ provider: String(e.provider || ""), model: String(e.model || ""), ...(e.baseUrl ? { baseUrl: String(e.baseUrl) } : {}), label: e.label || "", ready: e.ready !== false });
+    const entry = (e) => ({ provider: String(e.provider || ""), model: String(e.model || ""), ...(e.baseUrl ? { baseUrl: String(e.baseUrl) } : {}), label: e.label || "", ready: e.ready !== false, paid: !!e.paid });
     const ai = {
       providers: (r.providers || []).map((p) => ({
         id: p.id,
@@ -164,7 +164,7 @@
         }
       } else {
         const s1 = el("section", { className: "ai-step" }, el("h4", { textContent: "Ajoute tes IA" }));
-        s1.append(renderAdded(), adding ? renderAddForm() : renderAddButton(), msg, renderLocalEngine());
+        s1.append(renderAdded(), adding ? renderAddForm() : renderAddButton(), msg);
         const s2 = el("section", { className: "ai-step" }, el("h4", { textContent: "Choisis leurs actions" }), renderTabs(), renderHow());
         const s3 = el("section", { className: "ai-step" });
         AiSetup.renderRecap(s3, ai.chains);
@@ -224,14 +224,18 @@
       if (menuOpen) wrap.append(renderMenu(false));
       return wrap;
     }
-    const menuIds = () => Object.keys(AiSetup.AIS).filter((id) => !providerOf(id).added);
+    // "Whisper (installer en local)" (#145): Settings only (the first-launch guide picks an AI that can chat), until installed.
+    const whisperOffered = () => !welcome && !ai.local.installed && providerOf("local").installable !== false && !!AiSetup.WHISPER;
+    const menuIds = () => [...Object.keys(AiSetup.AIS).filter((id) => !providerOf(id).added), ...(whisperOffered() ? ["whisper"] : [])];
+    const menuMeta = (id) => (id === "whisper" ? AiSetup.WHISPER : AiSetup.AIS[id]);
+    const menuLogo = (id) => (id === "whisper" ? logo("local") : logo(id));
 
     // The "Ajouter une IA" menu: a popup in Settings, always open in the first-launch guide.
     function renderMenu(inline) {
       const menu = el("div", { className: "ai-menu" + (inline ? " inline" : ""), role: "menu", "aria-label": "Ajouter une IA" });
       for (const id of menuIds()) {
-        const meta = AiSetup.AIS[id];
-        const item = el("button", { type: "button", className: "ai-option", role: "menuitem", dataset: { focus: "opt-" + id } }, logo(id),
+        const meta = menuMeta(id);
+        const item = el("button", { type: "button", className: "ai-option", role: "menuitem", dataset: { focus: "opt-" + id } }, menuLogo(id),
           el("span", { className: "ai-option-text" }, el("strong", { textContent: meta.name }), meta.sub ? el("span", { className: "ai-option-sub", textContent: meta.sub }) : null));
         item.addEventListener("click", () => openAdd(id));
         menu.append(item);
@@ -255,10 +259,12 @@
       const f = box.querySelector(".ai-add input");
       if (f) f.focus();
       if (id === "ollama") submitAdd();
+      if (id === "whisper") { const d = box.querySelector(".ai-local-model"); if (d) d.focus(); }
     }
 
     // Key (and address) of the AI picked in the menu, checked by the server before anything is saved.
     function renderAddForm() {
+      if (adding === "whisper") return renderLocalForm();
       const id = adding, meta = AiSetup.metaOf(id), p = providerOf(id);
       const form = el("form", { className: "ai-add", autocomplete: "off" });
       form.append(el("div", { className: "ai-add-head" }, logo(id), el("strong", { textContent: meta.name })));
@@ -327,25 +333,27 @@
     }
 
     // ---------- whisper.cpp on this PC ----------
-    let localSt = null, machine = null, localTimer = 0, wantModel = "", showLocal = false;
+    let localSt = null, machine = null, localTimer = 0, wantModel = "";
     const gb = (mb) => (mb >= 1000 ? (Math.round(mb / 100) / 10).toLocaleString(LOCALE) + " Go" : Math.round(mb) + " Mo");
     const pct = (p) => (typeof p === "number" ? p : p && typeof p === "object" ? (p.percent ?? (p.total ? (p.done / p.total) * 100 : 0)) : 0);
-    function renderLocalEngine() {
-      if (ai.local.installed && !showLocal && !(localSt && localSt.progress != null)) return el("div", { hidden: true });
-      const d = el("details", { className: "ai-local" });
-      d.append(el("summary", { textContent: "Transcrire sur ce PC, sans Internet" }));
-      d.append(el("p", { className: "muted small", textContent: "Jarvis télécharge un moteur de transcription (whisper.cpp) et un modèle : ta voix et tes réunions restent sur ton ordinateur. Il faut un ordinateur récent." }));
+    // Opened from the "Ajouter une IA" menu ("Whisper (installer en local)"), like the key form of an AI.
+    function renderLocalForm() {
+      const form = el("div", { className: "ai-add ai-local" });
+      form.append(el("div", { className: "ai-add-head" }, logo("local"), el("strong", { textContent: AiSetup.WHISPER.name })));
+      form.append(el("p", { className: "muted small", textContent: "Jarvis télécharge un moteur de transcription (whisper.cpp) et un modèle : ta voix et tes réunions restent sur ton ordinateur. Il faut un ordinateur récent." }));
       const body = el("div", { className: "ai-local-body" });
-      d.append(body);
-      d.addEventListener("toggle", () => { if (d.open) loadLocal(body); });
-      if (showLocal || (localSt && localSt.progress != null)) { d.open = true; loadLocal(body); }
-      return d;
+      const cancel = el("button", { type: "button", className: "link-btn", textContent: "Annuler" });
+      cancel.addEventListener("click", () => { adding = null; say("", "muted"); render(); });
+      form.append(body, el("div", { className: "row ai-add-actions" }, cancel));
+      if (localSt) drawLocal(body);
+      loadLocal(body);
+      return form;
     }
     async function loadLocal(body) {
       const [e, m] = await Promise.all([api("GET", "/api/engines"), machine ? Promise.resolve(machine) : api("GET", "/api/machine")]);
       if (!m.error) machine = m;
       localSt = e.local || (m && m.local) || null;
-      drawLocal(body);
+      if (body.isConnected) drawLocal(body);
     }
     function drawLocal(body) {
       body.textContent = "";
@@ -379,13 +387,15 @@
       clearTimeout(localTimer);
       const tick = async () => {
         const e = await api("GET", "/api/engines");
-        if (e.local) { localSt = e.local; if (body.isConnected) drawLocal(body); }
+        // the form may have been drawn again since the click: update the one in the page
+        if (e.local) { localSt = e.local; const b = body.isConnected ? body : box.querySelector(".ai-local-body"); if (b) drawLocal(b); }
         if (e.local && e.local.progress) { localTimer = setTimeout(tick, 1000); return; }
         if (e.local && e.local.installed && !e.local.error) {
           await api("PUT", "/api/engines", { localModel: model });
           // the server puts the new engine last in both audio lists; older servers get it from the page
           const added = await api("POST", "/api/ai/providers", { id: "local" });
-          if (!added.error && added.providers) { ai = normalize(added); showLocal = false; render(); changed(); return; }
+          if (!added.error && added.providers) { ai = normalize(added); if (adding === "whisper") adding = null; render(); changed(); return; }
+          if (adding === "whisper") adding = null;
           await refresh();
           const next = { ...ai.chains };
           let touched = false;
@@ -398,12 +408,10 @@
       };
       localTimer = setTimeout(tick, 1000);
     }
-    // Settings > My computer, "switch to a lighter model": open the local engine with that model selected.
+    // Settings > My computer, "switch to a lighter model": open the local engine form with that model selected.
     async function pickLocalModel(id) {
-      wantModel = id || ""; showLocal = true;
+      wantModel = id || ""; adding = "whisper"; menuOpen = false;
       await refresh();
-      const d = box.querySelector(".ai-local");
-      if (d && !d.open) d.open = true;
     }
 
     // ---------- 2. one ordered list per use ----------
@@ -432,6 +440,7 @@
       const s = ai.states[keyOf(e)] || {};
       if (s.state === "key") return el("span", { className: "ai-state bad", textContent: "Clé refusée" });
       if (s.state === "missing") return el("span", { className: "ai-state bad", textContent: "Modèle introuvable" });
+      if (s.state === "paid" || e.paid) return el("span", { className: "ai-state paid", textContent: "Payant", title: "Pas inclus dans l'offre gratuite de ta clé" });
       if (s.state === "paused" && s.until && s.until > Date.now()) return el("span", { className: "ai-state wait" }, el("span", { textContent: "En pause jusqu'à" }), " ", el("span", { textContent: untilText(s.until), dataset: { noi18n: "" } }));
       if (!e.ready) return el("span", { className: "ai-state bad", textContent: e.provider === "local" ? "Pas installé" : "Clé manquante" });
       if (e.provider === "local" && i === list.length - 1 && list.length > 1) return el("span", { className: "ai-state last", textContent: "Dernier recours" });
@@ -446,7 +455,7 @@
       list.forEach((e, i) => ol.append(renderRow(use, e, i)));
       panel.append(ol);
       if (!list.length) panel.append(el("p", { className: "warn small", textContent: use === "chat" ? "Aucun modèle : Jarvis ne peut pas te répondre. Ajoute-en un." : "Aucun modèle pour cet usage." }));
-      const left = ai.compatible[use].filter((c) => !list.some((e) => sameEntry(e, c)));
+      const left = ai.compatible[use].filter((c) => !c.paid && !list.some((e) => sameEntry(e, c)));
       const foot = el("div", { className: "row ai-rows-foot" });
       if (left.length) {
         const add = el("button", { type: "button", className: "link-btn", textContent: "+ Ajouter un modèle", dataset: { focus: "addmodel-" + use } });
@@ -460,9 +469,30 @@
       }
       foot.append(el("span", { className: "ai-saved ok-msg", dataset: { use } }));
       panel.append(foot, el("p", { className: "muted small ai-why", textContent: WHY[use] }));
+      const paidBy = [...new Set(ai.compatible[use].filter((c) => c.paid).map((c) => c.provider))];
+      if (paidBy.length) panel.append(renderPaidNote(paidBy));
       return panel;
     }
-
+    // Models a free key cannot use are greyed (#145); a paying user asks for one check per service, never a probe of every model.
+    function renderPaidNote(ids) {
+      const note = el("p", { className: "muted small ai-paid-note" }, el("span", { textContent: "Les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé." }), " ");
+      const btn = el("button", { type: "button", className: "link-btn", textContent: "J'ai un abonnement payant", dataset: { focus: "paid-plan" } });
+      btn.addEventListener("click", async () => {
+        btn.disabled = true;
+        say("Je vérifie l'accès aux modèles payants…", "muted");
+        let last = null;
+        for (const id of ids) {
+          const r = await api("POST", "/api/ai/plan", { provider: id });
+          if (r.error || !r.providers) { btn.disabled = false; return say(r.error || NO_SERVER); }
+          last = r;
+        }
+        ai = normalize(last);
+        render();
+        say(last.message || "", last.ok ? "ok-msg" : "warn");
+      });
+      note.append(btn);
+      return note;
+    }
     function renderRow(use, e, i) {
       const list = ai.chains[use];
       const li = el("li", { className: "ai-row", dataset: { index: String(i) } });
@@ -488,7 +518,12 @@
       const group = el("optgroup", { label: t(COMPATIBLE[use]) });
       const offered = ai.compatible[use].filter((c) => sameEntry(c, e) || !list.some((x) => sameEntry(x, c)));
       if (!offered.some((c) => sameEntry(c, e))) offered.unshift(e);
-      offered.forEach((c, k) => { const o = new Option(modelLabel(c), String(k)); o.selected = sameEntry(c, e); group.append(o); });
+      offered.forEach((c, k) => {
+        const o = new Option(modelLabel(c) + (c.paid ? " · " + t("Payant") : ""), String(k));
+        o.selected = sameEntry(c, e);
+        o.disabled = c.paid && !o.selected;
+        group.append(o);
+      });
       sel.append(group);
       sel.addEventListener("change", () => {
         const next = list.slice();

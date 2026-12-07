@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const mailer = require("./mailer");
 const connector = require("./connector");
+const store = require("./connectors-store");
 
 let FILE = "", readKeys = () => ({}), saveKey = () => {};
 
@@ -44,12 +45,11 @@ function read() {
 function write(d) { fs.writeFileSync(FILE, JSON.stringify(d, null, 2), "utf8"); }
 const keyName = (id) => "OUTIL_" + id.toUpperCase().replace(/[^A-Z0-9]/g, "_") + "_URL";
 
+// the e-mail and Notion task tools use the first E-mail connector ready / Notion connector with a task base
+const mailConnector = () => store.firstFull((c) => c.type === "email" && c.ready);
+const taskConnector = () => store.firstFull((c) => c.type === "notion" && c.tasks);
 function setup(keys) {
-  return {
-    brevo: !!keys.BREVO_API_KEY,
-    smtp: !!mailer.status().ready,
-    notion: !!(keys.NOTION_TOKEN && connector.readConf().tasksDb),
-  };
+  return { brevo: !!keys.BREVO_API_KEY, smtp: !!mailConnector(), notion: !!taskConnector() };
 }
 // what is missing for this tool to work, or "" when it is ready
 function missing(t, keys, s) {
@@ -165,33 +165,25 @@ async function run(id, args) {
     if (t.kind === "webhook") {
       const url = keys[keyName(t.id)];
       if (!url) return { error: "L'adresse de ce webhook manque : rebranche l'outil dans les réglages." };
-      let res;
-      if (t.method === "GET") {
-        const u = new URL(url);
-        for (const [k, v] of Object.entries(args)) u.searchParams.set(k, typeof v === "string" ? v : JSON.stringify(v));
-        res = await fetch(u, { signal: AbortSignal.timeout(60000) });
-      } else {
-        res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...args, source: "jarvis" }), signal: AbortSignal.timeout(60000) });
-      }
-      const body = (await res.text()).slice(0, 2000);
-      if (!res.ok) return { error: `Le webhook a répondu une erreur (${res.status}).` };
-      let msg = "";
-      try { const j = JSON.parse(body); msg = j.message || j.text || j.result || ""; if (typeof msg !== "string") msg = JSON.stringify(msg); } catch (_) { msg = /^\s*</.test(body) ? "" : body; }
-      return { ok: true, message: msg ? String(msg).slice(0, 400) : "C'est fait." };
+      return await store.postWebhook(url, t.method, args);
     }
     if (CHAT_KINDS.includes(t.kind)) {
       const url = keys[keyName(t.id)];
       if (!url) return { error: "L'adresse de ce canal manque : rebranche l'outil dans les réglages." };
-      return await postChat(t.kind, url, chatText(args));
+      return await store.postChat(t.kind, url, chatText(args));
     }
     if (t.kind === "smtp-email") {
+      const c = mailConnector();
+      if (!c) return { error: "Configure d'abord le serveur d'envoi dans Réglages > Connecteurs et outils > E-mail." };
       const text = String(args.text || args.message || "");
-      return await mailer.send({ to: args.to || args.email, cc: args.cc, subject: args.subject, html: textToHtml(text) });
+      return await mailer.send(c, c.password, { to: args.to || args.email, cc: args.cc, subject: args.subject, html: textToHtml(text) });
     }
     if (t.kind === "notion-task") {
       const title = String(args.title || args.titre || args.text || "").trim();
       if (!title) return { error: "Il manque le titre de la tâche." };
-      const r = await connector.createTasks([{ title, due: String(args.due || ""), description: String(args.description || "") }], {}, "");
+      const c = taskConnector();
+      if (!c) return { error: "Choisis ta base de tâches dans Réglages > Connecteurs et outils." };
+      const r = await connector.createTasks(c, [{ title, due: String(args.due || ""), description: String(args.description || "") }], {}, "");
       return r.ok ? { ok: true, message: "Tâche « " + title.slice(0, 120) + " » créée dans Notion." } : { error: r.error };
     }
     const key = keys.BREVO_API_KEY;
@@ -238,32 +230,10 @@ async function run(id, args) {
   }
 }
 
-const textToHtml = (text) => String(text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+const textToHtml = store.textToHtml;
 function chatText(args) {
   const t = args.text || args.message || args.texte || args.content;
   if (typeof t === "string" && t.trim()) return t.trim();
   return Object.entries(args).map(([k, v]) => k + " : " + (typeof v === "string" ? v : JSON.stringify(v))).join("\n");
 }
-// Slack, Discord, Teams and Google Chat each take a slightly different message body.
-async function postChat(kind, url, text) {
-  if (!text) return { error: "Le message est vide." };
-  const names = { slack: "Slack", discord: "Discord", teams: "Teams", gchat: "Google Chat" };
-  // Discord refuses messages over 2000 characters: long ones go in several parts.
-  const parts = kind === "discord" ? (text.match(/[\s\S]{1,1990}/g) || []).slice(0, 5) : [text.slice(0, kind === "gchat" ? 4000 : 30000)];
-  for (const part of parts) {
-    let body;
-    if (kind === "discord") body = { content: part, username: "Jarvis" };
-    else if (kind === "teams") body = { type: "message", attachments: [{ contentType: "application/vnd.microsoft.card.adaptive", contentUrl: null, content: {
-      $schema: "http://adaptivecards.io/schemas/adaptive-card.json", type: "AdaptiveCard", version: "1.4", body: [{ type: "TextBlock", text: part, wrap: true }] } }] };
-    else body = { text: part };
-    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(30000) });
-    if (!res.ok) {
-      if ([401, 403, 404].includes(res.status)) return { error: names[kind] + " ne reconnaît pas cette adresse : elle a peut-être été supprimée. Recrée-la et rebranche l'outil." };
-      const detail = (await res.text().catch(() => "")).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 160);
-      return { error: names[kind] + " refuse le message (" + res.status + ")" + (detail ? " : " + detail : "") + "." };
-    }
-  }
-  return { ok: true, message: "Message publié sur " + names[kind] + "." };
-}
-
 module.exports = { init, list, add, remove, setBrevo, promptSection, extract, run, CHAT_KINDS };

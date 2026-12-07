@@ -40,11 +40,12 @@ flowchart LR
 | [stt.js](stt.js) | Speech-to-text engines for meetings and dictation: Gemini, any OpenAI-compatible `/audio/transcriptions` API, or whisper.cpp run locally |
 | [providers.js](providers.js) | Other AI providers: Groq, OpenAI, Claude, Mistral, OpenRouter, Ollama, any OpenAI-compatible service |
 | [chain.js](chain.js) | The three ordered model lists (dictation, meeting transcription, chat and summaries), their migration from older settings, and the model states (paused, blocked) inferred from the services' answers |
-| [connector.js](connector.js) | Notion connector, with the user's own integration key |
+| [connectors-store.js](connectors-store.js) | Connectors (E-mail, Notion, Slack, Webhook), several named ones per type: `connectors.json`, their secrets in `MES_CLES.txt`, migration of the older Notion and SMTP settings, tests, Slack and webhook sending |
+| [connector.js](connector.js), [mailer.js](mailer.js) | Notion and SMTP calls, given one connector's settings and secret |
 | [tools.js](tools.js) | Webhooks and Brevo actions the AI may propose, sent only after the user confirms |
 | [focus.js](focus.js) | Focus mode: steps, timer, distraction detection |
 | [profile-source.js](profile-source.js) | Optional profile read from a local file or a web address (cached) |
-| [public/](public/) | The interface: `app.js` (dialog and voice), `notes.js` (meetings), `sphere.js` (the animated sphere), `welcome.js` (guided first launch), `tutorial.js` (5-card mini-tutorial after it), `tips.js` ("Did you know?" banner) |
+| [public/](public/) | The interface: `app.js` (dialog and voice), `notes.js` (meetings), `connectors.js` (Settings > Connectors and tools), `sphere.js` (the animated sphere), `welcome.js` (guided first launch), `tutorial.js` (5-card mini-tutorial after it), `tips.js` ("Did you know?" banner) |
 | [installer/Launcher.cs](installer/Launcher.cs) | `Jarvis.exe`: tray icon, keyboard hook, recording, floating sphere, focus window |
 | [installer/Setup.cs](installer/Setup.cs) | `Jarvis-Setup.exe`: per-user installer that embeds every file above and its own `node.exe` |
 | [installer/Theme.cs](installer/Theme.cs) | Shared look (light, violet gradient, rounded) of the native installer, uninstall and error windows |
@@ -57,12 +58,12 @@ The installed app keeps everything in `%APPDATA%\Jarvis` (Windows), `~/Library/A
 
 | File | Content |
 |---|---|
-| `MES_CLES.txt` | API keys, webhook URLs (secret) |
+| `MES_CLES.txt` | API keys, webhook URLs, each connector's secret (`CONNECTOR_<ID>_TOKEN`, `_PASSWORD`, `_URL`) |
 | `agenda.json` | Secret iCal link of the calendar |
 | `reglages.json`, `memoire.json` | Profile, preferences, memories |
 | `sessions/`, `reunions/` | Conversations, meeting notes and transcripts (`reunions/` is the default notes folder; `dossier-notes.json` holds the one chosen in Settings > General) |
-| `profil-source.json` (cached web profile), `focus.json`, `outils.json`, `notion.json`, `modeles-synthese.json` | Web profile cache, focus history, tools, Notion settings, summary templates |
-| `etat-modeles.json` | State of each model of the lists (`provider:model`): paused until a date (quota, overload) or blocked (refused key, unknown model), with the reason. No key, only a short fingerprint of a refused one |
+| `profil-source.json` (cached web profile), `focus.json`, `outils.json`, `connectors.json`, `modeles-synthese.json` | Web profile cache, focus history, tools, connectors (no secret), summary templates. `notion.json` and `mail.json` are the older single Notion and SMTP settings, read once by the migration |
+| `etat-modeles.json` | State of each model of the lists (`provider:model`): paused until a date (quota, overload) or blocked (refused key, model not on this plan, unknown model), with the reason; `plan:<provider>` when a key reached a paid model. No key, only a short fingerprint |
 | `transcription.log` (+ `transcription.old.log`) | One line per meeting chunk event: `queued`, `start` (tracks, bytes), `done` (call time `ms`, engine/host, segment count), `silent`, `failed`/`gave-up` (code, sanitised error). Rotated past 512 KB. Never a key nor transcribed text |
 
 These names are in French because existing installs rely on them.
@@ -82,6 +83,7 @@ Audio lists accept `gemini`, `groq`, `openai`, `mistral`, `custom` and `local` (
 | 429, per-minute limit | `retry-after` (Gemini: `RetryInfo.retryDelay`; OpenRouter: `X-RateLimit-Reset`, ms since the epoch), else 60 s |
 | 429, daily quota (Gemini: a `QuotaFailure` whose `quotaId` says `PerDay`, or a "daily" message; Groq: `x-ratelimit-remaining-requests: 0`, which counts per day) | until the reset (Gemini: midnight, Pacific time) |
 | 5xx, no answer, time limit | 2 min, doubled at each failure up to 30 min, back to 0 at the first success |
+| Not on this plan (Gemini: 429 with a free-tier quota of `limit: 0`, or 403 `PERMISSION_DENIED` about the model; Groq: 403 model permission) | blocked for 7 days or until the key changes (reason `paid`); shown greyed with a "Payant" tag |
 | 401, 403 (and Gemini's 400 "API key") | blocked until the key changes (its fingerprint is kept) |
 | 404 | blocked until the lists are saved again |
 | 402 (credit used up) | 1 h |
@@ -90,6 +92,9 @@ Audio lists accept `gemini`, `groq`, `openai`, `mistral`, `custom` and `local` (
 Mistral documents no rate-limit header: only `retry-after`, if sent, and the rules above apply. whisper.cpp, Chrome, Ollama and any service on `127.0.0.1` are never paused.
 A missing key or address moves on without pausing. In the chat list, any other error (a 400) stops and is shown; in the audio lists, any failure moves on.
 When every model is paused, the dialog says so, and a meeting chunk stays on disk to be retried later.
+
+Models with no free tier are also listed in `PAID_ONLY` ([providers.js](providers.js), with its sources): Settings shows them greyed (`paid: true`) until the key reaches one.
+A success on one of them, or `POST /api/ai/plan` ("J'ai un abonnement payant"), records `plan:<provider>` with the key's fingerprint and lifts that list for this key. Jarvis never tries every model to find out.
 
 Settings written before the lists are migrated when read, without loss: `chain` → `chat`, `transcriptionChain` → `transcription`,
 `dictationEngine`/`dictationBaseUrl`/`dictationModel` → `dictation` (Chrome's dictation becomes Chrome then Gemini, as clips sent to the server went to Gemini).
@@ -125,12 +130,13 @@ The interface (Settings > AI, the first-launch guide, the data recap) uses these
   chains: {
     dictation: [item], transcription: [item], chat: [item],
     // item: { provider, model, baseUrl?, label: "Groq · whisper-large-v3-turbo", host, local, ready,
-    //         state: { state: "ok" | "paused" | "blocked", until: ISO date or null, reason } }
-    // reason: "" | "minute" | "day" | "limit" | "overload" | "credit" | "key" | "model"
+    //         state: { state: "ok" | "paused" | "blocked", until: ISO date or null, reason }, paid }
+    // reason: "" | "minute" | "day" | "limit" | "overload" | "credit" | "key" | "paid" | "model"
+    // paid: true when this key cannot use the model (static PAID_ONLY list, or the service said so)
     // ready: false when its key is missing or the engine is not installed (it is then skipped)
   },
   compatible: {                 // models each usage can use, from configured providers only
-    dictation: [{ provider: "chrome", model: "", label: "Chrome" }, { provider: "groq", model: "whisper-large-v3-turbo", label: "…" }],
+    dictation: [{ provider: "chrome", model: "", label: "Chrome" }, { provider: "groq", model: "whisper-large-v3-turbo", label: "…", paid: false }],
     transcription: [/* … */], chat: [/* … */],
   },
   local: { installed, running, model, supported, recommended, models: [/* … */] },  // whisper.cpp, as in /api/engines
@@ -140,10 +146,35 @@ The interface (Settings > AI, the first-launch guide, the data recap) uses these
 - `PUT /api/ai/chains` `{ dictation?, transcription?, chat? }`: each list given replaces the saved one (incompatible items dropped, none may end up empty); models blocked by a 404 are tried again. Answers like `GET /api/ai`.
 - `POST /api/ai/providers` `{ id, key?, baseUrl? }`: tests the key (a model list request), saves it, and adds the provider's default models at the end of each list it can serve, before whisper.cpp and Ollama. `id: "local"` adds whisper.cpp once installed (`POST /api/local-engine/install`). Answers like `GET /api/ai`.
 - `DELETE /api/ai/providers/:id`: forgets the key and removes the provider's models from every list. Answers like `GET /api/ai`.
+- `POST /api/ai/plan` `{ provider }` (Gemini, Groq): one tiny request to one model of the paid list, only when the user asks. Answers like `GET /api/ai`, plus `ok` and a `message`.
 - `POST /api/stt/clip` (body: the audio, `Content-Type` its type): walks the dictation list without `chrome`; a model slower than about 8 s for a clip moves on. Returns `{ text, via }` or `{ error, code }`.
   The page runs Chrome's recognition itself when `chrome` is first, and sends the clip here when it fails.
 
 `GET`/`PUT /api/chain`, `GET /api/chain/models` and `GET`/`PUT /api/engines` still work on the lists while the interface moves to `/api/ai`: they show the chat and transcription lists grouped by provider, and the head of each audio list.
+
+### Connectors
+
+Connectors are where a note can be sent; tools (`outils.json`, [tools.js](tools.js)) are actions the AI proposes during a chat, and stay separate.
+`connectors.json` holds `{ connectors: [{ id, type, name, ...settings }] }`, `type` being `email`, `notion`, `slack` or `webhook`; `id` is 10 hex characters.
+Settings without secret: `host`, `port`, `security`, `user`, `fromEmail`, `fromName` (E-mail); `meetingsDb`, `tasksDb`, `hidden` (Notion); `method` (Webhook).
+Each secret is in `MES_CLES.txt`: `CONNECTOR_<ID>_PASSWORD` (base64, `b64:` prefix), `CONNECTOR_<ID>_TOKEN` (Notion) or `CONNECTOR_<ID>_URL` (Slack, Webhook). No route ever returns one: the page gets `hasPassword`, `hasToken` or `hasUrl`.
+
+At the first start without `connectors.json`, `NOTION_TOKEN` + `notion.json` become a Notion connector named "Notion", and `mail.json` + `SMTP_PASSWORD` an E-mail connector named "E-mail".
+The old keys are removed only once the new file and keys read back as written; otherwise the file is dropped and the migration runs again at the next start.
+
+Routes (errors are `{ error }`, a French sentence):
+
+- `GET /api/connectors` → `{ connectors: [view] }`; a view is the settings above plus `ready` (and `tasks` for Notion: a key and a task base).
+- `POST /api/connectors` `{ type, name }` → `{ connector, connectors }`.
+- `GET /api/connectors/:id` → the view, plus `notion` (fields of the meetings base, as in Settings) for Notion.
+- `PUT /api/connectors/:id` `{ name?, ...settings, token? | password? | url? }`: a Notion key is checked with Notion before it is saved. → `{ connector, connectors, notion? }`.
+- `DELETE /api/connectors/:id` forgets the connector and its secret.
+- `POST /api/connectors/:id/test`: a test e-mail to the sender, a key check for Notion, a test message for Slack, `{ event: "test" }` for a webhook.
+- `GET /api/connectors/:id/databases` and `/options` (`?refresh=1`): Notion bases, and the lists offered when filing a meeting.
+
+A note is sent with `POST /api/meeting/:id/export` (Notion), `/email`, `/send` (Slack, Webhook) or `/tasks`, each with `connector` in the body.
+`reunion.json` keeps the Notion connector used in `exported.connector`; "Create the tasks" uses the one chosen in the Send menu, else that one.
+The chat tools "E-mail" and "Notion: create a task" use the first E-mail connector ready and the first Notion connector with a task base.
 
 ### Transcription engines
 

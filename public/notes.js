@@ -1034,7 +1034,8 @@ async function copyNote(kind) {
 
 {
   const btn = $("note-notion"), pop = $("notion-pop"), msg = $("np-msg");
-  let opts = null;
+  let opts = null, notionId = "";   // Notion lists of the connector chosen in the menu
+  const sameConnector = (n) => !!(n.exported && (!n.exported.connector || n.exported.connector === notionId));
   const close = () => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); };
   const byName = (a, b) => a.name.localeCompare(b.name, "fr");
   const done = (o) => (/termin|annul|archiv|fini/i.test(o.state || "") ? 1 : 0);
@@ -1092,7 +1093,7 @@ async function copyNote(kind) {
   }
   document.querySelectorAll('input[name="np-mode"]').forEach((r) => r.addEventListener("change", () => setExportMode(mode())));
   function guess(n) {
-    const prev = (n.exported && n.exported.values) || {};
+    const prev = (sameConnector(n) && n.exported.values) || {};
     const hay = ((n.title || "") + " " + (n.attendees || []).map((a) => a.name || a.email || "").join(" ")).toLowerCase();
     for (const s of sels()) s.value = "";
     refill();
@@ -1125,11 +1126,11 @@ async function copyNote(kind) {
     const match = (opts.meetings || []).find((x) => day(x.date) === when && [...words(x.name)].some((w) => tw.has(w)));
     $("np-url").value = "";
     $("np-meeting").value = match ? match.id : "";
-    setExportMode((n.exported && n.exported.updated) || match ? "existing" : "new");
+    setExportMode((sameConnector(n) && n.exported.updated) || match ? "existing" : "new");
   }
   function showExported(n) {
     msg.innerHTML = "";
-    if (!n.exported) return;
+    if (!sameConnector(n)) return;
     msg.className = "np-msg ok";
     msg.append("✓ Déjà envoyée le " + new Date(n.exported.at).toLocaleDateString(LOCALE) + " · ");
     const a = document.createElement("a");
@@ -1141,7 +1142,7 @@ async function copyNote(kind) {
     msg.className = "np-msg";
     msg.textContent = "Lecture de tes listes Notion…";
     try {
-      const r = await (await fetch("/api/connector/options" + (force ? "?refresh=1" : ""))).json();
+      const r = await (await fetch("/api/connectors/" + encodeURIComponent(notionId) + "/options" + (force ? "?refresh=1" : ""))).json();
       if (r.error) { msg.className = "np-msg warn"; msg.textContent = r.error; return false; }
       opts = r;
     } catch (_) { msg.className = "np-msg warn"; msg.textContent = "Impossible de joindre le moteur de Jarvis."; return false; }
@@ -1165,39 +1166,39 @@ async function copyNote(kind) {
     msg.className = "np-msg"; msg.textContent = "";
     const items = $("sv-items");
     items.innerHTML = '<p class="np-hint">Chargement…</p>';
-    const get = (u) => fetch(u).then((r) => r.json()).catch(() => ({}));
-    const [st, tl] = await Promise.all([get("/api/connector"), get("/api/tools")]);
+    const all = ((await fetch("/api/connectors").then((r) => r.json()).catch(() => ({}))).connectors || []).filter((c) => c.ready);
     items.innerHTML = "";
     const add = (label, sub, onClick) => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "sv-item";
       const s1 = document.createElement("strong"); s1.textContent = label;
-      const s2 = document.createElement("span"); s2.textContent = sub;
+      // the item is skipped by i18n.js (the name is the user's own): only the line below is translated
+      const s2 = document.createElement("span"); s2.textContent = tr(sub);
       b.append(s1, s2);
       b.addEventListener("click", onClick);
       items.append(b);
     };
-    add("E-mail", "Envoyer les notes améliorées aux participants", () => { close(); window.openMailComposer && window.openMailComposer(openNote); });
-    if (st.notion) add("Notion", "Ranger la réunion dans ta base de réunions", async () => {
-      sendView("notion");
-      if (opts || (await load(false))) { guess(openNote); showExported(openNote); }
-    });
-    if (st.tasks) add("Tâches Notion", "Créer les tâches à partir des actions de la réunion", () => {
-      sendView("tasks");
-      const box = $("sv-tasks-box");
-      box.innerHTML = "";
-      if (window.buildTaskPicker) box.append(window.buildTaskPicker(openNote.id, openNote.title));
-    });
-    for (const t of (tl.tools || [])) {
-      const chat = CHAT_KINDS.includes(t.kind);
-      if (!t.ready || (t.kind !== "webhook" && t.kind !== "brevo-email" && !chat)) continue;
-      add(t.name, t.kind === "brevo-email" ? "Envoyer les notes améliorées par e-mail" : chat ? "Publier les notes améliorées dans ce canal" : (t.description || "Webhook").slice(0, 80), () => openTool(t));
+    for (const c of all) {
+      if (c.type === "email") add(c.name, "Envoyer les notes améliorées aux participants", () => { close(); window.openMailComposer && window.openMailComposer(openNote, c.id); });
+      else if (c.type === "notion") {
+        add(c.name, "Ranger la réunion dans ta base de réunions", async () => {
+          sendView("notion");
+          if (notionId !== c.id) { notionId = c.id; opts = null; }
+          if (opts || (await load(false))) { guess(openNote); showExported(openNote); }
+        });
+        if (c.tasks) add(c.name, "Créer les tâches à partir des actions de la réunion", () => {
+          sendView("tasks");
+          const box = $("sv-tasks-box");
+          box.innerHTML = "";
+          if (window.buildTaskPicker) box.append(window.buildTaskPicker(openNote.id, openNote.title, false, c.id));
+        });
+      } else add(c.name, c.type === "slack" ? "Publier les notes améliorées dans ce canal" : "Envoyer la réunion à ce webhook", () => openTool(c));
     }
     if (!items.children.length) {
       msg.className = "np-msg warn";
       msg.textContent = "Aucun connecteur branché pour l'instant.";
       const go = document.createElement("button"); go.type = "button"; go.className = "np-link"; go.textContent = " En brancher un dans les réglages";
-      go.addEventListener("click", () => { close(); window.openSetup && window.openSetup("", "connecteurs"); });
+      go.addEventListener("click", () => { close(); if (window.loadConnectors) window.loadConnectors(); if (window.openSetup) window.openSetup("", "connecteurs"); });
       msg.append(go);
     }
   });
@@ -1210,17 +1211,12 @@ async function copyNote(kind) {
   }
   pop.querySelectorAll(".np-back").forEach((b) => b.addEventListener("click", () => sendView("list")));
   let toolChoice = null;
-  const CHAT_KINDS = ["slack", "discord", "teams", "gchat"];
-  function openTool(t) {
-    toolChoice = t;
+  function openTool(c) {
+    toolChoice = c;
     sendView("tool");
-    const mail = t.kind === "brevo-email";
-    $("sv-tool-title").textContent = t.name;
-    $("sv-mail").hidden = !mail;
-    if (mail) { $("sv-subject").value = tr("Compte rendu : " + ((openNote && openNote.title) || tr("Réunion"))); setTimeout(() => $("sv-to").focus(), 0); }
-    $("sv-tool-hint").textContent = mail
-      ? "Jarvis envoie les notes améliorées (ou tes notes s'il n'y en a pas encore). Rien ne part avant que tu cliques « Envoyer »."
-      : CHAT_KINDS.includes(t.kind) ? "Jarvis publie le titre, la date et les notes améliorées (ou tes notes s'il n'y en a pas encore). Rien ne part avant que tu cliques « Envoyer »."
+    $("sv-tool-title").textContent = c.name;
+    $("sv-tool-hint").textContent = c.type === "slack"
+      ? "Jarvis publie le titre, la date et les notes améliorées (ou tes notes s'il n'y en a pas encore). Rien ne part avant que tu cliques « Envoyer »."
       : "Jarvis envoie à ce webhook le titre, la date, les participants, les notes améliorées, tes notes et la transcription.";
     $("sv-tool-send").disabled = false;
   }
@@ -1232,7 +1228,7 @@ async function copyNote(kind) {
     try {
       const r = await (await fetch("/api/meeting/" + encodeURIComponent(openNote.id) + "/send", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tool: toolChoice.id, to: $("sv-to").value.trim(), subject: $("sv-subject").value }),
+        body: JSON.stringify({ connector: toolChoice.id }),
       })).json();
       msg.className = r.error ? "np-msg warn" : "np-msg ok";
       msg.textContent = r.error ? r.error : "✓ " + (r.message || "Envoyé.");
@@ -1255,7 +1251,7 @@ async function copyNote(kind) {
       if (dirty) await saveNow();
       const r = await (await fetch(`/api/meeting/${openNote.id}/export`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ values: Object.fromEntries(sels().map((s) => [s.dataset.name, s.value])), pageId, pageUrl }),
+        body: JSON.stringify({ connector: notionId, values: Object.fromEntries(sels().map((s) => [s.dataset.name, s.value])), pageId, pageUrl }),
       })).json();
       if (r.error) { msg.className = "np-msg warn"; msg.textContent = r.error; return; }
       openNote.exported = r.exported || { url: r.url, at: new Date().toISOString() };

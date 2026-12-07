@@ -68,14 +68,17 @@ Jarvis démarre avec Windows et attend discrètement (icône près de l'horloge)
 - **Intelligence artificielle** : les mêmes choix que dans le guide de démarrage (gratuit avec Google, confidentiel sur ton ordinateur, confidentiel hébergé en France, ta propre clé, ou un choix par usage), avec le résumé « Où vont tes données ». Une coche ✓ montre le mode en service. Chaque note porte un badge qui dit où son audio a été transcrit : en local, en France, en Europe ou chez Google.
   - **IA de secours et plafonds**, en dessous : deux listes ordonnées, une pour la conversation et une pour la transcription des réunions. Jarvis les essaie dans l'ordre et passe à la suivante quand une IA est surchargée, a épuisé son quota, répond trop lentement ou a atteint son plafond du jour. Les IA gratuites sont préréglées : ajoute **Groq** ou **OpenRouter** (ses modèles gratuits `:free` sont cochés en premier), colle la clé (**Obtenir une clé** ouvre la bonne page), c'est tout.
     À côté de chaque clé, **Plafond par jour** est le nombre maximal de requêtes que Jarvis lui envoie par jour (remis à zéro à minuit ; vide = pas de plafond), avec le nombre utilisé aujourd'hui, par exemple `312 / 1000`. **Modèles** liste ce que le service propose : coche ceux que Jarvis peut utiliser, dans l'ordre où il les essaie (↑ en remonte un). Chaque réponse indique en petit, dessous, l'IA et le modèle qui l'ont écrite (par exemple `Groq · openai/gpt-oss-120b`), et la conversation le garde.
-- **Notion** (Réglages > Connecteurs et outils) :
-  1. Sur notion.so/profile/integrations, crée une intégration interne « Jarvis » et copie son Secret (`ntn_…`).
-  2. Colle-le dans Jarvis et clique « Brancher ».
-  3. Dans Notion, sur la page qui contient tes bases : ⋯ > Connexions > ajoute « Jarvis ».
-  4. Dans Jarvis, choisis ta base de réunions et ta base de tâches, puis coche les champs à proposer à l'envoi (Jarvis les lit dans ta base : client, projet, type de réunion…).
-- **E-mail** (Réglages > Connecteurs et outils) : le serveur d'envoi de ta boîte mail, pour envoyer tes notes depuis une note (« Envoyer vers » > « E-mail »). Choisis ta messagerie dans la liste pour pré-remplir, puis indique ton adresse et ton mot de passe, et clique « Envoyer un test ».
-  - **Gmail** : il faut un « mot de passe d'application » (myaccount.google.com/apppasswords, avec la validation en deux étapes activée), pas ton mot de passe habituel.
-  - Si ton antivirus analyse les e-mails (Avast, AVG…), garde **STARTTLS, port 587**.
+- **Connecteurs** (Réglages > Connecteurs et outils) : là où Jarvis peut envoyer tes notes. Quatre types : **E-mail**, **Notion**, **Slack** et **Webhook** (n8n, Make, Zapier…). Tu peux en brancher plusieurs du même type, chacun avec son nom (par exemple « Notion · Asso A » et « Notion · Asso B », « Slack · #direction ») : ce sont eux que propose le bouton « Envoyer vers » d'une note.
+  - À gauche, tes connecteurs, puis en gris des exemples pas encore branchés : clique sur un exemple, ou sur « + Ajouter un connecteur » (choisis le type, puis le nom). Sur un écran étroit, une liste déroulante et un bouton « + » les remplacent. À droite, les réglages du connecteur choisi : son nom, « Débrancher », et selon le type :
+  - **E-mail** : le serveur d'envoi de ta boîte mail. Choisis ta messagerie dans la liste pour pré-remplir, indique ton adresse et ton mot de passe, puis « Envoyer un test ». Pour **Gmail**, il faut un « mot de passe d'application » (myaccount.google.com/apppasswords, avec la validation en deux étapes activée), pas ton mot de passe habituel. Si ton antivirus analyse les e-mails (Avast, AVG…), garde **STARTTLS, port 587**.
+  - **Notion** (une clé par connecteur, deux associations peuvent avoir deux espaces) :
+    1. Sur notion.so/profile/integrations, crée une intégration interne « Jarvis » et copie son Secret (`ntn_…`).
+    2. Colle-le dans Jarvis et clique « Brancher ».
+    3. Dans Notion, sur la page qui contient tes bases : ⋯ > Connexions > ajoute « Jarvis ».
+    4. Dans Jarvis, choisis ta base de réunions et ta base de tâches (facultative), puis coche les champs à proposer à l'envoi (Jarvis les lit dans ta base : client, projet, type de réunion…).
+  - **Slack** : l'adresse du webhook entrant du canal (`https://hooks.slack.com/…`), puis « Envoyer un test ».
+  - **Webhook** : l'adresse (https, ou une adresse locale), la méthode POST ou GET, puis « Envoyer un test ». Jarvis y envoie le titre, la date, les participants, les notes améliorées, tes notes et la transcription.
+  - Les clés, mots de passe et adresses restent dans `MES_CLES.txt` : la page ne les revoit jamais.
   - Le mot de passe reste dans `MES_CLES.txt` et n'est jamais réaffiché.
 - **Langue** (Réglages > Général) : français, English, español, português, русский, 中文, 日本語, हिन्दी, বাংলা ou العربية (l'arabe s'affiche de droite à gauche). Ça change l'interface, la voix de Jarvis, la reconnaissance vocale, ses réponses et les notes améliorées. Pour une voix naturelle, installe la voix de la langue dans Windows (Paramètres > Heure et langue > Voix). Le menu de l'icône près de l'horloge et la petite fenêtre du mode focus existent en français et en anglais : pour les autres langues ils s'affichent en anglais, au prochain lancement de Jarvis.
 - **Démarrage** : lancer Jarvis au démarrage de Windows.
@@ -114,8 +117,8 @@ Ces informations sont enregistrées sur ton PC (`%APPDATA%\Jarvis`), mais elles 
 - **Modèles** : Réglages > Modèles de synthèse. Modifie le plan des modèles de Jarvis (« Rétablir l'original » pour revenir en arrière) ou crée les tiens.
 - Les icônes à droite de la date et des participants : **copier** (notes améliorées, transcription, tes notes ou tout : la mise en forme se garde en collant dans Notion), **envoyer vers**, **supprimer** (avec confirmation).
 - **E-mail** (dans « Envoyer vers ») : ouvre une petite fenêtre déplaçable avec les destinataires (tape une adresse puis Entrée ou virgule), l'objet et le texte déjà rédigé à partir de tes notes améliorées. Tu peux le retoucher (gras, titres, listes, liens) et choisir d'envoyer les notes améliorées, tes notes ou les deux. Si tu fermes la fenêtre, le brouillon est gardé.
-- **Envoyer vers** : la liste montre seulement ce que tu as branché dans les réglages : Notion, Tâches Notion, tes canaux Slack, Teams, Discord ou Google Chat (les notes améliorées y sont publiées), tes webhooks (HubSpot, Zapier, Make, n8n…) et l'e-mail Brevo (destinataire et objet à remplir). Rien ne part avant que tu cliques « Envoyer ».
-- **Tâches Notion** : Jarvis relit la réunion et propose les actions à faire ; décoche ou corrige, puis « Créer les tâches ». Elles arrivent dans la base de tâches choisie dans les réglages, liées aux mêmes pages que la réunion quand ta base de tâches a un champ qui s'y prête (un enjeu, un projet…).
+- **Envoyer vers** : une entrée par connecteur branché, avec son nom : E-mail (fenêtre d'envoi aux participants ; si tu as plusieurs connecteurs E-mail, choisis l'expéditeur en haut), Notion (« Ranger la réunion » et, s'il a une base de tâches, « Créer les tâches »), Slack (les notes améliorées sont publiées dans le canal) et Webhook. Les outils (réglés plus bas dans la même page) n'y figurent pas. Rien ne part avant que tu cliques « Envoyer ».
+- **Tâches Notion** : Jarvis relit la réunion et propose les actions à faire ; décoche ou corrige, puis « Créer les tâches ». Elles arrivent dans la base de tâches du connecteur Notion choisi, liées aux mêmes pages que la réunion quand ta base de tâches a un champ qui s'y prête (un enjeu, un projet…).
 - **Notion** : « Nouvelle page » crée la réunion dans ta base Réunions ; « Réunion déjà préparée » complète une réunion qui existe déjà (choisis-la dans la liste ou colle son lien Notion) : Jarvis y ajoute le compte rendu à la fin et remplit les champs choisis. Les champs proposés viennent de ta base de réunions ; choisir un client réduit les listes suivantes (ses projets, ses enjeux…). À brancher d'abord dans les réglages.
 - En mode Dialogue, Jarvis connaît tes notes : demande-lui « qu'est-ce qu'on a décidé à ma dernière réunion avec … ? ».
 - En mode Notes, le mode mains libres se coupe (sinon Jarvis répondrait à la réunion). Maintenir Ctrl + Windows dans Notes dicte dans la note ouverte au lieu de passer en mode Dialogue ; maintiens-le quand Dialogue est affiché pour parler à Jarvis.
@@ -127,8 +130,8 @@ Ces informations sont enregistrées sur ton PC (`%APPDATA%\Jarvis`), mais elles 
 **Outils** : Réglages > Connecteurs et outils > Outils > « + Ajouter un outil ». Choisis ce que Jarvis doit pouvoir faire ; chaque type explique en quelques étapes comment le brancher :
 
 - **Slack, Microsoft Teams, Discord, Google Chat** : publier un message dans un canal (colle l'adresse du webhook ou du workflow du canal).
-- **E-mail (ta messagerie)** : envoyer un e-mail depuis ta propre boîte, avec les réglages « E-mail » ci-dessus.
-- **Notion : créer une tâche** : ajouter une tâche (titre, échéance, détail) dans ta base de tâches Notion.
+- **E-mail (ta messagerie)** : envoyer un e-mail depuis ta propre boîte, avec le premier connecteur E-mail prêt.
+- **Notion : créer une tâche** : ajouter une tâche (titre, échéance, détail) dans la base de tâches du premier connecteur Notion qui en a une.
 - **Webhook (n8n, Make, Zapier…)** : lancer n'importe quel scénario, en expliquant quand t'en servir et quelles informations envoyer.
 - **Brevo** : envoyer un e-mail ou ajouter un contact.
 
@@ -153,10 +156,10 @@ Quand tu lui demandes, Jarvis **propose** l'action dans la discussion avec ce qu
 Les raccourcis Windows habituels (Ctrl + Windows + flèche, Ctrl + Windows + D…) continuent de marcher : Jarvis les ignore.
 
 ## Mon ordinateur
-**Réglages > Mon ordinateur** montre comment ton ordinateur tient le coup, ce qui compte surtout pour le mode local (whisper.cpp, Ollama) : mémoire (RAM), processeur, espace disque libre et batterie (sur un portable seulement).
-Quand le moteur local tourne, l'écran affiche aussi ce qu'il consomme (mémoire et part du processeur), le modèle choisi et la RAM qu'il demande.
+Le **panneau de droite** (bouton engrenage, en haut à droite) montre comment ton ordinateur tient le coup, ce qui compte surtout pour le mode local (whisper.cpp, Ollama) : mémoire (RAM), processeur, espace disque libre et batterie (sur un portable seulement).
+Quand le moteur local tourne, il affiche aussi ce qu'il consomme (mémoire et part du processeur) et le modèle choisi.
 Si le modèle demande plus de mémoire que ton ordinateur n'en a, ou s'il en reste peu en ce moment, une alerte propose de **Passer à un modèle plus léger** : elle t'amène au choix du modèle local dans **Réglages > Intelligence artificielle**.
-Les mesures se rafraîchissent toutes les 2 secondes, seulement tant que cet écran est ouvert, et n'ont pas besoin de droits administrateur.
+Les mesures se rafraîchissent toutes les 2 secondes, seulement tant que le panneau est ouvert, et n'ont pas besoin de droits administrateur. Le bouton **Paramètres** du panneau ouvre les réglages complets.
 
 ## Mises à jour
 Quand une nouvelle version de Jarvis sort, un petit bouton discret « Mises à jour » apparaît en haut à gauche, dans toutes les vues (Dialogue, Notes…) ; le bouton « Mettre à jour » s'affiche aussi dans **Réglages > Général > Mises à jour**. Un clic sur le petit bouton ouvre un panneau compact avec le numéro de version, « Voir les nouveautés » (ce qui a changé), « Mettre à jour » et « Ignorer cette version ».
@@ -182,7 +185,7 @@ Jarvis te demande si tu veux aussi effacer ta clé et tes conversations.
 | Ta clé et tes conversations archivées | `%APPDATA%\Jarvis` (fichier `MES_CLES.txt`, dossier `sessions`, journal `jarvis.log`) |
 | Tes notes de réunion | `%APPDATA%\Jarvis\reunions` par défaut (un dossier par note). Pour le voir ou le changer : **Réglages > Général > Dossier de tes notes** (**Ouvrir le dossier**, **Parcourir…**). Si le dossier choisi disparaît (disque débranché…), les notes vont dans le dossier par défaut en attendant. |
 | Tes sessions de focus | `%APPDATA%\Jarvis\focus.json` |
-| Tes modèles de synthèse, tes outils et tes réglages Notion | `%APPDATA%\Jarvis\modeles-synthese.json`, `%APPDATA%\Jarvis\outils.json`, `%APPDATA%\Jarvis\notion.json` (la clé Notion, les adresses des webhooks et la clé Brevo sont dans `MES_CLES.txt`) |
+| Tes modèles de synthèse, tes outils et tes connecteurs | `%APPDATA%\Jarvis\modeles-synthese.json`, `%APPDATA%\Jarvis\outils.json`, `%APPDATA%\Jarvis\connectors.json` (les clés Notion, mots de passe d'e-mail, adresses Slack et des webhooks et la clé Brevo sont dans `MES_CLES.txt`) |
 
 ## En cas de souci
 | Message | Solution |

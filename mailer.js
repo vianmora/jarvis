@@ -1,31 +1,16 @@
 // Sending e-mails through your own mail server (SMTP), with no extra library.
-// Settings: mail.json in the data folder (server, port, security, login, sender).
-// The password stays in MES_CLES.txt (SMTP_PASSWORD) and is never sent back to the page.
-const fs = require("fs");
-const path = require("path");
+// Each call gets one E-mail connector's settings (server, port, security, login, sender) and its password;
+// the password stays in MES_CLES.txt (connectors-store.js) and is never sent back to the page.
 const net = require("net");
 const tls = require("tls");
 const crypto = require("crypto");
 
-let CONF_FILE = null;
-let getPassword = () => "";
-function init(opts) {
-  CONF_FILE = path.join(opts.dataDir, "mail.json");
-  if (opts.getPassword) getPassword = opts.getPassword;
-}
-
 const EMAIL_RE = /^[^\s@<>",;:]+@[^\s@<>",;:]+\.[^\s@<>",;:]+$/;
 const clean = (s, n) => String(s || "").replace(/[\r\n]+/g, " ").trim().slice(0, n || 200);
 
-function readConf() {
-  try { return { host: "", port: 465, security: "ssl", user: "", fromEmail: "", fromName: "", ...JSON.parse(fs.readFileSync(CONF_FILE, "utf8")) }; }
-  catch (_) { return { host: "", port: 465, security: "ssl", user: "", fromEmail: "", fromName: "" }; }
-}
-function status() {
-  const c = readConf();
-  return { ...c, hasPassword: !!getPassword(), ready: !!(c.host && c.fromEmail && (getPassword() || !c.user)) };
-}
-function saveConf(b = {}) {
+const DEFAULTS = { host: "", port: 465, security: "ssl", user: "", fromEmail: "", fromName: "" };
+const ready = (c, password) => !!(c.host && c.fromEmail && (password || !c.user));
+function cleanConf(b = {}) {
   const host = clean(b.host, 200).toLowerCase();
   if (!/^[a-z0-9.-]{3,200}$/.test(host)) return { error: "Indique l'adresse du serveur d'envoi (par exemple smtp.gmail.com)." };
   const port = Math.round(Number(b.port));
@@ -33,11 +18,8 @@ function saveConf(b = {}) {
   const security = ["ssl", "starttls", "none"].includes(b.security) ? b.security : "ssl";
   const fromEmail = clean(b.fromEmail, 200);
   if (!EMAIL_RE.test(fromEmail)) return { error: "Adresse d'expéditeur invalide." };
-  const c = { host, port, security, user: clean(b.user, 200), fromEmail, fromName: clean(b.fromName, 100) };
-  fs.writeFileSync(CONF_FILE, JSON.stringify(c, null, 2));
-  return { ok: true };
+  return { host, port, security, user: clean(b.user, 200), fromEmail, fromName: clean(b.fromName, 100) };
 }
-function reset() { try { fs.unlinkSync(CONF_FILE); } catch (_) {} }
 
 // trusted certificates: Node's own list plus the Windows ones (antivirus or company mail filters add theirs there)
 let CA = null;
@@ -142,9 +124,8 @@ function friendly(e) {
 
 const parseList = (v) => (Array.isArray(v) ? v : String(v || "").split(/[,;\s]+/)).map((x) => clean(x, 200)).filter(Boolean);
 
-async function send({ to, cc, subject, html } = {}) {
-  const c = readConf();
-  const password = getPassword();
+async function send(conf, password, { to, cc, subject, html } = {}) {
+  const c = { ...DEFAULTS, ...conf };
   if (!c.host || !c.fromEmail) return { error: "Configure d'abord le serveur d'envoi dans Réglages > Connecteurs et outils > E-mail." };
   const rto = parseList(to), rcc = parseList(cc);
   const bad = [...rto, ...rcc].find((x) => !EMAIL_RE.test(x));
@@ -181,4 +162,4 @@ async function send({ to, cc, subject, html } = {}) {
   }
 }
 
-module.exports = { init, status, saveConf, reset, send, readConf };
+module.exports = { DEFAULTS, ready, cleanConf, send };

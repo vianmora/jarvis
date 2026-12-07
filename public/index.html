@@ -154,10 +154,6 @@
                 <div id="sv-tool" hidden>
                   <button type="button" class="np-back np-link">‹ Envoyer vers</button>
                   <p class="np-title" id="sv-tool-title"></p>
-                  <div id="sv-mail" hidden>
-                    <label>Destinataire<input id="sv-to" type="email" placeholder="prenom@exemple.fr" autocomplete="off" /></label>
-                    <label>Objet<input id="sv-subject" type="text" autocomplete="off" /></label>
-                  </div>
                   <p class="np-hint" id="sv-tool-hint"></p>
                   <div class="np-actions"><span></span><button type="button" id="sv-tool-send" class="pill-btn primary">Envoyer</button></div>
                 </div>
@@ -301,6 +297,12 @@
       <p class="muted"><span>Modèle choisi :</span> <b id="side-machine-model-name"></b></p>
       <p class="muted" id="side-machine-engine-idle" hidden>Le moteur local est arrêté, il ne consomme rien.</p>
       <p class="muted" id="side-machine-engine-use" hidden><span>Consommation du moteur local :</span> <b id="side-machine-engine-ram"></b> <span>de mémoire</span><span id="side-machine-engine-cpu-wrap"> · <b id="side-machine-engine-cpu"></b> <span>du processeur</span></span></p>
+      <div class="warn-box" id="side-machine-low-ram-warn" hidden>
+        <strong>Attention :</strong>
+        <span id="side-machine-warn-total" hidden>Ce modèle demande plus de mémoire que ton ordinateur n'en a.</span>
+        <span id="side-machine-warn-free" hidden>Il reste peu de mémoire disponible : ferme d'autres applications ou choisis un modèle plus léger.</span><br/>
+        <button type="button" id="side-machine-switch-model" class="link-btn" hidden>Passer à un modèle plus léger</button>
+      </div>
     </div>
     </div>
     <button type="button" id="side-settings" class="side-settings">
@@ -459,7 +461,6 @@
         <button type="button" data-sec="agenda"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span>Agenda</span></button>
         <button type="button" data-sec="connecteurs"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span>Connecteurs et outils</span></button>
         <button type="button" data-sec="syntheses"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13H8"/><path d="M16 17H8"/><path d="M16 13h-2"/></svg><span>Modèles de synthèse</span></button>
-        <button type="button" data-sec="mon-ordinateur"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg><span>Mon ordinateur</span></button>
         <button type="button" data-sec="general"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Général</span></button>
       </nav>
       <div class="set-body">
@@ -549,74 +550,18 @@
 
       </section>
       <section class="set-sec" data-sec="connecteurs" hidden>
-      <h3>Notion</h3>
-      <p class="muted">Jarvis range tes réunions et crée tes tâches directement dans Notion, avec ta propre clé. Tu choisis ici tes bases : rien n'est figé.</p>
-      <div id="notion-step1">
-        <ol class="steps">
-          <li>Ouvre <a href="https://www.notion.so/profile/integrations" target="_blank" rel="noopener">notion.so/profile/integrations</a>, clique sur <strong>Nouvelle intégration</strong> (type « Interne »), appelle-la « Jarvis » et choisis ton espace.</li>
-          <li>Copie le <strong>Secret</strong> (il commence par <code>ntn_</code>) et colle-le ci-dessous.</li>
-          <li>Dans Notion, ouvre la page qui contient tes bases (réunions, tâches, contacts, projets…), clique sur <strong>⋯</strong> &gt; <strong>Connexions</strong> et ajoute « Jarvis ». Toutes les bases rangées dessous deviennent visibles.</li>
-        </ol>
-        <div class="row">
-          <input id="notion-token" type="password" placeholder="ntn_…" autocomplete="off" />
-          <button type="button" id="notion-connect" class="pill-btn primary">Brancher</button>
+      <h3>Connecteurs et outils</h3>
+      <p class="muted">Jarvis s'adapte à ton organisation. Il peut envoyer tes notes directement là où tu en as le plus besoin.</p>
+      <div class="conn">
+        <div class="conn-side">
+          <div id="conn-pick" class="conn-pick empty">
+            <select id="conn-select" aria-label="Connecteur"></select>
+            <button type="button" id="conn-add-mini" class="pill-btn" title="Ajouter un connecteur" aria-label="Ajouter un connecteur">+</button>
+          </div>
+          <nav id="conn-list" class="conn-list" aria-label="Connecteurs"></nav>
+          <button type="button" id="conn-add" class="pill-btn conn-add">+ Ajouter un connecteur</button>
         </div>
-      </div>
-      <div id="notion-step2" hidden>
-        <p id="notion-state" class="ok-msg"></p>
-        <div class="field">
-          <span class="field-label">Base des réunions</span>
-          <select id="notion-meetings" data-noi18n></select>
-        </div>
-        <div class="field">
-          <span class="field-label">Base des tâches <span class="muted small">(facultatif : pour « Créer les tâches »)</span></span>
-          <select id="notion-tasks" data-noi18n></select>
-        </div>
-        <p class="muted small">Tu ne vois pas une base ? Dans Notion, ouvre-la (ou la page au-dessus), ⋯ &gt; Connexions &gt; ajoute « Jarvis », puis <button type="button" id="notion-refresh" class="link-btn">actualise la liste</button>.</p>
-        <div id="notion-fields-box" class="sub-block" hidden>
-          <h4>Champs proposés quand tu envoies une réunion</h4>
-          <p class="muted small">Lus dans ta base de réunions. Décoche ceux que tu ne veux pas voir. Le titre, la date et le compte rendu sont toujours remplis.</p>
-          <ul id="notion-fields" class="check-list"></ul>
-        </div>
-        <div class="row">
-          <button type="button" id="notion-remove" class="link-btn danger-link">Débrancher Notion</button>
-          <span id="notion-msg" class="ok-msg"></span>
-        </div>
-      </div>
-
-      <h3>E-mail</h3>
-      <p class="muted">Pour envoyer tes notes améliorées par e-mail depuis une note (« Envoyer vers » &gt; « E-mail »), Jarvis passe par ta propre boîte mail. Indique ici son serveur d'envoi.</p>
-      <div class="sub-block" id="mail-block">
-        <div class="field">
-          <span class="field-label">Ta messagerie</span>
-          <select id="mail-preset">
-            <option value="">— Choisis pour pré-remplir —</option>
-            <option value="smtp.gmail.com|587|starttls">Gmail</option>
-            <option value="smtp.office365.com|587|starttls">Outlook / Microsoft 365</option>
-            <option value="smtp-mail.outlook.com|587|starttls">Outlook.com / Hotmail</option>
-            <option value="ssl0.ovh.net|587|starttls">OVH</option>
-            <option value="smtp.ionos.fr|587|starttls">IONOS</option>
-            <option value="smtp.orange.fr|465|ssl">Orange</option>
-            <option value="smtp-relay.brevo.com|587|starttls">Brevo (SMTP)</option>
-            <option value="other">Autre</option>
-          </select>
-          <p id="mail-hint" class="muted small"></p>
-        </div>
-        <div class="mail-grid">
-          <label class="mg-wide">Serveur d'envoi<input id="mail-host" type="text" placeholder="smtp.exemple.fr" autocomplete="off" /></label>
-          <label>Port<input id="mail-port" type="number" min="1" max="65535" placeholder="587" /></label>
-          <label>Sécurité<select id="mail-security"><option value="ssl">SSL/TLS</option><option value="starttls">STARTTLS</option><option value="none">Aucune</option></select></label>
-          <label class="mg-half">Identifiant<input id="mail-user" type="text" placeholder="souvent ton adresse e-mail" autocomplete="off" /></label>
-          <label class="mg-half">Mot de passe<input id="mail-pass" type="password" placeholder="Mot de passe" autocomplete="new-password" /></label>
-          <label class="mg-half">Adresse d'expéditeur<input id="mail-from" type="email" placeholder="toi@exemple.fr" autocomplete="off" /></label>
-          <label class="mg-half">Nom affiché<input id="mail-name" type="text" placeholder="ex. Vianney" autocomplete="off" /></label>
-        </div>
-        <div class="row save-row">
-          <button type="button" id="mail-remove" class="link-btn danger-link" hidden>Retirer</button>
-          <span id="mail-msg" class="ok-msg"></span>
-          <button type="button" id="mail-test" class="pill-btn" hidden>Envoyer un test</button>
-          <button type="button" id="mail-save" class="pill-btn primary">Enregistrer</button>
-        </div>
+        <div id="conn-panel" class="conn-panel"></div>
       </div>
 
       <h3>Outils</h3>
@@ -664,55 +609,6 @@
         <button type="button" id="tpl-add" class="pill-btn">+ Nouveau modèle</button>
         <span id="tpl-msg" class="ok-msg"></span>
       </div>
-      </section>
-      <section class="set-sec" data-sec="mon-ordinateur" hidden>
-      <h3>État de ton ordinateur</h3>
-      <p class="muted">État de ton ordinateur et de ses performances. Les mesures rafraîchissent seulement si cet écran est ouvert.</p>
-      <div class="machine-gauges">
-        <div class="gauge-row">
-          <div class="gauge">
-            <div class="gauge-label">Mémoire (RAM)</div>
-            <div class="gauge-value" id="machine-ram-used">—</div>
-            <div class="gauge-bar"><div id="machine-ram-bar" class="gauge-fill"></div></div>
-            <div class="gauge-sub"><span>Disponible :</span> <b id="machine-ram-free">—</b></div>
-            <div class="gauge-sub"><span>Total :</span> <b id="machine-ram-total">—</b></div>
-          </div>
-          <div class="gauge">
-            <div class="gauge-label">Processeur</div>
-            <div class="gauge-value" id="machine-cpu">—</div>
-            <div class="gauge-bar"><div id="machine-cpu-bar" class="gauge-fill"></div></div>
-          </div>
-        </div>
-        <div class="gauge-row">
-          <div class="gauge">
-            <div class="gauge-label">Disque</div>
-            <div class="gauge-value" id="machine-disk-used">—</div>
-            <div class="gauge-bar"><div id="machine-disk-bar" class="gauge-fill"></div></div>
-            <div class="gauge-sub"><span>Libre :</span> <b id="machine-disk">—</b></div>
-          </div>
-          <div class="gauge" id="machine-battery-gauge" hidden>
-            <div class="gauge-label">Batterie</div>
-            <div class="gauge-value" id="machine-battery">—</div>
-            <div class="gauge-bar"><div id="machine-battery-bar" class="gauge-fill"></div></div>
-          </div>
-        </div>
-      </div>
-
-      <h3 id="machine-local-title">Moteur local</h3>
-      <p id="machine-ollama" class="muted" hidden>Moteur local : Ollama tourne.</p>
-      <p id="machine-local-status" class="muted">—</p>
-      <div id="machine-local-info" hidden>
-        <p class="muted"><span>Modèle choisi :</span> <b id="machine-model-name"></b> · <b id="machine-model-size"></b> · <span>RAM conseillée :</span> <b id="machine-model-ram"></b></p>
-        <p class="muted" id="machine-engine-idle" hidden>Le moteur local est arrêté, il ne consomme rien.</p>
-        <p class="muted" id="machine-engine-use" hidden><span>Consommation du moteur local :</span> <b id="machine-engine-ram"></b> <span>de mémoire</span><span id="machine-engine-cpu-wrap"> · <b id="machine-engine-cpu"></b> <span>du processeur</span></span></p>
-        <div class="warn-box" id="machine-low-ram-warn" hidden>
-          <strong>Attention :</strong>
-          <span id="machine-warn-total" hidden>Ce modèle demande plus de mémoire que ton ordinateur n'en a.</span>
-          <span id="machine-warn-free" hidden>Il reste peu de mémoire disponible : ferme d'autres applications ou choisis un modèle plus léger.</span><br/>
-          <button type="button" id="machine-switch-model" class="link-btn" hidden>Passer à un modèle plus léger</button>
-        </div>
-      </div>
-
       </section>
       <section class="set-sec" data-sec="general" hidden>
       <h3>Langue</h3>
@@ -824,6 +720,7 @@
   <script src="/templates-ui.js"></script>
   <script src="/tools-ui.js"></script>
   <script src="/mail-ui.js"></script>
+  <script src="/connectors.js"></script>
   <script src="/rich-select.js"></script>
 
   <script src="/ai-setup.js"></script>

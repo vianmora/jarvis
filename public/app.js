@@ -1172,23 +1172,21 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") { closeDrawer(); closeAgenda(); $("setup").hidden = true; $("focus").hidden = true; }
 });
 
-// "My computer": measured only while a view of it is open (the settings section or the side panel) and the page is visible.
-// Both views share one fetch and one renderer: the side panel reuses the section's ids with a "side-" prefix.
-let machineTimer = null, machineSec = "", machineBusy = false, machineLighter = "";
+// "My computer": measured only while the side panel is open and the page is visible.
+let machineTimer = null, machineBusy = false, machineLighter = "";
 const sideOpen = () => !$("side-panel").hidden;
-const machineActive = () => ((!$("setup").hidden && machineSec === "mon-ordinateur") || sideOpen()) && !document.hidden;
+const machineActive = () => sideOpen() && !document.hidden;
 function syncMachinePolling() {
   if (machineActive()) {
     if (!machineTimer) { refreshMachineInfo(); machineTimer = setInterval(refreshMachineInfo, 2000); }
   } else if (machineTimer) { clearInterval(machineTimer); machineTimer = null; }
 }
-// every way of closing the window (button, cross, Escape, click outside) just sets [hidden]
-new MutationObserver(syncMachinePolling).observe($("setup"), { attributes: true, attributeFilter: ["hidden"] });
+// closing the panel just sets [hidden]
 new MutationObserver(syncMachinePolling).observe($("side-panel"), { attributes: true, attributeFilter: ["hidden"] });
 document.addEventListener("visibilitychange", syncMachinePolling);
 const goFmt = (n) => n.toLocaleString(LOCALE, { maximumFractionDigits: 1 }) + " Go";
 const moFmt = (n) => (n >= 1000 ? goFmt(n / 1000) : Math.round(n) + " Mo");
-// the compact panel shows only part of the section: elements it lacks are skipped
+// elements missing from the panel are skipped
 const mEls = (id) => [$("machine-" + id), $("side-machine-" + id)].filter(Boolean);
 const mText = (id, t) => { for (const el of mEls(id)) el.textContent = t; };
 const mHide = (id, h) => { for (const el of mEls(id)) el.hidden = h; };
@@ -1248,17 +1246,17 @@ async function refreshMachineInfo() {
     const tooBig = model.minRamGb > ramTotal, lowFree = ramFree < needFree;
     const lighter = (loc.models || []).filter((x) => x.sizeMb < model.sizeMb).sort((a, b) => b.sizeMb - a.sizeMb)[0];
     machineLighter = lighter ? lighter.id : "";
-    $("machine-low-ram-warn").hidden = !(tooBig || lowFree);
-    $("machine-warn-total").hidden = !tooBig;
-    $("machine-warn-free").hidden = tooBig || !lowFree;
-    $("machine-switch-model").hidden = !lighter;
+    mHide("low-ram-warn", !(tooBig || lowFree));
+    mHide("warn-total", !tooBig);
+    mHide("warn-free", tooBig || !lowFree);
+    mHide("switch-model", !lighter);
   } catch (e) {
     console.error("Failed to fetch machine info:", e);
   } finally { machineBusy = false; }
 }
 // the local model is picked in Settings > Artificial intelligence, under "Transcrire sur ce PC, sans Internet"
-$("machine-switch-model").addEventListener("click", () => {
-  showSetupSection("ia");
+$("side-machine-switch-model").addEventListener("click", () => {
+  openSetup("", "ia");
   loadProvider();
   aiSettings.pickLocalModel(machineLighter);
 });
@@ -1270,8 +1268,6 @@ function showSetupSection(name) {
   localStorage.setItem("jarvis.setupSection", name);
   document.querySelector(".set-body").scrollTop = 0;
   if (name === "syntheses" && window.loadTemplates) window.loadTemplates();
-  machineSec = name;
-  syncMachinePolling();
 }
 $("set-nav").addEventListener("click", (e) => { const b = e.target.closest("[data-sec]"); if (b) showSetupSection(b.dataset.sec); });
 function openSetup(_msg = "", section = "") {
@@ -1386,7 +1382,7 @@ $("memory-clear").addEventListener("click", async () => {
 });
 
 // The gear toggles a side panel docked in the main layout; "Paramètres" there opens the full settings as the gear used to.
-function openSettings() { refreshKeyState(); loadProvider(); loadStartup(); loadUpdateSettings(); loadNotesFolder(); loadConnector(); loadMail(); openSetup(); }
+function openSettings() { refreshKeyState(); loadProvider(); loadStartup(); loadUpdateSettings(); loadNotesFolder(); if (window.loadConnectors) window.loadConnectors(); openSetup(); }
 function setSidePanel(open, { focus = false } = {}) {
   $("side-panel").hidden = !open;
   $("settings-btn").setAttribute("aria-expanded", String(open));
@@ -1400,152 +1396,6 @@ $("side-settings").addEventListener("click", openSettings);
 // Esc only when focus is inside, so it doesn't fight the other Escape handlers (drawers, modals)
 $("side-panel").addEventListener("keydown", (e) => { if (e.key === "Escape") { setSidePanel(false); $("settings-btn").focus(); } });
 if (localStorage.getItem("jarvis.sidePanel") === "1") setSidePanel(true);
-
-async function nApi(method, url, body) {
-  try { return await (await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined })).json(); }
-  catch (_) { return { error: "Impossible de joindre le moteur de Jarvis." }; }
-}
-function notionMsg(t, warn) { $("notion-msg").className = warn ? "warn" : "ok-msg"; $("notion-msg").textContent = t || ""; }
-function renderNotionFields(st) {
-  const ul = $("notion-fields");
-  ul.innerHTML = "";
-  const fields = st.fields || [];
-  $("notion-fields-box").hidden = !st.meetingsDb || !fields.length;
-  for (const f of fields) {
-    const li = document.createElement("li");
-    const lab = document.createElement("label");
-    const cb = document.createElement("input");
-    cb.type = "checkbox"; cb.checked = f.shown; cb.dataset.name = f.name;
-    cb.disabled = !f.shared;
-    cb.addEventListener("change", saveNotionHidden);
-    const txt = document.createElement("span");
-    txt.textContent = f.name + (f.type === "relation" ? " → " + f.targetName : " (liste de choix)");
-    lab.append(cb, txt);
-    if (!f.shared) {
-      const w = document.createElement("span");
-      w.className = "warn small";
-      w.textContent = " : ajoute « Jarvis » aux connexions de cette base dans Notion";
-      lab.append(w);
-    }
-    li.append(lab);
-    ul.append(li);
-  }
-}
-async function saveNotionHidden() {
-  const hidden = [...$("notion-fields").querySelectorAll("input[type=checkbox]")].filter((c) => !c.checked && !c.disabled).map((c) => c.dataset.name);
-  const r = await nApi("PUT", "/api/notion/config", { hidden });
-  notionMsg(r.error || "✓ Enregistré", !!r.error);
-}
-async function fillNotionDbs(st) {
-  const r = await nApi("GET", "/api/notion/databases");
-  if (r.error) { notionMsg(r.error, true); return; }
-  for (const [id, cur, empty] of [["notion-meetings", st.meetingsDb, "— Choisis ta base de réunions —"], ["notion-tasks", st.tasksDb, "— Aucune —"]]) {
-    const sel = $(id);
-    sel.innerHTML = "";
-    sel.add(new Option(empty, ""));
-    for (const d of r.databases) sel.add(new Option(d.name, d.id));
-    sel.value = r.databases.some((d) => d.id === cur) ? cur : "";
-  }
-  if (!r.databases.length) notionMsg("Aucune base visible : ajoute « Jarvis » aux connexions de ta page dans Notion, puis actualise.", true);
-}
-async function loadConnector() {
-  const st = await nApi("GET", "/api/notion");
-  $("notion-step1").hidden = !!st.connected;
-  $("notion-step2").hidden = !st.connected;
-  $("notion-token").value = "";
-  notionMsg("");
-  if (!st.connected) return;
-  $("notion-state").className = st.ready ? "ok-msg" : "muted small";
-  $("notion-state").textContent = st.ready ? "✓ Notion est branché." : "Notion est branché : choisis maintenant ta base de réunions.";
-  if (st.error) notionMsg(st.error, true);
-  renderNotionFields(st);
-  await fillNotionDbs(st);
-}
-$("notion-connect").addEventListener("click", async () => {
-  const token = $("notion-token").value.trim();
-  if (!token) { notionMsg("Colle d'abord le secret de ton intégration.", true); $("notion-step2").hidden = true; return; }
-  const btn = $("notion-connect");
-  btn.disabled = true;
-  const r = await nApi("PUT", "/api/notion/token", { token });
-  btn.disabled = false;
-  if (r.error) { $("notion-step2").hidden = false; $("notion-state").textContent = ""; notionMsg(r.error, true); return; }
-  await loadConnector();
-});
-for (const [id, key] of [["notion-meetings", "meetingsDb"], ["notion-tasks", "tasksDb"]]) {
-  $(id).addEventListener("change", async () => {
-    notionMsg("Lecture de la base…");
-    const st = await nApi("PUT", "/api/notion/config", { [key]: $(id).value });
-    if (st.error && !st.connected) { notionMsg(st.error, true); return; }
-    $("notion-state").className = st.ready ? "ok-msg" : "muted small";
-    $("notion-state").textContent = st.ready ? "✓ Notion est branché." : "Notion est branché : choisis maintenant ta base de réunions.";
-    renderNotionFields(st);
-    notionMsg(st.error || st.tasksError || "✓ Enregistré", !!(st.error || st.tasksError));
-  });
-}
-$("notion-refresh").addEventListener("click", async () => { notionMsg("Actualisation…"); await loadConnector(); });
-$("notion-remove").addEventListener("click", async (e) => {
-  const b = e.currentTarget;
-  if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Confirmer : débrancher Notion"; return; }
-  b.dataset.armed = ""; b.textContent = "Débrancher Notion";
-  await nApi("DELETE", "/api/notion");
-  loadConnector();
-});
-
-const MAIL_HINTS = {
-  "smtp.gmail.com": "Gmail : crée un « mot de passe d'application » sur myaccount.google.com/apppasswords (la validation en deux étapes doit être active) et colle-le comme mot de passe.",
-  "smtp.office365.com": "Microsoft 365 : ton administrateur doit autoriser l'envoi SMTP ; avec la validation en deux étapes, utilise un mot de passe d'application.",
-  "smtp-mail.outlook.com": "Outlook.com : avec la validation en deux étapes, crée un mot de passe d'application sur account.live.com/proofs/AppPassword.",
-  "smtp-relay.brevo.com": "Brevo : identifiant et clé SMTP dans Brevo > SMTP et API > SMTP. L'expéditeur doit être validé dans Brevo.",
-};
-function mailMsg(t, warn) { $("mail-msg").className = warn ? "warn" : "ok-msg"; $("mail-msg").textContent = t || ""; }
-async function loadMail() {
-  const s = await nApi("GET", "/api/mail");
-  if (s.error) return;
-  $("mail-host").value = s.host || "";
-  $("mail-port").value = s.host ? s.port : "";
-  $("mail-security").value = s.security || "ssl";
-  $("mail-user").value = s.user || "";
-  $("mail-from").value = s.fromEmail || "";
-  $("mail-name").value = s.fromName || "";
-  $("mail-pass").value = "";
-  $("mail-pass").placeholder = s.hasPassword ? "Mot de passe enregistré (caché)" : "Mot de passe";
-  $("mail-test").hidden = $("mail-remove").hidden = !s.host;
-  $("mail-hint").textContent = MAIL_HINTS[s.host] || "";
-  const opt = [...$("mail-preset").options].find((o) => o.value.split("|")[0] === s.host);
-  $("mail-preset").value = opt ? opt.value : (s.host ? "other" : "");
-  mailMsg(s.ready ? "✓ Prêt à envoyer" : "");
-}
-$("mail-preset").addEventListener("change", () => {
-  const v = $("mail-preset").value;
-  if (!v || v === "other") { $("mail-hint").textContent = ""; return; }
-  const [host, port, sec] = v.split("|");
-  $("mail-host").value = host; $("mail-port").value = port; $("mail-security").value = sec;
-  $("mail-hint").textContent = MAIL_HINTS[host] || "";
-  if (!$("mail-user").value && $("mail-from").value) $("mail-user").value = $("mail-from").value;
-});
-$("mail-from").addEventListener("change", () => { if (!$("mail-user").value) $("mail-user").value = $("mail-from").value; });
-$("mail-security").addEventListener("change", () => { const p = { ssl: 465, starttls: 587, none: 25 }[$("mail-security").value]; if (!$("mail-port").value || [25, 465, 587].includes(Number($("mail-port").value))) $("mail-port").value = p; });
-$("mail-save").addEventListener("click", async () => {
-  mailMsg("Enregistrement…");
-  const r = await nApi("PUT", "/api/mail", { host: $("mail-host").value, port: Number($("mail-port").value) || ($("mail-security").value === "starttls" ? 587 : 465), security: $("mail-security").value, user: $("mail-user").value, password: $("mail-pass").value, fromEmail: $("mail-from").value, fromName: $("mail-name").value });
-  if (r.error) { mailMsg(r.error, true); return; }
-  await loadMail();
-  mailMsg("✓ Enregistré. Clique sur « Envoyer un test » pour vérifier.");
-});
-$("mail-test").addEventListener("click", async () => {
-  mailMsg("Envoi du test…");
-  $("mail-test").disabled = true;
-  const r = await nApi("POST", "/api/mail/test");
-  $("mail-test").disabled = false;
-  mailMsg(r.error || "✓ " + r.message, !!r.error);
-});
-$("mail-remove").addEventListener("click", async (e) => {
-  const b = e.currentTarget;
-  if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Confirmer"; return; }
-  b.dataset.armed = ""; b.textContent = "Retirer";
-  await nApi("DELETE", "/api/mail");
-  loadMail();
-});
 
 // Settings > AI: the AIs added and one ordered list of models per use (chain-ui.js), as in the first-launch guide.
 let aiSettings = null;

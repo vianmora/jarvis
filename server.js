@@ -13,13 +13,14 @@ const providers = require("./providers");
 const chain = require("./chain");
 const connector = require("./connector");
 const mailer = require("./mailer");
+const connectors = require("./connectors-store");
 const languages = require("./languages");
 const tools = require("./tools");
 const focus = require("./focus");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
-const VERSION = "1.26.0";
+const VERSION = "1.27.0";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -30,9 +31,7 @@ const states = chain.statesFor(DATA_DIR);
 const ALLOWED_HOSTS = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
 agenda.init(DATA_DIR);
 const profileSource = require("./profile-source").createProfileSource({ dataDir: DATA_DIR, log: (m) => console.error("[Jarvis]", m) });
-connector.init({ getToken: () => readKeys().NOTION_TOKEN || "", dataDir: DATA_DIR });
-// the SMTP password is stored base64-encoded so that any character survives in MES_CLES.txt
-mailer.init({ dataDir: DATA_DIR, getPassword: () => { const v = readKeys().SMTP_PASSWORD || ""; return v.startsWith("b64:") ? Buffer.from(v.slice(4), "base64").toString("utf8") : v; } });
+connectors.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a), removeKey: (...a) => removeKey(...a) });
 tools.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a) });
 
 const SETTINGS_FILE = path.join(DATA_DIR, "reglages.json");
@@ -998,7 +997,7 @@ async function aiState() {
 
   const chains = {};
   for (const u of chain.USAGES) {
-    chains[u] = st.chains[u].map((i) => ({ ...i, label: chain.labelOf(i), host: chain.hostOf(i), local: chain.isLocal(i), ready: itemUsable(u, i, st, keys), state: states.get(i, printOf(u, i)) }));
+    chains[u] = st.chains[u].map((i) => ({ ...i, label: chain.labelOf(i), host: chain.hostOf(i), local: chain.isLocal(i), ready: itemUsable(u, i, st, keys), state: states.get(i, printOf(u, i)), paid: states.paid(i, printOf(u, i)) }));
   }
 
   const compatible = { dictation: [], transcription: [], chat: [] };
@@ -1012,7 +1011,7 @@ async function aiState() {
       jobs.push(catalog(prov.id, u, baseUrl, keys[p.keyName] || "").then((models) => {
         for (const model of models) {
           const item = { provider: prov.id, model, ...(baseUrl ? { baseUrl } : {}) };
-          compatible[u].push({ ...item, label: chain.labelOf(item) });
+          compatible[u].push({ ...item, label: chain.labelOf(item), paid: states.paid(item, printOf(u, item)) });
         }
       }));
     }
@@ -1021,6 +1020,31 @@ async function aiState() {
   const order = ["chrome", ...list.map((p) => p.id).filter((id) => id !== "chrome")];
   for (const u of chain.USAGES) compatible[u].sort((a, b) => order.indexOf(a.provider) - order.indexOf(b.provider));
   return { providers: list, chains, compatible, local };
+}
+
+// "J'ai un abonnement payant" (#145): one tiny request to one paid model, only when asked. A success lifts the static paid list
+// for this key (chain.js records it); a "no access" answer greys that model for a week.
+async function checkPaidPlan(body) {
+  const id = String((body && body.provider) || "");
+  const p = providers.PROVIDERS[id];
+  if (!providers.PAID_ONLY[id] || !p) return { error: "Fournisseur inconnu." };
+  const key = readKeys()[p.keyName] || "";
+  if (!key) return { error: "Ajoute d'abord la clé de ce service." };
+  const model = (await catalog(id, "chat", "", key)).find((m) => providers.paidOnly(id, m));
+  if (!model) return { error: "Aucun modèle payant à essayer pour ce service." };
+  const item = { provider: id, model };
+  const attempt = async () => {
+    try {
+      const res = id === "gemini"
+        ? await fetch(`${API}/models/${encodeURIComponent(model)}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "ok" }] }], generationConfig: { maxOutputTokens: 1 } }), signal: AbortSignal.timeout(20000) })
+        : await fetch(`${p.base}/chat/completions`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key }, body: JSON.stringify({ model, messages: [{ role: "user", content: "ok" }], max_tokens: 1 }), signal: AbortSignal.timeout(20000) });
+      const data = await res.json().catch(() => ({}));
+      return res.ok ? { ok: true } : { status: res.status, body: data };
+    } catch (e) { return { status: 0, timedOut: e && e.name === "TimeoutError" }; }
+  };
+  const r = await chain.run([item], attempt, { states, keyPrint: () => chain.fingerprint(key), switchAll: true });
+  const message = r.ok ? "✓ Ta clé a accès aux modèles payants." : r.kind === "paid" ? "Ta clé n'a pas accès aux modèles payants : elle reste sur l'offre gratuite." : "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.";
+  return { ok: !!r.ok, message, ...(await aiState()) };
 }
 
 async function testGeminiKey(key) {
@@ -1235,6 +1259,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && url === "/api/ai") return sendJson(res, 200, await aiState());
     if (req.method === "PUT" && url === "/api/ai/chains") { const r = await saveChains(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
     if (req.method === "POST" && url === "/api/ai/providers") { const r = await addProvider(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
+    if (req.method === "POST" && url === "/api/ai/plan") { const r = await checkPaidPlan(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
     const ap = url.match(/^\/api\/ai\/providers\/([a-z]{2,20})$/);
     if (req.method === "DELETE" && ap) { const r = await removeProvider(ap[1]); return sendJson(res, r.error ? 400 : 200, r); }
 
@@ -1480,29 +1505,46 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
-    if (url === "/api/connector" && req.method === "GET") return sendJson(res, 200, { notion: !!(readKeys().NOTION_TOKEN && connector.readConf().meetingsDb), tasks: !!(readKeys().NOTION_TOKEN && connector.readConf().tasksDb) });
-    if (url === "/api/notion" && req.method === "GET") return sendJson(res, 200, await connector.status());
-    if (url === "/api/notion" && req.method === "DELETE") { saveKey("", "NOTION_TOKEN"); connector.reset(); return sendJson(res, 200, { ok: true }); }
-    if (url === "/api/notion/token" && req.method === "PUT") {
-      const tok = String((await readBody(req)).token || "").trim();
-      if (!/^(ntn_|secret_)[A-Za-z0-9]{20,}$/.test(tok)) return sendJson(res, 400, { error: "Cette clé ne ressemble pas à une clé Notion (elle commence par ntn_ ou secret_)." });
-      const c = await connector.checkToken(tok);
-      if (!c.ok) return sendJson(res, 400, { error: c.error });
-      saveKey(tok, "NOTION_TOKEN");
-      connector.clearCache();
-      return sendJson(res, 200, { ok: true, workspace: c.name });
+    if (url === "/api/connectors" && req.method === "GET") return sendJson(res, 200, { connectors: connectors.list() });
+    if (url === "/api/connectors" && req.method === "POST") {
+      const r = connectors.create(await readBody(req));
+      return sendJson(res, r.error ? 400 : 200, r.error ? r : { ...r, connectors: connectors.list() });
     }
-    if (url === "/api/notion/databases" && req.method === "GET") {
-      const r = await connector.databases();
-      return sendJson(res, r.error ? 400 : 200, r);
-    }
-    if (url === "/api/notion/config" && req.method === "PUT") {
-      const r = connector.saveConf(await readBody(req));
-      return sendJson(res, r.error ? 400 : 200, r.error ? r : await connector.status());
-    }
-    if (req.method === "GET" && (url === "/api/connector/options" || url === "/api/connector/options?refresh=1")) {
-      const r = await connector.options(url.endsWith("refresh=1"));
-      return sendJson(res, r.ok ? 200 : 400, r.ok ? r : { error: r.error });
+    {
+      const mc = url.match(/^\/api\/connectors\/([a-z0-9]{6,20})(\/test|\/databases|\/options)?$/);
+      if (mc) {
+        const [, id, sub] = mc;
+        const c = connectors.full(id);
+        if (!c) return sendJson(res, 404, { error: "Connecteur introuvable." });
+        if (!sub && req.method === "GET") {
+          const v = connectors.list().find((x) => x.id === id);
+          return sendJson(res, 200, c.type === "notion" ? { ...v, notion: await connector.status(c) } : v);
+        }
+        if (!sub && req.method === "PUT") {
+          const r = await connectors.update(id, await readBody(req));
+          if (r.error) return sendJson(res, r.status || 400, { error: r.error });
+          const fresh = connectors.full(id);
+          return sendJson(res, 200, { ...r, connectors: connectors.list(), ...(fresh.type === "notion" ? { notion: await connector.status(fresh) } : {}) });
+        }
+        if (!sub && req.method === "DELETE") {
+          const r = connectors.remove(id);
+          return sendJson(res, r.error ? r.status || 400 : 200, r.error ? { error: r.error } : { ok: true, connectors: connectors.list() });
+        }
+        if (sub === "/test" && req.method === "POST") {
+          const r = await connectors.test(id);
+          return sendJson(res, r.error ? r.status || 400 : 200, r);
+        }
+        if (sub === "/databases" && req.method === "GET" && c.type === "notion") {
+          if (!c.token) return sendJson(res, 400, { error: "Notion n'est pas encore branché : ajoute ta clé dans Réglages > Connecteurs et outils." });
+          const r = await connector.databases(c.token);
+          return sendJson(res, r.error ? 400 : 200, r);
+        }
+        if (sub === "/options" && req.method === "GET" && c.type === "notion") {
+          const r = await connector.options(c, /[?&]refresh=1/.test(req.url));
+          return sendJson(res, r.ok ? 200 : 400, r.ok ? r : { error: r.error });
+        }
+        return sendJson(res, 405, { error: "Action inconnue." });
+      }
     }
     {
       const me = url.match(/^\/api\/meeting\/([0-9A-Za-z-]{5,60})\/export$/);
@@ -1510,35 +1552,28 @@ const server = http.createServer(async (req, res) => {
         const m = meetings.read(me[1]);
         if (!m) return sendJson(res, 404, { error: "Note introuvable." });
         const choice = await readBody(req);
-        const r = await connector.exportMeeting(m, choice);
+        const c = connectors.full(String(choice.connector || ""));
+        if (!c || c.type !== "notion") return sendJson(res, 404, { error: "Connecteur introuvable." });
+        const r = await connector.exportMeeting(c, m, choice);
         if (!r.ok) return sendJson(res, 400, { error: r.error });
         const fresh = meetings.read(me[1]);
         if (fresh) {
-          fresh.exported = { url: r.url, at: new Date().toISOString(), updated: !!r.updated, values: { ...((fresh.exported && fresh.exported.values) || {}), ...Object.fromEntries(Object.entries(choice.values && typeof choice.values === "object" ? choice.values : {}).filter(([, v]) => v)) } };
+          // values picked for one connector mean nothing to another one's bases
+          const prev = fresh.exported && fresh.exported.connector === c.id ? fresh.exported.values || {} : {};
+          fresh.exported = { url: r.url, at: new Date().toISOString(), updated: !!r.updated, connector: c.id, values: { ...prev, ...Object.fromEntries(Object.entries(choice.values && typeof choice.values === "object" ? choice.values : {}).filter(([, v]) => v)) } };
           meetings.write(fresh);
         }
         return sendJson(res, 200, { ok: true, url: r.url, updated: !!r.updated, exported: fresh && fresh.exported });
       }
     }
-    if (url === "/api/mail" && req.method === "GET") return sendJson(res, 200, mailer.status());
-    if (url === "/api/mail" && req.method === "PUT") {
-      const b = await readBody(req);
-      const r = mailer.saveConf(b);
-      if (r.error) return sendJson(res, 400, r);
-      if (typeof b.password === "string" && b.password) saveKey("b64:" + Buffer.from(b.password.slice(0, 500), "utf8").toString("base64"), "SMTP_PASSWORD");
-      return sendJson(res, 200, { ok: true, ...mailer.status() });
-    }
-    if (url === "/api/mail" && req.method === "DELETE") { mailer.reset(); saveKey("", "SMTP_PASSWORD"); return sendJson(res, 200, { ok: true, ...mailer.status() }); }
-    if (url === "/api/mail/test" && req.method === "POST") {
-      const c = mailer.readConf();
-      const r = await mailer.send({ to: [c.fromEmail], subject: "Test d'envoi depuis Jarvis", html: "<p>Bonjour,</p><p>Si tu lis ce message, Jarvis sait envoyer des e-mails. 🎉</p>" });
-      return sendJson(res, r.error ? 400 : 200, r.error ? r : { ok: true, message: "E-mail de test envoyé à " + c.fromEmail + " : vérifie ta boîte." });
-    }
     {
       const mm = url.match(/^\/api\/meeting\/([0-9A-Za-z-]{5,60})\/email$/);
       if (mm && req.method === "POST") {
         if (!meetings.read(mm[1])) return sendJson(res, 404, { error: "Note introuvable." });
-        const r = await mailer.send(await readBody(req));
+        const b = await readBody(req);
+        const c = connectors.full(String(b.connector || ""));
+        if (!c || c.type !== "email") return sendJson(res, 404, { error: "Connecteur introuvable." });
+        const r = await mailer.send(c, c.password, b);
         return sendJson(res, r.error ? 400 : 200, r);
       }
     }
@@ -1582,7 +1617,12 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
           return sendJson(res, 200, { ok: true, tasks, linked: !!(m.exported && m.exported.values && Object.keys(m.exported.values).length), title: m.title || "Réunion" });
         }
         const b = await readBody(req);
-        const r = await connector.createTasks(b.tasks, (m.exported && m.exported.values) || {}, m.title || "Réunion");
+        // the connector chosen in the Send menu, else the one the meeting was filed with (tasks then link to the same pages), else the first with a task base
+        const ids = [b.connector, m.exported && m.exported.connector].filter(Boolean);
+        const c = ids.map((id) => connectors.full(id)).find((x) => x && x.type === "notion" && x.tasksDb) || connectors.firstFull((x) => x.type === "notion" && x.tasks);
+        if (!c) return sendJson(res, 400, { error: "Choisis ta base de tâches dans Réglages > Connecteurs et outils." });
+        const sameAsExport = m.exported && m.exported.connector === c.id;
+        const r = await connector.createTasks(c, b.tasks, (sameAsExport && m.exported.values) || {}, m.title || "Réunion");
         return sendJson(res, r.ok ? 200 : 400, r.ok ? r : { error: r.error });
       }
     }
@@ -1591,32 +1631,20 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
       if (mo && req.method === "POST") {
         const m = meetings.read(mo[1]);
         if (!m) return sendJson(res, 404, { error: "Note introuvable." });
-        const { tool, to, subject } = await readBody(req);
-        const t = tools.list().tools.find((x) => x.id === String(tool || ""));
-        if (!t) return sendJson(res, 404, { error: "Cet outil n'existe plus." });
+        const c = connectors.full(String((await readBody(req)).connector || ""));
+        if (!c || (c.type !== "slack" && c.type !== "webhook")) return sendJson(res, 404, { error: "Connecteur introuvable." });
         const enhanced = String(m.summary || "").replace(/◆\s?/g, "");
         const when = m.eventStart || m.startedAt || m.createdAt || null;
-        let args;
-        if (t.kind === "brevo-email") {
-          const parts = [m.title || "Réunion"];
-          if (when) parts.push(new Date(when).toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short" }));
-          parts.push("", enhanced || m.notes || "(pas encore de notes)");
-          args = { to: String(to || ""), subject: String(subject || "Compte rendu : " + (m.title || "réunion")), text: parts.join("\n") };
-        } else if (t.kind === "webhook") {
-          args = {
-            event: "meeting",
-            meeting: {
-              title: m.title || "Réunion", start: when, end: m.eventEnd || m.endedAt || null,
-              attendees: (m.attendees || []).map((a) => a.name || a.email).filter(Boolean),
-              enhancedNotes: enhanced, notes: m.notes || "",
-              transcript: (m.transcript || []).map((s) => (s.speaker ? s.speaker + " : " : "") + (s.text || "")).join("\n"),
-            },
-          };
-        } else if (tools.CHAT_KINDS.includes(t.kind)) {
-          const head = (m.title || "Réunion") + (when ? " — " + new Date(when).toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short" }) : "");
-          args = { text: head + "\n\n" + (enhanced || m.notes || "(pas encore de notes)") };
-        } else return sendJson(res, 400, { error: "Cet outil ne sait pas recevoir une réunion." });
-        const r = await tools.run(t.id, args);
+        const head = (m.title || "Réunion") + (when ? " — " + new Date(when).toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short" }) : "");
+        const r = await connectors.post(c, head + "\n\n" + (enhanced || m.notes || "(pas encore de notes)"), {
+          event: "meeting",
+          meeting: {
+            title: m.title || "Réunion", start: when, end: m.eventEnd || m.endedAt || null,
+            attendees: (m.attendees || []).map((a) => a.name || a.email).filter(Boolean),
+            enhancedNotes: enhanced, notes: m.notes || "",
+            transcript: (m.transcript || []).map((x) => (x.speaker ? x.speaker + " : " : "") + (x.text || "")).join("\n"),
+          },
+        });
         return sendJson(res, r.error ? 400 : 200, r);
       }
     }

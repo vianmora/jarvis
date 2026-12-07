@@ -70,11 +70,17 @@ Jarvis starts with Windows and waits quietly (icon next to the clock).
 - **Intelligence artificielle** (AI): the same choices as in the getting-started guide (free with Google, private on your computer, private hosted in France, your own key, or one choice per use), with the "Where your data goes" summary. A ✓ marks the mode in use. Each note carries a badge saying where its audio was transcribed: locally, in France, in Europe or at Google.
   - **Backup AIs and limits**, below: two ordered lists, one for the conversation and one for meeting transcription. Jarvis tries them in order and moves on to the next one when an AI is overloaded, out of quota, too slow to answer or at its daily limit. Free AIs are preset: add **Groq** or **OpenRouter** (its free `:free` models are ticked first), paste the key (**Get a key** opens the right page), and that's it.
     Next to each key, **Daily limit** is the most requests Jarvis sends to it per day (reset at midnight; empty = no limit), with today's count, for example `312 / 1000`. **Models** lists what the service offers: tick the ones Jarvis may use, in the order it tries them (↑ moves one up). Each answer shows, in small print below it, the AI and model that wrote it (for example `Groq · openai/gpt-oss-120b`), and the conversation keeps it.
-- **Notion** (Réglages > Connecteurs et outils, Connectors and tools):
-  1. At notion.so/profile/integrations, create an internal integration called "Jarvis" and copy its Secret (`ntn_…`).
-  2. Paste it into Jarvis and click **Brancher** (Connect).
-  3. In Notion, on the page that holds your databases: ⋯ > Connections > add "Jarvis".
-  4. In Jarvis, pick your meetings database and your tasks database, then tick the fields to offer when sending (Jarvis reads them from your database: client, project, meeting type…).
+- **Connectors** (Réglages > Connecteurs et outils, Connectors and tools): where Jarvis can send your notes. Four types: **E-mail**, **Notion**, **Slack** and **Webhook** (n8n, Make, Zapier…). You can add several of the same type, each with its own name (for example "Notion · Club A" and "Notion · Club B", "Slack · #management"): they are what a note's **Envoyer vers** (Send to) button offers.
+  - On the left, your connectors, then greyed-out examples not set up yet: click an example, or **+ Ajouter un connecteur** (Add a connector: pick the type, then the name). On a narrow screen, a drop-down list and a **+** button replace them. On the right, the chosen connector's settings: its name, **Débrancher** (Disconnect), and depending on the type:
+  - **E-mail**: your mailbox's outgoing server. Pick your provider in the list to prefill, enter your address and password, then **Envoyer un test** (Send a test). **Gmail** needs an "app password" (myaccount.google.com/apppasswords, with 2-step verification on), not your usual password. If your antivirus scans e-mails (Avast, AVG…), keep **STARTTLS, port 587**.
+  - **Notion** (one key per connector, so two organisations can use two workspaces):
+    1. At notion.so/profile/integrations, create an internal integration called "Jarvis" and copy its Secret (`ntn_…`).
+    2. Paste it into Jarvis and click **Brancher** (Connect).
+    3. In Notion, on the page that holds your databases: ⋯ > Connections > add "Jarvis".
+    4. In Jarvis, pick your meetings database and your tasks database (optional), then tick the fields to offer when sending (Jarvis reads them from your database: client, project, meeting type…).
+  - **Slack**: the channel's incoming webhook address (`https://hooks.slack.com/…`), then **Envoyer un test**.
+  - **Webhook**: the address (https, or a local address), the POST or GET method, then **Envoyer un test**. Jarvis sends it the title, date, participants, enhanced notes, your notes and the transcript.
+  - Keys, passwords and addresses stay in `MES_CLES.txt`: the page never sees them again.
 - **Démarrage** (Startup): start Jarvis with Windows.
 - **Answer length** (Court, Normal, Détaillé: short, normal, detailed) is set below the text bar (sliders button). You can also say "fais plus court" (shorter) or "développe" (go deeper).
 - **Ce que Jarvis a retenu** (What Jarvis remembers): when you tell it something important, it remembers on its own (a small "Retenu : …" message shows up). You can delete a memory from this list, or say "oublie que…" (forget that…).
@@ -110,8 +116,8 @@ This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the
 - At the top of the notes, **Mes notes** / **Améliorées** (My notes / Enhanced) switches between your notes (editable) and the enhanced version: lines that come from your notes are dark, what comes from the transcript is grey.
 - **Templates**: Réglages > **Modèles de synthèse** (Summary templates). Edit the outline of Jarvis's templates (**Rétablir l'original** restores the original) or create your own.
 - The icons to the right of the date and participants: **copy** (enhanced notes, transcript, your notes or everything: formatting is kept when pasting into Notion), **send to**, **delete** (with confirmation).
-- **Envoyer vers** (Send to): the list only shows what you connected in the settings: Notion, Notion tasks, your Slack, Teams, Discord or Google Chat channels (the improved notes are posted there), your webhooks (HubSpot, Zapier, Make, n8n…) and Brevo e-mail (recipient and subject to fill in). Nothing is sent until you click **Envoyer** (Send).
-- **Notion tasks**: Jarvis rereads the meeting and suggests the action items; untick or correct them, then **Créer les tâches** (Create the tasks). They go into the tasks database chosen in the settings, linked to the same pages as the meeting when your tasks database has a suitable field (a topic, a project…).
+- **Envoyer vers** (Send to): one entry per connector set up, with its name: E-mail (a window to send to the participants; with several E-mail connectors, pick the sender at the top), Notion (file the meeting and, if it has a tasks database, create the tasks), Slack (the improved notes are posted in the channel) and Webhook. Tools (set up lower on the same page) are not listed. Nothing is sent until you click **Envoyer** (Send).
+- **Notion tasks**: Jarvis rereads the meeting and suggests the action items; untick or correct them, then **Créer les tâches** (Create the tasks). They go into the tasks database of the chosen Notion connector, linked to the same pages as the meeting when your tasks database has a suitable field (a topic, a project…).
 - **Notion**: **Nouvelle page** (New page) creates the meeting in your Meetings database; **Réunion déjà préparée** (Meeting already prepared) completes an existing meeting (pick it from the list or paste its Notion link): Jarvis adds the report at the end and fills in the chosen fields. The fields offered come from your meetings database; picking a client narrows the next lists (its projects, its topics…). Connect Notion in the settings first.
 - In Dialogue mode, Jarvis knows your notes: ask it "qu'est-ce qu'on a décidé à ma dernière réunion avec … ?" (what did we decide at my last meeting with …?).
 - In Notes mode, hands-free mode turns off (otherwise Jarvis would answer the meeting). Holding Ctrl + Windows in Notes dictates into the open note instead of switching to Dialogue mode; hold it while Dialogue is showing to talk to Jarvis.
@@ -123,8 +129,8 @@ This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the
 **Tools**: Réglages > Connecteurs et outils > **Outils** (Tools) > **+ Ajouter un outil** (Add a tool). Pick what Jarvis should be able to do; each type explains in a few steps how to set it up:
 
 - **Slack, Microsoft Teams, Discord, Google Chat**: post a message to a channel (paste the channel's webhook or workflow address).
-- **E-mail (your mailbox)**: send an e-mail from your own mailbox, using the E-mail settings above.
-- **Notion: create a task**: add a task (title, due date, details) to your Notion tasks database.
+- **E-mail (your mailbox)**: send an e-mail from your own mailbox, through the first E-mail connector that is ready.
+- **Notion: create a task**: add a task (title, due date, details) to the tasks database of the first Notion connector that has one.
 - **Webhook (n8n, Make, Zapier…)**: run any scenario, explaining when to use it and what information to send.
 - **Brevo**: send an e-mail or add a contact.
 
@@ -149,10 +155,10 @@ When you ask, Jarvis **proposes** the action in the chat with what it will send:
 The usual Windows shortcuts (Ctrl + Windows + arrow, Ctrl + Windows + D…) keep working: Jarvis ignores them.
 
 ## My computer
-**Settings > My computer** shows how your computer is coping, which matters most for the local mode (whisper.cpp, Ollama): memory (RAM), processor, free disk space and battery (only on a laptop).
-When the local engine is running, it also shows what it uses (memory and share of the processor), the model you chose and the RAM it asks for.
+The **right-hand panel** (gear button, top right) shows how your computer is coping, which matters most for the local mode (whisper.cpp, Ollama): memory (RAM), processor, free disk space and battery (only on a laptop).
+When the local engine is running, it also shows what it uses (memory and share of the processor) and the model you chose.
 If the model needs more memory than your computer has, or little memory is available right now, a warning offers **Switch to a lighter model**: it takes you to the choice of the local model in **Settings > Artificial intelligence**.
-Measurements refresh every 2 seconds, only while this screen is open, and need no administrator rights.
+Measurements refresh every 2 seconds, only while the panel is open, and need no administrator rights. The panel's **Settings** button opens the full settings.
 
 ## Updates
 When a new version of Jarvis is out, a small, discreet **Updates** button appears in the top-left corner, in every view (Dialog, Notes…); an **Update** button also shows in **Settings > General > Updates**. Click the small button to open a compact panel with the version number, **See what's new** (the release notes), **Update** and **Skip this version**.
@@ -178,7 +184,7 @@ Jarvis asks whether you also want to erase your key and your conversations.
 | Your key and saved conversations | `%APPDATA%\Jarvis` (`MES_CLES.txt` file, `sessions` folder, `jarvis.log` log) |
 | Your meeting notes | `%APPDATA%\Jarvis\reunions` by default (one folder per note). To see or change it: **Settings > General > Your notes folder** (**Open folder**, **Browse…**). If the chosen folder goes missing (unplugged drive…), notes go to the default folder in the meantime. |
 | Your focus sessions | `%APPDATA%\Jarvis\focus.json` |
-| Your summary templates, tools and Notion settings | `%APPDATA%\Jarvis\modeles-synthese.json`, `%APPDATA%\Jarvis\outils.json`, `%APPDATA%\Jarvis\notion.json` (the Notion key, webhook addresses and Brevo key are in `MES_CLES.txt`) |
+| Your summary templates, tools and connectors | `%APPDATA%\Jarvis\modeles-synthese.json`, `%APPDATA%\Jarvis\outils.json`, `%APPDATA%\Jarvis\connectors.json` (Notion keys, e-mail passwords, Slack and webhook addresses and the Brevo key are in `MES_CLES.txt`) |
 
 ## Troubleshooting
 | Message | Solution |
