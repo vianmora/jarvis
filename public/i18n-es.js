@@ -1,6 +1,14 @@
 // Español (es) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.es = {
   strings: {
+    // macOS and Linux: shortcuts inside Jarvis's window (#177)
+    "maintenus : parler": "mantenidas: hablar",
+    "(dans une autre fenêtre : dictée)": "(en otra ventana: dictado)",
+    "Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.": "En este ordenador, estos atajos funcionan cuando la ventana de Jarvis está en primer plano. Desde otra app, por ahora solo funcionan en Windows.",
+    "Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.": "Para activar el modo manos libres desde cualquier sitio: abre la app Atajos, crea un atajo con la acción «Ejecutar script de shell» y el comando de abajo, y asígnale una combinación de teclas.",
+    "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "Para activar el modo manos libres desde cualquier sitio: en los ajustes del teclado, crea un atajo personalizado con el comando de abajo.",
+    "Maintiens les touches pour parler à Jarvis, ou pour dicter dans la note ouverte.": "Mantén las teclas para hablar con Jarvis, o para dictar en la nota abierta.",
+    "Jarvis t'écoute sans que tu tiennes les touches, ou dicte en continu dans la note ouverte.": "Jarvis te escucha sin que mantengas las teclas, o dicta de forma continua en la nota abierta.",
     // meetings: live transcription (notes.js, tips.js)
     "En direct": "En directo",
     "Transcription en direct : le texte apparaît quelques secondes après avoir été dit. Elle demande plus d'appels à l'IA ; si elle ne suit pas, Jarvis revient aux morceaux de 15 à 30 secondes.": "Transcripción en directo: el texto aparece unos segundos después de decirlo. Hace más llamadas a la IA; si no da abasto, Jarvis vuelve a fragmentos de 15 a 30 segundos.",

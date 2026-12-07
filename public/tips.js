@@ -3,7 +3,7 @@
 // Not shown during the guided first launch (welcome.js) or a tutorial, and it can be turned off in Settings > General.
 (function () {
   // Each tip has a stable id: votes are stored by id, so never reuse an id for another tip.
-  const TIPS = [
+  const ALL_TIPS = [
     { id: "hold-hotkey", text: "Maintiens Ctrl + Windows, parle, puis relâche : Jarvis te répond." },
     { id: "dictate-anywhere", text: "Dans une autre appli (Notion, mail…), maintiens Ctrl + Windows : ta phrase s'écrit là où est ton curseur." },
     { id: "dictate-continuous", text: "Maintiens Ctrl et appuie deux fois sur Windows pour dicter en continu ; un simple Ctrl + Windows l'arrête." },
@@ -69,6 +69,9 @@
     { id: "usage-stats", text: "Le panneau de droite (engrenage en haut) affiche tes statistiques : mots dictés, réunions, échanges. Elles restent sur ton ordinateur." },
     { id: "welcome-again", text: "Tu peux revoir le guide de démarrage à tout moment dans Réglages > Général." },
   ];
+  // Jarvis.exe tips (keys from any window, dictation into other apps, the screen, the floating sphere) are Windows only (#177).
+  const WIN_ONLY = ["dictate-anywhere", "dictate-continuous", "assistant-shortcut", "screen-look", "floating-sphere"];
+  const TIPS = !window.JARVIS_OS || window.JARVIS_OS === "win" ? ALL_TIPS : ALL_TIPS.filter((t) => !WIN_ONLY.includes(t.id));
   const $ = (id) => document.getElementById(id);
   const box = $("tip-banner");
   if (!box) return;

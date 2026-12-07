@@ -62,11 +62,16 @@ start_server() {
 # Speech recognition only works in Google Chrome (and Microsoft Edge): Chromium builds lack Google's speech service.
 find_browser() {
   if [ "$OS" = mac ]; then
+    # On a Mac this prints the .app folder: open_window starts it through LaunchServices.
     for app in "Google Chrome" "Microsoft Edge" "Chromium"; do
       for root in "/Applications" "$HOME/Applications"; do
-        bin="$root/$app.app/Contents/MacOS/$app"
-        [ -x "$bin" ] && { printf '%s\n' "$bin"; return 0; }
+        [ -x "$root/$app.app/Contents/MacOS/$app" ] && { printf '%s\n' "$root/$app.app"; return 0; }
       done
+    done
+    # installed somewhere else (another folder, another name): ask Spotlight by bundle id
+    for id in com.google.Chrome com.microsoft.edgemac org.chromium.Chromium; do
+      found=$(mdfind "kMDItemCFBundleIdentifier == '$id'" 2>/dev/null | head -n 1)
+      [ -n "$found" ] && [ -d "$found" ] && { printf '%s\n' "$found"; return 0; }
     done
   else
     for b in google-chrome google-chrome-stable microsoft-edge microsoft-edge-stable chromium chromium-browser; do
@@ -100,8 +105,13 @@ open_window() {
   set -- "--app=$URL" "--user-data-dir=$PROFILE_DIR" --no-first-run --no-default-browser-check --window-size=600,920 \
     --autoplay-policy=no-user-gesture-required \
     --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows
+  mkdir -p "$DATA_DIR"
+  printf '%s window: %s --app (profile %s)\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$browser" "$PROFILE_DIR" >>"$LOG_FILE" 2>/dev/null
   case "$browser" in
     flatpak:*) nohup flatpak run "${browser#flatpak:}" "$@" >/dev/null 2>&1 & ;;
+    # macOS (#178): "open -n" always hands the flags to a Chrome of its own (the dedicated profile), even when
+    # the person's usual Chrome is running; if Jarvis's Chrome already runs, it opens the app window there.
+    *.app) open -n -a "$browser" --args "$@" >/dev/null 2>&1 || nohup "$browser/Contents/MacOS/$(basename "$browser" .app)" "$@" >/dev/null 2>&1 & ;;
     *) nohup "$browser" "$@" >/dev/null 2>&1 & ;;
   esac
 }

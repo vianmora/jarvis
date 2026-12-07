@@ -1,6 +1,14 @@
 // 中文（简体） (zh) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.zh = {
   strings: {
+    // macOS and Linux: shortcuts inside Jarvis's window (#177)
+    "maintenus : parler": "按住：说话",
+    "(dans une autre fenêtre : dictée)": "（在其他窗口中：听写）",
+    "Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.": "在这台电脑上，这些快捷键只在 Jarvis 窗口位于最前面时有效。在其他应用中，目前只有 Windows 支持。",
+    "Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.": "要从任何地方开启免提模式：打开“快捷指令”应用，新建一个使用“运行 Shell 脚本”操作和下方命令的快捷指令，然后为它设置键盘快捷键。",
+    "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "要从任何地方开启免提模式：在键盘设置中，用下方命令创建一个自定义快捷键。",
+    "Maintiens les touches pour parler à Jarvis, ou pour dicter dans la note ouverte.": "按住这些键与 Jarvis 对话，或在打开的笔记中听写。",
+    "Jarvis t'écoute sans que tu tiennes les touches, ou dicte en continu dans la note ouverte.": "Jarvis 无需你按住按键就能聆听，或在打开的笔记中连续听写。",
     // meetings: live transcription (notes.js, tips.js)
     "En direct": "实时",
     "Transcription en direct : le texte apparaît quelques secondes après avoir été dit. Elle demande plus d'appels à l'IA ; si elle ne suit pas, Jarvis revient aux morceaux de 15 à 30 secondes.": "实时转写：说完几秒后文字就会出现。会更频繁地调用 AI；如果跟不上，Jarvis 会改回每段 15 到 30 秒。",

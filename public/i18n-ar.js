@@ -1,6 +1,14 @@
 // العربية (ar) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ar = {
   strings: {
+    // macOS and Linux: shortcuts inside Jarvis's window (#177)
+    "maintenus : parler": "مع الضغط المستمر: تحدّث",
+    "(dans une autre fenêtre : dictée)": "(في نافذة أخرى: إملاء)",
+    "Sur cet ordinateur, ces raccourcis marchent quand la fenêtre de Jarvis est au premier plan. Depuis une autre appli, ils ne marchent que sous Windows pour l'instant.": "على هذا الحاسوب، تعمل هذه الاختصارات عندما تكون نافذة Jarvis في المقدمة. من تطبيق آخر، لا تعمل حاليًا إلا على Windows.",
+    "Pour lancer le mode mains libres depuis n'importe où : ouvre l'app Raccourcis, crée un raccourci avec l'action « Exécuter un script shell » et la commande ci-dessous, puis donne-lui un raccourci clavier.": "لتشغيل وضع التحدث الحر من أي مكان: افتح تطبيق الاختصارات، وأنشئ اختصارًا بالإجراء «تشغيل نص Shell» والأمر أدناه، ثم خصّص له اختصارًا من لوحة المفاتيح.",
+    "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "لتشغيل وضع التحدث الحر من أي مكان: في إعدادات لوحة المفاتيح، أنشئ اختصارًا مخصصًا بالأمر أدناه.",
+    "Maintiens les touches pour parler à Jarvis, ou pour dicter dans la note ouverte.": "اضغط على المفاتيح مع الاستمرار للتحدث إلى Jarvis، أو للإملاء في الملاحظة المفتوحة.",
+    "Jarvis t'écoute sans que tu tiennes les touches, ou dicte en continu dans la note ouverte.": "يستمع إليك Jarvis دون أن تضغط على المفاتيح، أو يملي باستمرار في الملاحظة المفتوحة.",
     // meetings: live transcription (notes.js, tips.js)
     "En direct": "مباشر",
     "Transcription en direct : le texte apparaît quelques secondes après avoir été dit. Elle demande plus d'appels à l'IA ; si elle ne suit pas, Jarvis revient aux morceaux de 15 à 30 secondes.": "النسخ المباشر: يظهر النص بعد ثوانٍ من قوله. يتطلب استدعاءات أكثر للذكاء الاصطناعي؛ وإن لم يواكب، يعود Jarvis إلى مقاطع من 15 إلى 30 ثانية.",
