@@ -40,6 +40,7 @@ static class JarvisSetup
         { "tools.js", "tools.js" },
         { "focus.js", "focus.js" },
         { "profile-source.js", "profile-source.js" },
+        { "prompts.js", "prompts.js" },
         { "jarvis.ico", "jarvis.ico" },
         { "index.html", @"public\index.html" },
         { "style.css", @"public\style.css" },
