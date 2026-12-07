@@ -191,6 +191,17 @@ Jarvis can **act on your computer**, but only once you turn it on: **Settings > 
 **Log**: every action (proposed, confirmed, refused, stopped) is written to `%APPDATA%\Jarvis\actions.log`; **Show the log** in the settings.
 On macOS and Linux, printing, screen reading and the keyboard are not available yet.
 
+## MCP plugins
+An **MCP server** (Model Context Protocol) brings new tools to Jarvis: read your files, search GitHub, query a database… They are the same "plugins" as in Claude, ChatGPT or Vibe.
+Everything is in **Settings > Connectors and tools > MCP servers (plugins)**:
+- **+ Add an MCP server**: give it a name, then either a **command on this computer** (for example `npx` with the arguments `-y @modelcontextprotocol/server-filesystem C:\Users\me\Documents`, and its environment variables), or a **web address** (`https://…/mcp`) with its authentication header (for example `Authorization` = `Bearer …`). **Add and test** starts the server and lists its tools.
+- **Import from…** looks for the servers already set up on your computer and lets you tick the ones to import: **Claude Desktop** (`claude_desktop_config.json`), **Claude Code** (`~/.claude.json` and the `.mcp.json` of the projects it knows), **ChatGPT** desktop (it shares the Codex configuration, `~/.codex/config.toml`) and **Mistral Vibe** (`~/.vibe/config.toml`). Those apps' files are never changed. Servers that sign in with OAuth and the older "SSE" type are not supported yet; extensions installed from the Claude Desktop app (and not in its file) are not visible.
+- Click a server to **turn it on or off**, see its **tools**, change its settings, **Test** it or **Disconnect** it.
+
+**Nothing runs without you**: when an MCP tool can help, Jarvis suggests it in the conversation ("Suggested action: …") with its parameters; it only runs after **Confirm** (or saying "oui"). Jarvis then answers you with the result.
+**Safeguards**: what a tool returns is treated as untrusted data, never as an order; any action proposed right after it is marked "untrusted content" and must be confirmed again, and Jarvis cannot write to its memory from that result. A server started by a command runs on your computer with your rights: only add servers you trust. It stops after 10 minutes without a call, and always with Jarvis.
+**Secrets**: environment variable and header values go into `MES_CLES.txt` (lines `CONNECTOR_<ID>_ENV_…` and `CONNECTOR_<ID>_HEADER_…`), never into `mcp.json` or the log; the settings page only shows their names.
+
 ## My computer
 The **right-hand panel** (gear button, top right) shows how your computer is coping, which matters most for the local mode (whisper.cpp, Ollama): memory (RAM), processor, free disk space and battery (only on a laptop).
 When the local engine is running, it also shows what it uses (memory and share of the processor) and the model you chose.
@@ -225,6 +236,7 @@ Jarvis asks whether you also want to erase your key and your conversations.
 | Your focus sessions | `%APPDATA%\Jarvis\focus.json` |
 | Your dictionary (words and text shortcuts) | `%APPDATA%\Jarvis\dictionnaire.json` |
 | Your summary templates, tools and connectors | `%APPDATA%\Jarvis\modeles-synthese.json`, `%APPDATA%\Jarvis\outils.json`, `%APPDATA%\Jarvis\connectors.json` (Notion keys, e-mail passwords, Slack and webhook addresses and the Brevo key are in `MES_CLES.txt`) |
+| Your MCP servers (plugins) | `%APPDATA%\Jarvis\mcp.json` (their environment variables and headers are in `MES_CLES.txt`) |
 
 ## Troubleshooting
 | Message | Solution |
@@ -299,6 +311,7 @@ Where it goes depends on your choice in **Settings > AI** (the same as on first 
 | Installing the local engine | Nothing about you: Jarvis downloads the transcription engine and its model once | GitHub (whisper.cpp) and Hugging Face (the model) | Don't pick **Private, on your computer** |
 | Calendar | Nothing: Jarvis reads your calendar from your computer | Google Calendar, through your secret iCal address | Don't connect a calendar |
 | Sharing a note, tools | What you chose to send, after you click **Send** or **Confirm** | The connected service: Notion, Slack, Teams, Discord, Google Chat, your e-mail server, Brevo, your webhooks | Nothing is sent without your click |
+| MCP plugins | The parameters of the suggested tool, after you click **Confirm**; its result then goes to the chosen AI | The MCP server: a program on your computer, or the web address you gave | Nothing is sent without your click; turn off or disconnect the server |
 | Updates | An anonymous request (no key, no notes, no identifier) | GitHub | Turn it off in Settings > General > Updates |
 
 Keep in mind:
