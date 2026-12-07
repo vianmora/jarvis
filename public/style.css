@@ -767,6 +767,7 @@ body.mode-speaking #composer-mic, body.mode-thinking #composer-mic { background:
 .ai-card-state { font-size: var(--taille-12); }
 .ai-card-state.ok { color: var(--etat-succes); }
 .ai-card-state.bad { color: var(--etat-danger); }
+.ai-card-state.wait { color: var(--etat-avertissement); }
 .ai-card .ai-remove { padding: var(--espace-4) var(--espace-12); font-size: var(--taille-13); }
 .ai-card .link-btn { font-size: var(--taille-13); }
 .ai-add-wrap { position: relative; display: inline-block; }
@@ -1170,37 +1171,32 @@ ol.steps a { color: var(--texte-accent); }
 .mail-grid .mg-half { grid-column: span 2; }
 .mail-grid input { font: inherit; font-weight: 400; font-size: .92rem; color: var(--ink); background: var(--fond-surface); border: 1px solid var(--line); border-radius: var(--arrondi-pilule); padding: 10px 14px; min-width: 0; width: 100%; box-sizing: border-box; }
 
-/* Réglages > Connecteurs : la liste des connecteurs à gauche (liste déroulante sur écran étroit), les réglages du connecteur choisi à droite */
-.conn { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--espace-16); margin: var(--espace-12) 0 var(--espace-8); }
-.conn-side { display: flex; flex-direction: column; gap: var(--espace-8); border-right: 1px solid var(--line); padding-right: var(--espace-12); min-width: 0; }
-.conn-list { display: flex; flex-direction: column; gap: var(--espace-2); }
-.conn-item { display: flex; flex-direction: column; gap: 1px; text-align: left; border: none; background: none; font: inherit; padding: var(--espace-8) 10px; border-radius: 10px; cursor: pointer; color: var(--ink); min-width: 0; }
-.conn-item strong { font-size: .9rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.conn-item span { font-size: .78rem; color: var(--muted); }
-.conn-item:hover { background: #f1edfc; }
-.conn-item.on { background: var(--lav); }
-.conn-item.on strong { color: var(--texte-accent-sombre); }
-.conn-item.example strong, .conn-item.example span { color: #9a94ad; font-weight: 500; }
-.conn-item.soon { cursor: default; }
-.conn-item.soon:hover { background: none; }
-.conn-add { align-self: flex-start; }
-.conn-pick { display: none; gap: var(--espace-8); align-items: center; }
-.conn-pick .rich-select-container { flex: 1; min-width: 0; }
-.conn-pick.empty .rich-select-label { color: #9a94ad; }
-.conn-panel { min-width: 0; }
-.conn-panel > .kind-head:first-child { margin-top: var(--espace-8); }
-.kind-card.soon { cursor: default; opacity: .6; }
-.kind-card.soon:hover { border-color: var(--line); box-shadow: none; }
+/* Réglages > Connecteurs : la liste des connecteurs branchés (réglages dépliés sous la ligne choisie), puis les connecteurs disponibles en cartes. Même mise en page sur écran large et étroit. */
+.conn { margin: var(--espace-12) 0 var(--espace-8); max-width: 760px; }
+.conn-rows { list-style: none; margin: 0 0 var(--espace-16); padding: 0; display: flex; flex-direction: column; gap: var(--espace-8); }
+.conn-empty { padding: var(--espace-12); border: 1px dashed var(--line); border-radius: var(--arrondi-12); }
+.conn-row { border: 1px solid var(--line); border-radius: var(--arrondi-12); background: var(--fond-surface); min-width: 0; }
+.conn-row.open { border-color: var(--accent); }
+.conn-head { display: flex; align-items: center; gap: var(--espace-4); padding-right: var(--espace-8); }
+.conn-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; text-align: left; border: none; background: none; font: inherit; padding: 10px var(--espace-12); color: var(--ink); cursor: pointer; border-radius: var(--arrondi-12); }
+.conn-main:hover { background: #f1edfc; }
+.conn-name { font-size: .92rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conn-row.open .conn-name { color: var(--texte-accent-sombre); }
+.conn-kind { font-size: .78rem; color: var(--muted); }
+.conn-pencil { border: none; background: none; cursor: pointer; font-size: 1rem; color: var(--muted); padding: var(--espace-4) var(--espace-8); border-radius: var(--arrondi-pilule); opacity: 0; transition: opacity .15s; }
+.conn-head:hover .conn-pencil, .conn-pencil:focus-visible { opacity: 1; }
+.conn-pencil:hover { color: var(--texte-accent); background: #f1edfc; }
+@media (hover: none) { .conn-pencil { opacity: 1; } }
+.conn-rename { flex: 1; min-width: 0; font: inherit; font-size: .92rem; font-weight: 600; color: var(--ink); background: var(--fond-surface); border: 1px solid var(--accent); border-radius: var(--arrondi-pilule); padding: 6px 12px; }
+.conn-head > .conn-rename { margin: 6px var(--espace-8); }
+.conn-panel { min-width: 0; padding: 0 var(--espace-12) var(--espace-12); border-top: 1px solid var(--line); }
+.conn-sub { margin: 0 0 var(--espace-8); }
+.conn-card { cursor: default; }
+.conn-card:hover { border-color: var(--line); box-shadow: none; }
+.conn-card .pill-btn { align-self: flex-start; margin-top: var(--espace-6); }
+.kind-card.soon { opacity: .6; }
 .mailer-from { flex: 1; min-width: 0; border: none; background: none; font: inherit; font-size: .9rem; color: var(--ink); outline: none; }
-@media (max-width: 680px) {
-  .conn { grid-template-columns: minmax(0, 1fr); }
-  .conn-side { border-right: none; padding-right: 0; }
-  .conn-list, .conn-add { display: none; }
-  .conn-pick { display: flex; }
-}
-[dir="rtl"] .conn-side { border-right: none; padding-right: 0; border-left: 1px solid var(--line); padding-left: var(--espace-12); }
-[dir="rtl"] .conn-item { text-align: right; }
-@media (max-width: 680px) { [dir="rtl"] .conn-side { border-left: none; padding-left: 0; } }
+[dir="rtl"] .conn-main { text-align: right; }
 
 /* Right-to-left languages (Arabic): flex rows already follow the direction; these rules mirror what is placed with left/right. */
 [dir="rtl"] body { font-family: "Segoe UI", Tahoma, "Arial", sans-serif; }

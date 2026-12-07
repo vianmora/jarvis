@@ -1,6 +1,13 @@
 // Русский (ru) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ru = {
   strings: {
+    // settings: connectors list, AI quota (connectors.js, chain-ui.js)
+    "Aucun connecteur": "Нет коннекторов",
+    "Connecter": "Подключить",
+    "Renommer ce connecteur": "Переименовать этот коннектор",
+    "Quota atteint : Jarvis passe aux autres IA jusqu'à": "Квота исчерпана: Jarvis использует другие ИИ до",
+    "En pause": "На паузе",
+    "Quota de l'IA atteint : voir l'avertissement sur sa carte, plus haut": "Квота ИИ исчерпана: см. предупреждение на его карточке выше",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "Управление компьютером",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis может действовать на вашем компьютере: открыть приложение или сайт, искать в интернете, скачать и распечатать документ, прочитать окно, пользоваться клавиатурой, управлять отдельным браузером. Каждое действие сначала предлагается вам: ничего не происходит без вашего подтверждения, щелчком или голосом.",

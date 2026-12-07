@@ -1,6 +1,13 @@
 // Português (pt) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.pt = {
   strings: {
+    // settings: connectors list, AI quota (connectors.js, chain-ui.js)
+    "Aucun connecteur": "Nenhum conector",
+    "Connecter": "Conectar",
+    "Renommer ce connecteur": "Renomear este conector",
+    "Quota atteint : Jarvis passe aux autres IA jusqu'à": "Cota atingida: o Jarvis usa as outras IAs até",
+    "En pause": "Em pausa",
+    "Quota de l'IA atteint : voir l'avertissement sur sa carte, plus haut": "Cota da IA atingida: veja o aviso no cartão dela, acima",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "Controle do computador",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "O Jarvis pode agir no seu computador: abrir um app ou um site, pesquisar na web, baixar e imprimir um documento, ler uma janela, usar o teclado, controlar um navegador separado. Cada ação é proposta antes: nada acontece até você confirmar, com um clique ou pela voz.",
