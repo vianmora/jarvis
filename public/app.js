@@ -819,7 +819,8 @@ async function handleUserText(text, { screen = false } = {}) {
     // "nouvelle note perso": handled by the page (perso-notes.js), no AI call (#152).
     if (window.isPersoNoteCommand && window.isPersoNoteCommand(text)) {
       addMsg("user", text);
-      if (await window.newPersoNote({ listen: true })) addMsg("memo", "Nouvelle note perso ouverte : je t'écoute.");
+      // not awaited: listening starts once busy is false again
+      window.newPersoNote({ listen: true }).then((ok) => { if (ok) addMsg("memo", "Nouvelle note perso ouverte : je t'écoute."); });
       return;
     }
     pushMsg("user", text);

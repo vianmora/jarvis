@@ -416,6 +416,10 @@
         } catch (_) { memo("Note non enregistrée (moteur injoignable)."); }
       }
     }
+    else if (a.type === "perso-note") {
+      // Notes tab (#152): new personal note, then listening starts
+      if (window.newPersoNote && await window.newPersoNote({ listen: true, text: a.text })) memo("Nouvelle note perso ouverte : je t'écoute.");
+    }
     else if (a.type === "tasks") {
       const card = document.createElement("div");
       card.className = "msg tool-card";

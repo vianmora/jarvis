@@ -1,7 +1,7 @@
 // Notes tab (#152): personal notes, written or dictated, stored by the server in <data>/notes/ (notes-perso.js).
 // Dictation reuses the Ctrl + Windows pipeline of app.js (startPTT, dictTarget = "note", continuous dictation).
 // Relies on globals from app.js: $, normalize, listenMode, toggleHandsFree, startPTT, stopPTT, postDictationState,
-// dictTarget, continuousDictation, pttDictate, agendaDay, tFmt; and from notes.js (loaded after): homeRow, sectionTitle.
+// dictTarget, continuousDictation, pttDictate, busy, isSpeaking, agendaDay, tFmt; and from notes.js (loaded after): homeRow, sectionTitle.
 (function () {
   const ROOT = document.documentElement;
   const JSON_H = { "Content-Type": "application/json" };
@@ -231,11 +231,17 @@
       || /\b(nova|cria|criar|abre|abrir) (uma )?nota pessoal\b/.test(n)
       || RAW_CMDS.some((re) => re.test(t));
   };
-  window.newPersoNote = async ({ listen = true } = {}) => {
+  window.newPersoNote = async ({ listen = true, text = "" } = {}) => {
     if (!(await createNote())) return false;
     window.showView("perso");
     textEl.focus();
-    if (listen) micStart();
+    if (text) window.insertDictation(text + " ");
+    if (listen) {
+      // Wait until Jarvis has finished answering and speaking, or the dictation would write down his own voice.
+      const n = cur, until = Date.now() + 60000;
+      while ((busy || isSpeaking()) && Date.now() < until) await new Promise((r) => setTimeout(r, 200));
+      if (cur === n && ROOT.dataset.view === "perso") micStart();
+    }
     return true;
   };
 })();
