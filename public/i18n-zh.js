@@ -9,6 +9,12 @@ I18N_PACKS.zh = {
     "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "要从任何地方开启免提模式：在键盘设置中，用下方命令创建一个自定义快捷键。",
     "Maintiens les touches pour parler à Jarvis, ou pour dicter dans la note ouverte.": "按住这些键与 Jarvis 对话，或在打开的笔记中听写。",
     "Jarvis t'écoute sans que tu tiennes les touches, ou dicte en continu dans la note ouverte.": "Jarvis 无需你按住按键就能聆听，或在打开的笔记中连续听写。",
+    // meetings: live transcription (notes.js, tips.js)
+    "En direct": "实时",
+    "Transcription en direct : le texte apparaît quelques secondes après avoir été dit. Elle demande plus d'appels à l'IA ; si elle ne suit pas, Jarvis revient aux morceaux de 15 à 30 secondes.": "实时转写：说完几秒后文字就会出现。会更频繁地调用 AI；如果跟不上，Jarvis 会改回每段 15 到 30 秒。",
+    "En direct : le texte apparaît quelques secondes après avoir été dit.": "实时：说完几秒后文字就会出现。",
+    "Le direct ne suivait plus : Jarvis est revenu aux morceaux de 15 à 30 secondes.": "实时转写跟不上：Jarvis 已改回每段 15 到 30 秒。",
+    "Dans une réunion, le bouton « En direct » de la transcription fait apparaître le texte quelques secondes après avoir été dit. Si l'IA ne suit pas, Jarvis revient tout seul aux morceaux de 15 à 30 secondes.": "会议中，转写面板的「实时」按钮让文字在说完几秒后出现。如果 AI 跟不上，Jarvis 会自动改回每段 15 到 30 秒。",
     // settings: connectors list, AI quota (connectors.js, chain-ui.js)
     "Aucun connecteur": "没有连接器",
     "Connecter": "连接",
@@ -184,7 +190,6 @@ I18N_PACKS.zh = {
     "Micro très faible ? Un message apparaît sous la pastille d'enregistrement : vérifie le niveau d'entrée de ton PC.": "麦克风声音太小？录音胶囊下方会出现提示：请检查电脑的输入音量。",
     "Un petit bouton « Mises à jour » apparaît en haut à droite quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes.": "新版本发布时，右上角会出现一个小小的「更新」按钮：点「更新」会保留你的密钥、设置和笔记。",
     "Réglages > Général > Mises à jour : « Vérifier maintenant » te dit si Jarvis est à jour, et affiche la version installée.": "设置 > 常规 > 更新：「立即检查」会告诉你 Jarvis 是否为最新，并显示已安装的版本。",
-    "« Passage ignoré : silence ou micro trop faible » dans une note marque un moment sans son : rien n'est cassé.": "笔记中的「已跳过的片段：静音或麦克风声音太小」标记一段没有声音的时间：并没有出错。",
     "Astuce utile, en proposer davantage": "有用的提示，多推荐类似的",
     "Astuce peu utile, ne plus la proposer": "没用，不再显示这条提示",
     "Astuce utile": "有用的提示",
@@ -522,7 +527,6 @@ I18N_PACKS.zh = {
     "Afficher / masquer la transcription": "显示 / 隐藏转录",
     // meeting transcript: progress dots, skipped silent passages, quiet mic hint (notes.js)
     "Transcription en cours": "正在转录",
-    "Passage ignoré : silence ou micro trop faible": "已跳过片段：静音或麦克风音量太低",
     "Micro très faible : vérifie le niveau d'entrée dans Windows.": "麦克风音量很低：请在 Windows 中检查输入音量。",
     "Pose une question sur cette réunion…": "就此会议提问…",
     "Pas d'enregistrement": "无录音",

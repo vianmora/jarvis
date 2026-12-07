@@ -8,6 +8,7 @@ const RATE = 16000;
 
 let meetings = null;
 let chunkSeconds = 60;
+const LIVE_SECONDS = 10;   // "En direct": shorter chunks, so the text follows the conversation more closely
 let session = null;
 let platform = process.platform;
 let helperPath = "";
@@ -149,20 +150,20 @@ function writeWav(file, pcm, len) {
   fs.writeFileSync(file, Buffer.concat([h, body]));
 }
 
-function start(id, dir) {
+function start(id, dir, live) {
   if (session) stop();
   // Only accept folders inside the notes folder, like Jarvis.exe.
   const full = path.resolve(String(dir || ""));
   const root = path.resolve(meetings.folderInfo().dir);
   if (!full.startsWith(root + path.sep)) return;
   fs.mkdirSync(full, { recursive: true });
-  const s = { id, dir: full, index: 1, chunkStart: 0, t0: Date.now(), mic: new Track("mic"), sys: new Track("sys") };
+  const s = { id, dir: full, index: 1, chunkStart: 0, t0: Date.now(), mic: new Track("mic"), sys: new Track("sys"), live: !!live };
   session = s;
   s.mic.start();
   s.sys.start();
   s.timer = setInterval(() => {
     sendStatus(s, true);
-    if (elapsed(s) - s.chunkStart >= chunkSeconds) flush(s, false);
+    if (elapsed(s) - s.chunkStart >= (s.live ? Math.min(LIVE_SECONDS, chunkSeconds) : chunkSeconds)) flush(s, false);
   }, 250);
 }
 
@@ -218,8 +219,9 @@ const client = {
     if (!line) return;
     let msg;
     try { msg = JSON.parse(line.slice(6)); } catch (_) { return; }
-    if (msg.cmd === "start") start(String(msg.id || ""), String(msg.dir || ""));
+    if (msg.cmd === "start") start(String(msg.id || ""), String(msg.dir || ""), msg.live === true);
     else if (msg.cmd === "stop") stop();
+    else if (msg.cmd === "chunking" && session && session.id === msg.id) session.live = msg.live === true;
   },
 };
 

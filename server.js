@@ -78,6 +78,7 @@ function readSettings() {
     language: languages.isLanguage(s.language) ? s.language : "fr",
     updateCheck: s.updateCheck !== false,
     skipVersion: SEMVER_RE.test(String(s.skipVersion || "")) ? s.skipVersion : "",
+    transcriptionMode: s.transcriptionMode === "live" ? "live" : "chunks",
     ...profileSourceSettings(s),
     ...aiSettings(s),
   };
@@ -157,6 +158,7 @@ function saveSettings(patch) {
     language: languages.isLanguage(s.language) ? s.language : "fr",
     updateCheck: s.updateCheck !== false,
     skipVersion: SEMVER_RE.test(String(s.skipVersion || "")) ? s.skipVersion : "",
+    transcriptionMode: s.transcriptionMode === "live" ? "live" : "chunks",
     ...profileSourceSettings(s),
     localModel: MODEL_RE.test(String(s.localModel || "")) ? s.localModel : "",
     providerUrls: providerUrlsOf({ providerUrls: s.providerUrls }),
@@ -680,6 +682,7 @@ function sendTranscriptionHealth(list) {
 }
 meetings.init(DATA_DIR, {
   notifyPage: sendMeetingState,
+  liveMode: () => readSettings().transcriptionMode === "live",
   onChunk: (m, entry) => transcribe.enqueue(m.id, entry),
   onEnded: (id) => { transcribe.onRecordingEnded(id); recordMeetingStats(id); },
 });
@@ -1541,6 +1544,13 @@ const server = http.createServer(async (req, res) => {
         const r = meetings.removeSegment(mt[1], index, String(at || ""));
         return sendJson(res, r.error ? 400 : 200, r);
       }
+    }
+    // "En direct" (short chunks) or "Par morceaux": saved for the next recordings, applied at once to the current one.
+    if (req.method === "POST" && url === "/api/meeting/transcription-mode") {
+      const { mode } = await readBody(req);
+      const st = saveSettings({ transcriptionMode: mode === "live" ? "live" : "chunks" });
+      meetings.setLive(st.transcriptionMode === "live", "");
+      return sendJson(res, 200, { ok: true, mode: st.transcriptionMode });
     }
     if (req.method === "POST" && url === "/api/meeting/retry-transcription") {
       const { id } = await readBody(req);

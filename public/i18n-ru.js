@@ -9,6 +9,12 @@ I18N_PACKS.ru = {
     "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "Чтобы включать режим «без рук» откуда угодно: в настройках клавиатуры создай своё сочетание клавиш с командой ниже.",
     "Maintiens les touches pour parler à Jarvis, ou pour dicter dans la note ouverte.": "Удерживай клавиши, чтобы говорить с Jarvis или диктовать в открытую заметку.",
     "Jarvis t'écoute sans que tu tiennes les touches, ou dicte en continu dans la note ouverte.": "Jarvis слушает, не требуя удерживать клавиши, или непрерывно диктует в открытую заметку.",
+    // meetings: live transcription (notes.js, tips.js)
+    "En direct": "В реальном времени",
+    "Transcription en direct : le texte apparaît quelques secondes après avoir été dit. Elle demande plus d'appels à l'IA ; si elle ne suit pas, Jarvis revient aux morceaux de 15 à 30 secondes.": "Расшифровка в реальном времени: текст появляется через несколько секунд после сказанного. Больше обращений к ИИ; если он не успевает, Jarvis возвращается к фрагментам по 15–30 секунд.",
+    "En direct : le texte apparaît quelques secondes après avoir été dit.": "В реальном времени: текст появляется через несколько секунд после сказанного.",
+    "Le direct ne suivait plus : Jarvis est revenu aux morceaux de 15 à 30 secondes.": "Режим реального времени не успевал: Jarvis вернулся к фрагментам по 15–30 секунд.",
+    "Dans une réunion, le bouton « En direct » de la transcription fait apparaître le texte quelques secondes après avoir été dit. Si l'IA ne suit pas, Jarvis revient tout seul aux morceaux de 15 à 30 secondes.": "На встрече кнопка «В реальном времени» в расшифровке показывает текст через несколько секунд после сказанного. Если ИИ не успевает, Jarvis сам возвращается к фрагментам по 15–30 секунд.",
     // settings: connectors list, AI quota (connectors.js, chain-ui.js)
     "Aucun connecteur": "Нет коннекторов",
     "Connecter": "Подключить",
@@ -184,7 +190,6 @@ I18N_PACKS.ru = {
     "Micro très faible ? Un message apparaît sous la pastille d'enregistrement : vérifie le niveau d'entrée de ton PC.": "Микрофон слишком тихий? Под плашкой записи появится сообщение: проверь уровень входа на ПК.",
     "Un petit bouton « Mises à jour » apparaît en haut à droite quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes.": "Когда выходит новая версия, вверху справа появляется кнопка «Обновления»: «Обновить» сохраняет твой ключ, настройки и заметки.",
     "Réglages > Général > Mises à jour : « Vérifier maintenant » te dit si Jarvis est à jour, et affiche la version installée.": "Настройки > Общие > Обновления: «Проверить сейчас» скажет, актуальна ли версия Jarvis, и покажет установленную.",
-    "« Passage ignoré : silence ou micro trop faible » dans une note marque un moment sans son : rien n'est cassé.": "«Фрагмент пропущен: тишина или микрофон слишком тихий» в заметке отмечает момент без звука: ничего не сломано.",
     "Astuce utile, en proposer davantage": "Полезный совет, показывать больше таких",
     "Astuce peu utile, ne plus la proposer": "Бесполезно, больше не показывать этот совет",
     "Astuce utile": "Полезный совет",
@@ -522,7 +527,6 @@ I18N_PACKS.ru = {
     "Afficher / masquer la transcription": "Показать / скрыть расшифровку",
     // meeting transcript: progress dots, skipped silent passages, quiet mic hint (notes.js)
     "Transcription en cours": "Идёт расшифровка",
-    "Passage ignoré : silence ou micro trop faible": "Фрагмент пропущен: тишина или слишком тихий микрофон",
     "Micro très faible : vérifie le niveau d'entrée dans Windows.": "Микрофон очень тихий: проверьте уровень входа в Windows.",
     "Pose une question sur cette réunion…": "Задайте вопрос об этой встрече…",
     "Pas d'enregistrement": "Нет записи",

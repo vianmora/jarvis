@@ -34,6 +34,12 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "To start hands-free mode from anywhere: in the keyboard settings, create a custom shortcut with the command below.",
     "Maintiens les touches pour parler à Jarvis, ou pour dicter dans la note ouverte.": "Hold the keys to talk to Jarvis, or to dictate into the open note.",
     "Jarvis t'écoute sans que tu tiennes les touches, ou dicte en continu dans la note ouverte.": "Jarvis listens without you holding the keys, or dictates continuously into the open note.",
+    // meetings: live transcription (notes.js, tips.js)
+    "En direct": "Live",
+    "Transcription en direct : le texte apparaît quelques secondes après avoir été dit. Elle demande plus d'appels à l'IA ; si elle ne suit pas, Jarvis revient aux morceaux de 15 à 30 secondes.": "Live transcription: the text appears a few seconds after it was said. It makes more calls to the AI; if it can't keep up, Jarvis goes back to chunks of 15 to 30 seconds.",
+    "En direct : le texte apparaît quelques secondes après avoir été dit.": "Live: the text appears a few seconds after it was said.",
+    "Le direct ne suivait plus : Jarvis est revenu aux morceaux de 15 à 30 secondes.": "Live transcription couldn't keep up: Jarvis went back to chunks of 15 to 30 seconds.",
+    "Dans une réunion, le bouton « En direct » de la transcription fait apparaître le texte quelques secondes après avoir été dit. Si l'IA ne suit pas, Jarvis revient tout seul aux morceaux de 15 à 30 secondes.": "In a meeting, the transcript's “Live” button makes the text appear a few seconds after it was said. If the AI can't keep up, Jarvis goes back to chunks of 15 to 30 seconds by itself.",
     // settings: connectors list, AI quota (connectors.js, chain-ui.js)
     "Aucun connecteur": "No connector",
     "Connecter": "Connect",
@@ -209,7 +215,6 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Micro très faible ? Un message apparaît sous la pastille d'enregistrement : vérifie le niveau d'entrée de ton PC.": "Very low mic? A message appears under the recording pill: check your PC's input level.",
     "Un petit bouton « Mises à jour » apparaît en haut à droite quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes.": "A small “Updates” button appears at the top right when a new version is out: “Update” keeps your key, settings and notes.",
     "Réglages > Général > Mises à jour : « Vérifier maintenant » te dit si Jarvis est à jour, et affiche la version installée.": "Settings > General > Updates: “Check now” tells you whether Jarvis is up to date, and shows the installed version.",
-    "« Passage ignoré : silence ou micro trop faible » dans une note marque un moment sans son : rien n'est cassé.": "“Passage skipped: silence or mic too low” in a note marks a moment with no sound: nothing is broken.",
     "Astuce utile, en proposer davantage": "Useful tip, show more like it",
     "Astuce peu utile, ne plus la proposer": "Not useful, never show this tip again",
     "Astuce utile": "Useful tip",
@@ -496,7 +501,6 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Enregistrer la réunion": "Record the meeting", "Arrêter l'enregistrement": "Stop recording", "Afficher / masquer la transcription": "Show / hide the transcript",
     // meeting transcript: progress dots, skipped silent passages, quiet mic hint (notes.js)
     "Transcription en cours": "Transcribing",
-    "Passage ignoré : silence ou micro trop faible": "Skipped passage: silence or microphone too quiet",
     "Micro très faible : vérifie le niveau d'entrée dans Windows.": "Very quiet microphone: check the input level in Windows.",
     "Pose une question sur cette réunion…": "Ask a question about this meeting…", "Pas d'enregistrement": "No recording", "Nouvelle note sans titre": "New untitled note",
     "À venir": "Upcoming", "Tes notes": "Your notes", "En cours": "Ongoing", "Bientôt": "Soon", "Démarrer": "Start", "Préparer": "Prepare", "Ouvrir la note": "Open the note",

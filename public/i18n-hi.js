@@ -9,6 +9,12 @@ I18N_PACKS.hi = {
     "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "कहीं से भी हैंड्स-फ़्री मोड चालू करने के लिए: कीबोर्ड सेटिंग्स में नीचे दिए कमांड के साथ एक कस्टम शॉर्टकट बनाएँ।",
     "Maintiens les touches pour parler à Jarvis, ou pour dicter dans la note ouverte.": "Jarvis से बात करने के लिए, या खुले नोट में डिक्टेट करने के लिए कुंजियाँ दबाए रखें।",
     "Jarvis t'écoute sans que tu tiennes les touches, ou dicte en continu dans la note ouverte.": "Jarvis बिना कुंजियाँ दबाए सुनता है, या खुले नोट में लगातार डिक्टेट करता है।",
+    // meetings: live transcription (notes.js, tips.js)
+    "En direct": "लाइव",
+    "Transcription en direct : le texte apparaît quelques secondes après avoir été dit. Elle demande plus d'appels à l'IA ; si elle ne suit pas, Jarvis revient aux morceaux de 15 à 30 secondes.": "लाइव ट्रांसक्रिप्शन: बोलने के कुछ सेकंड बाद टेक्स्ट दिखता है। इसमें AI को ज़्यादा बार बुलाया जाता है; अगर वह साथ न दे पाए, तो Jarvis 15 से 30 सेकंड के हिस्सों पर लौट आता है।",
+    "En direct : le texte apparaît quelques secondes après avoir été dit.": "लाइव: बोलने के कुछ सेकंड बाद टेक्स्ट दिखता है।",
+    "Le direct ne suivait plus : Jarvis est revenu aux morceaux de 15 à 30 secondes.": "लाइव साथ नहीं दे पा रहा था: Jarvis 15 से 30 सेकंड के हिस्सों पर लौट आया।",
+    "Dans une réunion, le bouton « En direct » de la transcription fait apparaître le texte quelques secondes après avoir été dit. Si l'IA ne suit pas, Jarvis revient tout seul aux morceaux de 15 à 30 secondes.": "मीटिंग में, ट्रांसक्रिप्शन का «लाइव» बटन बोलने के कुछ सेकंड बाद टेक्स्ट दिखाता है। अगर AI साथ न दे पाए, तो Jarvis अपने-आप 15 से 30 सेकंड के हिस्सों पर लौट आता है।",
     // settings: connectors list, AI quota (connectors.js, chain-ui.js)
     "Aucun connecteur": "कोई कनेक्टर नहीं",
     "Connecter": "कनेक्ट करें",
@@ -184,7 +190,6 @@ I18N_PACKS.hi = {
     "Micro très faible ? Un message apparaît sous la pastille d'enregistrement : vérifie le niveau d'entrée de ton PC.": "माइक की आवाज़ बहुत धीमी है? रिकॉर्डिंग पट्टी के नीचे एक संदेश दिखता है: अपने PC का इनपुट स्तर जाँचें।",
     "Un petit bouton « Mises à jour » apparaît en haut à droite quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes.": "नया संस्करण आने पर ऊपर दाईं ओर एक छोटा «अपडेट» बटन दिखता है: «अपडेट करें» आपकी कुंजी, सेटिंग और नोट्स सुरक्षित रखता है।",
     "Réglages > Général > Mises à jour : « Vérifier maintenant » te dit si Jarvis est à jour, et affiche la version installée.": "सेटिंग > सामान्य > अपडेट: «अभी जाँचें» बताता है कि Jarvis अप-टू-डेट है या नहीं, और इंस्टॉल किया संस्करण दिखाता है।",
-    "« Passage ignoré : silence ou micro trop faible » dans une note marque un moment sans son : rien n'est cassé.": "नोट में «छोड़ा गया अंश: मौन या माइक बहुत धीमा» बिना आवाज़ वाले पल का निशान है: कुछ टूटा नहीं है।",
     "Astuce utile, en proposer davantage": "उपयोगी सुझाव, ऐसे और दिखाएँ",
     "Astuce peu utile, ne plus la proposer": "उपयोगी नहीं, यह सुझाव दोबारा न दिखाएँ",
     "Astuce utile": "उपयोगी सुझाव",
@@ -522,7 +527,6 @@ I18N_PACKS.hi = {
     "Afficher / masquer la transcription": "ट्रांसक्रिप्ट दिखाएँ / छिपाएँ",
     // meeting transcript: progress dots, skipped silent passages, quiet mic hint (notes.js)
     "Transcription en cours": "ट्रांसक्रिप्शन जारी है",
-    "Passage ignoré : silence ou micro trop faible": "छोड़ा गया हिस्सा: चुप्पी या माइक्रोफ़ोन बहुत धीमा",
     "Micro très faible : vérifie le niveau d'entrée dans Windows.": "माइक्रोफ़ोन बहुत धीमा है: Windows में इनपुट लेवल जाँचें।",
     "Pose une question sur cette réunion…": "इस मीटिंग के बारे में सवाल पूछें…",
     "Pas d'enregistrement": "कोई रिकॉर्डिंग नहीं",

@@ -56,6 +56,13 @@ function init(opts) {
   setInterval(resumePending, 5 * 60000).unref();
 }
 
+// Live mode sends a chunk every few seconds: past this many chunks waiting, or at the first failure, the engine
+// cannot keep up and the recorder goes back to 15-30 s chunks for the rest of the recording.
+const LIVE_BACKLOG = 4;
+function liveOff(j, reason) {
+  if (meetings.isLive && meetings.isLive(j.id) && meetings.setLive(false, reason)) log("live-off", j, { reason });
+}
+
 const key = (j) => `${j.id}|${j.rec}|${j.index}`;
 function enqueue(id, entry) {
   const j = { id, rec: entry.rec || 1, index: entry.index };
@@ -63,7 +70,9 @@ function enqueue(id, entry) {
     queue.push(j);
     log("queued", j, { queue: queue.length });
     // Tell the page right away, so the dots show from the first chunk instead of after its transcript comes back.
-    notify(id, { pending: pendingCount(id) });
+    const pending = pendingCount(id);
+    notify(id, { pending });
+    if (pending > LIVE_BACKLOG) liveOff(j, "slow");
   }
   pump();
 }
@@ -146,6 +155,7 @@ async function pump() {
         log(j.tries >= 6 ? "gave-up" : "failed", j, { ms: r.ms, code: r.code || "unknown", try: j.tries, error: cleanError(r.error) });
         if (j.tries >= 6) { queue.shift(); console.error("[Jarvis] Transcription abandonnée pour l'instant :", r.error); }
         else pauseUntil = Date.now() + Math.min(5 * 60000, 20000 * j.tries);
+        liveOff(j, "error");
         setHealth(j.id, r.code || "unknown", r.error || "");
         notify(j.id, { pending: pendingCount(j.id), missing: missingOf(j.id), error: r.error || "", errorCode: r.code || "" });
         continue;
@@ -157,7 +167,6 @@ async function pump() {
   }
 }
 
-const silentOf = (m) => (meetings.silentChunks ? meetings.silentChunks(m) : []);
 const missingOf = (id) => { const m = meetings.read(id); return m ? meetings.missingChunks(m) : []; };
 
 function wav(dir, rel) {
@@ -243,7 +252,7 @@ async function handle(j) {
   fc.transcribed = true;
   fc.transcribedAt = new Date().toISOString();
   if (mic || pc) fc.transcribeMs = ms;
-  // Both tracks under the threshold: nothing was sent, and the note marks the passage instead of showing nothing.
+  // Both tracks under the threshold: nothing was sent (kept in reunion.json for diagnosis, never shown).
   if (!hasMic && !hasPc) fc.silent = true;
   fc.engine = engine;
   fresh.engines = [...new Set([...(fresh.engines || []), engine])];
@@ -253,7 +262,7 @@ async function handle(j) {
   const final = finalPass(fresh);
   meetings.write(fresh);
   clearHealth(j.id);
-  notify(j.id, { segments: fresh.transcript, pending: pendingCount(j.id), missing: meetings.missingChunks(fresh), silent: silentOf(fresh), error: "", errorCode: "" });
+  notify(j.id, { segments: fresh.transcript, pending: pendingCount(j.id), missing: meetings.missingChunks(fresh), error: "", errorCode: "" });
   if (final) onFinal(j.id);
 }
 
