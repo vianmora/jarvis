@@ -1,6 +1,22 @@
 // Русский (ru) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ru = {
   strings: {
+    // dictionary (dictionary.js)
+    "Dictionnaire : mots à reconnaître et raccourcis texte": "Словарь: слова для распознавания и текстовые сокращения",
+    "Dictionnaire": "Словарь",
+    "Mots à reconnaître": "Слова для распознавания",
+    "Noms, outils, acronymes que Jarvis doit toujours bien écrire en dictée et en réunion. Un mot par ligne.": "Имена, инструменты и аббревиатуры, которые Jarvis всегда должен писать правильно при диктовке и на встречах. Одно слово в строке.",
+    "Par exemple : Jarvis, Notion, RGPD": "Например: Jarvis, Notion, GDPR",
+    "Raccourcis texte": "Текстовые сокращения",
+    "Ce que tu ne devrais pas avoir à dire deux fois. Prononce le mot déclencheur en dictée : Jarvis le remplace par le texte enregistré (URL, intro, signature, prompt…). Rien n'est remplacé dans les réunions.": "Что не нужно говорить дважды. Произнесите слово-триггер при диктовке: Jarvis заменит его сохранённым текстом (ссылка, вступление, подпись, промпт…). На встречах ничего не заменяется.",
+    "+ Ajouter un raccourci": "+ Добавить сокращение",
+    "Mot déclencheur (ex. : mon lien)": "Слово-триггер (напр.: моя ссылка)",
+    "Mot déclencheur": "Слово-триггер",
+    "Texte à écrire à la place (URL, intro, signature, prompt…)": "Текст вместо него (ссылка, вступление, подпись, промпт…)",
+    "Texte à écrire": "Текст для вставки",
+    "✓ Dictionnaire enregistré.": "✓ Словарь сохранён.",
+    "Je n'ai pas pu enregistrer le dictionnaire. Réessaie.": "Не удалось сохранить словарь. Попробуйте ещё раз.",
+    "Le bouton Dictionnaire (le livre, en haut à droite) retient tes noms et sigles, et des raccourcis : dis « mon lien » en dictée et Jarvis écrit l'URL enregistrée.": "Кнопка «Словарь» (книга, справа вверху) хранит ваши имена и аббревиатуры, а также сокращения: скажите при диктовке «моя ссылка», и Jarvis напишет сохранённый адрес.",
     // tips banner (tips.js)
     "Le saviez-vous ?": "Знаешь ли ты?",
     "Ne plus afficher": "Больше не показывать",

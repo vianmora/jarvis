@@ -1,6 +1,22 @@
 // 日本語 (ja) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ja = {
   strings: {
+    // dictionary (dictionary.js)
+    "Dictionnaire : mots à reconnaître et raccourcis texte": "辞書：認識する言葉とテキストショートカット",
+    "Dictionnaire": "辞書",
+    "Mots à reconnaître": "認識する言葉",
+    "Noms, outils, acronymes que Jarvis doit toujours bien écrire en dictée et en réunion. Un mot par ligne.": "ディクテーションや会議で Jarvis が常に正しく書くべき名前・ツール・略語。1行に1語。",
+    "Par exemple : Jarvis, Notion, RGPD": "例：Jarvis、Notion、GDPR",
+    "Raccourcis texte": "テキストショートカット",
+    "Ce que tu ne devrais pas avoir à dire deux fois. Prononce le mot déclencheur en dictée : Jarvis le remplace par le texte enregistré (URL, intro, signature, prompt…). Rien n'est remplacé dans les réunions.": "二度言わなくてよいように。ディクテーション中にトリガーワードを言うと、Jarvis が保存したテキスト（URL、あいさつ、署名、プロンプトなど）に置き換えます。会議では置き換えません。",
+    "+ Ajouter un raccourci": "+ ショートカットを追加",
+    "Mot déclencheur (ex. : mon lien)": "トリガーワード（例：私のリンク）",
+    "Mot déclencheur": "トリガーワード",
+    "Texte à écrire à la place (URL, intro, signature, prompt…)": "代わりに書くテキスト（URL、あいさつ、署名、プロンプトなど）",
+    "Texte à écrire": "書き込むテキスト",
+    "✓ Dictionnaire enregistré.": "✓ 辞書を保存しました。",
+    "Je n'ai pas pu enregistrer le dictionnaire. Réessaie.": "辞書を保存できませんでした。もう一度お試しください。",
+    "Le bouton Dictionnaire (le livre, en haut à droite) retient tes noms et sigles, et des raccourcis : dis « mon lien » en dictée et Jarvis écrit l'URL enregistrée.": "「辞書」ボタン（右上の本のアイコン）は、名前や略語とショートカットを覚えます。ディクテーション中に「私のリンク」と言うと、Jarvis が保存した URL を書きます。",
     // tips banner (tips.js)
     "Le saviez-vous ?": "ご存じですか？",
     "Ne plus afficher": "今後表示しない",

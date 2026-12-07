@@ -35,6 +35,9 @@
       <button id="agenda-btn" class="icon-btn" title="Agenda" aria-label="Agenda">
  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
       </button>
+      <button id="dict-btn" class="icon-btn" title="Dictionnaire : mots à reconnaître et raccourcis texte" aria-label="Dictionnaire : mots à reconnaître et raccourcis texte" aria-controls="dictionary" aria-haspopup="dialog">
+ <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="m8 13 2.5-6L13 13"/><path d="M9 11h3"/></svg>
+      </button>
       <button id="settings-btn" class="icon-btn" title="Paramètres et état de l'ordinateur" aria-label="Paramètres et état de l'ordinateur" aria-controls="side-panel" aria-expanded="false">
  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
@@ -340,6 +343,22 @@
     <div id="agenda-list" class="drawer-list"></div>
   </aside>
   <div id="scrim" class="scrim" hidden></div>
+
+  <div id="dictionary" class="modal" hidden>
+    <div class="modal-box dict-box" role="dialog" aria-modal="true" aria-labelledby="dict-title">
+      <button type="button" id="dict-x" class="icon-btn modal-x" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      <h2 id="dict-title">Dictionnaire</h2>
+      <h3>Mots à reconnaître</h3>
+      <p class="muted small">Noms, outils, acronymes que Jarvis doit toujours bien écrire en dictée et en réunion. Un mot par ligne.</p>
+      <textarea id="dict-words" rows="5" maxlength="20000" spellcheck="false" placeholder="Par exemple : Jarvis, Notion, RGPD"></textarea>
+      <h3>Raccourcis texte</h3>
+      <p class="muted small">Ce que tu ne devrais pas avoir à dire deux fois. Prononce le mot déclencheur en dictée : Jarvis le remplace par le texte enregistré (URL, intro, signature, prompt…). Rien n'est remplacé dans les réunions.</p>
+      <div id="dict-snippets" class="dict-snippets"></div>
+      <button type="button" id="dict-add" class="btn-ghost small">+ Ajouter un raccourci</button>
+      <p id="dict-msg" class="muted small" role="status"></p>
+      <div class="modal-foot"><button type="button" id="dict-close" class="btn-ghost">Fermer</button><button type="button" id="dict-save" class="btn-primary">Enregistrer</button></div>
+    </div>
+  </div>
 
   <div id="focus" class="modal" hidden>
     <div class="modal-box focus-box">
@@ -729,6 +748,7 @@
   <script src="/chain-ui.js"></script>
   <script src="/welcome.js"></script>
   <script src="/tutorial.js"></script>
+  <script src="/dictionary.js"></script>
   <script src="/tips.js"></script>
 </body>
 </html>
