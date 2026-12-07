@@ -1,6 +1,28 @@
 // 中文（简体） (zh) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.zh = {
   strings: {
+    // side panel: feedback form (feedback-ui.js, feedback.js, tips.js)
+    "Un problème, une envie ?": "遇到问题，或有想法？",
+    "Problème": "问题",
+    "Envie": "想法",
+    "Type de message": "消息类型",
+    "Décris ton problème ou ton envie…": "描述你的问题或想法…",
+    "Ton message": "你的消息",
+    "Ton nom (facultatif)": "你的姓名（可选）",
+    "Ton e-mail (facultatif)": "你的邮箱（可选）",
+    "Envoyer": "发送",
+    "Envoi…": "发送中…",
+    "Merci, c'est envoyé": "谢谢，已发送",
+    "Seul ce que tu écris ici est envoyé, avec la version de Jarvis et ton système.": "只会发送你在这里写的内容，以及 Jarvis 版本和你的系统。",
+    "L'envoi a échoué. Réessaie plus tard.": "发送失败，请稍后再试。",
+    "Impossible de joindre Jarvis. Réessaie dans un instant.": "无法连接 Jarvis，请稍后再试。",
+    "Choisis « Problème » ou « Envie ».": "请选择“问题”或“想法”。",
+    "Écris ton message avant d'envoyer.": "发送前请先写下消息。",
+    "Message trop long (4000 caractères au maximum).": "消息太长（最多 4000 个字符）。",
+    "Cette adresse e-mail ne semble pas valide.": "这个邮箱地址似乎无效。",
+    "Tu as déjà envoyé plusieurs messages : réessaie dans une heure.": "你已发送多条消息：请一小时后再试。",
+    "Impossible d'envoyer le message : vérifie ta connexion, puis réessaie.": "无法发送消息：请检查网络后再试。",
+    "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail.": "遇到问题或有想法？在右侧面板点“遇到问题，或有想法？”，消息会通过邮件发给我。",
     // meetings: live transcription (notes.js, tips.js)
     "En direct": "实时",
     "Transcription en direct : le texte apparaît quelques secondes après avoir été dit. Elle demande plus d'appels à l'IA ; si elle ne suit pas, Jarvis revient aux morceaux de 15 à 30 secondes.": "实时转写：说完几秒后文字就会出现。会更频繁地调用 AI；如果跟不上，Jarvis 会改回每段 15 到 30 秒。",

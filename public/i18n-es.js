@@ -1,6 +1,28 @@
 // Español (es) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.es = {
   strings: {
+    // side panel: feedback form (feedback-ui.js, feedback.js, tips.js)
+    "Un problème, une envie ?": "¿Un problema, una idea?",
+    "Problème": "Problema",
+    "Envie": "Idea",
+    "Type de message": "Tipo de mensaje",
+    "Décris ton problème ou ton envie…": "Describe tu problema o tu idea…",
+    "Ton message": "Tu mensaje",
+    "Ton nom (facultatif)": "Tu nombre (opcional)",
+    "Ton e-mail (facultatif)": "Tu correo (opcional)",
+    "Envoyer": "Enviar",
+    "Envoi…": "Enviando…",
+    "Merci, c'est envoyé": "Gracias, ya está enviado",
+    "Seul ce que tu écris ici est envoyé, avec la version de Jarvis et ton système.": "Solo se envía lo que escribes aquí, con la versión de Jarvis y tu sistema.",
+    "L'envoi a échoué. Réessaie plus tard.": "El envío ha fallado. Inténtalo más tarde.",
+    "Impossible de joindre Jarvis. Réessaie dans un instant.": "No se puede contactar con Jarvis. Inténtalo de nuevo en un momento.",
+    "Choisis « Problème » ou « Envie ».": "Elige «Problema» o «Idea».",
+    "Écris ton message avant d'envoyer.": "Escribe tu mensaje antes de enviar.",
+    "Message trop long (4000 caractères au maximum).": "Mensaje demasiado largo (máximo 4000 caracteres).",
+    "Cette adresse e-mail ne semble pas valide.": "Este correo no parece válido.",
+    "Tu as déjà envoyé plusieurs messages : réessaie dans une heure.": "Ya has enviado varios mensajes: inténtalo de nuevo dentro de una hora.",
+    "Impossible d'envoyer le message : vérifie ta connexion, puis réessaie.": "No se pudo enviar el mensaje: revisa tu conexión e inténtalo de nuevo.",
+    "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail.": "¿Un problema o una idea? En el panel de la derecha, «¿Un problema, una idea?» me envía tu mensaje por correo.",
     // meetings: live transcription (notes.js, tips.js)
     "En direct": "En directo",
     "Transcription en direct : le texte apparaît quelques secondes après avoir été dit. Elle demande plus d'appels à l'IA ; si elle ne suit pas, Jarvis revient aux morceaux de 15 à 30 secondes.": "Transcripción en directo: el texto aparece unos segundos después de decirlo. Hace más llamadas a la IA; si no da abasto, Jarvis vuelve a fragmentos de 15 a 30 segundos.",

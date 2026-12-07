@@ -1484,3 +1484,13 @@ html[data-view="perso"] #history-btn { visibility: hidden; }
 .dict-snippets { display: flex; flex-direction: column; gap: var(--espace-8); margin-bottom: var(--espace-8); }
 .dict-snippet { display: grid; gap: var(--espace-6); padding: var(--espace-8); border: 1px solid var(--line); border-radius: 12px; background: var(--fond-surface-douce); }
 .dict-snippet .btn-ghost { justify-self: end; }
+
+/* side panel: "Un problème, une envie ?" form (#180) */
+.feedback-toggle { align-self: flex-start; text-decoration: underline; }
+.feedback-form { display: flex; flex-direction: column; gap: var(--espace-8); }
+.feedback-form[hidden] { display: none; }
+.feedback-form textarea { resize: vertical; }
+.feedback-form .pill-btn { align-self: flex-start; }
+.feedback-form .pill-btn:disabled { opacity: .6; cursor: default; }
+#feedback-status:empty { display: none; }
+#feedback-status.error { color: var(--danger); }

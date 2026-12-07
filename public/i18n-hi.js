@@ -1,6 +1,28 @@
 // हिन्दी (hi) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.hi = {
   strings: {
+    // side panel: feedback form (feedback-ui.js, feedback.js, tips.js)
+    "Un problème, une envie ?": "कोई समस्या या सुझाव?",
+    "Problème": "समस्या",
+    "Envie": "सुझाव",
+    "Type de message": "संदेश का प्रकार",
+    "Décris ton problème ou ton envie…": "अपनी समस्या या सुझाव लिखें…",
+    "Ton message": "आपका संदेश",
+    "Ton nom (facultatif)": "आपका नाम (वैकल्पिक)",
+    "Ton e-mail (facultatif)": "आपका ईमेल (वैकल्पिक)",
+    "Envoyer": "भेजें",
+    "Envoi…": "भेजा जा रहा है…",
+    "Merci, c'est envoyé": "धन्यवाद, भेज दिया गया",
+    "Seul ce que tu écris ici est envoyé, avec la version de Jarvis et ton système.": "यहाँ आप जो लिखते हैं केवल वही, Jarvis के संस्करण और आपके सिस्टम के साथ भेजा जाता है।",
+    "L'envoi a échoué. Réessaie plus tard.": "भेजना विफल रहा। बाद में फिर कोशिश करें।",
+    "Impossible de joindre Jarvis. Réessaie dans un instant.": "Jarvis से संपर्क नहीं हो सका। थोड़ी देर बाद फिर कोशिश करें।",
+    "Choisis « Problème » ou « Envie ».": "«समस्या» या «सुझाव» चुनें।",
+    "Écris ton message avant d'envoyer.": "भेजने से पहले अपना संदेश लिखें।",
+    "Message trop long (4000 caractères au maximum).": "संदेश बहुत लंबा है (अधिकतम 4000 अक्षर)।",
+    "Cette adresse e-mail ne semble pas valide.": "यह ईमेल पता मान्य नहीं लगता।",
+    "Tu as déjà envoyé plusieurs messages : réessaie dans une heure.": "आप कई संदेश भेज चुके हैं: एक घंटे बाद फिर कोशिश करें।",
+    "Impossible d'envoyer le message : vérifie ta connexion, puis réessaie.": "संदेश नहीं भेजा जा सका: अपना कनेक्शन जाँचें और फिर कोशिश करें।",
+    "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail.": "कोई समस्या या सुझाव? दाएँ पैनल में «कोई समस्या या सुझाव?» आपका संदेश मुझे ईमेल से भेज देता है।",
     // meetings: live transcription (notes.js, tips.js)
     "En direct": "लाइव",
     "Transcription en direct : le texte apparaît quelques secondes après avoir été dit. Elle demande plus d'appels à l'IA ; si elle ne suit pas, Jarvis revient aux morceaux de 15 à 30 secondes.": "लाइव ट्रांसक्रिप्शन: बोलने के कुछ सेकंड बाद टेक्स्ट दिखता है। इसमें AI को ज़्यादा बार बुलाया जाता है; अगर वह साथ न दे पाए, तो Jarvis 15 से 30 सेकंड के हिस्सों पर लौट आता है।",

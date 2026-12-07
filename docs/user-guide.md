@@ -197,6 +197,8 @@ When the local engine is running, it also shows what it uses (memory and share o
 If the model needs more memory than your computer has, or little memory is available right now, a warning offers **Switch to a lighter model**: it takes you to the choice of the local model in **Settings > Artificial intelligence**.
 Measurements refresh every 2 seconds, only while the panel is open, and need no administrator rights. The panel's **Settings** button opens the full settings.
 
+Under the statistics, **Got a problem or an idea?** unfolds a small form: pick **Problem** or **Idea**, write your message, and optionally add your name and e-mail (only if you want an answer). Jarvis's server sends it by e-mail to the author. Only what you type is sent, with the Jarvis version and your system (Windows, macOS or Linux): never your keys, settings, notes or conversations. Messages are limited to 4000 characters and a few per hour.
+
 ## Updates
 When a new version of Jarvis is out, a small, discreet **Updates** button appears in the top-left corner, in every view (Notes, Dialog, Réunion); an **Update** button also shows in **Settings > General > Updates**. Click the small button to open a compact panel with the version number, **See what's new** (the release notes), **Update** and **Skip this version**.
 - **Windows** (installed app): **Update** downloads the new installer, which runs without asking anything (a small "Updating Jarvis…" window closes by itself); Jarvis restarts on its own, with your key, settings, notes and desktop shortcut choice kept. Running the installer by hand on a PC where Jarvis is already installed does the same.

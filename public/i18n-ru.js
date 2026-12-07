@@ -1,6 +1,28 @@
 // Русский (ru) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ru = {
   strings: {
+    // side panel: feedback form (feedback-ui.js, feedback.js, tips.js)
+    "Un problème, une envie ?": "Проблема или идея?",
+    "Problème": "Проблема",
+    "Envie": "Идея",
+    "Type de message": "Тип сообщения",
+    "Décris ton problème ou ton envie…": "Опишите проблему или идею…",
+    "Ton message": "Ваше сообщение",
+    "Ton nom (facultatif)": "Ваше имя (необязательно)",
+    "Ton e-mail (facultatif)": "Ваш e-mail (необязательно)",
+    "Envoyer": "Отправить",
+    "Envoi…": "Отправка…",
+    "Merci, c'est envoyé": "Спасибо, отправлено",
+    "Seul ce que tu écris ici est envoyé, avec la version de Jarvis et ton système.": "Отправляется только то, что вы здесь напишете, вместе с версией Jarvis и вашей системой.",
+    "L'envoi a échoué. Réessaie plus tard.": "Не удалось отправить. Повторите позже.",
+    "Impossible de joindre Jarvis. Réessaie dans un instant.": "Не удаётся связаться с Jarvis. Повторите через минуту.",
+    "Choisis « Problème » ou « Envie ».": "Выберите «Проблема» или «Идея».",
+    "Écris ton message avant d'envoyer.": "Напишите сообщение перед отправкой.",
+    "Message trop long (4000 caractères au maximum).": "Сообщение слишком длинное (не более 4000 символов).",
+    "Cette adresse e-mail ne semble pas valide.": "Похоже, этот e-mail недействителен.",
+    "Tu as déjà envoyé plusieurs messages : réessaie dans une heure.": "Вы уже отправили несколько сообщений: повторите через час.",
+    "Impossible d'envoyer le message : vérifie ta connexion, puis réessaie.": "Не удалось отправить сообщение: проверьте подключение и повторите.",
+    "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail.": "Проблема или идея? На правой панели «Проблема или идея?» отправит мне ваше сообщение по e-mail.",
     // meetings: live transcription (notes.js, tips.js)
     "En direct": "В реальном времени",
     "Transcription en direct : le texte apparaît quelques secondes après avoir été dit. Elle demande plus d'appels à l'IA ; si elle ne suit pas, Jarvis revient aux morceaux de 15 à 30 secondes.": "Расшифровка в реальном времени: текст появляется через несколько секунд после сказанного. Больше обращений к ИИ; если он не успевает, Jarvis возвращается к фрагментам по 15–30 секунд.",
