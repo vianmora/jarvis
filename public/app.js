@@ -42,6 +42,7 @@ function postDictationState(beacon) {
 // Sends dictated text to its target. more = more text will follow (continuous dictation).
 // error = "ai" (the transcription engine failed) or "mic": the launcher shows it on the cursor sphere.
 function dictSink(text, more, error = "") {
+  if (text && window.applySnippets) text = window.applySnippets(text); // saved text snippets (dictionary.js)
   if (dictTarget === "note") {
     if (text && window.insertDictation) window.insertDictation(text + " ");
     return;

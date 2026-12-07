@@ -160,6 +160,13 @@ Les raccourcis Windows habituels (Ctrl + Windows + flèche, Ctrl + Windows + D�
 
 **L'assistant (Alt + Windows)** : la capture ne concerne que la fenêtre où tu es (ou, si c'est Jarvis, la dernière que tu utilisais), prise au moment où tu appuies. Elle part avec ta question à l'IA de « Conversation et synthèses », qui doit savoir lire les images (Gemini, Claude, GPT-4o…) : sinon Jarvis te le dit. Elle n'est jamais enregistrée, et si tu ne dis rien elle est oubliée. Jarvis refuse les gestionnaires de mots de passe (KeePass, Bitwarden, 1Password…) et la navigation privée, comme pour « Lire l'écran ».
 
+## Dictionnaire
+Le bouton **Dictionnaire** (le livre, en haut à droite, à côté de l'engrenage) a deux parties :
+- **Mots à reconnaître** : noms, outils et acronymes que Jarvis doit toujours bien écrire. Ils sont ajoutés à la consigne envoyée au moteur de transcription, pour la dictée et pour les réunions (un mot par ligne).
+- **Raccourcis texte** : ce que tu ne devrais pas avoir à dire deux fois. Choisis un mot déclencheur (par exemple « mon lien ») et le texte à écrire (une URL, une intro, une signature, un prompt). Quand tu dictes et que tu prononces le déclencheur, Jarvis écrit le texte enregistré à la place. La casse, les accents et la ponctuation n'ont pas d'importance, et un déclencheur plus long l'emporte sur un plus court. Rien n'est remplacé dans les transcriptions de réunion ni dans le dialogue avec Jarvis.
+
+Les deux sont enregistrés dans `%APPDATA%\Jarvis\dictionnaire.json`, sur ton ordinateur.
+
 ## Mon ordinateur
 Le **panneau de droite** (bouton engrenage, en haut à droite) montre comment ton ordinateur tient le coup, ce qui compte surtout pour le mode local (whisper.cpp, Ollama) : mémoire (RAM), processeur, espace disque libre et batterie (sur un portable seulement).
 Quand le moteur local tourne, il affiche aussi ce qu'il consomme (mémoire et part du processeur) et le modèle choisi.
@@ -190,6 +197,7 @@ Jarvis te demande si tu veux aussi effacer ta clé et tes conversations.
 | Ta clé et tes conversations archivées | `%APPDATA%\Jarvis` (fichier `MES_CLES.txt`, dossier `sessions`, journal `jarvis.log`) |
 | Tes notes de réunion | `%APPDATA%\Jarvis\reunions` par défaut (un dossier par note). Pour le voir ou le changer : **Réglages > Général > Dossier de tes notes** (**Ouvrir le dossier**, **Parcourir…**). Si le dossier choisi disparaît (disque débranché…), les notes vont dans le dossier par défaut en attendant. |
 | Tes sessions de focus | `%APPDATA%\Jarvis\focus.json` |
+| Ton dictionnaire (mots et raccourcis texte) | `%APPDATA%\Jarvis\dictionnaire.json` |
 | Tes modèles de synthèse, tes outils et tes connecteurs | `%APPDATA%\Jarvis\modeles-synthese.json`, `%APPDATA%\Jarvis\outils.json`, `%APPDATA%\Jarvis\connectors.json` (les clés Notion, mots de passe d'e-mail, adresses Slack et des webhooks et la clé Brevo sont dans `MES_CLES.txt`) |
 
 ## En cas de souci
