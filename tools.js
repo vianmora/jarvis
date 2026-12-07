@@ -4,6 +4,7 @@ const path = require("path");
 const mailer = require("./mailer");
 const connector = require("./connector");
 const store = require("./connectors-store");
+const local = require("./local-tools");
 
 let FILE = "", readKeys = () => ({}), saveKey = () => {};
 
@@ -120,7 +121,9 @@ function setBrevo({ key, senderEmail, senderName }) {
   return { ok: true };
 }
 
-function promptSection() {
+// The user's own tools, then the local tools that act on the computer (local-tools.js, off by default).
+function promptSection() { return userToolsSection() + local.promptSection(); }
+function userToolsSection() {
   const d = read(), keys = readKeys(), s = setup(keys);
   const usable = d.tools.filter((t) => !missing(t, keys, s));
   if (!usable.length) return "";
@@ -144,13 +147,16 @@ function extract(raw) {
   const proposals = [];
   const text = String(raw || "").replace(/\[\[\s*OUTIL\s*:\s*([a-z0-9-]+)\s*\|?\s*([\s\S]*?)\]\]/gi, (_, id, json) => {
     const t = d.tools.find((x) => x.id === id.toLowerCase());
-    if (!t) return "";
+    const isLocal = !t && local.isLocal(id);
+    if (!t && !isLocal) return "";
     let args = {};
     try { args = JSON.parse(json.trim() || "{}"); } catch (_) { try { args = JSON.parse(json.trim().replace(/[“”]/g, '"')); } catch (__) { args = { texte: json.trim() }; } }
     if (!args || typeof args !== "object" || Array.isArray(args)) args = { valeur: args };
     const clean = {};
     for (const [k, v] of Object.entries(args).slice(0, 20)) clean[String(k).slice(0, 40)] = typeof v === "string" ? v.slice(0, 5000) : v;
-    proposals.push({ tool: t.id, name: t.name, kind: t.kind, args: clean });
+    // local tools are checked and registered by server.js (local-tools.js), which knows whether the turn read untrusted content
+    if (isLocal) proposals.push({ tool: id.toLowerCase(), local: true, args: clean });
+    else proposals.push({ tool: t.id, name: t.name, kind: t.kind, args: clean });
     return "";
   }).trim();
   return { text, proposals };

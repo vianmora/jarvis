@@ -806,9 +806,10 @@ async function handleUserText(text, { screen = false } = {}) {
   busy = true;
   stopRecognition();
   try {
+    if (window.actionsVoiceStop && window.actionsVoiceStop(text)) { addMsg("user", text); return; }   // "stop Jarvis" (actions.js)
     if (window.pendingToolConfirm && /^(oui|ok|okay|confirme|je confirme|vas y|go|d accord|valide|envoie|c est bon)( (oui|vas y|merci|jarvis|confirme))*$/.test(normalize(text))) {
       addMsg("user", text);
-      await window.pendingToolConfirm();
+      await window.pendingToolConfirm(text);
       return;
     }
     if (isNewSessionCommand(text)) {
@@ -852,6 +853,7 @@ async function handleUserText(text, { screen = false } = {}) {
       await speak(reply.error);
     } else {
       if (reply.seen) addMsg("memo", "Regardé : " + reply.seen);
+      for (const r of reply.reads || []) addMsg("memo", "Lu : " + r.label);
       for (const pr of reply.proposals || []) if (window.showToolProposal) window.showToolProposal(pr);
       for (const a of reply.actions || []) if (window.handleJarvisAction) window.handleJarvisAction(a);
       for (const m of reply.memorized || []) addMsg("memo", "Retenu : " + m);
@@ -926,6 +928,9 @@ function connectHotkeys() {
         break;
       case "focus":
         if (window.onFocusState) window.onFocusState(msg.state);
+        break;
+      case "pc-actions":
+        if (window.onActionsState) window.onActionsState(msg.state);
         break;
       case "meeting":
         if (window.onMeetingState) window.onMeetingState(msg.state);

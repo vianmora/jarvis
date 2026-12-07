@@ -45,7 +45,7 @@ Write-Host '3/4 Jarvis.exe...'
 & $csc /nologo /target:winexe /optimize+ "/win32icon:$ico" `
   /r:System.Windows.Forms.dll /r:System.Management.dll /r:System.Web.Extensions.dll `
   "/lib:$(Split-Path $csc)\WPF" /r:UIAutomationClient.dll /r:UIAutomationTypes.dll /r:WindowsBase.dll `
-  "/out:$build\Jarvis.exe" (Join-Path $PSScriptRoot 'Launcher.cs') (Join-Path $PSScriptRoot 'Theme.cs')
+  "/out:$build\Jarvis.exe" (Join-Path $PSScriptRoot 'Launcher.cs') (Join-Path $PSScriptRoot 'Actions.cs') (Join-Path $PSScriptRoot 'Theme.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Compiling Jarvis.exe failed.' }
 
 Write-Host '4/4 Jarvis-Setup.exe...'
@@ -68,6 +68,9 @@ $res = @(
   "/resource:$root\focus.js,focus.js",
   "/resource:$root\profile-source.js,profile-source.js",
   "/resource:$root\dictionary-store.js,dictionary-store.js",
+  "/resource:$root\local-tools.js,local-tools.js",
+  "/resource:$root\browser-pilot.js,browser-pilot.js",
+  "/resource:$root\public\actions.js,actions.js",
   "/resource:$root\public\index.html,index.html",
   "/resource:$root\public\style.css,style.css",
   "/resource:$root\public\app.js,app.js",

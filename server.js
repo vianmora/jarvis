@@ -18,6 +18,7 @@ const languages = require("./languages");
 const tools = require("./tools");
 const dictionary = require("./dictionary-store");
 const focus = require("./focus");
+const localTools = require("./local-tools");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
@@ -556,13 +557,43 @@ async function completeChat(history, { extra = "", system = null, budget = CHAIN
 }
 
 async function askGemini(history, extra = "") {
-  const r = await completeChat(history, { extra });
+  let r = await completeChat(history, { extra });
   if (r.error) return { error: r.error };
-  const { text, memorized, forgotten, proposals, actions } = applyMemoryTags(r.raw);
+  let { text, memorized, forgotten, proposals, actions } = applyMemoryTags(r.raw);
+  // Local reading tools (web search, page, screen…) run now and their result goes back to the model as untrusted data.
+  // Whatever it proposes after that is flagged: it is always confirmed again and never "always allowed".
+  const reads = [];
+  let trusted = proposals.filter((p) => !p.local || !localTools.isRead(p.tool, p.args)), untrusted = [];
+  let pendingReads = proposals.filter((p) => p.local && localTools.isRead(p.tool, p.args));
+  for (let round = 0; round < 2 && pendingReads.length; round++) {
+    const done = await localTools.runReads(pendingReads.slice(0, 3));
+    reads.push(...done.reads);
+    extra += localTools.readsContext(done.reads);
+    const r2 = await completeChat(history, { extra });
+    if (r2.error) { text = text || r2.error; break; }
+    r = r2;
+    // a page must not be able to write Jarvis's memory
+    const t2 = applyMemoryTags(r2.raw.replace(/\[\[\s*(MEMOIRE|OUBLIER)\s*:[\s\S]*?\]\]/gi, ""));
+    text = t2.text; actions = actions.concat(t2.actions);
+    pendingReads = t2.proposals.filter((p) => p.local && localTools.isRead(p.tool, p.args));
+    untrusted = untrusted.concat(t2.proposals.filter((p) => !(p.local && localTools.isRead(p.tool, p.args))));
+  }
+  const source = localTools.readSource(reads);
+  proposals = [];
+  for (const [list, flagged] of [[trusted, false], [untrusted, true]]) {
+    for (const p of list) {
+      if (!p.local) { proposals.push(flagged ? { ...p, untrusted: true, source } : p); continue; }
+      const card = localTools.propose(p.tool, p.args, { untrusted: flagged, source: flagged ? source : "" });
+      const auto = await localTools.autoRun(card);
+      if (auto) card.autoResult = auto;
+      proposals.push(card);
+    }
+  }
   if (memorized.length) console.log("[Jarvis] Retenu :", memorized.join(" | "));
   return {
     text: text || (proposals.length || actions.length ? "C'est noté." : "Je n'ai pas de réponse à ça, désolé."),
     memorized, forgotten, proposals, actions,
+    reads: reads.map((x) => ({ label: x.label, error: x.error || "" })),
     via: r.via,
   };
 }
@@ -670,6 +701,17 @@ summary.init({
     const r = await completeChat([{ role: "user", text: prompt }], { system, budget: 5 * 60000, maxTokens: 12000 });
     return r.error ? r : { text: r.raw, via: r.via };
   },
+});
+
+// Jarvis acting on the computer (#162): local-tools.js, the piloted browser and Jarvis.exe (installer/Actions.cs).
+localTools.init({
+  dataDir: DATA_DIR,
+  readKeys: () => readKeys(),
+  toLauncher: (msg) => meetings.sendRecorder(msg),
+  launcherReady: () => meetings.publicState().recorderReady,
+  toPage: (state) => { const data = `data: ${JSON.stringify({ action: "pc-actions", state })}\n\n`; for (const res of eventClients) res.write(data); },
+  geminiModel: () => chain.CHAT_DEFAULTS.gemini[0],
+  browser: require("./browser-pilot"),
 });
 
 focus.init({
@@ -1487,6 +1529,28 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, r.error ? 400 : 200, r);
     }
     if (req.method === "DELETE" && /^\/api\/focus\/history\/[0-9A-Za-z-]{5,60}$/.test(url)) return sendJson(res, 200, focus.removeEntry(url.split("/").pop()));
+
+    // ---- acting on the computer (#162) ----
+    // Jarvis.exe posts results and the emergency stop without an Origin; anything that starts an action or changes
+    // the settings must come from Jarvis's own page: exact Origin plus a custom header, which a foreign page cannot send without CORS.
+    if (url.startsWith("/api/actions")) {
+      const fromPage = req.headers.origin && ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) && req.headers["x-jarvis"] === "1";
+      if (req.method === "POST" && url === "/api/actions/result") { localTools.launcherResult(await readBody(req).catch(() => ({}))); return sendJson(res, 200, { ok: true }); }
+      if (req.method === "POST" && url === "/api/actions/stop") { const b = await readBody(req).catch(() => ({})); return sendJson(res, 200, localTools.stop(b.source === "raccourci" ? "raccourci" : b.source === "voix" ? "voix" : "page")); }
+      if (req.method !== "GET" && !fromPage) return sendJson(res, 403, { error: "Refusé." });
+      if (url === "/api/actions" && req.method === "GET") return sendJson(res, 200, localTools.publicState());
+      if (url === "/api/actions" && req.method === "PUT") return sendJson(res, 200, localTools.save(await readBody(req)));
+      if (url === "/api/actions/log" && req.method === "GET") return sendJson(res, 200, { lines: localTools.readLog(300) });
+      if (url === "/api/actions/confirm" && req.method === "POST") {
+        const b = await readBody(req);
+        const r = await localTools.confirm(b.id, { by: b.by === "voix" ? "voix" : "clic", always: b.always === true });
+        return sendJson(res, r.error ? 400 : 200, r);
+      }
+      if (url === "/api/actions/cancel" && req.method === "POST") return sendJson(res, 200, localTools.cancel((await readBody(req)).id));
+      if (url === "/api/actions/always" && req.method === "DELETE") return sendJson(res, 200, localTools.revokeAlways(String((await readBody(req)).key || "")));
+      if (url === "/api/actions/pick-folder" && req.method === "POST") return sendJson(res, 200, await pickFolder("", "Dossier que Jarvis peut ouvrir"));
+      return sendJson(res, 404, { error: "Introuvable." });
+    }
 
     if (url === "/api/tools" && req.method === "GET") return sendJson(res, 200, tools.list());
     if (url === "/api/tools" && req.method === "PUT") {

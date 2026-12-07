@@ -1,0 +1,342 @@
+// Jarvis acting on the computer (#162): settings section, confirmation cards for local actions, the
+// "Jarvis is acting" banner with its stop button, and the "stop Jarvis" voice command.
+// The server side lives in local-tools.js; nothing runs before the user confirms (click or voice),
+// unless they chose "always allow" for that kind of action and target.
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const T = (s) => (window.tr ? window.tr(s) : s);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const inRow = (child) => { const r = el("div", "row"); r.append(child); return r; };
+  const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+
+  async function api(method, url, body) {
+    try {
+      const r = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: body ? JSON.stringify(body) : undefined });
+      return await r.json();
+    } catch (_) { return { error: "Impossible de joindre le moteur de Jarvis." }; }
+  }
+
+  // ---- styles (kept here so style.css stays untouched) ----
+  const css = document.createElement("style");
+  css.textContent = `
+.pc-banner { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 9000; display: flex; align-items: center; gap: 10px; max-width: min(640px, 92vw);
+  background: var(--couleur-orange-50); color: var(--couleur-orange-600); border: 1px solid currentColor; border-radius: 999px; padding: 6px 8px 6px 14px; font-size: 0.9rem; box-shadow: 0 4px 16px rgba(0,0,0,.12); }
+.pc-banner span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-banner button { flex: none; }
+.tool-card .pc-summary { white-space: pre-wrap; word-break: break-word; margin: 0 0 8px; }
+.tool-card .pc-warn { color: var(--couleur-orange-600); font-size: 0.88rem; margin: 0 0 8px; }
+.tool-card .pc-always { display: flex; gap: 6px; align-items: center; font-size: 0.88rem; margin: 0 0 8px; }
+.tool-card .pc-hint { font-size: 0.82rem; opacity: 0.75; margin: 0 0 6px; }
+.pc-list { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-direction: column; gap: 4px; }
+.pc-list li { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 0.9rem; word-break: break-all; }
+.pc-log { max-height: 260px; overflow: auto; font-size: 0.78rem; white-space: pre-wrap; background: rgba(0,0,0,.04); padding: 8px; border-radius: 8px; }
+.pc-fams label.disabled { opacity: 0.55; }
+`;
+  document.head.append(css);
+
+  // ---- settings section, added to the settings window ----
+  const ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><path d="m9 10 2 2 4-4"/></svg>';
+  const FAMS = [
+    ["open", "Ouvrir une appli, un dossier, un fichier ou un site", false],
+    ["web", "Chercher sur le web et lire des pages", false],
+    ["download", "Télécharger des documents", false],
+    ["print", "Imprimer un document", true],
+    ["screen", "Lire la fenêtre active et le presse-papiers", true],
+    ["input", "Clavier et clics dans les applis autorisées", true],
+    ["sequence", "Séquences d'actions validées en une fois", false],
+    ["browser", "Navigateur piloté (profil Chrome séparé)", false],
+  ];
+  let state = null;
+  let sec = null;
+
+  function addSection() {
+    const nav = $("set-nav"), body = document.querySelector(".set-body");
+    if (!nav || !body || nav.querySelector('[data-sec="pc"]')) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.dataset.sec = "pc";
+    b.innerHTML = ICON + "<span></span>";
+    b.querySelector("span").textContent = "Contrôle de l'ordinateur";
+    const before = nav.querySelector('[data-sec="syntheses"]');
+    nav.insertBefore(b, before || null);
+    sec = document.createElement("section");
+    sec.className = "set-sec"; sec.dataset.sec = "pc"; sec.hidden = true;
+    const general = body.querySelector('.set-sec[data-sec="syntheses"]');
+    body.insertBefore(sec, general || null);
+    b.addEventListener("click", load);
+  }
+
+  async function load() {
+    const r = await api("GET", "/api/actions");
+    if (r.error) return;
+    state = r;
+    render();
+  }
+  async function save(patch, msgEl) {
+    const r = await api("PUT", "/api/actions", patch);
+    if (r.error) { if (msgEl) { msgEl.className = "warn"; msgEl.textContent = r.error; } return; }
+    state = r;
+    render();
+    const m = sec && sec.querySelector(".pc-saved");
+    if (m) { m.textContent = "✓ Enregistré"; setTimeout(() => { if (m.isConnected) m.textContent = ""; }, 2500); }
+  }
+
+  function render() {
+    if (!sec || !state) return;
+    sec.innerHTML = "";
+    sec.append(el("h3", "", "Contrôle de l'ordinateur"));
+    sec.append(el("p", "muted", "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix."));
+    sec.append(el("p", "warn", "Attention : une page web ou un document peut contenir des consignes piégées. Jarvis les traite comme du simple texte et te redemande toujours de confirmer. N'autorise que les applis et les dossiers dont tu as besoin."));
+    const on = el("label", "check-row");
+    const onBox = el("input"); onBox.type = "checkbox"; onBox.checked = state.enabled;
+    onBox.addEventListener("change", () => save({ enabled: onBox.checked }));
+    on.append(onBox, el("span", "", "Activer le contrôle de l'ordinateur"));
+    sec.append(on, el("span", "ok-msg pc-saved"));
+    if (!state.enabled) return;
+
+    sec.append(el("h3", "", "Ce que Jarvis peut faire"));
+    const fams = el("div", "pc-fams");
+    for (const [id, label, winOnly] of FAMS) {
+      const row = el("label", "check-row");
+      const box = el("input"); box.type = "checkbox"; box.checked = !!state.families[id];
+      const na = winOnly && !state.windows;
+      if (na) { box.disabled = true; box.checked = false; row.classList.add("disabled"); }
+      box.addEventListener("change", () => save({ families: { [id]: box.checked } }));
+      row.append(box, el("span", "", label));
+      if (na) row.append(el("span", "muted small", " · " + T("Pas encore disponible sur ce système.")));
+      fams.append(row);
+    }
+    sec.append(fams);
+
+    if (state.families.web) {
+      sec.append(el("h3", "", "Moteur de recherche"));
+      const sel = el("select");
+      for (const [v, l] of [["google", "Google (par Gemini)"], ["duckduckgo", "DuckDuckGo"], ["brave", "Brave Search (clé BRAVE_API_KEY)"]]) { const o = el("option", "", l); o.value = v; sel.append(o); }
+      sel.value = state.engine;
+      sel.addEventListener("change", () => save({ engine: sel.value }));
+      sec.append(inRow(sel));
+      if (state.engine === "brave" && !state.hasBrave) sec.append(el("p", "warn small", "Ajoute la ligne BRAVE_API_KEY=… dans MES_CLES.txt pour utiliser Brave Search."));
+    }
+
+    // allowed folders
+    sec.append(el("h3", "", "Dossiers autorisés"));
+    sec.append(el("p", "muted small", "Jarvis n'ouvre et n'imprime que les fichiers de ces dossiers. Les téléchargements vont toujours dans :"));
+    const dl = el("p", "small", state.downloadsDir); dl.dataset.noi18n = ""; sec.append(dl);
+    const fl = el("ul", "pc-list");
+    for (const f of state.folders) {
+      const li = el("li"); const s = el("span", "", f); s.dataset.noi18n = "";
+      const x = el("button", "link-btn", "Retirer"); x.type = "button";
+      x.addEventListener("click", () => save({ folders: state.folders.filter((y) => y !== f) }));
+      li.append(s, x); fl.append(li);
+    }
+    sec.append(fl);
+    const frow = el("div", "row");
+    const fin = el("input"); fin.type = "text"; fin.placeholder = state.windows ? "C:\\Users\\…\\Documents\\Factures" : "/home/…/Documents"; fin.style.flex = "1"; fin.dataset.noi18n = "";
+    const fadd = el("button", "pill-btn", "Ajouter"); fadd.type = "button";
+    const fmsg = el("p", "warn small");
+    fadd.addEventListener("click", () => { const v = fin.value.trim(); if (v) save({ folders: [...state.folders, v] }, fmsg); });
+    frow.append(fin, fadd);
+    if (state.windows) {
+      const pick = el("button", "pill-btn", "Parcourir…"); pick.type = "button";
+      pick.addEventListener("click", async () => { const r = await api("POST", "/api/actions/pick-folder", {}); if (r.dir) save({ folders: [...state.folders, r.dir] }, fmsg); });
+      frow.append(pick);
+    }
+    sec.append(frow, fmsg);
+
+    // allowed apps
+    if (state.families.open || state.families.input) {
+      sec.append(el("h3", "", "Applis autorisées"));
+      sec.append(el("p", "muted small", "Le nom que tu diras (« ouvre le tableur ») et le programme à lancer. Jarvis ne tape et ne clique que dans ces applis."));
+      const al = el("ul", "pc-list");
+      for (const a of state.apps) {
+        const li = el("li"); const s = el("span", "", a.name + " — " + a.exe); s.dataset.noi18n = "";
+        const x = el("button", "link-btn", "Retirer"); x.type = "button";
+        x.addEventListener("click", () => save({ apps: state.apps.filter((y) => y.name !== a.name) }));
+        li.append(s, x); al.append(li);
+      }
+      sec.append(al);
+      const arow = el("div", "row");
+      const an = el("input"); an.type = "text"; an.placeholder = "Nom (ex. : Tableur)"; an.style.flex = "1";
+      const ae = el("input"); ae.type = "text"; ae.placeholder = state.windows ? "Programme (ex. : excel.exe)" : "Programme (ex. : libreoffice)"; ae.style.flex = "1"; ae.dataset.noi18n = "";
+      const aadd = el("button", "pill-btn", "Ajouter"); aadd.type = "button";
+      const amsg = el("p", "warn small");
+      aadd.addEventListener("click", () => {
+        if (!an.value.trim() || !ae.value.trim()) { amsg.textContent = T("Donne un nom et un programme."); return; }
+        const before = state.apps.length;
+        save({ apps: [...state.apps, { name: an.value.trim(), exe: ae.value.trim() }] }, amsg).then(() => { if (state.apps.length === before) amsg.textContent = T("Ce programme est refusé (shell, script ou installeur)."); });
+      });
+      arow.append(an, ae, aadd);
+      sec.append(arow, amsg);
+    }
+
+    // allowed sites
+    const domains = (key, title) => {
+      sec.append(el("h3", "", title));
+      sec.append(el("p", "muted small", "Un site par ligne ou séparés par des virgules (ex. : service-public.fr). Vide : tous les sites publics, toujours avec confirmation."));
+      const ta = el("textarea"); ta.rows = 2; ta.value = state[key].join(", "); ta.dataset.noi18n = "";
+      ta.addEventListener("change", () => save({ [key]: ta.value }));
+      sec.append(ta);
+    };
+    if (state.families.download) domains("downloadDomains", "Sites autorisés pour les téléchargements");
+    if (state.families.browser) domains("browserDomains", "Sites autorisés pour le navigateur piloté");
+
+    // always allowed
+    sec.append(el("h3", "", "Toujours autorisé"));
+    if (!state.always.length) sec.append(el("p", "muted small", "Rien pour l'instant. Coche « Toujours autoriser » sur une proposition pour ne plus avoir à la confirmer (jamais pour le clavier, l'impression, les séquences ou ce qui vient d'une page web)."));
+    else {
+      const ul = el("ul", "pc-list");
+      for (const a of state.always) {
+        const li = el("li"); const s = el("span", "", a.label || a.key);
+        const x = el("button", "link-btn", "Retirer"); x.type = "button";
+        x.addEventListener("click", async () => { const r = await api("DELETE", "/api/actions/always", { key: a.key }); if (!r.error) { state = r; render(); } });
+        li.append(s, x); ul.append(li);
+      }
+      sec.append(ul);
+      const all = el("button", "link-btn", "Tout retirer"); all.type = "button";
+      all.addEventListener("click", async () => { const r = await api("DELETE", "/api/actions/always", { key: "*" }); if (!r.error) { state = r; render(); } });
+      sec.append(all);
+    }
+
+    // emergency stop and journal
+    sec.append(el("h3", "", "Arrêt d'urgence"));
+    sec.append(el("p", "muted small", state.windows ? "Ctrl + Alt + Échap, le bouton « Arrêter » du bandeau ou « stop Jarvis » à la voix arrêtent tout de suite les actions en cours." : "Le bouton « Arrêter » du bandeau ou « stop Jarvis » à la voix arrêtent tout de suite les actions en cours."));
+    const stopB = el("button", "pill-btn", "Tout arrêter maintenant"); stopB.type = "button";
+    stopB.addEventListener("click", () => stopAll("page"));
+    sec.append(inRow(stopB));
+
+    sec.append(el("h3", "", "Journal des actions"));
+    sec.append(el("p", "muted small", "Chaque action (proposée, confirmée, refusée ou arrêtée) est notée dans le fichier actions.log du dossier de données de Jarvis."));
+    const logB = el("button", "pill-btn", "Afficher le journal"); logB.type = "button";
+    const pre = el("pre", "pc-log"); pre.hidden = true; pre.dataset.noi18n = "";
+    logB.addEventListener("click", async () => {
+      if (!pre.hidden) { pre.hidden = true; return; }
+      const r = await api("GET", "/api/actions/log");
+      pre.textContent = (r.lines || []).join("\n") || T("Journal vide.");
+      pre.hidden = false;
+    });
+    sec.append(inRow(logB));
+    sec.append(pre);
+  }
+
+  // ---- confirmation cards ----
+  // The mark and each sentence in their own element: the server's French sentences are translated as they appear.
+  function warnLine(source) {
+    const w = el("p", "pc-warn");
+    w.append(el("span", "", "⚠ "), el("span", "", "Proposé après la lecture d'un contenu non fiable : vérifie bien avant de confirmer."));
+    if (source) { const s = el("span", "", " (" + source + ")"); s.dataset.noi18n = ""; w.append(s); }
+    return w;
+  }
+  function setStatus(box, mark, msg, prefix) {
+    box.textContent = "";
+    box.append(el("span", "", mark + " "));
+    if (prefix) box.append(el("span", "", prefix), el("span", "", " · "));
+    box.append(el("span", "", msg));
+  }
+  const baseProposal = window.showToolProposal;
+  window.showToolProposal = (p) => {
+    if (!p || !p.local) {
+      if (baseProposal) baseProposal(p);
+      // a user tool (Slack, e-mail…) proposed after reading a web page: say so on its card
+      if (p && p.untrusted && baseProposal) { const cards = document.querySelectorAll(".tool-card"); const c = cards[cards.length - 1]; if (c) c.insertBefore(warnLine(p.source), c.children[1] || null); }
+      return;
+    }
+    const log = $("log");
+    const card = el("div", "msg tool-card");
+    card.append(el("div", "tool-head", "Jarvis veut agir sur l'ordinateur"));
+    // one line per element, so each sentence is translated on its own (i18n.js rules)
+    if (p.summary) {
+      const s = el("div", "pc-summary");
+      for (const line of String(p.summary).split("\n")) {
+        const m = line.match(/^(\d+)\. (.*)$/);
+        const d = el("div");
+        if (m) d.append(el("span", "", m[1] + ". "), el("span", "", m[2])); else d.textContent = line;
+        s.append(d);
+      }
+      card.append(s);
+    }
+    if (p.untrusted) card.append(warnLine(p.source));
+    const actions = el("div", "tool-actions");
+    const status = el("span", "tool-status");
+    actions.append(status);
+    card.append(actions);
+    log.append(card);
+    log.scrollTop = log.scrollHeight;
+    if (p.error) { card.classList.add("failed"); setStatus(status, "✗", p.error); return; }
+    if (p.autoResult) {
+      card.classList.add(p.autoResult.error ? "failed" : "done");
+      if (p.autoResult.error) setStatus(status, "✗", p.autoResult.error);
+      else setStatus(status, "✓", p.autoResult.message || "C'est fait.", "Toujours autorisé");
+      return;
+    }
+    let alwaysBox = null;
+    if (p.alwaysKey) {
+      const row = el("label", "pc-always");
+      alwaysBox = el("input"); alwaysBox.type = "checkbox";
+      row.append(alwaysBox, el("span", "", "Toujours autoriser :"), el("span", "", p.alwaysLabel || p.name));
+      card.insertBefore(row, actions);
+    }
+    if (p.sensitive) card.insertBefore(el("p", "pc-hint", "Action sensible : pour confirmer à la voix, dis « je confirme »."), actions);
+    const no = el("button", "link-btn", "Annuler"); no.type = "button";
+    const ok = el("button", "pill-btn primary", "Confirmer"); ok.type = "button";
+    actions.append(no, ok);
+
+    const finish = () => { ok.remove(); no.remove(); if (alwaysBox) alwaysBox.disabled = true; if (window.pendingToolConfirm === voice) window.pendingToolConfirm = null; };
+    const run = async (by) => {
+      ok.disabled = no.disabled = true;
+      status.textContent = T("En cours…");
+      const r = await api("POST", "/api/actions/confirm", { id: p.id, by, always: !!(alwaysBox && alwaysBox.checked) });
+      finish();
+      card.classList.add(r.error ? "failed" : "done");
+      setStatus(status, r.error ? "✗" : "✓", r.error || r.message || "C'est fait.");
+    };
+    // Voice: "oui" is enough for simple actions; sensitive ones (keyboard, browser forms, after a web page) need "je confirme".
+    const voice = async (text) => {
+      if (p.sensitive && !/\bconfirme\b/.test(norm(text))) {
+        const m = "Action sensible : dis « je confirme » ou clique sur Confirmer.";
+        if (typeof addMsg === "function") addMsg("system", m);
+        if (typeof speak === "function") await speak(m);
+        return;
+      }
+      await run("voix");
+    };
+    ok.addEventListener("click", () => run("clic"));
+    no.addEventListener("click", () => { finish(); api("POST", "/api/actions/cancel", { id: p.id }); card.classList.add("cancelled"); status.textContent = T("Annulé."); });
+    window.pendingToolConfirm = voice;
+  };
+
+  // ---- banner and emergency stop ----
+  const banner = el("div", "pc-banner");
+  banner.hidden = true;
+  banner.setAttribute("role", "status");
+  const bannerText = el("span");
+  const bannerLabel = el("span");
+  bannerText.append(el("span", "", "Jarvis agit sur l'ordinateur :"), el("span", "", " "), bannerLabel);
+  const bannerStop = el("button", "pill-btn primary", "Arrêter"); bannerStop.type = "button";
+  bannerStop.addEventListener("click", () => stopAll("page"));
+  banner.append(bannerText, bannerStop);
+  document.body.append(banner);
+
+  async function stopAll(source) {
+    await api("POST", "/api/actions/stop", { source });
+    if (window.pendingToolConfirm) window.pendingToolConfirm = null;
+    for (const c of document.querySelectorAll(".tool-card")) {
+      const ok = c.querySelector(".pill-btn.primary"), no = c.querySelector(".link-btn");
+      if (ok && no && c.querySelector(".pc-summary")) { ok.remove(); no.remove(); c.classList.add("cancelled"); const s = c.querySelector(".tool-status"); if (s) s.textContent = T("Annulé."); }
+    }
+  }
+  window.onActionsState = (s) => {
+    if (!s) return;
+    if (s.busy) { bannerLabel.textContent = s.label || ""; banner.hidden = false; }
+    else banner.hidden = true;
+    if (s.stopped && typeof addMsg === "function") addMsg("system", "Arrêt d'urgence : les actions sur l'ordinateur sont annulées.");
+  };
+  // "stop Jarvis" / "arrête tout" said out loud
+  window.actionsVoiceStop = (text) => {
+    const n = norm(text);
+    if (!/^(stop|stoppe|arrete|arretes|arrete tout|stop tout|halte)( jarvis| tout| tout jarvis)?$/.test(n) || n === "stop" && banner.hidden) return false;
+    stopAll("voix");
+    return true;
+  };
+
+  addSection();
+  load();
+})();
