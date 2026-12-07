@@ -98,6 +98,10 @@
     return d.toLocaleString(LOCALE, sameDay ? { hour: "numeric", minute: "2-digit" } : { weekday: "long", hour: "numeric", minute: "2-digit" });
   }
 
+  // A quota is a limit of the provider (its key), not of one model: announced once on its card (#176).
+  const QUOTA = new Set(["minute", "day", "limit", "credit"]);
+  const isQuota = (s) => !!s && s.state === "paused" && QUOTA.has(s.reason) && s.until > Date.now();
+
   function mount(root, { welcome = false, onChange } = {}) {
     let ai = null, tab = "dictation", adding = null, menuOpen = false, dragging = false;
     let saving = Promise.resolve();
@@ -194,6 +198,9 @@
       const c = p.credit;
       if (c && c.remaining != null) text.append(el("span", { className: "ai-card-state" }, el("span", { textContent: "Crédit restant :" }), " ", el("span", { textContent: "$" + Number(c.remaining).toLocaleString(LOCALE, { maximumFractionDigits: 2 }), dataset: { noi18n: "" } })));
       else if (c && c.freeRequestsLeft != null) text.append(el("span", { className: "ai-card-state" }, el("span", { textContent: "Requêtes gratuites restantes aujourd'hui :" }), " ", el("span", { textContent: String(c.freeRequestsLeft), dataset: { noi18n: "" } })));
+      // latest end of a quota pause among this provider's models
+      const until = Object.entries(ai.states).reduce((m, [k, s]) => (k.startsWith(p.id + ":") && isQuota(s) ? Math.max(m, s.until) : m), 0);
+      if (until) text.append(el("span", { className: "ai-card-state wait" }, el("span", { textContent: "Quota atteint : Jarvis passe aux autres IA jusqu'à" }), " ", el("span", { textContent: untilText(until), dataset: { noi18n: "" } })));
       const card = el("div", { className: "ai-card" }, logo(p.id), text);
       if (p.keyState === "refused") {
         const change = el("button", { type: "button", className: "link-btn", textContent: "Changer la clé", dataset: { focus: "change-" + p.id } });
@@ -441,6 +448,8 @@
       if (s.state === "key") return el("span", { className: "ai-state bad", textContent: "Clé refusée" });
       if (s.state === "missing") return el("span", { className: "ai-state bad", textContent: "Modèle introuvable" });
       if (s.state === "paid" || e.paid) return el("span", { className: "ai-state paid", textContent: "Payant", title: "Pas inclus dans l'offre gratuite de ta clé" });
+      // quota pauses are explained on the provider's card, not on each model
+      if (isQuota(s)) return el("span", { className: "ai-state last", textContent: "En pause", title: "Quota de l'IA atteint : voir l'avertissement sur sa carte, plus haut" });
       if (s.state === "paused" && s.until && s.until > Date.now()) return el("span", { className: "ai-state wait" }, el("span", { textContent: "En pause jusqu'à" }), " ", el("span", { textContent: untilText(s.until), dataset: { noi18n: "" } }));
       if (!e.ready) return el("span", { className: "ai-state bad", textContent: e.provider === "local" ? "Pas installé" : "Clé manquante" });
       if (e.provider === "local" && i === list.length - 1 && list.length > 1) return el("span", { className: "ai-state last", textContent: "Dernier recours" });

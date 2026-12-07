@@ -9,6 +9,13 @@ I18N_PACKS.es = {
     "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "Para activar el modo manos libres desde cualquier sitio: en los ajustes del teclado, crea un atajo personalizado con el comando de abajo.",
     "Maintiens les touches pour parler à Jarvis, ou pour dicter dans la note ouverte.": "Mantén las teclas para hablar con Jarvis, o para dictar en la nota abierta.",
     "Jarvis t'écoute sans que tu tiennes les touches, ou dicte en continu dans la note ouverte.": "Jarvis te escucha sin que mantengas las teclas, o dicta de forma continua en la nota abierta.",
+    // settings: connectors list, AI quota (connectors.js, chain-ui.js)
+    "Aucun connecteur": "Ningún conector",
+    "Connecter": "Conectar",
+    "Renommer ce connecteur": "Renombrar este conector",
+    "Quota atteint : Jarvis passe aux autres IA jusqu'à": "Cuota alcanzada: Jarvis usa las otras IA hasta",
+    "En pause": "En pausa",
+    "Quota de l'IA atteint : voir l'avertissement sur sa carte, plus haut": "Cuota de la IA alcanzada: mira el aviso en su tarjeta, arriba",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "Control del ordenador",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis puede actuar en tu ordenador: abrir una app o un sitio web, buscar en la web, descargar e imprimir un documento, leer una ventana, usar el teclado, manejar un navegador aparte. Cada acción se te propone primero: no se hace nada hasta que confirmes, con un clic o con la voz.",

@@ -603,15 +603,9 @@
       <h3>Connecteurs et outils</h3>
       <p class="muted">Jarvis s'adapte à ton organisation. Il peut envoyer tes notes directement là où tu en as le plus besoin.</p>
       <div class="conn">
-        <div class="conn-side">
-          <div id="conn-pick" class="conn-pick empty">
-            <select id="conn-select" aria-label="Connecteur"></select>
-            <button type="button" id="conn-add-mini" class="pill-btn" title="Ajouter un connecteur" aria-label="Ajouter un connecteur">+</button>
-          </div>
-          <nav id="conn-list" class="conn-list" aria-label="Connecteurs"></nav>
-          <button type="button" id="conn-add" class="pill-btn conn-add">+ Ajouter un connecteur</button>
-        </div>
-        <div id="conn-panel" class="conn-panel"></div>
+        <ul id="conn-list" class="conn-rows" aria-label="Connecteurs"></ul>
+        <h4 class="conn-sub">Ajouter un connecteur</h4>
+        <div id="conn-cards" class="kind-grid"></div>
       </div>
 
       <h3>Outils</h3>

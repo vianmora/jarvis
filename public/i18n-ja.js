@@ -9,6 +9,13 @@ I18N_PACKS.ja = {
     "Pour lancer le mode mains libres depuis n'importe où : dans les réglages du clavier, crée un raccourci personnalisé avec la commande ci-dessous.": "どこからでもハンズフリーモードを起動するには：キーボード設定で、下のコマンドを使ったカスタムショートカットを作成してください。",
     "Maintiens les touches pour parler à Jarvis, ou pour dicter dans la note ouverte.": "キーを押したまま Jarvis に話しかけるか、開いているメモに音声入力します。",
     "Jarvis t'écoute sans que tu tiennes les touches, ou dicte en continu dans la note ouverte.": "キーを押し続けなくても Jarvis が聞き取ります。開いているメモでは連続して音声入力します。",
+    // settings: connectors list, AI quota (connectors.js, chain-ui.js)
+    "Aucun connecteur": "コネクタはありません",
+    "Connecter": "接続",
+    "Renommer ce connecteur": "このコネクタの名前を変更",
+    "Quota atteint : Jarvis passe aux autres IA jusqu'à": "クォータに達しました。次の時刻まで Jarvis は他の AI を使います:",
+    "En pause": "一時停止中",
+    "Quota de l'IA atteint : voir l'avertissement sur sa carte, plus haut": "AI のクォータに達しました。上のカードの警告を参照してください",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
     "Contrôle de l'ordinateur": "パソコンの操作",
     "Jarvis peut agir sur ton ordinateur : ouvrir une appli ou un site, chercher sur le web, télécharger et imprimer un document, lire une fenêtre, utiliser le clavier, piloter un navigateur séparé. Chaque action t'est d'abord proposée : rien ne se fait avant ta confirmation, par un clic ou à la voix.": "Jarvis はパソコンを操作できます：アプリやサイトを開く、ウェブ検索、文書のダウンロードと印刷、ウィンドウの読み取り、キーボード操作、別のブラウザの操作。どの操作もまず提案され、クリックか音声で確認するまで何も実行されません。",
