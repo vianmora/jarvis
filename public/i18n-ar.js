@@ -1,6 +1,22 @@
 // العربية (ar) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ar = {
   strings: {
+    // dictionary (dictionary.js)
+    "Dictionnaire : mots à reconnaître et raccourcis texte": "القاموس: كلمات للتعرّف عليها واختصارات نصية",
+    "Dictionnaire": "القاموس",
+    "Mots à reconnaître": "كلمات للتعرّف عليها",
+    "Noms, outils, acronymes que Jarvis doit toujours bien écrire en dictée et en réunion. Un mot par ligne.": "أسماء وأدوات واختصارات يجب أن يكتبها Jarvis دائمًا بشكل صحيح في الإملاء والاجتماعات. كلمة واحدة في كل سطر.",
+    "Par exemple : Jarvis, Notion, RGPD": "مثال: Jarvis، Notion، GDPR",
+    "Raccourcis texte": "اختصارات نصية",
+    "Ce que tu ne devrais pas avoir à dire deux fois. Prononce le mot déclencheur en dictée : Jarvis le remplace par le texte enregistré (URL, intro, signature, prompt…). Rien n'est remplacé dans les réunions.": "ما لا ينبغي أن تقوله مرتين. انطق كلمة التفعيل أثناء الإملاء فيستبدلها Jarvis بالنص المحفوظ (رابط، مقدمة، توقيع، موجّه…). لا يُستبدل شيء في الاجتماعات.",
+    "+ Ajouter un raccourci": "+ إضافة اختصار",
+    "Mot déclencheur (ex. : mon lien)": "كلمة التفعيل (مثل: رابطي)",
+    "Mot déclencheur": "كلمة التفعيل",
+    "Texte à écrire à la place (URL, intro, signature, prompt…)": "النص الذي يُكتب بدلًا منها (رابط، مقدمة، توقيع، موجّه…)",
+    "Texte à écrire": "النص المراد كتابته",
+    "✓ Dictionnaire enregistré.": "✓ تم حفظ القاموس.",
+    "Je n'ai pas pu enregistrer le dictionnaire. Réessaie.": "تعذّر حفظ القاموس. حاول مرة أخرى.",
+    "Le bouton Dictionnaire (le livre, en haut à droite) retient tes noms et sigles, et des raccourcis : dis « mon lien » en dictée et Jarvis écrit l'URL enregistrée.": "زر القاموس (الكتاب في أعلى اليمين) يحفظ أسماءك واختصاراتك: قل «رابطي» أثناء الإملاء فيكتب Jarvis الرابط المحفوظ.",
     // tips banner (tips.js)
     "Le saviez-vous ?": "هل تعلم؟",
     "Ne plus afficher": "عدم الإظهار مجددًا",
