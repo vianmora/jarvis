@@ -1146,3 +1146,22 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Impossible de joindre le webhook (vérifie ta connexion).": "वेबहुक से संपर्क नहीं हो पा रहा (अपना कनेक्शन जाँचें)।",
   "Notion met trop de temps à répondre.": "Notion जवाब देने में बहुत समय ले रहा है।",
 });
+// usage statistics, mute button, hotkey help
+Object.assign(I18N_PACKS.hi.strings, {
+  "Comment parler à Jarvis": "Jarvis से कैसे बात करें",
+  "Couper la voix de Jarvis": "Jarvis को म्यूट करें",
+  "Rétablir la voix de Jarvis": "Jarvis की आवाज़ फिर चालू करें",
+  "Jarvis parle à voix haute": "Jarvis ज़ोर से बोलता है",
+  "Décoché, Jarvis répond seulement par écrit. Le bouton haut-parleur en haut à droite de la sphère fait la même chose.": "अनचेक होने पर Jarvis केवल लिखकर जवाब देता है। गोले के ऊपर दाईं ओर का स्पीकर बटन भी यही करता है।",
+  "Statistiques": "आँकड़े",
+  "Mots dictés": "बोलकर लिखे गए शब्द",
+  "Mots dictés ce mois-ci": "इस महीने बोलकर लिखे गए शब्द",
+  "Vitesse de dictée (mots par minute)": "बोलकर लिखने की गति (शब्द प्रति मिनट)",
+  "Réunions enregistrées": "रिकॉर्ड की गई बैठकें",
+  "Durée des réunions": "बैठकों की अवधि",
+  "Échanges en Dialogue": "संवाद में आदान-प्रदान",
+  "Ensemble depuis (jours)": "साथ के दिन",
+  "Ces compteurs restent sur ton ordinateur : ils ne sont jamais envoyés.": "ये काउंटर आपके कंप्यूटर पर ही रहते हैं: इन्हें कभी भेजा नहीं जाता।",
+  "Le bouton haut-parleur en haut à droite de la sphère coupe la voix de Jarvis : il répond alors seulement par écrit.": "गोले के ऊपर दाईं ओर का स्पीकर बटन Jarvis को म्यूट करता है: तब वह केवल लिखकर जवाब देता है।",
+  "Le panneau de droite (engrenage en haut) affiche tes statistiques : mots dictés, réunions, échanges. Elles restent sur ton ordinateur.": "दायाँ पैनल (ऊपर गियर) आपके आँकड़े दिखाता है: बोले गए शब्द, बैठकें, आदान-प्रदान। वे आपके कंप्यूटर पर ही रहते हैं।",
+});

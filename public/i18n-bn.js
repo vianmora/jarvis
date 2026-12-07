@@ -1146,3 +1146,22 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Impossible de joindre le webhook (vérifie ta connexion).": "ওয়েবহুকে পৌঁছানো যাচ্ছে না (আপনার সংযোগ দেখুন)।",
   "Notion met trop de temps à répondre.": "Notion উত্তর দিতে খুব বেশি সময় নিচ্ছে।",
 });
+// usage statistics, mute button, hotkey help
+Object.assign(I18N_PACKS.bn.strings, {
+  "Comment parler à Jarvis": "Jarvis-এর সঙ্গে কীভাবে কথা বলবেন",
+  "Couper la voix de Jarvis": "Jarvis-কে মিউট করুন",
+  "Rétablir la voix de Jarvis": "Jarvis-এর কণ্ঠ চালু করুন",
+  "Jarvis parle à voix haute": "Jarvis জোরে কথা বলে",
+  "Décoché, Jarvis répond seulement par écrit. Le bouton haut-parleur en haut à droite de la sphère fait la même chose.": "টিক সরালে Jarvis শুধু লিখে উত্তর দেয়। গোলকের উপরের ডানদিকের স্পিকার বোতামও একই কাজ করে।",
+  "Statistiques": "পরিসংখ্যান",
+  "Mots dictés": "বলে লেখা শব্দ",
+  "Mots dictés ce mois-ci": "এই মাসে বলে লেখা শব্দ",
+  "Vitesse de dictée (mots par minute)": "বলে লেখার গতি (প্রতি মিনিটে শব্দ)",
+  "Réunions enregistrées": "রেকর্ড করা মিটিং",
+  "Durée des réunions": "মিটিংয়ের মোট সময়",
+  "Échanges en Dialogue": "সংলাপে আদান-প্রদান",
+  "Ensemble depuis (jours)": "একসঙ্গে কত দিন",
+  "Ces compteurs restent sur ton ordinateur : ils ne sont jamais envoyés.": "এই কাউন্টারগুলো আপনার কম্পিউটারেই থাকে: কখনও কোথাও পাঠানো হয় না।",
+  "Le bouton haut-parleur en haut à droite de la sphère coupe la voix de Jarvis : il répond alors seulement par écrit.": "গোলকের উপরের ডানদিকের স্পিকার বোতাম Jarvis-কে মিউট করে: তখন সে শুধু লিখে উত্তর দেয়।",
+  "Le panneau de droite (engrenage en haut) affiche tes statistiques : mots dictés, réunions, échanges. Elles restent sur ton ordinateur.": "ডানদিকের প্যানেল (উপরে গিয়ার) আপনার পরিসংখ্যান দেখায়: বলে লেখা শব্দ, মিটিং, আদান-প্রদান। সেগুলো আপনার কম্পিউটারেই থাকে।",
+});

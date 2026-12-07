@@ -1146,3 +1146,22 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Impossible de joindre le webhook (vérifie ta connexion).": "Não foi possível acessar o webhook (verifique sua conexão).",
   "Notion met trop de temps à répondre.": "O Notion está demorando demais para responder.",
 });
+// usage statistics, mute button, hotkey help
+Object.assign(I18N_PACKS.pt.strings, {
+  "Comment parler à Jarvis": "Como falar com o Jarvis",
+  "Couper la voix de Jarvis": "Silenciar o Jarvis",
+  "Rétablir la voix de Jarvis": "Reativar a voz do Jarvis",
+  "Jarvis parle à voix haute": "O Jarvis fala em voz alta",
+  "Décoché, Jarvis répond seulement par écrit. Le bouton haut-parleur en haut à droite de la sphère fait la même chose.": "Desmarcado, o Jarvis responde só por escrito. O botão de alto-falante no canto superior direito da esfera faz o mesmo.",
+  "Statistiques": "Estatísticas",
+  "Mots dictés": "Palavras ditadas",
+  "Mots dictés ce mois-ci": "Palavras ditadas este mês",
+  "Vitesse de dictée (mots par minute)": "Velocidade de ditado (palavras por minuto)",
+  "Réunions enregistrées": "Reuniões gravadas",
+  "Durée des réunions": "Duração das reuniões",
+  "Échanges en Dialogue": "Trocas no Diálogo",
+  "Ensemble depuis (jours)": "Juntos há (dias)",
+  "Ces compteurs restent sur ton ordinateur : ils ne sont jamais envoyés.": "Estes contadores ficam no seu computador: nunca são enviados.",
+  "Le bouton haut-parleur en haut à droite de la sphère coupe la voix de Jarvis : il répond alors seulement par écrit.": "O botão de alto-falante no canto superior direito da esfera silencia o Jarvis: ele responde só por escrito.",
+  "Le panneau de droite (engrenage en haut) affiche tes statistiques : mots dictés, réunions, échanges. Elles restent sur ton ordinateur.": "O painel da direita (engrenagem no alto) mostra suas estatísticas: palavras ditadas, reuniões, trocas. Elas ficam no seu computador.",
+});
