@@ -153,10 +153,10 @@ Quand tu lui demandes, Jarvis **propose** l'action dans la discussion avec ce qu
 Les raccourcis Windows habituels (Ctrl + Windows + flèche, Ctrl + Windows + D…) continuent de marcher : Jarvis les ignore.
 
 ## Mon ordinateur
-**Réglages > Mon ordinateur** montre comment ton ordinateur tient le coup, ce qui compte surtout pour le mode local (whisper.cpp, Ollama) : mémoire (RAM), processeur, espace disque libre et batterie (sur un portable seulement).
-Quand le moteur local tourne, l'écran affiche aussi ce qu'il consomme (mémoire et part du processeur), le modèle choisi et la RAM qu'il demande.
+Le **panneau de droite** (bouton engrenage, en haut à droite) montre comment ton ordinateur tient le coup, ce qui compte surtout pour le mode local (whisper.cpp, Ollama) : mémoire (RAM), processeur, espace disque libre et batterie (sur un portable seulement).
+Quand le moteur local tourne, il affiche aussi ce qu'il consomme (mémoire et part du processeur) et le modèle choisi.
 Si le modèle demande plus de mémoire que ton ordinateur n'en a, ou s'il en reste peu en ce moment, une alerte propose de **Passer à un modèle plus léger** : elle t'amène au choix du modèle local dans **Réglages > Intelligence artificielle**.
-Les mesures se rafraîchissent toutes les 2 secondes, seulement tant que cet écran est ouvert, et n'ont pas besoin de droits administrateur.
+Les mesures se rafraîchissent toutes les 2 secondes, seulement tant que le panneau est ouvert, et n'ont pas besoin de droits administrateur. Le bouton **Paramètres** du panneau ouvre les réglages complets.
 
 ## Mises à jour
 Quand une nouvelle version de Jarvis sort, un petit bouton discret « Mises à jour » apparaît en haut à gauche, dans toutes les vues (Dialogue, Notes…) ; le bouton « Mettre à jour » s'affiche aussi dans **Réglages > Général > Mises à jour**. Un clic sur le petit bouton ouvre un panneau compact avec le numéro de version, « Voir les nouveautés » (ce qui a changé), « Mettre à jour » et « Ignorer cette version ».
