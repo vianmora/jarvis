@@ -31,7 +31,6 @@ const meetings = {
   list: () => [{ id: m.id }],
   dirOf: () => tmp,
   missingChunks: real.missingChunks,
-  silentChunks: real.silentChunks,
 };
 const sent = [];
 transcribe.init({ meetings, dataDir: tmp, notify: (id, payload) => sent.push({ id, ...payload }) });

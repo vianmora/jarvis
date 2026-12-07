@@ -3,7 +3,7 @@
 // Not shown during the guided first launch (welcome.js) or a tutorial, and it can be turned off in Settings > General.
 (function () {
   // Each tip has a stable id: votes are stored by id, so never reuse an id for another tip.
-  const TIPS = [
+  const ALL_TIPS = [
     { id: "hold-hotkey", text: "Maintiens Ctrl + Windows, parle, puis relâche : Jarvis te répond." },
     { id: "dictate-anywhere", text: "Dans une autre appli (Notion, mail…), maintiens Ctrl + Windows : ta phrase s'écrit là où est ton curseur." },
     { id: "dictate-continuous", text: "Maintiens Ctrl et appuie deux fois sur Windows pour dicter en continu ; un simple Ctrl + Windows l'arrête." },
@@ -58,17 +58,22 @@
     { id: "transcript-blocked", text: "Bandeau orange « La transcription est bloquée » ? Corrige la cause puis clique « Réessayer les morceaux en échec »." },
     { id: "update-chip", text: "Un petit bouton « Mises à jour » apparaît en haut à droite quand une nouvelle version sort : « Mettre à jour » garde ta clé, tes réglages et tes notes." },
     { id: "update-check", text: "Réglages > Général > Mises à jour : « Vérifier maintenant » te dit si Jarvis est à jour, et affiche la version installée." },
-    { id: "silent-passage", text: "« Passage ignoré : silence ou micro trop faible » dans une note marque un moment sans son : rien n'est cassé." },
+    { id: "live-transcript", text: "Dans une réunion, le bouton « En direct » de la transcription fait apparaître le texte quelques secondes après avoir été dit. Si l'IA ne suit pas, Jarvis revient tout seul aux morceaux de 15 à 30 secondes." },
     { id: "dictionary", text: "Le bouton Dictionnaire (le livre, en haut à droite) retient tes noms et sigles, et des raccourcis : dis « mon lien » en dictée et Jarvis écrit l'URL enregistrée." },
     { id: "whats-new", text: "Après une mise à jour, Jarvis te montre une fois les nouveautés de la version à la place de l'astuce : ferme-les quand tu les as lues." },
     { id: "ai-paid-whisper", text: "Réglages > Intelligence artificielle : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Ajouter une IA > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet." },
     { id: "connectors-many", text: "Réglages > Connecteurs et outils : branche plusieurs connecteurs E-mail, Notion, Slack ou Webhook, chacun avec son nom (« Notion · Asso A », « Slack · #direction »…). Le bouton « Envoyer vers » d'une note les propose tous." },
     { id: "computer-control", text: "Réglages > Contrôle de l'ordinateur : Jarvis peut ouvrir une appli, chercher sur le web, télécharger et imprimer un document, toujours après ta confirmation." },
+    { id: "mcp-plugins", text: "Réglages > Connecteurs et outils > Serveurs MCP : « Récupérer depuis… » reprend les plugins MCP de Claude, ChatGPT ou Vibe pour que Jarvis s'en serve aussi." },
     { id: "ai-prompts", text: "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original." },
     { id: "mute-voice", text: "Le bouton haut-parleur en haut à droite de la sphère coupe la voix de Jarvis : il répond alors seulement par écrit." },
     { id: "usage-stats", text: "Le panneau de droite (engrenage en haut) affiche tes statistiques : mots dictés, réunions, échanges. Elles restent sur ton ordinateur." },
+    { id: "feedback-form", text: "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail." },
     { id: "welcome-again", text: "Tu peux revoir le guide de démarrage à tout moment dans Réglages > Général." },
   ];
+  // Jarvis.exe tips (keys from any window, dictation into other apps, the screen, the floating sphere) are Windows only (#177).
+  const WIN_ONLY = ["dictate-anywhere", "dictate-continuous", "assistant-shortcut", "screen-look", "floating-sphere"];
+  const TIPS = !window.JARVIS_OS || window.JARVIS_OS === "win" ? ALL_TIPS : ALL_TIPS.filter((t) => !WIN_ONLY.includes(t.id));
   const $ = (id) => document.getElementById(id);
   const box = $("tip-banner");
   if (!box) return;

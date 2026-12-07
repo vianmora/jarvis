@@ -17,13 +17,16 @@ const connectors = require("./connectors-store");
 const languages = require("./languages");
 const prompts = require("./prompts");
 const tools = require("./tools");
+const mcp = require("./mcp");
 const dictionary = require("./dictionary-store");
 const focus = require("./focus");
 const notesPerso = require("./notes-perso");
 const shortcuts = require("./shortcuts");
 const assistant = require("./assistant");
 const { createStats } = require("./stats");
+const { createFeedback } = require("./feedback");
 const localTools = require("./local-tools");
+const openUrl = require("./open-url");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
@@ -42,6 +45,7 @@ const profileSource = require("./profile-source").createProfileSource({ dataDir:
 connectors.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a), removeKey: (...a) => removeKey(...a) });
 notesPerso.init(DATA_DIR);
 tools.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a) });
+mcp.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a), removeKey: (...a) => removeKey(...a) });
 
 const SETTINGS_FILE = path.join(DATA_DIR, "reglages.json");
 const MEMORY_FILE = path.join(DATA_DIR, "memoire.json");
@@ -77,6 +81,7 @@ function readSettings() {
     language: languages.isLanguage(s.language) ? s.language : "fr",
     updateCheck: s.updateCheck !== false,
     skipVersion: SEMVER_RE.test(String(s.skipVersion || "")) ? s.skipVersion : "",
+    transcriptionMode: s.transcriptionMode === "live" ? "live" : "chunks",
     ...profileSourceSettings(s),
     ...aiSettings(s),
   };
@@ -156,6 +161,7 @@ function saveSettings(patch) {
     language: languages.isLanguage(s.language) ? s.language : "fr",
     updateCheck: s.updateCheck !== false,
     skipVersion: SEMVER_RE.test(String(s.skipVersion || "")) ? s.skipVersion : "",
+    transcriptionMode: s.transcriptionMode === "live" ? "live" : "chunks",
     ...profileSourceSettings(s),
     localModel: MODEL_RE.test(String(s.localModel || "")) ? s.localModel : "",
     providerUrls: providerUrlsOf({ providerUrls: s.providerUrls }),
@@ -591,7 +597,8 @@ async function askGemini(history, extra = "", images = false) {
   for (const [list, flagged] of [[trusted, false], [untrusted, true]]) {
     for (const p of list) {
       if (!p.local) { proposals.push(flagged ? { ...p, untrusted: true, source } : p); continue; }
-      const card = localTools.propose(p.tool, p.args, { untrusted: flagged, source: flagged ? source : "" });
+      // p.untrusted: proposed after an MCP tool result (tools.js)
+      const card = localTools.propose(p.tool, p.args, { untrusted: flagged || !!p.untrusted, source: flagged ? source : p.source || "" });
       const auto = await localTools.autoRun(card);
       if (auto) card.autoResult = auto;
       proposals.push(card);
@@ -679,12 +686,14 @@ function sendTranscriptionHealth(list) {
 }
 meetings.init(DATA_DIR, {
   notifyPage: sendMeetingState,
+  liveMode: () => readSettings().transcriptionMode === "live",
   onChunk: (m, entry) => transcribe.enqueue(m.id, entry),
   onEnded: (id) => { transcribe.onRecordingEnded(id); recordMeetingStats(id); },
 });
 // Usage counters (Settings side panel): seeded once from the meetings and sessions already on disk.
 const meetingSeconds = (m) => (m ? m.chunks.reduce((a, c) => a + (+c.duration || 0), 0) : 0);
 function recordMeetingStats(id) { try { stats.setMeeting(id, meetingSeconds(meetings.read(id))); } catch (_) {} }
+const feedback = createFeedback({ version: VERSION });
 const stats = createStats({ dataDir: DATA_DIR, seed: () => {
   const out = { meetings: {}, dialogues: 0 };
   let first = "";
@@ -1260,6 +1269,12 @@ const server = http.createServer(async (req, res) => {
       if (!answer.error) stats.addDialogue();
       return sendJson(res, 200, answer);
     }
+    if (req.method === "POST" && url === "/api/feedback") {
+      // Sent by the server, never by the page; Origin is checked above, the header is what a foreign page cannot add.
+      if (!req.headers.origin || req.headers["x-jarvis"] !== "1") return sendJson(res, 403, { error: "Refusé." });
+      const out = await feedback.send(await readBody(req).catch(() => ({})));
+      return sendJson(res, out.status, out.body);
+    }
     if (req.method === "GET" && url === "/api/stats") return sendJson(res, 200, stats.view());
     if (req.method === "POST" && url === "/api/stats/dictation") {
       const b = await readBody(req);
@@ -1541,6 +1556,13 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, r.error ? 400 : 200, r);
       }
     }
+    // "En direct" (short chunks) or "Par morceaux": saved for the next recordings, applied at once to the current one.
+    if (req.method === "POST" && url === "/api/meeting/transcription-mode") {
+      const { mode } = await readBody(req);
+      const st = saveSettings({ transcriptionMode: mode === "live" ? "live" : "chunks" });
+      meetings.setLive(st.transcriptionMode === "live", "");
+      return sendJson(res, 200, { ok: true, mode: st.transcriptionMode });
+    }
     if (req.method === "POST" && url === "/api/meeting/retry-transcription") {
       const { id } = await readBody(req);
       if (id && !meetings.ID_RE.test(String(id))) return sendJson(res, 400, { error: "Identifiant invalide." });
@@ -1600,6 +1622,12 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 404, { error: "Introuvable." });
     }
 
+    // MCP servers (#174): they start commands on this computer, so only Jarvis's own page may call these (exact Origin + custom header)
+    if (url.startsWith("/api/mcp")) {
+      const fromPage = req.headers.origin ? ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) : req.method === "GET";
+      if (!fromPage || req.headers["x-jarvis"] !== "1") return sendJson(res, 403, { error: "Refusé." });
+      return mcp.route(req, res, url, { readBody, sendJson });
+    }
     if (url === "/api/tools" && req.method === "GET") return sendJson(res, 200, tools.list());
     if (url === "/api/tools" && req.method === "PUT") {
       const r = tools.add(await readBody(req));
@@ -1852,6 +1880,15 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
       meetings.sendRecorder({ cmd: "dictation-state", on: false });
       broadcast("continuous-dictation-off");
       return sendJson(res, 200, { ok: true });
+    }
+
+    // A web link of the page, opened in the default browser (#179). Same guard as the computer actions:
+    // the exact Origin of Jarvis's page plus a custom header, which a foreign page cannot send without CORS.
+    if (req.method === "POST" && url === "/api/open-url") {
+      const fromPage = req.headers.origin && ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) && req.headers["x-jarvis"] === "1";
+      if (!fromPage) return sendJson(res, 403, { error: "Refusé." });
+      const r = await openUrl.openUrl(((await readBody(req)) || {}).url);
+      return sendJson(res, r.error ? 400 : 200, r);
     }
 
     if (req.method === "POST" && url === "/api/view") {

@@ -311,6 +311,14 @@
       finish();
       card.classList.add(r.error ? "failed" : "done");
       status.textContent = r.error ? "✗ " + r.error : "✓ " + (r.message || "C'est fait.");
+      // an MCP tool returns data: Jarvis answers with it right away (mcp.js gives it to the model as untrusted data)
+      if (p.kind === "mcp" && !r.error && typeof handleUserText === "function") {
+        const ask = (n) => {
+          if (typeof busy !== "undefined" && busy && n < 50) return setTimeout(() => ask(n + 1), 200);
+          handleUserText(window.tr ? window.tr("Réponds-moi avec le résultat de l'outil.") : "Réponds-moi avec le résultat de l'outil.");
+        };
+        ask(0);
+      }
     };
     ok.addEventListener("click", confirm);
     no.addEventListener("click", () => { finish(); card.classList.add("cancelled"); status.textContent = "Annulé."; });

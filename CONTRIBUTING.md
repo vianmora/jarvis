@@ -26,9 +26,10 @@ flowchart LR
 2. **The page** ([public/](public/)) listens with Chrome's built-in speech recognition, shows the answer, and reads it aloud with Chrome's voices.
 3. **The server** ([server.js](server.js)) builds the prompt (your profile, memories, calendar, recent notes),
    calls the AI, and saves the conversation. It only accepts requests from its own page on `127.0.0.1`.
-4. **Meetings**: `Jarvis.exe` records the mic and the PC sound (WASAPI loopback) in WAV chunks of 15 to 30 seconds, cut at pauses or when the voice moves from one track to the other;
+4. **Meetings**: `Jarvis.exe` records the mic and the PC sound (WASAPI loopback) in WAV chunks of 15 to 30 seconds, cut at pauses or when the voice moves from one track to the other (5 to 10 seconds in live mode, `transcriptionMode: "live"` in `reglages.json`, toggled by the transcript panel's "En direct" button through `POST /api/meeting/transcription-mode`);
    on macOS and Linux, [recorder.js](recorder.js) records the same tracks in 60-second chunks with `parec` / `pw-record` or [installer/macos/jarvis-audio.swift](installer/macos/jarvis-audio.swift) (ScreenCaptureKit).
    [transcribe.js](transcribe.js) queues each chunk, hands it to [stt.js](stt.js), adds the text to the note, and deletes the audio.
+   In live mode, more than 4 chunks waiting or one failed chunk sends the recorder back to normal chunks for the rest of the recording (`chunking` command, `liveFallback` in the meeting state).
    If the engine is unavailable, the audio stays on disk and the chunk is retried later.
    [summary.js](summary.js) writes the enhanced notes once the transcript is complete.
 
@@ -45,14 +46,17 @@ flowchart LR
 | [connector.js](connector.js), [mailer.js](mailer.js) | Notion and SMTP calls, given one connector's settings and secret |
 | [tools.js](tools.js) | Webhooks and Brevo actions the AI may propose, sent only after the user confirms |
 | [stats.js](stats.js) | Usage counters (`statistiques.json`): `GET /api/stats`, `POST /api/stats/dictation` `{ words, seconds }` |
+| [mcp.js](mcp.js), [mcp-client.js](mcp-client.js), [mcp-import.js](mcp-import.js) | MCP servers, "plugins" (#174): the list in `mcp.json` and its `/api/mcp` routes, the tools offered through [tools.js](tools.js) as `mcp-<server>-<tool>`, calls after confirmation, results fed back as untrusted data. `mcp-client.js` is a dependency-free client (stdio and streamable HTTP: initialize, tools/list, tools/call); `mcp-import.js` reads the MCP configs of Claude Desktop, Claude Code, ChatGPT (Codex) and Mistral Vibe, with a small TOML reader |
+| [feedback.js](feedback.js) | "Un problème, une envie ?" form of the side panel (#180): `POST /api/feedback` `{ type: "probleme" or "envie", message, nom?, email? }` (own page only: Origin and `X-Jarvis` header). The server posts `{ objet, nom, email, message }` to a public n8n webhook (URL in the file) that sends an e-mail; subject `Jarvis · Problème · v<version> · <system>`. Message capped at 4000 characters, 5 sends per hour (in memory), 15 s time limit; nothing but what the user typed is sent. Tested in [test/feedback.js](test/feedback.js) with a fake `fetch` |
 | [local-tools.js](local-tools.js) | Acting on the computer (#162), off by default: the closed list of `pc-*` tools offered through [tools.js](tools.js) (open, web search and page reading, download, print, screen and clipboard reading, keyboard, sequences, driven browser), allow-lists, "always allow", confirmation, `actions.log`, emergency stop, SSRF-guarded downloads. Reading tools run inside the chat turn and their result goes back to the model framed as untrusted data; anything proposed after it is flagged and always confirmed again |
 | [browser-pilot.js](browser-pilot.js) | Driven browser: a Chrome with its own empty profile (`navigateur-pilote/`), driven through the DevTools protocol on 127.0.0.1 with Node's `WebSocket`; never fills password or payment fields |
 | [focus.js](focus.js) | Focus mode: steps, timer, distraction detection |
 | [notes-perso.js](notes-perso.js) | Personal notes of the Notes tab: one JSON file per note, routes `GET`/`POST /api/notes`, `GET`/`PUT`/`DELETE /api/notes/<id>` |
 | [shortcuts.js](shortcuts.js), [assistant.js](assistant.js) | Keyboard shortcuts (format, rules, conflicts) and screen captures sent to the AI (models that read images, private windows, the assistant's capture) |
+| [open-url.js](open-url.js) | `POST /api/open-url` `{ url }`: opens an http(s) link in the default browser (ShellExecute through `rundll32 url.dll`, `open`, `xdg-open`), never through a shell; only from Jarvis's page (exact Origin + `X-Jarvis: 1`) |
 | [profile-source.js](profile-source.js) | Optional profile read from a local file or a web address (cached) |
 | [prompts.js](prompts.js) | Default and editable system prompts (dictation clean-up, which also receives the dictionary words, and Dialogue); `prompts` in `reglages.json` keeps only overrides (#158) |
-| [public/](public/) | The interface: `app.js` (dialog and voice), `perso-notes.js` (Notes tab: personal notes, dictation at the cursor, « nouvelle note perso » command), `notes.js` (Réunion tab: meetings, and the switch between the three tabs), `connectors.js` (Settings > Connectors and tools), `sphere.js` (the animated sphere), `welcome.js` (guided first launch), `tutorial.js` (5-card mini-tutorial after it), `tips.js` ("Did you know?" banner), `dictionary.js` (Dictionary panel and snippet replacement in dictation), `actions.js` (Settings > Computer control, confirmation cards of computer actions, the stop banner) |
+| [public/](public/) | The interface: `app.js` (dialog and voice), `perso-notes.js` (Notes tab: personal notes, dictation at the cursor, « nouvelle note perso » command), `notes.js` (Réunion tab: meetings, and the switch between the three tabs), `connectors.js` (Settings > Connectors and tools), `mcp-ui.js` (its MCP servers block and "Import from…"), `sphere.js` (the animated sphere), `welcome.js` (guided first launch), `tutorial.js` (5-card mini-tutorial after it), `tips.js` ("Did you know?" banner), `dictionary.js` (Dictionary panel and snippet replacement in dictation), `feedback-ui.js` (the side panel's feedback form), `actions.js` (Settings > Computer control, confirmation cards of computer actions, the stop banner), `platform.js` (the system the page runs on: `.win-only`/`.mac-only`/`.linux-only`, Mac key names ⌃ ⌥ ⇧ ⌘, web links and `window.open` sent to `/api/open-url`), `shortcuts-ui.js` (Settings > Voice > Shortcuts; on macOS and Linux, the same shortcuts while Jarvis's window is in front, posted to `/api/hotkey`) |
 | [installer/Launcher.cs](installer/Launcher.cs) | `Jarvis.exe`: tray icon, keyboard hook, recording, floating sphere, focus window |
 | [installer/Actions.cs](installer/Actions.cs) | `Jarvis.exe`, acting on the computer: the `act-*` orders of [local-tools.js](local-tools.js) (open an allowed app, print through the file's `print`/`printto` verb, read the active window with UI Automation or the clipboard, keys and UIA clicks in the allowed app only), sensitive windows refused, Ctrl + Alt + Esc emergency stop |
 | [installer/Setup.cs](installer/Setup.cs) | `Jarvis-Setup.exe`: per-user installer that embeds every file above and its own `node.exe` |
@@ -66,7 +70,8 @@ The installed app keeps everything in `%APPDATA%\Jarvis` (Windows), `~/Library/A
 
 | File | Content |
 |---|---|
-| `MES_CLES.txt` | API keys, webhook URLs, each connector's secret (`CONNECTOR_<ID>_TOKEN`, `_PASSWORD`, `_URL`) |
+| `MES_CLES.txt` | API keys, webhook URLs, each connector's secret (`CONNECTOR_<ID>_TOKEN`, `_PASSWORD`, `_URL`), each MCP server's env and header values (`CONNECTOR_<ID>_ENV_<NAME>`, `CONNECTOR_<ID>_HEADER_<NAME>`, base64) |
+| `mcp.json` | MCP servers: `{ servers: [{ id, name, transport, command, args, url, env: [{ name, key }], headers: [{ name, key }], enabled, source, tools, toolsAt, error }] }`, names only, no value |
 | `agenda.json` | Secret iCal link of the calendar |
 | `reglages.json`, `memoire.json` | Profile, preferences, memories |
 | `sessions/`, `reunions/` | Conversations, meeting notes and transcripts (`reunions/` is the default notes folder; `dossier-notes.json` holds the one chosen in Settings > General) |
@@ -76,7 +81,7 @@ The installed app keeps everything in `%APPDATA%\Jarvis` (Windows), `~/Library/A
 | `dictionnaire.json` | Dictionary: `words` (names, tools, acronyms added to the transcription prompts of dictation and meetings, via [dictionary-store.js](dictionary-store.js)) and `snippets` (`{ trigger, text }`, a spoken trigger replaced by its text after a dictation, never in meetings: `applySnippets` in [public/dictionary.js](public/dictionary.js)). Routes `GET`/`PUT /api/dictionary` |
 | `etat-modeles.json` | State of each model of the lists (`provider:model`): paused until a date (quota, overload) or blocked (refused key, model not on this plan, unknown model), with the reason; `plan:<provider>` when a key reached a paid model. No key, only a short fingerprint |
 | `raccourcis.json` | Keyboard shortcuts of `Jarvis.exe` (`talk`, `handsfree`, `assistant`), written by [shortcuts.js](shortcuts.js) and reread by the launcher when the file changes |
-| `transcription.log` (+ `transcription.old.log`) | One line per meeting chunk event: `queued`, `start` (tracks, bytes), `done` (call time `ms`, engine/host, segment count), `silent`, `failed`/`gave-up` (code, sanitised error). Rotated past 512 KB. Never a key nor transcribed text |
+| `transcription.log` (+ `transcription.old.log`) | One line per meeting chunk event: `queued`, `start` (tracks, bytes), `done` (call time `ms`, engine/host, segment count), `silent`, `failed`/`gave-up` (code, sanitised error), `live-off` (reason `slow` or `error`). Rotated past 512 KB. Never a key nor transcribed text |
 
 | `actions.json` | Acting on the computer: `enabled` (false by default), `families`, allowed `folders` and `apps`, search `engine`, `downloadDomains`, `browserDomains`, `always` (the "always allow" keys `kind:type:target`) |
 | `actions.log` (+ `actions.log.1`) | One line per computer action: `date \| tool \| target \| result \| by` (`clic`, `voix`, `toujours`, `lecture`, `plan`, `raccourci`…). URLs without their query string, typed text as a length only. Rotated past 1 MB |
@@ -191,6 +196,36 @@ Routes (errors are `{ error }`, a French sentence):
 A note is sent with `POST /api/meeting/:id/export` (Notion), `/email`, `/send` (Slack, Webhook) or `/tasks`, each with `connector` in the body.
 `reunion.json` keeps the Notion connector used in `exported.connector`; "Create the tasks" uses the one chosen in the Send menu, else that one.
 The chat tools "E-mail" and "Notion: create a task" use the first E-mail connector ready and the first Notion connector with a task base.
+
+### MCP servers (plugins)
+
+[mcp.js](mcp.js) keeps the user's MCP servers in `mcp.json` (see the data table): a `stdio` server is a command with its arguments, an `http` one a streamable HTTP address.
+Env values and header values are in `MES_CLES.txt` as `CONNECTOR_<ID>_ENV_<NAME>` / `CONNECTOR_<ID>_HEADER_<NAME>` (`b64:` prefix); no route returns them, the page gets `{ name, saved }`.
+`id` is 10 hex characters, like the connectors.
+
+- The tools listed by **Test** (`tools/list`, slimmed to name, description and parameters) are cached in `mcp.json` and added to the system prompt by `tools.promptSection()`, as `mcp-<server slug>-<tool slug>`, for enabled servers only.
+- The model proposes a call with the usual `[[OUTIL: mcp-… | {…}]]`; the page shows the same card as the other tools (`tools-ui.js`), and only **Confirm** calls `POST /api/tools/run` → `mcp.call()` (`tools/call`).
+- The result (up to 20,000 characters) is kept 10 minutes and fed back in the system prompt between `<<<DONNEES_NON_FIABLES>>>` and `<<<FIN>>>`, like the local reading tools; the page then asks Jarvis to answer with it.
+  While a result is in context, every proposal is flagged `untrusted` (always confirmed again, never "always allowed") and `[[MEMOIRE]]` / `[[OUBLIER]]` are dropped.
+- A stdio server is started at the first call (or **Test**), kept running, stopped after 10 minutes without a call, when its settings change, and when Jarvis exits (`exit`, `SIGINT`, `SIGTERM`; on Windows the process tree with `taskkill /T`). On Windows the command goes through the shell, so `npx` and other `.cmd` scripts start.
+- Not supported: OAuth sign-in, the older SSE transport, resources, prompts, sampling (the server's own requests are refused, except `ping`).
+
+Routes, only from Jarvis's own page (exact `Origin` and `X-Jarvis: 1`, since a server is a command run on the computer); errors are `{ error }`:
+
+- `GET /api/mcp` → `{ servers: [view] }`; `POST /api/mcp` `{ name, transport, command, args, env: [{ name, value }], url, headers: [{ name, value }] }`.
+- `PUT /api/mcp/:id` (same fields, plus `enabled`; an empty `value` keeps the saved one, a name left out is removed), `DELETE /api/mcp/:id`, `POST /api/mcp/:id/test`.
+- `GET /api/mcp/import` → `{ sources: [{ id, label, files, error, servers: [{ key, name, transport, command, args, url, env: [names], headers: [names], unsupported, disabled, already }] }] }`; `POST /api/mcp/import` `{ keys }` reads the files again and imports the ticked servers with their values.
+
+Where [mcp-import.js](mcp-import.js) looks (read only):
+
+| App | File |
+|---|---|
+| Claude Desktop | `%APPDATA%\Claude\claude_desktop_config.json` (and the Microsoft Store package folder), `~/Library/Application Support/Claude/…` on macOS, `~/.config/Claude/…` on Linux: `mcpServers` |
+| Claude Code | `~/.claude.json` (`mcpServers`, and `projects.<path>.mcpServers`), and the `.mcp.json` of each of those projects; `${VAR}` / `${VAR:-default}` are expanded from the environment |
+| ChatGPT desktop | It shares the Codex configuration ([OpenAI docs](https://learn.chatgpt.com/docs/extend/mcp)): `$CODEX_HOME/config.toml` or `~/.codex/config.toml`, `[mcp_servers.<name>]` (`command`, `args`, `env`, `env_vars`, `url`, `http_headers`, `env_http_headers`, `bearer_token_env_var`, `enabled`) |
+| Mistral Vibe | `$VIBE_HOME/config.toml` or `~/.vibe/config.toml` ([Mistral docs](https://docs.mistral.ai/vibe/code/cli/mcp-servers)): `[[mcp_servers]]` (`name`, `transport`, `command`, `args`, `env`, `url`, `headers`, `api_key_env`…; `auth.type = "oauth"` is shown as unsupported). The project `.vibe/config.toml` is not read |
+
+The test, [test/mcp.js](test/mcp.js), runs a fake stdio server ([test/fixtures/fake-mcp.js](test/fixtures/fake-mcp.js)) and a local HTTP one.
 
 ### Transcription engines
 
