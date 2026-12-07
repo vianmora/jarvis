@@ -1434,3 +1434,11 @@ html[dir="rtl"] body:has(#side-panel:not([hidden])) { padding-right: 0; padding-
 .set-sec #profile-preview { margin: var(--espace-6) 0; padding: 10px var(--espace-12); max-height: 160px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: 10px; background: var(--fond-surface-douce); font-family: inherit; }
 .set-sec #profile-preview[hidden] { display: none; }
 
+
+/* Dictionary panel */
+.dict-box { max-width: 620px; }
+.dict-box h3 { margin-top: var(--espace-16); }
+.dict-box > textarea, .dict-snippet textarea, .dict-snippet input { display: block; width: 100%; box-sizing: border-box; }
+.dict-snippets { display: flex; flex-direction: column; gap: var(--espace-8); margin-bottom: var(--espace-8); }
+.dict-snippet { display: grid; gap: var(--espace-6); padding: var(--espace-8); border: 1px solid var(--line); border-radius: 12px; background: var(--fond-surface-douce); }
+.dict-snippet .btn-ghost { justify-self: end; }

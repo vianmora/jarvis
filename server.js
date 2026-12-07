@@ -17,6 +17,7 @@ const connectors = require("./connectors-store");
 const languages = require("./languages");
 const prompts = require("./prompts");
 const tools = require("./tools");
+const dictionary = require("./dictionary-store");
 const focus = require("./focus");
 const { execFile } = require("child_process");
 
@@ -31,6 +32,7 @@ const KEYS_FILE = path.join(DATA_DIR, "MES_CLES.txt");
 const states = chain.statesFor(DATA_DIR);
 const ALLOWED_HOSTS = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
 agenda.init(DATA_DIR);
+dictionary.init({ dataDir: DATA_DIR });
 const profileSource = require("./profile-source").createProfileSource({ dataDir: DATA_DIR, log: (m) => console.error("[Jarvis]", m) });
 connectors.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a), removeKey: (...a) => removeKey(...a) });
 tools.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a) });
@@ -544,6 +546,8 @@ async function cleanDictation(text) {
   if (!st.prompts.cleanDictation || t.length < 3) return t;
   let system = prompts.effective("dictation", st.prompts);
   if (st.profile.trim()) system += `\n\nPROFIL DE L'UTILISATEUR (pour l'orthographe des noms) :\n${st.profile.trim().slice(0, 2000)}`;
+  const hint = dictionary.wordsHint(); // dictionary words are spelled exactly as saved
+  if (hint) system += `\n\n${hint}`;
   const r = await completeChat([{ role: "user", text: t }], { system, budget: 12000, maxTokens: 2048 }).catch(() => ({ error: "x" }));
   if (r.error || typeof r.raw !== "string") return t;
   const out = r.raw.trim();
@@ -1247,6 +1251,9 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true, local: stt.local.status() });
     }
     if (req.method === "GET" && url === "/api/machine") return sendJson(res, 200, { ...(await machine.info(DATA_DIR, stt.local.pid())), local: stt.local.status() });
+    // Dictionary: words to always recognise and text snippets (public/dictionary.js).
+    if (req.method === "GET" && url === "/api/dictionary") return sendJson(res, 200, dictionary.read());
+    if (req.method === "PUT" && url === "/api/dictionary") return sendJson(res, 200, dictionary.save(await readBody(req)));
     if (req.method === "POST" && url === "/api/stt/clip") {
       const buf = await readRaw(req);
       const r = await stt.transcribeClip(buf, { mime: String(req.headers["content-type"] || "audio/webm") });

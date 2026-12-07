@@ -1,6 +1,22 @@
 // हिन्दी (hi) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.hi = {
   strings: {
+    // dictionary (dictionary.js)
+    "Dictionnaire : mots à reconnaître et raccourcis texte": "शब्दकोश: पहचाने जाने वाले शब्द और टेक्स्ट शॉर्टकट",
+    "Dictionnaire": "शब्दकोश",
+    "Mots à reconnaître": "पहचाने जाने वाले शब्द",
+    "Noms, outils, acronymes que Jarvis doit toujours bien écrire en dictée et en réunion. Un mot par ligne.": "नाम, टूल और संक्षेप जिन्हें Jarvis को डिक्टेशन और मीटिंग में हमेशा सही लिखना है। हर पंक्ति में एक शब्द।",
+    "Par exemple : Jarvis, Notion, RGPD": "उदाहरण: Jarvis, Notion, GDPR",
+    "Raccourcis texte": "टेक्स्ट शॉर्टकट",
+    "Ce que tu ne devrais pas avoir à dire deux fois. Prononce le mot déclencheur en dictée : Jarvis le remplace par le texte enregistré (URL, intro, signature, prompt…). Rien n'est remplacé dans les réunions.": "जो बात आपको दो बार नहीं कहनी चाहिए। डिक्टेशन में ट्रिगर शब्द बोलें: Jarvis उसे सहेजे हुए टेक्स्ट (URL, परिचय, हस्ताक्षर, प्रॉम्प्ट…) से बदल देता है। मीटिंग में कुछ नहीं बदला जाता।",
+    "+ Ajouter un raccourci": "+ शॉर्टकट जोड़ें",
+    "Mot déclencheur (ex. : mon lien)": "ट्रिगर शब्द (जैसे: मेरा लिंक)",
+    "Mot déclencheur": "ट्रिगर शब्द",
+    "Texte à écrire à la place (URL, intro, signature, prompt…)": "इसके बदले लिखा जाने वाला टेक्स्ट (URL, परिचय, हस्ताक्षर, प्रॉम्प्ट…)",
+    "Texte à écrire": "लिखा जाने वाला टेक्स्ट",
+    "✓ Dictionnaire enregistré.": "✓ शब्दकोश सहेजा गया।",
+    "Je n'ai pas pu enregistrer le dictionnaire. Réessaie.": "मैं शब्दकोश सहेज नहीं सका। फिर से कोशिश करें।",
+    "Le bouton Dictionnaire (le livre, en haut à droite) retient tes noms et sigles, et des raccourcis : dis « mon lien » en dictée et Jarvis écrit l'URL enregistrée.": "शब्दकोश बटन (ऊपर दाईं ओर की किताब) आपके नाम, संक्षेप और शॉर्टकट याद रखता है: डिक्टेशन में “मेरा लिंक” बोलें और Jarvis सहेजा हुआ URL लिख देगा।",
     // tips banner (tips.js)
     "Le saviez-vous ?": "क्या आप जानते हैं?",
     "Ne plus afficher": "अब न दिखाएँ",

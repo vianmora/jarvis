@@ -154,6 +154,13 @@ When you ask, Jarvis **proposes** the action in the chat with what it will send:
 
 The usual Windows shortcuts (Ctrl + Windows + arrow, Ctrl + Windows + D…) keep working: Jarvis ignores them.
 
+## Dictionary
+The **Dictionary** button (the book, top right, next to the gear) has two parts:
+- **Words to recognise**: names, tools and acronyms Jarvis must always spell right. They are added to the instructions sent to the transcription engine, for dictation and for meetings (one word per line).
+- **Text shortcuts**: what you should never have to say twice. Pick a trigger word (for example "my link") and the text to write (a URL, an intro, a signature, a prompt). When you dictate and say the trigger, Jarvis writes the saved text instead. Case, accents and punctuation do not matter, and a longer trigger wins over a shorter one. Nothing is replaced in meeting transcripts or in the dialog with Jarvis.
+
+Both are saved in `%APPDATA%\Jarvis\dictionnaire.json`, on your computer.
+
 ## My computer
 The **right-hand panel** (gear button, top right) shows how your computer is coping, which matters most for the local mode (whisper.cpp, Ollama): memory (RAM), processor, free disk space and battery (only on a laptop).
 When the local engine is running, it also shows what it uses (memory and share of the processor) and the model you chose.
@@ -184,6 +191,7 @@ Jarvis asks whether you also want to erase your key and your conversations.
 | Your key and saved conversations | `%APPDATA%\Jarvis` (`MES_CLES.txt` file, `sessions` folder, `jarvis.log` log) |
 | Your meeting notes | `%APPDATA%\Jarvis\reunions` by default (one folder per note). To see or change it: **Settings > General > Your notes folder** (**Open folder**, **Browse…**). If the chosen folder goes missing (unplugged drive…), notes go to the default folder in the meantime. |
 | Your focus sessions | `%APPDATA%\Jarvis\focus.json` |
+| Your dictionary (words and text shortcuts) | `%APPDATA%\Jarvis\dictionnaire.json` |
 | Your summary templates, tools and connectors | `%APPDATA%\Jarvis\modeles-synthese.json`, `%APPDATA%\Jarvis\outils.json`, `%APPDATA%\Jarvis\connectors.json` (Notion keys, e-mail passwords, Slack and webhook addresses and the Brevo key are in `MES_CLES.txt`) |
 
 ## Troubleshooting

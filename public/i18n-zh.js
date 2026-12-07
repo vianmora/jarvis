@@ -1,6 +1,22 @@
 // 中文（简体） (zh) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.zh = {
   strings: {
+    // dictionary (dictionary.js)
+    "Dictionnaire : mots à reconnaître et raccourcis texte": "词典：需识别的词语与文本快捷词",
+    "Dictionnaire": "词典",
+    "Mots à reconnaître": "需识别的词语",
+    "Noms, outils, acronymes que Jarvis doit toujours bien écrire en dictée et en réunion. Un mot par ligne.": "Jarvis 在听写和会议中必须始终拼写正确的名字、工具和缩写。每行一个词。",
+    "Par exemple : Jarvis, Notion, RGPD": "例如：Jarvis、Notion、GDPR",
+    "Raccourcis texte": "文本快捷词",
+    "Ce que tu ne devrais pas avoir à dire deux fois. Prononce le mot déclencheur en dictée : Jarvis le remplace par le texte enregistré (URL, intro, signature, prompt…). Rien n'est remplacé dans les réunions.": "不必说第二遍的内容。听写时说出触发词，Jarvis 会把它替换为你保存的文本（网址、开场白、签名、提示词……）。会议中不会进行替换。",
+    "+ Ajouter un raccourci": "+ 添加快捷词",
+    "Mot déclencheur (ex. : mon lien)": "触发词（例如：我的链接）",
+    "Mot déclencheur": "触发词",
+    "Texte à écrire à la place (URL, intro, signature, prompt…)": "要替换成的文本（网址、开场白、签名、提示词……）",
+    "Texte à écrire": "要写入的文本",
+    "✓ Dictionnaire enregistré.": "✓ 词典已保存。",
+    "Je n'ai pas pu enregistrer le dictionnaire. Réessaie.": "无法保存词典，请重试。",
+    "Le bouton Dictionnaire (le livre, en haut à droite) retient tes noms et sigles, et des raccourcis : dis « mon lien » en dictée et Jarvis écrit l'URL enregistrée.": "“词典”按钮（右上角的书本图标）会记住你的名字和缩写，以及快捷词：听写时说“我的链接”，Jarvis 就会写出已保存的网址。",
     // tips banner (tips.js)
     "Le saviez-vous ?": "你知道吗？",
     "Ne plus afficher": "不再显示",
