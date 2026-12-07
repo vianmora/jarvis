@@ -1171,3 +1171,22 @@ Object.assign(I18N_PACKS.es.strings, {
   "Revenir au texte par défaut": "Volver al texto predeterminado",
   "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original.": "Ajustes > Inteligencia artificial, al final: edita las instrucciones de limpieza del dictado y las de Jarvis; «Volver al texto predeterminado» restaura el original.",
 });
+// usage statistics, mute button, hotkey help
+Object.assign(I18N_PACKS.es.strings, {
+  "Comment parler à Jarvis": "Cómo hablar con Jarvis",
+  "Couper la voix de Jarvis": "Silenciar a Jarvis",
+  "Rétablir la voix de Jarvis": "Reactivar la voz de Jarvis",
+  "Jarvis parle à voix haute": "Jarvis habla en voz alta",
+  "Décoché, Jarvis répond seulement par écrit. Le bouton haut-parleur en haut à droite de la sphère fait la même chose.": "Si lo desmarcas, Jarvis responde solo por escrito. El botón de altavoz arriba a la derecha de la esfera hace lo mismo.",
+  "Statistiques": "Estadísticas",
+  "Mots dictés": "Palabras dictadas",
+  "Mots dictés ce mois-ci": "Palabras dictadas este mes",
+  "Vitesse de dictée (mots par minute)": "Velocidad de dictado (palabras por minuto)",
+  "Réunions enregistrées": "Reuniones grabadas",
+  "Durée des réunions": "Duración de las reuniones",
+  "Échanges en Dialogue": "Intercambios en Diálogo",
+  "Ensemble depuis (jours)": "Juntos desde hace (días)",
+  "Ces compteurs restent sur ton ordinateur : ils ne sont jamais envoyés.": "Estos contadores se quedan en tu ordenador: nunca se envían.",
+  "Le bouton haut-parleur en haut à droite de la sphère coupe la voix de Jarvis : il répond alors seulement par écrit.": "El botón de altavoz arriba a la derecha de la esfera silencia a Jarvis: responde solo por escrito.",
+  "Le panneau de droite (engrenage en haut) affiche tes statistiques : mots dictés, réunions, échanges. Elles restent sur ton ordinateur.": "El panel derecho (engranaje arriba) muestra tus estadísticas: palabras dictadas, reuniones, intercambios. Se quedan en tu ordenador.",
+});

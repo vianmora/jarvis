@@ -1171,3 +1171,22 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Revenir au texte par défaut": "العودة إلى النص الافتراضي",
   "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original.": "الإعدادات > الذكاء الاصطناعي، في الأسفل: عدّل تعليمات تنقية الإملاء الصوتي وتعليمات Jarvis؛ «العودة إلى النص الافتراضي» تعيد الأصل.",
 });
+// usage statistics, mute button, hotkey help
+Object.assign(I18N_PACKS.ar.strings, {
+  "Comment parler à Jarvis": "كيف تتحدث إلى Jarvis",
+  "Couper la voix de Jarvis": "كتم صوت Jarvis",
+  "Rétablir la voix de Jarvis": "إعادة صوت Jarvis",
+  "Jarvis parle à voix haute": "Jarvis يتحدث بصوت عالٍ",
+  "Décoché, Jarvis répond seulement par écrit. Le bouton haut-parleur en haut à droite de la sphère fait la même chose.": "عند إلغاء التحديد يجيب Jarvis كتابةً فقط. زر السماعة في أعلى يمين الكرة يفعل الشيء نفسه.",
+  "Statistiques": "الإحصاءات",
+  "Mots dictés": "الكلمات المُملاة",
+  "Mots dictés ce mois-ci": "الكلمات المُملاة هذا الشهر",
+  "Vitesse de dictée (mots par minute)": "سرعة الإملاء (كلمة في الدقيقة)",
+  "Réunions enregistrées": "الاجتماعات المسجّلة",
+  "Durée des réunions": "مدة الاجتماعات",
+  "Échanges en Dialogue": "تبادلات الحوار",
+  "Ensemble depuis (jours)": "معًا منذ (أيام)",
+  "Ces compteurs restent sur ton ordinateur : ils ne sont jamais envoyés.": "تبقى هذه العدّادات على حاسوبك: لا تُرسل أبدًا.",
+  "Le bouton haut-parleur en haut à droite de la sphère coupe la voix de Jarvis : il répond alors seulement par écrit.": "زر السماعة في أعلى يمين الكرة يكتم صوت Jarvis: فيجيب كتابةً فقط.",
+  "Le panneau de droite (engrenage en haut) affiche tes statistiques : mots dictés, réunions, échanges. Elles restent sur ton ordinateur.": "تعرض اللوحة اليمنى (الترس في الأعلى) إحصاءاتك: الكلمات المُملاة والاجتماعات والتبادلات. وتبقى على حاسوبك.",
+});

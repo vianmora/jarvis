@@ -786,6 +786,23 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Aucune IA n'est configurée.": "No AI is set up.",
     "Reconnaissance vocale de Chrome": "Chrome speech recognition",
     "Transcription sur ce PC (whisper.cpp)": "Transcription on this PC (whisper.cpp)",
+    // mute button, hotkey help, usage statistics, tips
+    "Comment parler à Jarvis": "How to talk to Jarvis",
+    "Couper la voix de Jarvis": "Mute Jarvis",
+    "Rétablir la voix de Jarvis": "Unmute Jarvis",
+    "Jarvis parle à voix haute": "Jarvis speaks aloud",
+    "Décoché, Jarvis répond seulement par écrit. Le bouton haut-parleur en haut à droite de la sphère fait la même chose.": "Unchecked, Jarvis answers in writing only. The speaker button at the top right of the sphere does the same.",
+    "Statistiques": "Statistics",
+    "Mots dictés": "Words dictated",
+    "Mots dictés ce mois-ci": "Words dictated this month",
+    "Vitesse de dictée (mots par minute)": "Dictation speed (words per minute)",
+    "Réunions enregistrées": "Meetings recorded",
+    "Durée des réunions": "Meetings duration",
+    "Échanges en Dialogue": "Dialogue exchanges",
+    "Ensemble depuis (jours)": "Together since (days)",
+    "Ces compteurs restent sur ton ordinateur : ils ne sont jamais envoyés.": "These counters stay on your computer: they are never sent anywhere.",
+    "Le bouton haut-parleur en haut à droite de la sphère coupe la voix de Jarvis : il répond alors seulement par écrit.": "The speaker button at the top right of the sphere mutes Jarvis: he then answers in writing only.",
+    "Le panneau de droite (engrenage en haut) affiche tes statistiques : mots dictés, réunions, échanges. Elles restent sur ton ordinateur.": "The right panel (gear at the top) shows your statistics: words dictated, meetings, exchanges. They stay on your computer.",
     // AI settings labels and paid models (#145)
     "Ollama (connecter en local)": "Ollama (connect locally)",
     "Whisper (installer en local)": "Whisper (install locally)",
@@ -918,7 +935,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
       }
     }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
     // spoken sentences and alerts
-    if (typeof window.speak === "function") { const o = window.speak; window.speak = (t) => o(tr(t)); }
+    if (typeof window.speak === "function") { const o = window.speak; window.speak = (t, ...a) => o(tr(t), ...a); }
     const al = window.alert; window.alert = (t) => al(tr(String(t)));
     const cf = window.confirm; window.confirm = (t) => cf(tr(String(t)));
     const pr = window.prompt; window.prompt = (t, d) => pr(tr(String(t)), d);

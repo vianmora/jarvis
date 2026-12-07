@@ -1171,3 +1171,22 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Revenir au texte par défaut": "恢复默认文本",
   "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original.": "设置 > 人工智能，最底部：可修改听写清理指令和 Jarvis 的指令；“恢复默认文本”会还原为原始内容。",
 });
+// usage statistics, mute button, hotkey help
+Object.assign(I18N_PACKS.zh.strings, {
+  "Comment parler à Jarvis": "如何与 Jarvis 对话",
+  "Couper la voix de Jarvis": "让 Jarvis 静音",
+  "Rétablir la voix de Jarvis": "恢复 Jarvis 的声音",
+  "Jarvis parle à voix haute": "Jarvis 出声朗读",
+  "Décoché, Jarvis répond seulement par écrit. Le bouton haut-parleur en haut à droite de la sphère fait la même chose.": "取消勾选后，Jarvis 只用文字回答。球体右上角的扬声器按钮作用相同。",
+  "Statistiques": "统计",
+  "Mots dictés": "已听写字数",
+  "Mots dictés ce mois-ci": "本月听写字数",
+  "Vitesse de dictée (mots par minute)": "听写速度（每分钟字数）",
+  "Réunions enregistrées": "已录制的会议",
+  "Durée des réunions": "会议总时长",
+  "Échanges en Dialogue": "对话交流次数",
+  "Ensemble depuis (jours)": "相伴天数",
+  "Ces compteurs restent sur ton ordinateur : ils ne sont jamais envoyés.": "这些计数器只保存在你的电脑上，绝不会被发送出去。",
+  "Le bouton haut-parleur en haut à droite de la sphère coupe la voix de Jarvis : il répond alors seulement par écrit.": "球体右上角的扬声器按钮可让 Jarvis 静音：它将只用文字回答。",
+  "Le panneau de droite (engrenage en haut) affiche tes statistiques : mots dictés, réunions, échanges. Elles restent sur ton ordinateur.": "右侧面板（顶部齿轮）显示你的统计：听写字数、会议、交流次数。它们只保存在你的电脑上。",
+});

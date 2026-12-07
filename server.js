@@ -19,6 +19,7 @@ const prompts = require("./prompts");
 const tools = require("./tools");
 const dictionary = require("./dictionary-store");
 const focus = require("./focus");
+const { createStats } = require("./stats");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
@@ -641,8 +642,27 @@ function sendTranscriptionHealth(list) {
 meetings.init(DATA_DIR, {
   notifyPage: sendMeetingState,
   onChunk: (m, entry) => transcribe.enqueue(m.id, entry),
-  onEnded: (id) => transcribe.onRecordingEnded(id),
+  onEnded: (id) => { transcribe.onRecordingEnded(id); recordMeetingStats(id); },
 });
+// Usage counters (Settings side panel): seeded once from the meetings and sessions already on disk.
+const meetingSeconds = (m) => (m ? m.chunks.reduce((a, c) => a + (+c.duration || 0), 0) : 0);
+function recordMeetingStats(id) { try { stats.setMeeting(id, meetingSeconds(meetings.read(id))); } catch (_) {} }
+const stats = createStats({ dataDir: DATA_DIR, seed: () => {
+  const out = { meetings: {}, dialogues: 0 };
+  let first = "";
+  const early = (iso) => { if (iso && (!first || String(iso) < first)) first = String(iso); };
+  for (const m of meetings.list()) {
+    const sec = meetingSeconds(meetings.read(m.id));
+    if (sec > 0) out.meetings[m.id] = Math.round(sec);
+    early(m.createdAt);
+  }
+  for (const s of listSessions()) {
+    early(s.startedAt);
+    try { out.dialogues += readSession(s.id).messages.filter((x) => x.role === "user").length; } catch (_) {}
+  }
+  if (first) out.since = new Date(first).toISOString();
+  return out;
+} });
 recorder.init({ meetings, dataDir: DATA_DIR });
 stt.configure({
   dataDir: DATA_DIR,
@@ -1187,7 +1207,15 @@ const server = http.createServer(async (req, res) => {
       if (!Array.isArray(history) || history.length === 0)
         return sendJson(res, 400, { error: "Message vide." });
       const lastUser = [...history].reverse().find((m) => m && m.role === "user");
-      return sendJson(res, 200, await askGemini(history.slice(-40), notesContext(lastUser && lastUser.text)));
+      const answer = await askGemini(history.slice(-40), notesContext(lastUser && lastUser.text));
+      if (!answer.error) stats.addDialogue();
+      return sendJson(res, 200, answer);
+    }
+    if (req.method === "GET" && url === "/api/stats") return sendJson(res, 200, stats.view());
+    if (req.method === "POST" && url === "/api/stats/dictation") {
+      const b = await readBody(req);
+      stats.addDictation(b.words, b.seconds);
+      return sendJson(res, 200, { ok: true });
     }
     if (req.method === "POST" && url === "/api/screen/result") {
       const b = await readBody(req).catch(() => ({}));
