@@ -1,4 +1,4 @@
-// Floating window to send a note by e-mail (through the mail server set in the settings).
+// Floating window to send a note by e-mail (through one E-mail connector set in the settings).
 // Recipients prefilled from the meeting participants, light editing toolbar, nothing leaves before "Envoyer".
 {
   const $ = (id) => document.getElementById(id);
@@ -21,6 +21,7 @@
       <button type="button" id="mailer-config" class="pill-btn primary">Configurer l'envoi</button>
     </div>
     <div id="mailer-form">
+      <div class="mailer-row" id="mailer-from-row" hidden><span class="mailer-lab">De</span><select id="mailer-from" class="mailer-from" aria-label="Envoyer depuis" data-noi18n data-native></select></div>
       <div class="mailer-row"><span class="mailer-lab">À</span><div class="rcpt" id="mailer-to"><input type="text" aria-label="Destinataires" placeholder="adresse@exemple.fr" /></div><button type="button" class="mailer-cc-btn" id="mailer-cc-btn">Cc</button></div>
       <div class="mailer-row" id="mailer-cc-row" hidden><span class="mailer-lab">Cc</span><div class="rcpt" id="mailer-cc"><input type="text" aria-label="Copie à" /></div></div>
       <div class="mailer-row"><span class="mailer-lab">Objet</span><input type="text" id="mailer-subject" class="mailer-subject" maxlength="250" /></div>
@@ -49,7 +50,7 @@
     </div>`;
   document.body.append(box);
 
-  let note = null, conf = null;
+  let note = null, conf = null, mailConnectors = [];
   const drafts = new Map();   // note id → draft kept when the window is closed without sending
 
   function chips(area) {
@@ -104,6 +105,7 @@
     html += "<p>" + esc(t("Bonne journée,")) + "<br>" + esc((conf && conf.fromName) || "") + "</p>";
     return html;
   }
+  $("mailer-from").addEventListener("change", () => { conf = mailConnectors.find((c) => c.id === $("mailer-from").value) || conf; });
   $("mailer-src").addEventListener("change", () => { if (note) $("mailer-body").innerHTML = bodyFor(note, $("mailer-src").value); });
 
   box.querySelectorAll(".mailer-tools button").forEach((b) => {
@@ -154,18 +156,26 @@
   box.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMailer(); });
   $("mailer-config").addEventListener("click", () => {
     box.hidden = true;
-    if (typeof loadMail === "function") loadMail();
+    if (window.loadConnectors) window.loadConnectors();
     if (window.openSetup) window.openSetup("", "connecteurs");
-    setTimeout(() => { const b = $("mail-block"); if (b) b.scrollIntoView({ block: "center" }); }, 200);
   });
 
-  window.openMailComposer = async (n) => {
+  // connectorId: the E-mail connector picked in the Send menu (else the first one ready)
+  window.openMailComposer = async (n, connectorId) => {
     if (!n) return;
     note = n;
     box.hidden = false;
     $("mailer-status").textContent = "";
     $("mailer-status").className = "mailer-status";
-    try { conf = await (await fetch("/api/mail")).json(); } catch (_) { conf = null; }
+    try {
+      mailConnectors = ((await (await fetch("/api/connectors")).json()).connectors || []).filter((c) => c.type === "email" && c.ready);
+      conf = mailConnectors.find((c) => c.id === connectorId) || mailConnectors[0] || null;
+    } catch (_) { conf = null; mailConnectors = []; }
+    const from = $("mailer-from");
+    from.innerHTML = "";
+    for (const c of mailConnectors) from.add(new Option(c.name + " <" + c.fromEmail + ">", c.id));
+    if (conf) from.value = conf.id;
+    $("mailer-from-row").hidden = mailConnectors.length < 2;
     const ready = !!(conf && conf.ready);
     $("mailer-setup").hidden = ready;
     $("mailer-form").hidden = !ready;
@@ -201,7 +211,7 @@
     try {
       r = await (await fetch("/api/meeting/" + encodeURIComponent(note.id) + "/email", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ to: list, cc: ccl, subject: $("mailer-subject").value, html: $("mailer-body").innerHTML }),
+        body: JSON.stringify({ connector: conf && conf.id, to: list, cc: ccl, subject: $("mailer-subject").value, html: $("mailer-body").innerHTML }),
       })).json();
     } catch (_) { r = { error: "Impossible de joindre le moteur de Jarvis." }; }
     btn.disabled = false;
