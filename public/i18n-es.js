@@ -1146,3 +1146,20 @@ Object.assign(I18N_PACKS.es.strings, {
   "Impossible de joindre le webhook (vérifie ta connexion).": "No se puede contactar con el webhook (revisa tu conexión).",
   "Notion met trop de temps à répondre.": "Notion tarda demasiado en responder.",
 });
+// Notes tab: personal notes (perso-notes.js, notes-perso.js, #152)
+Object.assign(I18N_PACKS.es.strings, {
+  "Réunions": "Reuniones",
+  "Tes notes personnelles : écris-les, ou clique sur le micro pour les dicter.": "Tus notas personales: escríbelas o haz clic en el micro para dictarlas.",
+  "Aucune note pour l'instant. Clique sur « Nouvelle note », ou dis « nouvelle note perso » à Jarvis.": "Aún no hay notas. Haz clic en «Nueva nota» o dile «nueva nota personal» a Jarvis.",
+  "Note vide": "Nota vacía",
+  "Dicter dans la note": "Dictar en la nota",
+  "Arrêter la dictée": "Detener el dictado",
+  "Écris ou dicte ta note…": "Escribe o dicta tu nota…",
+  "Je t'écoute : parle, le texte s'écrit à l'endroit du curseur. Clique à nouveau sur le micro pour arrêter.": "Te escucho: habla y el texto se escribe donde está el cursor. Vuelve a hacer clic en el micro para parar.",
+  "Supprimer définitivement cette note ?": "¿Eliminar esta nota definitivamente?",
+  "Nouvelle note perso ouverte : je t'écoute.": "Nueva nota personal abierta: te escucho.",
+  "Ouvre Réunion : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "Abre Reunión: Jarvis transcribe tu reunión en directo, escribe un resumen y extrae las tareas pendientes.",
+  "L'onglet Réunion (en haut, après Notes et Dialogue) sert à prendre des notes de réunion.": "La pestaña Reunión (arriba, después de Notas y Chat) sirve para tomar notas de reuniones.",
+  "L'onglet Notes garde tes notes perso : dis « nouvelle note perso » à Jarvis, il ouvre une note et t'écoute.": "La pestaña Notas guarda tus notas personales: dile «nueva nota personal» a Jarvis, abre una nota y te escucha.",
+  "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement.": "En Reunión, tus citas de hoy tienen un botón «Iniciar»: abre la nota y empieza a grabar.",
+});

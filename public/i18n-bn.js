@@ -1146,3 +1146,20 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Impossible de joindre le webhook (vérifie ta connexion).": "ওয়েবহুকে পৌঁছানো যাচ্ছে না (আপনার সংযোগ দেখুন)।",
   "Notion met trop de temps à répondre.": "Notion উত্তর দিতে খুব বেশি সময় নিচ্ছে।",
 });
+// Notes tab: personal notes (perso-notes.js, notes-perso.js, #152)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Réunions": "মিটিং",
+  "Tes notes personnelles : écris-les, ou clique sur le micro pour les dicter.": "আপনার ব্যক্তিগত নোট: লিখুন, অথবা বলে লেখাতে মাইকে ক্লিক করুন।",
+  "Aucune note pour l'instant. Clique sur « Nouvelle note », ou dis « nouvelle note perso » à Jarvis.": "এখনও কোনো নোট নেই। “নতুন নোট”-এ ক্লিক করুন, অথবা Jarvis-কে বলুন “নতুন ব্যক্তিগত নোট”।",
+  "Note vide": "খালি নোট",
+  "Dicter dans la note": "নোটে বলে লিখুন",
+  "Arrêter la dictée": "ডিক্টেশন থামান",
+  "Écris ou dicte ta note…": "আপনার নোট লিখুন বা বলুন…",
+  "Je t'écoute : parle, le texte s'écrit à l'endroit du curseur. Clique à nouveau sur le micro pour arrêter.": "আমি শুনছি: বলুন, লেখা কার্সরের জায়গায় বসবে। থামাতে আবার মাইকে ক্লিক করুন।",
+  "Supprimer définitivement cette note ?": "এই নোটটি চিরতরে মুছবেন?",
+  "Nouvelle note perso ouverte : je t'écoute.": "নতুন ব্যক্তিগত নোট খোলা হয়েছে: আমি শুনছি।",
+  "Ouvre Réunion : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "মিটিং খুলুন: Jarvis আপনার মিটিং সরাসরি ট্রান্সক্রাইব করে, সারাংশ লেখে এবং করণীয় কাজগুলো বের করে।",
+  "L'onglet Réunion (en haut, après Notes et Dialogue) sert à prendre des notes de réunion.": "মিটিং ট্যাব (উপরে, নোট ও কথোপকথনের পরে) মিটিংয়ের নোট নেওয়ার জন্য।",
+  "L'onglet Notes garde tes notes perso : dis « nouvelle note perso » à Jarvis, il ouvre une note et t'écoute.": "নোট ট্যাবে আপনার ব্যক্তিগত নোট থাকে: Jarvis-কে বলুন “নতুন ব্যক্তিগত নোট”, সে একটি নোট খুলে শুনতে শুরু করে।",
+  "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement.": "মিটিংয়ে আজকের অ্যাপয়েন্টমেন্টে “শুরু করুন” বোতাম আছে: এটি নোট খুলে রেকর্ডিং শুরু করে।",
+});

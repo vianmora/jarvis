@@ -815,6 +815,12 @@ async function handleUserText(text, { screen = false } = {}) {
       await newSession();
       return;
     }
+    // "nouvelle note perso": handled by the page (perso-notes.js), no AI call (#152).
+    if (window.isPersoNoteCommand && window.isPersoNoteCommand(text)) {
+      addMsg("user", text);
+      if (await window.newPersoNote({ listen: true })) addMsg("memo", "Nouvelle note perso ouverte : je t'écoute.");
+      return;
+    }
     pushMsg("user", text);
     setMode("thinking", withScreen ? "Je regarde ton écran…" : "Je réfléchis…");
 

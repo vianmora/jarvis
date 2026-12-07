@@ -1146,3 +1146,20 @@ Object.assign(I18N_PACKS.pt.strings, {
   "Impossible de joindre le webhook (vérifie ta connexion).": "Não foi possível acessar o webhook (verifique sua conexão).",
   "Notion met trop de temps à répondre.": "O Notion está demorando demais para responder.",
 });
+// Notes tab: personal notes (perso-notes.js, notes-perso.js, #152)
+Object.assign(I18N_PACKS.pt.strings, {
+  "Réunions": "Reuniões",
+  "Tes notes personnelles : écris-les, ou clique sur le micro pour les dicter.": "Suas notas pessoais: escreva-as ou clique no microfone para ditá-las.",
+  "Aucune note pour l'instant. Clique sur « Nouvelle note », ou dis « nouvelle note perso » à Jarvis.": "Ainda não há notas. Clique em «Nova nota» ou diga «nova nota pessoal» ao Jarvis.",
+  "Note vide": "Nota vazia",
+  "Dicter dans la note": "Ditar na nota",
+  "Arrêter la dictée": "Parar o ditado",
+  "Écris ou dicte ta note…": "Escreva ou dite sua nota…",
+  "Je t'écoute : parle, le texte s'écrit à l'endroit du curseur. Clique à nouveau sur le micro pour arrêter.": "Estou ouvindo: fale, e o texto é escrito onde está o cursor. Clique de novo no microfone para parar.",
+  "Supprimer définitivement cette note ?": "Excluir esta nota definitivamente?",
+  "Nouvelle note perso ouverte : je t'écoute.": "Nova nota pessoal aberta: estou ouvindo.",
+  "Ouvre Réunion : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "Abra Reunião: o Jarvis transcreve sua reunião ao vivo, escreve um resumo e extrai as tarefas a fazer.",
+  "L'onglet Réunion (en haut, après Notes et Dialogue) sert à prendre des notes de réunion.": "A aba Reunião (no topo, depois de Notas e Chat) serve para anotar reuniões.",
+  "L'onglet Notes garde tes notes perso : dis « nouvelle note perso » à Jarvis, il ouvre une note et t'écoute.": "A aba Notas guarda suas notas pessoais: diga «nova nota pessoal» ao Jarvis, ele abre uma nota e escuta você.",
+  "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement.": "Em Reunião, seus compromissos de hoje têm um botão «Iniciar»: ele abre a nota e começa a gravar.",
+});

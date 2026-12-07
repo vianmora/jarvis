@@ -17,6 +17,7 @@ const connectors = require("./connectors-store");
 const languages = require("./languages");
 const tools = require("./tools");
 const focus = require("./focus");
+const notesPerso = require("./notes-perso");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
@@ -32,6 +33,7 @@ const ALLOWED_HOSTS = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
 agenda.init(DATA_DIR);
 const profileSource = require("./profile-source").createProfileSource({ dataDir: DATA_DIR, log: (m) => console.error("[Jarvis]", m) });
 connectors.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a), removeKey: (...a) => removeKey(...a) });
+notesPerso.init(DATA_DIR);
 tools.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a) });
 
 const SETTINGS_FILE = path.join(DATA_DIR, "reglages.json");
@@ -1310,6 +1312,8 @@ const server = http.createServer(async (req, res) => {
     }
 
     // where the meeting notes are saved (issue #7)
+    // personal notes of the Notes tab (notes-perso.js)
+    if (await notesPerso.handle(req, res, url, { readBody, sendJson })) return;
     if (url === "/api/notes-folder") {
       if (req.method === "GET") return sendJson(res, 200, meetings.folderInfo());
       if (req.method === "PUT") { const r = meetings.setFolder(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }

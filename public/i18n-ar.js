@@ -1146,3 +1146,20 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Impossible de joindre le webhook (vérifie ta connexion).": "تعذّر الوصول إلى الـ Webhook (تحقق من اتصالك).",
   "Notion met trop de temps à répondre.": "يستغرق Notion وقتًا طويلًا للرد.",
 });
+// Notes tab: personal notes (perso-notes.js, notes-perso.js, #152)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Réunions": "الاجتماعات",
+  "Tes notes personnelles : écris-les, ou clique sur le micro pour les dicter.": "ملاحظاتك الشخصية: اكتبها، أو انقر على الميكروفون لإملائها.",
+  "Aucune note pour l'instant. Clique sur « Nouvelle note », ou dis « nouvelle note perso » à Jarvis.": "لا توجد ملاحظات بعد. انقر على «ملاحظة جديدة»، أو قل لـ Jarvis «ملاحظة شخصية جديدة».",
+  "Note vide": "ملاحظة فارغة",
+  "Dicter dans la note": "الإملاء في الملاحظة",
+  "Arrêter la dictée": "إيقاف الإملاء",
+  "Écris ou dicte ta note…": "اكتب ملاحظتك أو أملِها…",
+  "Je t'écoute : parle, le texte s'écrit à l'endroit du curseur. Clique à nouveau sur le micro pour arrêter.": "أنا أستمع: تحدّث، وسيُكتب النص في موضع المؤشر. انقر على الميكروفون مرة أخرى للإيقاف.",
+  "Supprimer définitivement cette note ?": "هل تريد حذف هذه الملاحظة نهائيًا؟",
+  "Nouvelle note perso ouverte : je t'écoute.": "فُتحت ملاحظة شخصية جديدة: أنا أستمع.",
+  "Ouvre Réunion : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "افتح «الاجتماع»: يفرّغ Jarvis اجتماعك مباشرةً، ويكتب ملخصًا ويستخرج المهام المطلوبة.",
+  "L'onglet Réunion (en haut, après Notes et Dialogue) sert à prendre des notes de réunion.": "تبويب «الاجتماع» (في الأعلى، بعد الملاحظات والمحادثة) مخصص لتدوين ملاحظات الاجتماعات.",
+  "L'onglet Notes garde tes notes perso : dis « nouvelle note perso » à Jarvis, il ouvre une note et t'écoute.": "تبويب «الملاحظات» يحفظ ملاحظاتك الشخصية: قل لـ Jarvis «ملاحظة شخصية جديدة»، فيفتح ملاحظة ويبدأ الاستماع.",
+  "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement.": "في «الاجتماع»، لمواعيد اليوم زر «ابدأ»: يفتح الملاحظة ويبدأ التسجيل.",
+});
