@@ -1,6 +1,28 @@
 // Português (pt) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.pt = {
   strings: {
+    // side panel: feedback form (feedback-ui.js, feedback.js, tips.js)
+    "Un problème, une envie ?": "Um problema, uma ideia?",
+    "Problème": "Problema",
+    "Envie": "Ideia",
+    "Type de message": "Tipo de mensagem",
+    "Décris ton problème ou ton envie…": "Descreva seu problema ou sua ideia…",
+    "Ton message": "Sua mensagem",
+    "Ton nom (facultatif)": "Seu nome (opcional)",
+    "Ton e-mail (facultatif)": "Seu e-mail (opcional)",
+    "Envoyer": "Enviar",
+    "Envoi…": "Enviando…",
+    "Merci, c'est envoyé": "Obrigado, foi enviado",
+    "Seul ce que tu écris ici est envoyé, avec la version de Jarvis et ton système.": "Só o que você escreve aqui é enviado, com a versão do Jarvis e seu sistema.",
+    "L'envoi a échoué. Réessaie plus tard.": "O envio falhou. Tente novamente mais tarde.",
+    "Impossible de joindre Jarvis. Réessaie dans un instant.": "Não foi possível falar com o Jarvis. Tente de novo em instantes.",
+    "Choisis « Problème » ou « Envie ».": "Escolha «Problema» ou «Ideia».",
+    "Écris ton message avant d'envoyer.": "Escreva sua mensagem antes de enviar.",
+    "Message trop long (4000 caractères au maximum).": "Mensagem longa demais (no máximo 4000 caracteres).",
+    "Cette adresse e-mail ne semble pas valide.": "Este e-mail não parece válido.",
+    "Tu as déjà envoyé plusieurs messages : réessaie dans une heure.": "Você já enviou várias mensagens: tente de novo em uma hora.",
+    "Impossible d'envoyer le message : vérifie ta connexion, puis réessaie.": "Não foi possível enviar a mensagem: verifique sua conexão e tente de novo.",
+    "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail.": "Um problema ou uma ideia? No painel da direita, «Um problema, uma ideia?» me envia sua mensagem por e-mail.",
     // macOS and Linux: shortcuts inside Jarvis's window (#177)
     "maintenus : parler": "mantidas: falar",
     "(dans une autre fenêtre : dictée)": "(em outra janela: ditado)",

@@ -324,6 +324,19 @@
       <div><dt>Ensemble depuis (jours)</dt><dd id="stat-since">—</dd></div>
     </dl>
     <p class="muted">Ces compteurs restent sur ton ordinateur : ils ne sont jamais envoyés.</p>
+    <button type="button" id="feedback-toggle" class="link-btn feedback-toggle" aria-expanded="false" aria-controls="feedback-form">Un problème, une envie ?</button>
+    <form id="feedback-form" class="feedback-form" hidden>
+      <select id="feedback-type" aria-label="Type de message">
+        <option value="probleme">Problème</option>
+        <option value="envie">Envie</option>
+      </select>
+      <textarea id="feedback-message" rows="4" maxlength="4000" placeholder="Décris ton problème ou ton envie…" aria-label="Ton message" required></textarea>
+      <input id="feedback-name" type="text" maxlength="200" placeholder="Ton nom (facultatif)" aria-label="Ton nom (facultatif)" autocomplete="off">
+      <input id="feedback-email" type="email" maxlength="200" placeholder="Ton e-mail (facultatif)" aria-label="Ton e-mail (facultatif)" autocomplete="off">
+      <button type="submit" id="feedback-send" class="pill-btn primary">Envoyer</button>
+      <p id="feedback-status" class="muted" role="status" aria-live="polite"></p>
+      <p class="muted">Seul ce que tu écris ici est envoyé, avec la version de Jarvis et ton système.</p>
+    </form>
     </div>
     <button type="button" id="side-settings" class="side-settings">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
@@ -776,6 +789,7 @@
   <script src="/welcome.js"></script>
   <script src="/tutorial.js"></script>
   <script src="/stats-ui.js"></script>
+  <script src="/feedback-ui.js"></script>
   <script src="/dictionary.js"></script>
   <script src="/tips.js"></script>
 </body>

@@ -1,6 +1,28 @@
 // 日本語 (ja) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ja = {
   strings: {
+    // side panel: feedback form (feedback-ui.js, feedback.js, tips.js)
+    "Un problème, une envie ?": "問題や要望はありますか？",
+    "Problème": "問題",
+    "Envie": "要望",
+    "Type de message": "メッセージの種類",
+    "Décris ton problème ou ton envie…": "問題や要望を書いてください…",
+    "Ton message": "メッセージ",
+    "Ton nom (facultatif)": "お名前（任意）",
+    "Ton e-mail (facultatif)": "メールアドレス（任意）",
+    "Envoyer": "送信",
+    "Envoi…": "送信中…",
+    "Merci, c'est envoyé": "ありがとうございます、送信しました",
+    "Seul ce que tu écris ici est envoyé, avec la version de Jarvis et ton système.": "ここに書いた内容だけが、Jarvis のバージョンとお使いのシステムとともに送信されます。",
+    "L'envoi a échoué. Réessaie plus tard.": "送信に失敗しました。後でもう一度お試しください。",
+    "Impossible de joindre Jarvis. Réessaie dans un instant.": "Jarvis に接続できません。しばらくしてからもう一度お試しください。",
+    "Choisis « Problème » ou « Envie ».": "「問題」か「要望」を選んでください。",
+    "Écris ton message avant d'envoyer.": "送信する前にメッセージを書いてください。",
+    "Message trop long (4000 caractères au maximum).": "メッセージが長すぎます（最大 4000 文字）。",
+    "Cette adresse e-mail ne semble pas valide.": "このメールアドレスは正しくないようです。",
+    "Tu as déjà envoyé plusieurs messages : réessaie dans une heure.": "すでに複数のメッセージを送信しました。1 時間後にもう一度お試しください。",
+    "Impossible d'envoyer le message : vérifie ta connexion, puis réessaie.": "メッセージを送信できませんでした。接続を確認してもう一度お試しください。",
+    "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail.": "問題や要望は？右パネルの「問題や要望はありますか？」からメールで届きます。",
     // macOS and Linux: shortcuts inside Jarvis's window (#177)
     "maintenus : parler": "押したまま：話す",
     "(dans une autre fenêtre : dictée)": "（別のウィンドウでは：音声入力）",

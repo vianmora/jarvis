@@ -26,6 +26,28 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
 
 (function () {
   const EN = {
+    // side panel: feedback form (feedback-ui.js, feedback.js, tips.js)
+    "Un problème, une envie ?": "Got a problem or an idea?",
+    "Problème": "Problem",
+    "Envie": "Idea",
+    "Type de message": "Message type",
+    "Décris ton problème ou ton envie…": "Describe your problem or idea…",
+    "Ton message": "Your message",
+    "Ton nom (facultatif)": "Your name (optional)",
+    "Ton e-mail (facultatif)": "Your e-mail (optional)",
+    "Envoyer": "Send",
+    "Envoi…": "Sending…",
+    "Merci, c'est envoyé": "Thanks, it's sent",
+    "Seul ce que tu écris ici est envoyé, avec la version de Jarvis et ton système.": "Only what you write here is sent, with the Jarvis version and your system.",
+    "L'envoi a échoué. Réessaie plus tard.": "Sending failed. Try again later.",
+    "Impossible de joindre Jarvis. Réessaie dans un instant.": "Can't reach Jarvis. Try again in a moment.",
+    "Choisis « Problème » ou « Envie ».": "Choose “Problem” or “Idea”.",
+    "Écris ton message avant d'envoyer.": "Write your message before sending.",
+    "Message trop long (4000 caractères au maximum).": "Message too long (4000 characters at most).",
+    "Cette adresse e-mail ne semble pas valide.": "This e-mail address doesn't look valid.",
+    "Tu as déjà envoyé plusieurs messages : réessaie dans une heure.": "You've already sent several messages: try again in an hour.",
+    "Impossible d'envoyer le message : vérifie ta connexion, puis réessaie.": "Couldn't send the message: check your connection, then try again.",
+    "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail.": "A problem or an idea? In the right-hand panel, “Got a problem or an idea?” sends me your message by e-mail.",
     // macOS and Linux: shortcuts inside Jarvis's window (#177)
     "maintenus : parler": "held: talk",
     "(dans une autre fenêtre : dictée)": "(in another window: dictation)",

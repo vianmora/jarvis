@@ -1,6 +1,28 @@
 // العربية (ar) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ar = {
   strings: {
+    // side panel: feedback form (feedback-ui.js, feedback.js, tips.js)
+    "Un problème, une envie ?": "مشكلة أو فكرة؟",
+    "Problème": "مشكلة",
+    "Envie": "فكرة",
+    "Type de message": "نوع الرسالة",
+    "Décris ton problème ou ton envie…": "صِف مشكلتك أو فكرتك…",
+    "Ton message": "رسالتك",
+    "Ton nom (facultatif)": "اسمك (اختياري)",
+    "Ton e-mail (facultatif)": "بريدك الإلكتروني (اختياري)",
+    "Envoyer": "إرسال",
+    "Envoi…": "جارٍ الإرسال…",
+    "Merci, c'est envoyé": "شكرًا، تم الإرسال",
+    "Seul ce que tu écris ici est envoyé, avec la version de Jarvis et ton système.": "لا يُرسل إلا ما تكتبه هنا، مع إصدار Jarvis ونظامك.",
+    "L'envoi a échoué. Réessaie plus tard.": "فشل الإرسال. حاول لاحقًا.",
+    "Impossible de joindre Jarvis. Réessaie dans un instant.": "تعذّر الاتصال بـ Jarvis. حاول بعد قليل.",
+    "Choisis « Problème » ou « Envie ».": "اختر «مشكلة» أو «فكرة».",
+    "Écris ton message avant d'envoyer.": "اكتب رسالتك قبل الإرسال.",
+    "Message trop long (4000 caractères au maximum).": "الرسالة طويلة جدًا (4000 حرف كحد أقصى).",
+    "Cette adresse e-mail ne semble pas valide.": "لا يبدو هذا البريد الإلكتروني صالحًا.",
+    "Tu as déjà envoyé plusieurs messages : réessaie dans une heure.": "لقد أرسلت عدة رسائل بالفعل: حاول مجددًا بعد ساعة.",
+    "Impossible d'envoyer le message : vérifie ta connexion, puis réessaie.": "تعذّر إرسال الرسالة: تحقق من اتصالك ثم حاول مجددًا.",
+    "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail.": "مشكلة أو فكرة؟ في اللوحة اليمنى، «مشكلة أو فكرة؟» ترسل لي رسالتك بالبريد الإلكتروني.",
     // macOS and Linux: shortcuts inside Jarvis's window (#177)
     "maintenus : parler": "مع الضغط المستمر: تحدّث",
     "(dans une autre fenêtre : dictée)": "(في نافذة أخرى: إملاء)",

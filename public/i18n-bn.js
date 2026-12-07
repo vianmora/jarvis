@@ -1,6 +1,28 @@
 // বাংলা (bn) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.bn = {
   strings: {
+    // side panel: feedback form (feedback-ui.js, feedback.js, tips.js)
+    "Un problème, une envie ?": "কোনো সমস্যা বা পরামর্শ?",
+    "Problème": "সমস্যা",
+    "Envie": "পরামর্শ",
+    "Type de message": "বার্তার ধরন",
+    "Décris ton problème ou ton envie…": "আপনার সমস্যা বা পরামর্শ লিখুন…",
+    "Ton message": "আপনার বার্তা",
+    "Ton nom (facultatif)": "আপনার নাম (ঐচ্ছিক)",
+    "Ton e-mail (facultatif)": "আপনার ইমেইল (ঐচ্ছিক)",
+    "Envoyer": "পাঠান",
+    "Envoi…": "পাঠানো হচ্ছে…",
+    "Merci, c'est envoyé": "ধন্যবাদ, পাঠানো হয়েছে",
+    "Seul ce que tu écris ici est envoyé, avec la version de Jarvis et ton système.": "এখানে আপনি যা লেখেন শুধু সেটাই, Jarvis-এর সংস্করণ ও আপনার সিস্টেমসহ পাঠানো হয়।",
+    "L'envoi a échoué. Réessaie plus tard.": "পাঠানো ব্যর্থ হয়েছে। পরে আবার চেষ্টা করুন।",
+    "Impossible de joindre Jarvis. Réessaie dans un instant.": "Jarvis-এর সঙ্গে যোগাযোগ করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।",
+    "Choisis « Problème » ou « Envie ».": "«সমস্যা» বা «পরামর্শ» বেছে নিন।",
+    "Écris ton message avant d'envoyer.": "পাঠানোর আগে আপনার বার্তা লিখুন।",
+    "Message trop long (4000 caractères au maximum).": "বার্তা অনেক লম্বা (সর্বোচ্চ ৪০০০ অক্ষর)।",
+    "Cette adresse e-mail ne semble pas valide.": "এই ইমেইল ঠিকানাটি সঠিক মনে হচ্ছে না।",
+    "Tu as déjà envoyé plusieurs messages : réessaie dans une heure.": "আপনি ইতিমধ্যে কয়েকটি বার্তা পাঠিয়েছেন: এক ঘণ্টা পরে আবার চেষ্টা করুন।",
+    "Impossible d'envoyer le message : vérifie ta connexion, puis réessaie.": "বার্তা পাঠানো যায়নি: আপনার সংযোগ দেখে আবার চেষ্টা করুন।",
+    "Un souci ou une idée ? Dans le panneau de droite, « Un problème, une envie ? » m'envoie ton message par e-mail.": "কোনো সমস্যা বা পরামর্শ? ডান প্যানেলের «কোনো সমস্যা বা পরামর্শ?» আপনার বার্তা ইমেইলে আমার কাছে পাঠায়।",
     // macOS and Linux: shortcuts inside Jarvis's window (#177)
     "maintenus : parler": "চেপে রাখুন: কথা বলুন",
     "(dans une autre fenêtre : dictée)": "(অন্য উইন্ডোতে: ডিক্টেশন)",
