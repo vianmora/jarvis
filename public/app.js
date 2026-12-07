@@ -50,6 +50,7 @@ function countDictation(text) {
   fetch("/api/stats/dictation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ words, seconds: seconds < 120 ? seconds : 0 }) }).catch(() => {});
 }
 function dictSink(text, more, error = "") {
+  if (text && window.applySnippets) text = window.applySnippets(text); // saved text snippets (dictionary.js)
   countDictation(text);
   if (dictTarget === "note") {
     if (text && window.insertDictation) window.insertDictation(text + " ");

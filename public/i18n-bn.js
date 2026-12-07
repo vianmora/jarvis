@@ -1,6 +1,22 @@
 // বাংলা (bn) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.bn = {
   strings: {
+    // dictionary (dictionary.js)
+    "Dictionnaire : mots à reconnaître et raccourcis texte": "অভিধান: চেনার শব্দ ও টেক্সট শর্টকাট",
+    "Dictionnaire": "অভিধান",
+    "Mots à reconnaître": "চেনার শব্দ",
+    "Noms, outils, acronymes que Jarvis doit toujours bien écrire en dictée et en réunion. Un mot par ligne.": "নাম, টুল ও সংক্ষিপ্ত রূপ, যা Jarvis ডিক্টেশন ও মিটিংয়ে সবসময় ঠিকভাবে লিখবে। প্রতি লাইনে একটি শব্দ।",
+    "Par exemple : Jarvis, Notion, RGPD": "যেমন: Jarvis, Notion, GDPR",
+    "Raccourcis texte": "টেক্সট শর্টকাট",
+    "Ce que tu ne devrais pas avoir à dire deux fois. Prononce le mot déclencheur en dictée : Jarvis le remplace par le texte enregistré (URL, intro, signature, prompt…). Rien n'est remplacé dans les réunions.": "যা আপনাকে দুবার বলতে হওয়া উচিত নয়। ডিক্টেশনের সময় ট্রিগার শব্দটি বলুন: Jarvis তা সংরক্ষিত লেখা (URL, ভূমিকা, স্বাক্ষর, প্রম্পট…) দিয়ে বদলে দেয়। মিটিংয়ে কিছুই বদলানো হয় না।",
+    "+ Ajouter un raccourci": "+ শর্টকাট যোগ করুন",
+    "Mot déclencheur (ex. : mon lien)": "ট্রিগার শব্দ (যেমন: আমার লিংক)",
+    "Mot déclencheur": "ট্রিগার শব্দ",
+    "Texte à écrire à la place (URL, intro, signature, prompt…)": "বদলে যা লেখা হবে (URL, ভূমিকা, স্বাক্ষর, প্রম্পট…)",
+    "Texte à écrire": "যে লেখা বসবে",
+    "✓ Dictionnaire enregistré.": "✓ অভিধান সংরক্ষিত হয়েছে।",
+    "Je n'ai pas pu enregistrer le dictionnaire. Réessaie.": "অভিধান সংরক্ষণ করতে পারিনি। আবার চেষ্টা করুন।",
+    "Le bouton Dictionnaire (le livre, en haut à droite) retient tes noms et sigles, et des raccourcis : dis « mon lien » en dictée et Jarvis écrit l'URL enregistrée.": "অভিধান বোতাম (উপরে ডানে বইয়ের আইকন) আপনার নাম, সংক্ষিপ্ত রূপ ও শর্টকাট মনে রাখে: ডিক্টেশনে “আমার লিংক” বলুন, Jarvis সংরক্ষিত URL লিখে দেবে।",
     // tips banner (tips.js)
     "Le saviez-vous ?": "আপনি কি জানেন?",
     "Ne plus afficher": "আর দেখাবেন না",

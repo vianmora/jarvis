@@ -1,6 +1,22 @@
 // Español (es) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.es = {
   strings: {
+    // dictionary (dictionary.js)
+    "Dictionnaire : mots à reconnaître et raccourcis texte": "Diccionario: palabras que reconocer y atajos de texto",
+    "Dictionnaire": "Diccionario",
+    "Mots à reconnaître": "Palabras que reconocer",
+    "Noms, outils, acronymes que Jarvis doit toujours bien écrire en dictée et en réunion. Un mot par ligne.": "Nombres, herramientas y siglas que Jarvis debe escribir siempre bien en dictado y en reuniones. Una palabra por línea.",
+    "Par exemple : Jarvis, Notion, RGPD": "Por ejemplo: Jarvis, Notion, RGPD",
+    "Raccourcis texte": "Atajos de texto",
+    "Ce que tu ne devrais pas avoir à dire deux fois. Prononce le mot déclencheur en dictée : Jarvis le remplace par le texte enregistré (URL, intro, signature, prompt…). Rien n'est remplacé dans les réunions.": "Lo que no deberías tener que decir dos veces. Di la palabra clave al dictar: Jarvis la sustituye por el texto guardado (URL, intro, firma, prompt…). En las reuniones no se sustituye nada.",
+    "+ Ajouter un raccourci": "+ Añadir un atajo",
+    "Mot déclencheur (ex. : mon lien)": "Palabra clave (p. ej.: mi enlace)",
+    "Mot déclencheur": "Palabra clave",
+    "Texte à écrire à la place (URL, intro, signature, prompt…)": "Texto que escribir en su lugar (URL, intro, firma, prompt…)",
+    "Texte à écrire": "Texto que escribir",
+    "✓ Dictionnaire enregistré.": "✓ Diccionario guardado.",
+    "Je n'ai pas pu enregistrer le dictionnaire. Réessaie.": "No he podido guardar el diccionario. Inténtalo de nuevo.",
+    "Le bouton Dictionnaire (le livre, en haut à droite) retient tes noms et sigles, et des raccourcis : dis « mon lien » en dictée et Jarvis écrit l'URL enregistrée.": "El botón Diccionario (el libro, arriba a la derecha) guarda tus nombres y siglas, y atajos: di «mi enlace» al dictar y Jarvis escribe la URL guardada.",
     // tips banner (tips.js)
     "Le saviez-vous ?": "¿Sabías que…?",
     "Ne plus afficher": "No mostrar más",
