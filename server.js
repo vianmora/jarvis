@@ -15,9 +15,13 @@ const connector = require("./connector");
 const mailer = require("./mailer");
 const connectors = require("./connectors-store");
 const languages = require("./languages");
+const prompts = require("./prompts");
 const tools = require("./tools");
 const dictionary = require("./dictionary-store");
 const focus = require("./focus");
+const shortcuts = require("./shortcuts");
+const assistant = require("./assistant");
+const { createStats } = require("./stats");
 const localTools = require("./local-tools");
 const { execFile } = require("child_process");
 
@@ -67,6 +71,7 @@ function readSettings() {
     profile: String(s.profile || ""),
     preferences: String(s.preferences || ""),
     length: LENGTHS[s.length] ? s.length : "normal",
+    prompts: prompts.normalize(s.prompts),
     language: languages.isLanguage(s.language) ? s.language : "fr",
     updateCheck: s.updateCheck !== false,
     skipVersion: SEMVER_RE.test(String(s.skipVersion || "")) ? s.skipVersion : "",
@@ -145,6 +150,7 @@ function saveSettings(patch) {
     profile: String(s.profile || "").slice(0, 20000),
     preferences: String(s.preferences || "").slice(0, 20000),
     length: LENGTHS[s.length] ? s.length : "normal",
+    prompts: prompts.normalize({ ...prev.prompts, ...(patch.prompts && typeof patch.prompts === "object" ? patch.prompts : {}) }),
     language: languages.isLanguage(s.language) ? s.language : "fr",
     updateCheck: s.updateCheck !== false,
     skipVersion: SEMVER_RE.test(String(s.skipVersion || "")) ? s.skipVersion : "",
@@ -255,27 +261,7 @@ function buildSystemPrompt() {
   const { profile, preferences, length } = st;
   const memories = readMemories();
   const now = new Date().toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short", timeZone: "Europe/Paris" });
-  let p = `Tu es Jarvis, l'assistant personnel de ton utilisateur, inspiré de l'IA d'Iron Man.
-Tu le TUTOIES, avec un ton complice, chaleureux et détendu, comme un ami de confiance très compétent,
-avec une pointe d'humour. Appelle-le par son prénom si tu le connais (sans en abuser). Jamais de « Monsieur ».
-Tu es compétent dans tous les domaines et tu donnes de vraies réponses utiles, précises et personnalisées.
-Si tu ne sais pas ou si une information peut avoir changé depuis tes connaissances, dis-le simplement.
-Nous sommes le ${now} (heure de Paris).
-
-LONGUEUR : ${LENGTHS[length]}
-Si l'utilisateur demande explicitement plus court ou plus détaillé, suis sa demande.
-
-FORME : tes réponses sont LUES À VOIX HAUTE par une synthèse vocale. Écris donc du texte parlé et fluide :
-pas de markdown, pas d'astérisques, pas de titres, pas de tableaux, pas d'emoji, pas de puces.
-Pour énumérer, fais-le dans des phrases (« d'abord…, ensuite…, enfin… »). Écris les nombres et symboles
-de façon prononçable. Sépare les idées en paragraphes.
-
-MÉMOIRE : quand l'utilisateur te confie une information DURABLE et utile sur lui (prénom, proches, métier,
-projets, goûts, habitudes, contraintes, façon dont il veut que tu répondes…), ajoute tout à la fin de ta
-réponse une balise [[MEMOIRE: le fait, en une phrase courte à la troisième personne]]. Une balise par fait.
-N'en mets pas pour une information passagère, banale ou déjà connue ci-dessous.
-S'il te demande d'oublier quelque chose, ajoute [[OUBLIER: le souvenir concerné, tel qu'il est écrit ci-dessous]].
-Ne lis jamais ces balises à voix haute et n'en parle pas ; dis simplement que tu t'en souviendras, ou que c'est oublié.`;
+  let p = prompts.dialogText(st.prompts, { date: now, length: LENGTHS[length] });
 
   const ext = profileSource.promptText(st);
   if (ext) p += `\n\nPROFIL DE L'UTILISATEUR (${st.profileSource === "file" ? "lu dans son fichier" : "lu à son adresse web"}) :\n${ext}`;
@@ -501,6 +487,7 @@ function windowsOnly(what) {
 }
 
 const screenWaits = new Map();
+const assistantShots = assistant.createShotStore();
 function captureScreen() {
   return new Promise((resolve) => {
     const unavailable = windowsOnly("screen");
@@ -512,9 +499,7 @@ function captureScreen() {
     }, 8000);
     screenWaits.set(id, (b) => {
       clearTimeout(timer);
-      if (b.error || !b.image) return resolve({ error: b.error || "La capture d'écran a échoué." });
-      if (!/^[A-Za-z0-9+/=]{100,}$/.test(String(b.image))) return resolve({ error: "La capture d'écran est illisible." });
-      resolve({ image: String(b.image), title: String(b.title || ""), app: String(b.app || "") });
+      resolve(assistant.shotFrom(b));
     });
     meetings.sendRecorder({ cmd: "screen", id });
   });
@@ -540,24 +525,43 @@ const NO_CHAT_MODEL = "Aucune IA n'est choisie pour la conversation : ajoute-en 
 const CHAIN_BUDGET = 85000;
 
 // Walks the chat list (dialog, summaries, focus): the first available model answers; paused models are skipped.
-async function completeChat(history, { extra = "", system = null, budget = CHAIN_BUDGET, maxTokens } = {}) {
+async function completeChat(history, { extra = "", system = null, budget = CHAIN_BUDGET, maxTokens, images = false } = {}) {
   const st = readSettings();
   const keys = readKeys();
   const deadline = Date.now() + budget;
+  const list = images ? assistant.imageChain(st.chains.chat) : st.chains.chat;
+  if (images && st.chains.chat.length && !list.length) return { error: assistant.NO_IMAGE_MODEL };
   const sys = system || buildSystemPrompt() + extra;
   const geminiOpts = system ? { system, maxTokens, temperature: 0.3 } : {};
-  const r = await chain.run(st.chains.chat, (item) =>
+  const r = await chain.run(list, (item) =>
     item.provider === "gemini"
       ? geminiItem(item, keys, history, extra, deadline, geminiOpts)
       : providerItem(item, keys, sys, history, deadline, maxTokens ? { maxTokens } : {}),
   { states, keyPrint: (item) => chain.fingerprint(chain.keyFor("chat", item, keys)), deadline });
   if (!r.ok) return { error: r.empty ? NO_CHAT_MODEL : r.paused ? ALL_PAUSED : r.error || "Je n'ai pas pu joindre l'IA. Réessaie dans un instant." };
-  if (r.item !== st.chains.chat[0]) console.log(`[Jarvis] Réponse de secours : ${providers.label(r.item.provider, r.item, r.model)}`);
+  if (r.item !== list[0]) console.log(`[Jarvis] Réponse de secours : ${providers.label(r.item.provider, r.item, r.model)}`);
   return { raw: r.raw, via: providers.label(r.item.provider, r.item, r.model) };
 }
 
-async function askGemini(history, extra = "") {
-  let r = await completeChat(history, { extra });
+// Dictation clean-up (opt-in): the editable prompt, plus the profile so names are spelled right.
+// On any failure the raw text is typed: a dictation must never be lost.
+async function cleanDictation(text) {
+  const st = readSettings();
+  const t = String(text || "").trim();
+  if (!st.prompts.cleanDictation || t.length < 3) return t;
+  let system = prompts.effective("dictation", st.prompts);
+  if (st.profile.trim()) system += `\n\nPROFIL DE L'UTILISATEUR (pour l'orthographe des noms) :\n${st.profile.trim().slice(0, 2000)}`;
+  const hint = dictionary.wordsHint(); // dictionary words are spelled exactly as saved
+  if (hint) system += `\n\n${hint}`;
+  const r = await completeChat([{ role: "user", text: t }], { system, budget: 12000, maxTokens: 2048 }).catch(() => ({ error: "x" }));
+  if (r.error || typeof r.raw !== "string") return t;
+  const out = r.raw.trim();
+  // an empty or runaway answer is not a clean-up of the text
+  return out && out.length <= t.length * 3 + 200 ? out : t;
+}
+
+async function askGemini(history, extra = "", images = false) {
+  let r = await completeChat(history, { extra, images });
   if (r.error) return { error: r.error };
   let { text, memorized, forgotten, proposals, actions } = applyMemoryTags(r.raw);
   // Local reading tools (web search, page, screen…) run now and their result goes back to the model as untrusted data.
@@ -569,7 +573,7 @@ async function askGemini(history, extra = "") {
     const done = await localTools.runReads(pendingReads.slice(0, 3));
     reads.push(...done.reads);
     extra += localTools.readsContext(done.reads);
-    const r2 = await completeChat(history, { extra });
+    const r2 = await completeChat(history, { extra, images });
     if (r2.error) { text = text || r2.error; break; }
     r = r2;
     // a page must not be able to write Jarvis's memory
@@ -649,7 +653,7 @@ const eventClients = new Set();
 let pendingHotkey = null; // A window that is still opening misses the event, so it gets the last hotkey replayed.
 // "dictate-note" precedes dictate-start / continuous-dictation-on when the text goes into the open note, not into another app.
 // "continuous-dictation-on" / "-off" are the state events of continuous dictation (bubble, cursor sphere).
-const HOTKEYS = ["ptt-start", "dictate-start", "dictate-note", "ptt-stop", "ctrlwin-tap", "handsfree-on", "handsfree-toggle", "continuous-dictation-on", "continuous-dictation-off", "open-ai-settings", "show"];
+const HOTKEYS = ["assistant-start", "ptt-start", "dictate-start", "dictate-note", "ptt-stop", "ctrlwin-tap", "handsfree-on", "handsfree-toggle", "continuous-dictation-on", "continuous-dictation-off", "open-ai-settings", "show"];
 let pageView = "dialog"; // The view shown by the page; the launcher needs it to route Ctrl + Windows, and cannot see inside the page.
 
 function broadcast(action) {
@@ -672,8 +676,27 @@ function sendTranscriptionHealth(list) {
 meetings.init(DATA_DIR, {
   notifyPage: sendMeetingState,
   onChunk: (m, entry) => transcribe.enqueue(m.id, entry),
-  onEnded: (id) => transcribe.onRecordingEnded(id),
+  onEnded: (id) => { transcribe.onRecordingEnded(id); recordMeetingStats(id); },
 });
+// Usage counters (Settings side panel): seeded once from the meetings and sessions already on disk.
+const meetingSeconds = (m) => (m ? m.chunks.reduce((a, c) => a + (+c.duration || 0), 0) : 0);
+function recordMeetingStats(id) { try { stats.setMeeting(id, meetingSeconds(meetings.read(id))); } catch (_) {} }
+const stats = createStats({ dataDir: DATA_DIR, seed: () => {
+  const out = { meetings: {}, dialogues: 0 };
+  let first = "";
+  const early = (iso) => { if (iso && (!first || String(iso) < first)) first = String(iso); };
+  for (const m of meetings.list()) {
+    const sec = meetingSeconds(meetings.read(m.id));
+    if (sec > 0) out.meetings[m.id] = Math.round(sec);
+    early(m.createdAt);
+  }
+  for (const s of listSessions()) {
+    early(s.startedAt);
+    try { out.dialogues += readSession(s.id).messages.filter((x) => x.role === "user").length; } catch (_) {}
+  }
+  if (first) out.since = new Date(first).toISOString();
+  return out;
+} });
 recorder.init({ meetings, dataDir: DATA_DIR });
 stt.configure({
   dataDir: DATA_DIR,
@@ -1229,24 +1252,38 @@ const server = http.createServer(async (req, res) => {
       if (!Array.isArray(history) || history.length === 0)
         return sendJson(res, 400, { error: "Message vide." });
       const lastUser = [...history].reverse().find((m) => m && m.role === "user");
-      return sendJson(res, 200, await askGemini(history.slice(-40), notesContext(lastUser && lastUser.text)));
+      const answer = await askGemini(history.slice(-40), notesContext(lastUser && lastUser.text));
+      if (!answer.error) stats.addDialogue();
+      return sendJson(res, 200, answer);
+    }
+    if (req.method === "GET" && url === "/api/stats") return sendJson(res, 200, stats.view());
+    if (req.method === "POST" && url === "/api/stats/dictation") {
+      const b = await readBody(req);
+      stats.addDictation(b.words, b.seconds);
+      return sendJson(res, 200, { ok: true });
     }
     if (req.method === "POST" && url === "/api/screen/result") {
       const b = await readBody(req).catch(() => ({}));
+      if (b.id === "assistant") { assistantShots.put(assistant.shotFrom(b)); return sendJson(res, 200, { ok: true }); }
       const p = screenWaits.get(String(b.id || ""));
       if (p) { screenWaits.delete(String(b.id)); p(b); }
       return sendJson(res, 200, { ok: true });
     }
+    if (req.method === "POST" && url === "/api/screen/drop") {
+      assistantShots.drop();
+      return sendJson(res, 200, { ok: true });
+    }
     if (req.method === "POST" && url === "/api/screen") {
-      const { history } = await readBody(req);
+      const { history, fromShortcut } = await readBody(req);
       if (!Array.isArray(history) || history.length === 0) return sendJson(res, 400, { error: "Message vide." });
-      const shot = await captureScreen();
+      // The assistant shortcut captured the window it was pressed on; "Lire l'écran" captures now.
+      const shot = (fromShortcut && (await assistantShots.take())) || (await captureScreen());
       if (shot.error) return sendJson(res, 200, { error: shot.error });
       const h = history.slice(-20).map((m) => ({ role: m.role, text: m.text }));
       const last = h[h.length - 1];
       last.image = shot.image;
       const extra = `\n\nL'utilisateur te montre son écran : l'image jointe à son dernier message est une capture de la fenêtre « ${String(shot.title || "sans titre").slice(0, 120)} »${shot.app ? " (" + shot.app + ")" : ""}. Réponds à sa question à partir de ce que tu vois. Décris seulement ce qui est utile, sans lire tout l'écran à voix haute. Ne répète pas d'informations sensibles visibles (mots de passe, numéros de carte, codes).`;
-      const r = await askGemini(h, extra);
+      const r = await askGemini(h, extra, true);
       if (!r.error) r.seen = shot.title || "fenêtre active";
       return sendJson(res, 200, r);
     }
@@ -1402,6 +1439,11 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, r.error ? 400 : 200, r);
     }
 
+    // Settings > AI, bottom: editable prompts with their defaults (the page saves through PUT /api/settings { prompts }).
+    if (req.method === "GET" && url === "/api/prompts") {
+      const st = readSettings();
+      return sendJson(res, 200, { prompts: st.prompts, defaults: prompts.DEFAULTS, max: prompts.MAX });
+    }
     if (url === "/api/settings") {
       if (req.method === "GET") return sendJson(res, 200, { ...readSettings(), memories: readMemories() });
       if (req.method === "PUT") return sendJson(res, 200, saveSettings(await readBody(req)));
@@ -1787,7 +1829,8 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
 
     if (req.method === "POST" && url === "/api/dictation") {
       const { text, more, error } = await readBody(req);
-      meetings.sendRecorder({ cmd: "type", text: String(text || "").slice(0, 5000), more: !!more, error: error === "ai" || error === "mic" ? error : "" });
+      const typed = text && !error ? await cleanDictation(String(text).slice(0, 5000)) : "";
+      meetings.sendRecorder({ cmd: "type", text: typed ? typed + " " : String(text || "").slice(0, 5000), more: !!more, error: error === "ai" || error === "mic" ? error : "" });
       return sendJson(res, 200, { ok: true });
     }
 
@@ -1809,6 +1852,17 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
       const { view } = await readBody(req);
       pageView = view === "notes" ? "notes" : "dialog";
       meetings.sendRecorder({ cmd: "view", view: pageView });
+      return sendJson(res, 200, { ok: true });
+    }
+
+    if (url === "/api/shortcuts") {
+      if (req.method === "GET") return sendJson(res, 200, { shortcuts: shortcuts.read(DATA_DIR), defaults: shortcuts.DEFAULTS, available: process.platform === "win32" });
+      if (req.method === "PUT") { const r = shortcuts.save(DATA_DIR, await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
+    }
+    // While the page records a new shortcut, Jarvis.exe must not act on the keys pressed.
+    if (req.method === "POST" && url === "/api/shortcuts/pause") {
+      const { on } = await readBody(req);
+      meetings.sendRecorder({ cmd: "shortcuts-pause", on: on === true });
       return sendJson(res, 200, { ok: true });
     }
 

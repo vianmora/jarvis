@@ -41,8 +41,17 @@ function postDictationState(beacon) {
 
 // Sends dictated text to its target. more = more text will follow (continuous dictation).
 // error = "ai" (the transcription engine failed) or "mic": the launcher shows it on the cursor sphere.
+let listenStart = 0, lastSink = 0;
+function countDictation(text) {
+  const words = (text.match(/\S+/g) || []).length;
+  if (!words) return;
+  const now = Date.now(), seconds = (now - Math.max(listenStart, lastSink)) / 1000;
+  lastSink = now;
+  fetch("/api/stats/dictation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ words, seconds: seconds < 120 ? seconds : 0 }) }).catch(() => {});
+}
 function dictSink(text, more, error = "") {
   if (text && window.applySnippets) text = window.applySnippets(text); // saved text snippets (dictionary.js)
+  countDictation(text);
   if (dictTarget === "note") {
     if (text && window.insertDictation) window.insertDictation(text + " ");
     return;
@@ -91,21 +100,28 @@ function newId() {
 }
 
 const STATUS_IDLE = "Clique sur la sphère, ou maintiens Ctrl + Windows pour parler";
+const helpEl = $("hotkey-help");
+// The static how-to lives next to the sphere (a popover on narrow screens); #status keeps only the live states.
+function setHelp(text) { helpEl.textContent = text; }
+setHelp(STATUS_IDLE);
 
 // The launcher reads the window title to know whether Jarvis is busy.
 const TITLES = { listening: "Jarvis · écoute", thinking: "Jarvis · réfléchit", speaking: "Jarvis · parle" };
 
 function setMode(mode, text) {
+  const wasListening = document.body.className === "mode-listening";
   document.body.className = "mode-" + mode;
   document.title = TITLES[mode] || "Jarvis";
   sphere.setMode(mode === "off" ? "idle" : mode);
+  if (mode === "listening" && !wasListening) listenStart = Date.now();
   if (mode === "listening") sphere.useMic(); else sphere.stopMic();
   if (text !== undefined) statusEl.textContent = text;
 }
 
 function idle() {
   if (listenMode === "handsfree") return;
-  setMode("off", wakeOn() ? "Dis « Jarvis » suivi de ta question, ou maintiens Ctrl + Windows" : STATUS_IDLE);
+  setHelp(wakeOn() ? "Dis « Jarvis » suivi de ta question, ou maintiens Ctrl + Windows" : STATUS_IDLE);
+  setMode("off", "");
   setTimeout(startWake, 400);
 }
 
@@ -213,7 +229,20 @@ function stopSpeaking() {
   setTimeout(() => { try { speechSynthesis.resume(); } catch (_) {} }, 400);   // Otherwise speech synthesis stays paused for the next utterance.
   if (endSpeech) endSpeech();
 }
-function speak(text) {
+let speakOn = localStorage.getItem("jarvis.speak") !== "0";
+function setSpeakOn(on) {
+  speakOn = on;
+  localStorage.setItem("jarvis.speak", on ? "1" : "0");
+  $("speak-toggle").checked = on;
+  const btn = $("mute-btn"), label = on ? "Couper la voix de Jarvis" : "Rétablir la voix de Jarvis";
+  btn.setAttribute("aria-pressed", String(!on));
+  btn.title = label;
+  btn.setAttribute("aria-label", label);
+  if (!on && isSpeaking()) stopSpeaking();
+}
+// force: a voice test speaks even when Jarvis is muted.
+function speak(text, force = false) {
+  if (!speakOn && !force) return Promise.resolve();
   return new Promise((resolve) => {
     hushed = false;
     speechSynthesis.cancel();
@@ -243,7 +272,7 @@ function speak(text) {
 
 async function say(text, record = true, via) {
   if (record) pushMsg("assistant", text, via);
-  setMode("speaking", "Jarvis parle… (clique sur la sphère pour l'interrompre)");
+  if (speakOn) setMode("speaking", "Jarvis parle… (clique sur la sphère pour l'interrompre)");
   await speak(text);
 }
 
@@ -611,7 +640,13 @@ function stopPTT() {
   } else { stopRecognition(); finishPTT(); }
 }
 
+// The assistant shortcut: Jarvis.exe captured the window it was held on; the spoken question goes with that capture.
+let pttAssistant = false;
+const dropAssistantShot = () => fetch("/api/screen/drop", { method: "POST" }).catch(() => {});
+
 function finishPTT(clipText, error = "") {
+  const withShot = pttAssistant;
+  pttAssistant = false;
   const text = clipText !== undefined ? clipText : (pttBuffer.trim() || pttInterim.trim());
   pttBuffer = pttInterim = "";
   interimEl.textContent = "";
@@ -627,11 +662,11 @@ function finishPTT(clipText, error = "") {
     if (busy) return;
     setTimeout(startWake, 400);
     const shown = target === "note" ? "✓ Écrit dans la note : « " : "✓ Écrit dans ta fenêtre : « ";
-    setMode("off", text ? shown + (text.length > 60 ? text.slice(0, 57) + "…" : text) + " »" : STATUS_IDLE);
+    setMode("off", text ? shown + (text.length > 60 ? text.slice(0, 57) + "…" : text) + " »" : "");
     return;
   }
-  if (text) handleUserText(text);
-  else idle();
+  if (text) handleUserText(text, { screen: withShot, fromShortcut: withShot });
+  else { if (withShot) dropAssistantShot(); idle(); }
 }
 
 function toggleHandsFree() {
@@ -800,7 +835,7 @@ function pauseJarvis() {
   return false;
 }
 
-async function handleUserText(text, { screen = false } = {}) {
+async function handleUserText(text, { screen = false, fromShortcut = false } = {}) {
   if (busy) return;
   const withScreen = screen || isScreenRequest(text);
   busy = true;
@@ -828,7 +863,7 @@ async function handleUserText(text, { screen = false } = {}) {
         signal: thinking.signal,
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ history: session.messages.map(({ role, text }) => ({ role, text })) }),
+        body: JSON.stringify({ history: session.messages.map(({ role, text }) => ({ role, text })), fromShortcut: withScreen && fromShortcut }),
       });
       reply = await res.json();
     } catch (_) {
@@ -939,6 +974,14 @@ function connectHotkeys() {
         if (window.showView) window.showView("dialog");
         if (listenMode === "handsfree") { toggleHandsFree(); ignorePttStop = true; }
         else startPTT();
+        break;
+      case "assistant-start":
+        if (window.showView) window.showView("dialog");
+        if (listenMode === "handsfree") toggleHandsFree();
+        startPTT();
+        pttAssistant = listenMode === "ptt";
+        if (pttAssistant) setMode("listening", "Je t'écoute, avec ta fenêtre sous les yeux… (relâche pour envoyer)");
+        else dropAssistantShot();
         break;
       case "dictate-note":
         // The next dictate-start / continuous-dictation-on writes into the open note instead of another app.
@@ -1393,7 +1436,6 @@ function setSidePanel(open, { focus = false } = {}) {
   $("side-panel").hidden = !open;
   $("settings-btn").setAttribute("aria-expanded", String(open));
   $("settings-btn").hidden = open; // the panel has its own close button and "Paramètres" (Penpot: Dialogue / Mon ordinateur)
-  localStorage.setItem("jarvis.sidePanel", open ? "1" : "0");
   if (open && focus) $("side-settings").focus();
 }
 $("settings-btn").addEventListener("click", () => setSidePanel(!sideOpen(), { focus: true }));
@@ -1401,7 +1443,6 @@ $("side-close").addEventListener("click", () => { setSidePanel(false); $("settin
 $("side-settings").addEventListener("click", openSettings);
 // Esc only when focus is inside, so it doesn't fight the other Escape handlers (drawers, modals)
 $("side-panel").addEventListener("keydown", (e) => { if (e.key === "Escape") { setSidePanel(false); $("settings-btn").focus(); } });
-if (localStorage.getItem("jarvis.sidePanel") === "1") setSidePanel(true);
 
 // Settings > AI: the AIs added and one ordered list of models per use (chain-ui.js), as in the first-launch guide.
 let aiSettings = null;
@@ -1676,7 +1717,15 @@ $("wake-toggle").addEventListener("change", (e) => {
   if (e.target.checked) { if (!busy && !listenMode) idle(); }
   else { if (rec && rec._wake) stopRecognition(); setWakeBadge(false); if (!busy && !listenMode) idle(); }
 });
-$("voice-test").addEventListener("click", () => speak("Salut ! C'est Jarvis. Je suis là si tu as besoin de moi."));
+$("voice-test").addEventListener("click", () => speak("Salut ! C'est Jarvis. Je suis là si tu as besoin de moi.", true));
+$("mute-btn").addEventListener("click", () => setSpeakOn(!speakOn));
+$("speak-toggle").addEventListener("change", (e) => setSpeakOn(e.target.checked));
+setSpeakOn(speakOn);
+// Narrow screens: a "?" button opens the hotkey help as a popover.
+const closeHelp = () => { helpEl.classList.remove("open"); $("help-btn").setAttribute("aria-expanded", "false"); };
+$("help-btn").addEventListener("click", (e) => { e.stopPropagation(); const open = helpEl.classList.toggle("open"); $("help-btn").setAttribute("aria-expanded", String(open)); });
+document.addEventListener("click", (e) => { if (!helpEl.contains(e.target)) closeHelp(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeHelp(); });
 loadCurrentSession();
 connectHotkeys();
 refreshSttEngine();

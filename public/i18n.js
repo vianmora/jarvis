@@ -135,6 +135,41 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Lire le presse-papiers": "Read the clipboard",
     "Lire le texte de la fenêtre active": "Read the text of the active window",
     "L'étape a échoué.": "The step failed.",
+    // keyboard shortcuts and the assistant shortcut (shortcuts-ui.js, shortcuts.js, assistant.js)
+    "Touche non prise en charge : utilise Ctrl, Alt, Maj, Windows, une lettre, un chiffre, Espace ou F1 à F24.": "Key not supported: use Ctrl, Alt, Shift, Windows, a letter, a digit, Space or F1 to F24.",
+    "Une touche est répétée : seule la dernière peut l'être, pour un double appui.": "A key is repeated: only the last one can be, for a double press.",
+    "Le raccourci pour parler est obligatoire.": "The talk shortcut is required.",
+    "Ce raccourci se maintient : appuie sur les touches ensemble, sans en répéter une.": "This shortcut is held: press the keys together, without repeating one.",
+    "Quatre touches au maximum.": "Four keys at most.",
+    "Une seule touche en plus de Ctrl, Alt, Maj ou Windows.": "Only one key besides Ctrl, Alt, Shift or Windows.",
+    "Avec une lettre, un chiffre ou Espace, ajoute au moins deux touches parmi Ctrl, Alt, Maj et Windows : sinon le raccourci gênerait la frappe.": "With a letter, a digit or Space, add at least two of Ctrl, Alt, Shift and Windows: otherwise the shortcut would get in the way of typing.",
+    "Choisis au moins deux touches.": "Choose at least two keys.",
+    "Ctrl + Alt fait aussi AltGr : ajoute une autre touche.": "Ctrl + Alt is also AltGr: add another key.",
+    "Alt + Maj et Ctrl + Maj changent la langue du clavier : choisis une autre combinaison.": "Alt + Shift and Ctrl + Shift switch the keyboard language: choose another combination.",
+    "Ce raccourci est déjà pris par « Parler ».": "This shortcut is already used by “Talk”.",
+    "Ce raccourci est déjà pris par « Mains libres ».": "This shortcut is already used by “Hands-free”.",
+    "Ce raccourci est déjà pris par « Assistant ».": "This shortcut is already used by “Assistant”.",
+    "Aucune IA de ta liste « Conversation et synthèses » ne sait lire les images : ajoute un modèle qui les accepte (Gemini, par exemple) dans les réglages (Intelligence artificielle).": "No AI in your “Conversation and summaries” list can read images: add a model that does (Gemini, for example) in the settings (Artificial intelligence).",
+    "Cette fenêtre semble privée (gestionnaire de mots de passe ou navigation privée) : Jarvis ne l'envoie pas à l'IA.": "This window looks private (password manager or private browsing): Jarvis doesn't send it to the AI.",
+    "Mains libres": "Hands-free",
+    "Assistant": "Assistant",
+    "Maintiens les touches pour parler à Jarvis, ou pour dicter dans la fenêtre où tu écris.": "Hold the keys to talk to Jarvis, or to dictate into the window you're typing in.",
+    "Dans Jarvis : il t'écoute sans que tu tiennes les touches. Dans une autre fenêtre : dictée continue.": "In Jarvis: it listens without you holding the keys. In another window: continuous dictation.",
+    "Maintiens les touches et pose ta question : Jarvis regarde la fenêtre où tu es et te répond.": "Hold the keys and ask your question: Jarvis looks at the window you're in and answers.",
+    "Une capture de cette fenêtre part avec ta question à l'IA de « Conversation et synthèses ». Elle n'est pas enregistrée. Jarvis refuse les gestionnaires de mots de passe et la navigation privée ; évite quand même une fenêtre qui montre des données sensibles.": "A capture of this window goes with your question to the “Conversation and summaries” AI. It isn't saved. Jarvis refuses password managers and private browsing; still, avoid a window that shows sensitive data.",
+    "Maj": "Shift",
+    "Espace": "Space",
+    "Désactivé": "Off",
+    "Désactiver": "Turn off",
+    "Par défaut": "Default",
+    "Changer le raccourci": "Change the shortcut",
+    "Appuie sur les touches… (Échap pour annuler)": "Press the keys… (Esc to cancel)",
+    "✓ Raccourci enregistré.": "✓ Shortcut saved.",
+    "Raccourcis clavier": "Keyboard shortcuts",
+    "Clique sur un raccourci, puis appuie sur les touches de ton choix et relâche-les. Pour un double appui, garde les autres touches enfoncées et appuie deux fois sur la dernière.": "Click a shortcut, then press the keys you want and release them. For a double press, keep the other keys down and press the last one twice.",
+    "Les raccourcis clavier ne marchent que dans l'application Windows pour l'instant.": "Keyboard shortcuts only work in the Windows app for now.",
+    "Je t'écoute, avec ta fenêtre sous les yeux… (relâche pour envoyer)": "Listening, with your window in view… (release to send)",
+    "Maintiens Alt + Windows et pose ta question : Jarvis regarde la fenêtre où tu es et te répond. Change tes raccourcis dans Réglages > Voix.": "Hold Alt + Windows and ask your question: Jarvis looks at the window you're in and answers. Change your shortcuts in Settings > Voice.",
     // dictionary (dictionary.js)
     "Dictionnaire : mots à reconnaître et raccourcis texte": "Dictionary: words to recognise and text shortcuts",
     "Dictionnaire": "Dictionary",
@@ -895,6 +930,23 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Aucune IA n'est configurée.": "No AI is set up.",
     "Reconnaissance vocale de Chrome": "Chrome speech recognition",
     "Transcription sur ce PC (whisper.cpp)": "Transcription on this PC (whisper.cpp)",
+    // mute button, hotkey help, usage statistics, tips
+    "Comment parler à Jarvis": "How to talk to Jarvis",
+    "Couper la voix de Jarvis": "Mute Jarvis",
+    "Rétablir la voix de Jarvis": "Unmute Jarvis",
+    "Jarvis parle à voix haute": "Jarvis speaks aloud",
+    "Décoché, Jarvis répond seulement par écrit. Le bouton haut-parleur en haut à droite de la sphère fait la même chose.": "Unchecked, Jarvis answers in writing only. The speaker button at the top right of the sphere does the same.",
+    "Statistiques": "Statistics",
+    "Mots dictés": "Words dictated",
+    "Mots dictés ce mois-ci": "Words dictated this month",
+    "Vitesse de dictée (mots par minute)": "Dictation speed (words per minute)",
+    "Réunions enregistrées": "Meetings recorded",
+    "Durée des réunions": "Meetings duration",
+    "Échanges en Dialogue": "Dialogue exchanges",
+    "Ensemble depuis (jours)": "Together since (days)",
+    "Ces compteurs restent sur ton ordinateur : ils ne sont jamais envoyés.": "These counters stay on your computer: they are never sent anywhere.",
+    "Le bouton haut-parleur en haut à droite de la sphère coupe la voix de Jarvis : il répond alors seulement par écrit.": "The speaker button at the top right of the sphere mutes Jarvis: he then answers in writing only.",
+    "Le panneau de droite (engrenage en haut) affiche tes statistiques : mots dictés, réunions, échanges. Elles restent sur ton ordinateur.": "The right panel (gear at the top) shows your statistics: words dictated, meetings, exchanges. They stay on your computer.",
     // AI settings labels and paid models (#145)
     "Ollama (connecter en local)": "Ollama (connect locally)",
     "Whisper (installer en local)": "Whisper (install locally)",
@@ -909,6 +961,15 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "I couldn't check right now. Try again later.",
     "Ajoute d'abord la clé de ce service.": "Add this service's key first.",
     "Aucun modèle payant à essayer pour ce service.": "No paid model to try for this service.",
+    // editable AI prompts (chain-ui.js, #158)
+    "Consignes de l'IA": "AI instructions",
+    "Consigne de nettoyage de la dictée": "Dictation clean-up instructions",
+    "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement.": "Used to fix text dictated into another app (filler words, punctuation, self-corrections) without ever obeying what you dictate. Your profile is added automatically.",
+    "Consigne de Jarvis (Dialogue)": "Jarvis instructions (Dialogue)",
+    "Sa personnalité et sa façon de répondre. Garde {{date}} et {{longueur}} : Jarvis y met la date et la longueur choisie. Ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement.": "His personality and way of answering. Keep {{date}} and {{longueur}}: Jarvis fills in the date and the chosen length. Your profile, preferences, memory, agenda and actions (reminders, notes…) are added automatically.",
+    "Nettoyer le texte dicté dans les autres applis avec l'IA (un peu plus lent, le texte brut est écrit si l'IA ne répond pas)": "Clean up text dictated into other apps with AI (a bit slower; the raw text is typed if the AI does not answer)",
+    "Revenir au texte par défaut": "Back to the default text",
+    "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original.": "Settings > Artificial intelligence, at the very bottom: edit the dictation clean-up instructions and Jarvis's own; \"Back to the default text\" restores the original.",
   };
   // sentences with a variable part
   const RULES = [
@@ -1067,7 +1128,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
       }
     }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
     // spoken sentences and alerts
-    if (typeof window.speak === "function") { const o = window.speak; window.speak = (t) => o(tr(t)); }
+    if (typeof window.speak === "function") { const o = window.speak; window.speak = (t, ...a) => o(tr(t), ...a); }
     const al = window.alert; window.alert = (t) => al(tr(String(t)));
     const cf = window.confirm; window.confirm = (t) => cf(tr(String(t)));
     const pr = window.prompt; window.prompt = (t, d) => pr(tr(String(t)), d);
