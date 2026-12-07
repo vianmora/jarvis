@@ -1383,3 +1383,20 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Le bouton haut-parleur en haut à droite de la sphère coupe la voix de Jarvis : il répond alors seulement par écrit.": "गोले के ऊपर दाईं ओर का स्पीकर बटन Jarvis को म्यूट करता है: तब वह केवल लिखकर जवाब देता है।",
   "Le panneau de droite (engrenage en haut) affiche tes statistiques : mots dictés, réunions, échanges. Elles restent sur ton ordinateur.": "दायाँ पैनल (ऊपर गियर) आपके आँकड़े दिखाता है: बोले गए शब्द, बैठकें, आदान-प्रदान। वे आपके कंप्यूटर पर ही रहते हैं।",
 });
+// Notes tab: personal notes (perso-notes.js, notes-perso.js, #152)
+Object.assign(I18N_PACKS.hi.strings, {
+  "Réunions": "मीटिंग्स",
+  "Tes notes personnelles : écris-les, ou clique sur le micro pour les dicter.": "आपके निजी नोट्स: इन्हें लिखें, या बोलकर लिखवाने के लिए माइक पर क्लिक करें।",
+  "Aucune note pour l'instant. Clique sur « Nouvelle note », ou dis « nouvelle note perso » à Jarvis.": "अभी कोई नोट नहीं है। “नया नोट” पर क्लिक करें, या Jarvis से कहें “नया निजी नोट”।",
+  "Note vide": "खाली नोट",
+  "Dicter dans la note": "नोट में बोलकर लिखें",
+  "Arrêter la dictée": "डिक्टेशन रोकें",
+  "Écris ou dicte ta note…": "अपना नोट लिखें या बोलें…",
+  "Je t'écoute : parle, le texte s'écrit à l'endroit du curseur. Clique à nouveau sur le micro pour arrêter.": "मैं सुन रहा हूँ: बोलिए, टेक्स्ट कर्सर की जगह लिखा जाएगा। रोकने के लिए माइक पर फिर से क्लिक करें।",
+  "Supprimer définitivement cette note ?": "यह नोट हमेशा के लिए हटाएँ?",
+  "Nouvelle note perso ouverte : je t'écoute.": "नया निजी नोट खुल गया: मैं सुन रहा हूँ।",
+  "Ouvre Réunion : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "मीटिंग खोलें: Jarvis आपकी मीटिंग को लाइव ट्रांसक्राइब करता है, सारांश लिखता है और करने योग्य काम निकालता है।",
+  "L'onglet Réunion (en haut, après Notes et Dialogue) sert à prendre des notes de réunion.": "मीटिंग टैब (ऊपर, नोट्स और बातचीत के बाद) मीटिंग के नोट्स लेने के लिए है।",
+  "L'onglet Notes garde tes notes perso : dis « nouvelle note perso » à Jarvis, il ouvre une note et t'écoute.": "नोट्स टैब में आपके निजी नोट्स रहते हैं: Jarvis से कहें “नया निजी नोट”, वह एक नोट खोलकर सुनने लगता है।",
+  "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement.": "मीटिंग में आज की अपॉइंटमेंट्स पर “शुरू करें” बटन होता है: यह नोट खोलकर रिकॉर्डिंग शुरू कर देता है।",
+});

@@ -217,22 +217,27 @@ let notesCache = [];
 let recState = { active: false };
 window.isMeetingRecording = () => !!(recState.active && (recState.recording || recState.stopping));
 
+// Three views (#152): "perso" (Notes tab, personal notes), "dialog", "notes" (Réunion tab, meetings).
 function showView(v) {
-  const notes = v === "notes";
-  document.documentElement.dataset.view = notes ? "notes" : "dialog";
+  const view = v === "notes" || v === "perso" ? v : "dialog";
+  const notes = view === "notes";
+  document.documentElement.dataset.view = view;
   $("notes").hidden = !notes;
+  if ($("perso")) $("perso").hidden = view !== "perso";
   $("view-notes").classList.toggle("on", notes);
-  $("view-dialog").classList.toggle("on", !notes);
-  localStorage.setItem("jarvis.view", notes ? "notes" : "dialog");
-  if (notes) {
-    // No continuous listening in Notes mode, or Jarvis would answer the meeting.
-    if (listenMode === "handsfree") toggleHandsFree();
-    if (!openNote) showHome();
-  }
+  $("view-dialog").classList.toggle("on", view === "dialog");
+  $("view-perso").classList.toggle("on", view === "perso");
+  localStorage.setItem("jarvis.view", view);
+  if (window.reportView) window.reportView();
+  // No continuous listening outside Dialogue, or Jarvis would answer the meeting or the dictation.
+  if (view !== "dialog" && listenMode === "handsfree") toggleHandsFree();
+  if (notes && !openNote) showHome();
+  if (view === "perso" && window.onPersoShown) window.onPersoShown();
 }
 window.showView = showView;
 $("view-dialog").addEventListener("click", () => showView("dialog"));
 $("view-notes").addEventListener("click", () => showView("notes"));
+$("view-perso").addEventListener("click", () => showView("perso"));
 
 const isLive = (e) => { const now = Date.now(); return now >= Date.parse(e.start) - 15 * 60000 && now < Date.parse(e.end); };
 
@@ -816,7 +821,9 @@ $("note-ask").addEventListener("submit", async (e) => {
       else localStorage.removeItem("jarvis.openNote");
     } catch (_) {}
   }
-  if (recId || wantNotes) showView("notes");
+  // Notes (personal notes) opens first at launch, unless a meeting is being recorded (#152).
+  if (recId) showView("notes");
+  else if (document.documentElement.dataset.view === "perso") showView("perso");   // unless the user already switched
 })();
 
 

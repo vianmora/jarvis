@@ -1383,3 +1383,20 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Le bouton haut-parleur en haut à droite de la sphère coupe la voix de Jarvis : il répond alors seulement par écrit.": "球体右上角的扬声器按钮可让 Jarvis 静音：它将只用文字回答。",
   "Le panneau de droite (engrenage en haut) affiche tes statistiques : mots dictés, réunions, échanges. Elles restent sur ton ordinateur.": "右侧面板（顶部齿轮）显示你的统计：听写字数、会议、交流次数。它们只保存在你的电脑上。",
 });
+// Notes tab: personal notes (perso-notes.js, notes-perso.js, #152)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Réunions": "会议",
+  "Tes notes personnelles : écris-les, ou clique sur le micro pour les dicter.": "你的个人笔记：可以手写，也可以点击麦克风口述。",
+  "Aucune note pour l'instant. Clique sur « Nouvelle note », ou dis « nouvelle note perso » à Jarvis.": "还没有笔记。点击“新笔记”，或对 Jarvis 说“新建个人笔记”。",
+  "Note vide": "空笔记",
+  "Dicter dans la note": "口述到笔记",
+  "Arrêter la dictée": "停止口述",
+  "Écris ou dicte ta note…": "输入或口述你的笔记…",
+  "Je t'écoute : parle, le texte s'écrit à l'endroit du curseur. Clique à nouveau sur le micro pour arrêter.": "我在听：说话即可，文字会写在光标处。再次点击麦克风即可停止。",
+  "Supprimer définitivement cette note ?": "要永久删除这条笔记吗？",
+  "Nouvelle note perso ouverte : je t'écoute.": "已打开新的个人笔记：我在听。",
+  "Ouvre Réunion : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "打开“会议”：Jarvis 会实时转写会议，生成摘要并提取待办任务。",
+  "L'onglet Réunion (en haut, après Notes et Dialogue) sert à prendre des notes de réunion.": "“会议”标签页（顶部，在“笔记”和“对话”之后）用来做会议记录。",
+  "L'onglet Notes garde tes notes perso : dis « nouvelle note perso » à Jarvis, il ouvre une note et t'écoute.": "“笔记”标签页保存你的个人笔记：对 Jarvis 说“新建个人笔记”，它会打开一条笔记并开始听写。",
+  "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement.": "在“会议”中，今天的日程有“开始”按钮：点击即可打开笔记并开始录音。",
+});

@@ -100,7 +100,13 @@ This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the
 - When an appointment starts, a notification appears next to the clock and a banner shows up in Jarvis.
 - You can ask Jarvis "qu'est-ce que j'ai demain ?" (what do I have tomorrow?): it knows your appointments for the next 7 days (they are sent to the chosen AI with your questions).
 
-**Notes mode** (**Dialogue / Notes** switch at the top): meeting notes.
+**Notes tab** (the first of the three tabs at the top: Notes · Dialogue · Réunion, open at launch): your personal notes.
+- **Nouvelle note** (New note) opens an empty note: a title, the text, the date. Everything is saved automatically; a note left empty is deleted when you leave it.
+- The note's **microphone button** dictates where the cursor is (or over the selected text), through the same pipeline as Ctrl + Windows dictation; click again to stop. Ctrl + Windows also dictates into the open note.
+- Say or type "nouvelle note perso" (new personal note) to Jarvis: it creates the note, opens the Notes tab and starts listening.
+- Notes are kept in the `notes` folder of Jarvis's data, one per file.
+
+**Réunion tab** (Meeting): meeting notes.
 - **+ Nouvelle note** (New note): opens a note and starts recording. Jarvis records two separate tracks: your microphone (you) and your PC's sound (the other people in the call). Remember to tell them.
 - Today's and tomorrow's appointments appear at the top: **Démarrer** (Start, for an appointment in progress or starting within 15 minutes) opens the note and records; **Préparer** (Prepare) opens the note without recording. The "your appointment is starting" banner also offers **Prendre des notes** (Take notes).
 - **Calendar** (calendar button): click an appointment to see its details and the **Rejoindre la réunion** (Join the meeting) link. On the right: **Préparer** (opens the note), **Rejoindre** (Join: only if there is a video-call link and it starts within 15 minutes; opens the call, the note and the recording) or **Ouvrir la note** (Open the note).
@@ -109,7 +115,7 @@ This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the
 - At the bottom: the recording pill (the dots move with the sound; the arrow shows the levels of "Toi" (you) and "Les autres" (the others); the square stops; the microphone restarts), and **Pose une question sur cette réunion…** (Ask a question about this meeting: the chosen AI answers from your notes).
 - On Windows, recording is done by Jarvis.exe (icon next to the clock), even when the window is closed: the small sphere spins while it records. On a Mac or Linux, the Jarvis engine records (see [macOS and Linux](#macos-and-linux)).
 - **Live transcript**: each minute of audio is transcribed by the chosen engine (Gemini by default, your computer or an online service), telling apart "Moi" (your microphone) and the others. Gemini also tells each voice apart ("Interlocuteur 1", "Interlocuteur 2"…). The text appears about a minute after it was said, in the pill's panel (click the arrow). The audio of each minute is deleted as soon as it is transcribed: only the text remains. If Gemini's free limit is reached, the audio is kept and transcription resumes on its own later.
-- **If transcription gets stuck** (free limit or credit used up, wrong key, engine down): an orange banner appears at the top, in Dialogue and in Notes, with the reason, the number of minutes waiting, **Ouvrir les réglages de l'IA** (Open AI settings) and **Réessayer les morceaux en échec** (Retry the failed chunks). The audio of those minutes is kept, never deleted before it is transcribed, and a marker "⚠ 1 min non transcrite" shows where each one is in the transcript. After fixing the key or the credit, click retry: the text replaces the markers, without restarting the meeting. The enhanced notes are only written once nothing is missing.
+- **If transcription gets stuck** (free limit or credit used up, wrong key, engine down): an orange banner appears at the top, in Dialogue and in Réunion, with the reason, the number of minutes waiting, **Ouvrir les réglages de l'IA** (Open AI settings) and **Réessayer les morceaux en échec** (Retry the failed chunks). The audio of those minutes is kept, never deleted before it is transcribed, and a marker "⚠ 1 min non transcrite" shows where each one is in the transcript. After fixing the key or the credit, click retry: the text replaces the markers, without restarting the meeting. The enhanced notes are only written once nothing is missing.
 - Questions asked from a note use the transcript too.
 - Hover a transcript block: the small bin removes it (two clicks to confirm).
 - In the transcript panel: a **search** (Enter jumps to the next match, accents ignored), a button to **copy** the transcript and a cross to **close** the panel. The panel is closed by default when you open a note.
@@ -121,7 +127,7 @@ This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the
 - **Notion tasks**: Jarvis rereads the meeting and suggests the action items; untick or correct them, then **Créer les tâches** (Create the tasks). They go into the tasks database of the chosen Notion connector, linked to the same pages as the meeting when your tasks database has a suitable field (a topic, a project…).
 - **Notion**: **Nouvelle page** (New page) creates the meeting in your Meetings database; **Réunion déjà préparée** (Meeting already prepared) completes an existing meeting (pick it from the list or paste its Notion link): Jarvis adds the report at the end and fills in the chosen fields. The fields offered come from your meetings database; picking a client narrows the next lists (its projects, its topics…). Connect Notion in the settings first.
 - In Dialogue mode, Jarvis knows your notes: ask it "qu'est-ce qu'on a décidé à ma dernière réunion avec … ?" (what did we decide at my last meeting with …?).
-- In Notes mode, hands-free mode turns off (otherwise Jarvis would answer the meeting). Holding Ctrl + Windows in Notes dictates into the open note instead of switching to Dialogue mode; hold it while Dialogue is showing to talk to Jarvis.
+- In Réunion and in Notes, hands-free mode turns off (otherwise Jarvis would answer the meeting or your dictation). Holding Ctrl + Windows in Notes, with a note open, dictates into the note instead of switching to Dialogue mode; hold it while Dialogue is showing to talk to Jarvis.
 
 **Call Jarvis by name**: Réglages > **Voix** (Voice) > tick **Appeler Jarvis par son nom** (Call Jarvis by name). With the window open, say "Jarvis, …" followed by your question (or "Jarvis", then your question). A small **Dis « Jarvis »** (Say "Jarvis") pill shows it is listening. It pauses automatically while a meeting is being recorded.
 
@@ -191,7 +197,7 @@ If the model needs more memory than your computer has, or little memory is avail
 Measurements refresh every 2 seconds, only while the panel is open, and need no administrator rights. The panel's **Settings** button opens the full settings.
 
 ## Updates
-When a new version of Jarvis is out, a small, discreet **Updates** button appears in the top-left corner, in every view (Dialog, Notes…); an **Update** button also shows in **Settings > General > Updates**. Click the small button to open a compact panel with the version number, **See what's new** (the release notes), **Update** and **Skip this version**.
+When a new version of Jarvis is out, a small, discreet **Updates** button appears in the top-left corner, in every view (Notes, Dialog, Réunion); an **Update** button also shows in **Settings > General > Updates**. Click the small button to open a compact panel with the version number, **See what's new** (the release notes), **Update** and **Skip this version**.
 - **Windows** (installed app): **Update** downloads the new installer, which runs without asking anything (a small "Updating Jarvis…" window closes by itself); Jarvis restarts on its own, with your key, settings, notes and desktop shortcut choice kept. Running the installer by hand on a PC where Jarvis is already installed does the same.
 - **macOS and Linux**: **Open the download page**, download "Source code (zip)", unzip it and run `sh install.sh` again in that folder (see [macOS and Linux](#macos-and-linux)).
 

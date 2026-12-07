@@ -1383,3 +1383,20 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Le bouton haut-parleur en haut à droite de la sphère coupe la voix de Jarvis : il répond alors seulement par écrit.": "Кнопка с динамиком справа вверху у сферы отключает голос Jarvis: он отвечает только письменно.",
   "Le panneau de droite (engrenage en haut) affiche tes statistiques : mots dictés, réunions, échanges. Elles restent sur ton ordinateur.": "Правая панель (шестерёнка вверху) показывает вашу статистику: слова, встречи, обмены. Она остаётся на вашем компьютере.",
 });
+// Notes tab: personal notes (perso-notes.js, notes-perso.js, #152)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Réunions": "Встречи",
+  "Tes notes personnelles : écris-les, ou clique sur le micro pour les dicter.": "Твои личные заметки: пиши их или нажми на микрофон, чтобы надиктовать.",
+  "Aucune note pour l'instant. Clique sur « Nouvelle note », ou dis « nouvelle note perso » à Jarvis.": "Заметок пока нет. Нажми «Новая заметка» или скажи Jarvis «новая личная заметка».",
+  "Note vide": "Пустая заметка",
+  "Dicter dans la note": "Диктовать в заметку",
+  "Arrêter la dictée": "Остановить диктовку",
+  "Écris ou dicte ta note…": "Напиши или надиктуй заметку…",
+  "Je t'écoute : parle, le texte s'écrit à l'endroit du curseur. Clique à nouveau sur le micro pour arrêter.": "Слушаю: говори, текст появится там, где стоит курсор. Нажми на микрофон ещё раз, чтобы остановить.",
+  "Supprimer définitivement cette note ?": "Удалить эту заметку навсегда?",
+  "Nouvelle note perso ouverte : je t'écoute.": "Новая личная заметка открыта: слушаю.",
+  "Ouvre Réunion : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "Открой «Встречу»: Jarvis расшифровывает встречу в реальном времени, пишет резюме и выделяет задачи.",
+  "L'onglet Réunion (en haut, après Notes et Dialogue) sert à prendre des notes de réunion.": "Вкладка «Встреча» (вверху, после «Заметок» и «Чата») нужна для записи встреч.",
+  "L'onglet Notes garde tes notes perso : dis « nouvelle note perso » à Jarvis, il ouvre une note et t'écoute.": "Вкладка «Заметки» хранит твои личные заметки: скажи Jarvis «новая личная заметка», он откроет заметку и начнёт слушать.",
+  "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement.": "Во «Встрече» у сегодняшних встреч есть кнопка «Начать»: она открывает заметку и запускает запись.",
+});
