@@ -58,6 +58,8 @@
     { id: "update-check", text: "Réglages > Général > Mises à jour : « Vérifier maintenant » te dit si Jarvis est à jour, et affiche la version installée." },
     { id: "silent-passage", text: "« Passage ignoré : silence ou micro trop faible » dans une note marque un moment sans son : rien n'est cassé." },
     { id: "whats-new", text: "Après une mise à jour, Jarvis te montre une fois les nouveautés de la version à la place de l'astuce : ferme-les quand tu les as lues." },
+    { id: "ai-paid-whisper", text: "Réglages > Intelligence artificielle : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Ajouter une IA > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet." },
+    { id: "connectors-many", text: "Réglages > Connecteurs et outils : branche plusieurs connecteurs E-mail, Notion, Slack ou Webhook, chacun avec son nom (« Notion · Asso A », « Slack · #direction »…). Le bouton « Envoyer vers » d'une note les propose tous." },
     { id: "welcome-again", text: "Tu peux revoir le guide de démarrage à tout moment dans Réglages > Général." },
   ];
   const $ = (id) => document.getElementById(id);

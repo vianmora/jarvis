@@ -66,6 +66,9 @@ I18N_PACKS.ja = {
     "Bandeau orange « La transcription est bloquée » ? Corrige la cause puis clique « Réessayer les morceaux en échec ».": "オレンジの「文字起こしが止まっています」バナーが出たら、原因を直して「失敗した部分を再試行」を押しましょう。",
     "Après une mise à jour, Jarvis te montre une fois les nouveautés de la version à la place de l'astuce : ferme-les quand tu les as lues.": "アップデート後、Jarvis はヒントの代わりにそのバージョンの新機能を一度だけ表示します。読み終えたら閉じてください。",
     "Tu peux revoir le guide de démarrage à tout moment dans Réglages > Général.": "スタートガイドは「設定 > 一般」からいつでも見直せます。",
+    "Le bouton à côté des réglages (« Paramètres et état de l'ordinateur ») ouvre un panneau avec la mémoire, le processeur et l'espace libre : utile pour le mode local.": "設定の横のボタン（「設定とコンピューターの状態」）で、メモリ・プロセッサ・空き容量のパネルが開きます。ローカルモードに便利です。",
+    "Réglages > Intelligence artificielle : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Ajouter une IA > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet.": "設定 > 人工知能：「有料」と表示されたモデルは、キーの無料プランに含まれません。「AIを追加 > Whisper（ローカルにインストール）」なら、インターネットなしでこのPC上で音声を文字にします。",
+    "Réglages > Connecteurs et outils : branche plusieurs connecteurs E-mail, Notion, Slack ou Webhook, chacun avec son nom (« Notion · Asso A », « Slack · #direction »…). Le bouton « Envoyer vers » d'une note les propose tous.": "設定 > コネクタとツール：メール、Notion、Slack、Webhook のコネクタを複数つなげ、それぞれに名前を付けられます（「Notion · 団体A」「Slack · #経営」…）。ノートの「送信先」ボタンにすべて表示されます。",
     // AI choice (ai-setup.js)
     "Adresse d'Ollama": "Ollama のアドレス",
     "Tester la connexion": "接続をテスト",

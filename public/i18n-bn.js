@@ -66,6 +66,9 @@ I18N_PACKS.bn = {
     "Bandeau orange « La transcription est bloquée » ? Corrige la cause puis clique « Réessayer les morceaux en échec ».": "কমলা ব্যানার “ট্রান্সক্রিপশন আটকে আছে” দেখলে কারণ ঠিক করুন, তারপর “ব্যর্থ অংশগুলো আবার চেষ্টা করুন” চাপুন।",
     "Après une mise à jour, Jarvis te montre une fois les nouveautés de la version à la place de l'astuce : ferme-les quand tu les as lues.": "আপডেটের পর Jarvis টিপসের জায়গায় একবার সেই সংস্করণের নতুন কী আছে তা দেখায়: পড়া হলে বন্ধ করে দিন।",
     "Tu peux revoir le guide de démarrage à tout moment dans Réglages > Général.": "আপনি যেকোনো সময় সেটিংস > সাধারণে শুরুর গাইড আবার দেখতে পারেন।",
+    "Le bouton à côté des réglages (« Paramètres et état de l'ordinateur ») ouvre un panneau avec la mémoire, le processeur et l'espace libre : utile pour le mode local.": "সেটিংসের পাশের বোতাম («সেটিংস ও কম্পিউটারের অবস্থা») মেমরি, প্রসেসর ও খালি জায়গার একটি প্যানেল খোলে: লোকাল মোডের জন্য কাজের।",
+    "Réglages > Intelligence artificielle : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Ajouter une IA > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet.": "সেটিংস > কৃত্রিম বুদ্ধিমত্তা: «পেইড» চিহ্নিত মডেলগুলো তোমার কী-এর ফ্রি প্ল্যানে নেই। আর «AI যোগ করো > Whisper (লোকালি ইনস্টল)» এই পিসিতেই, ইন্টারনেট ছাড়া, তোমার কণ্ঠ লেখে।",
+    "Réglages > Connecteurs et outils : branche plusieurs connecteurs E-mail, Notion, Slack ou Webhook, chacun avec son nom (« Notion · Asso A », « Slack · #direction »…). Le bouton « Envoyer vers » d'une note les propose tous.": "সেটিংস > কানেক্টর ও টুল: একাধিক ই-মেল, Notion, Slack বা Webhook কানেক্টর যুক্ত করো, প্রতিটির নিজের নাম («Notion · সংগঠন A», «Slack · #পরিচালনা»…)। নোটের «পাঠাও» বোতাম সবগুলো দেখায়।",
     // AI choice (ai-setup.js)
     "Adresse d'Ollama": "Ollama-এর ঠিকানা",
     "Tester la connexion": "সংযোগ পরীক্ষা করো",

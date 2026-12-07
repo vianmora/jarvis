@@ -66,6 +66,9 @@ I18N_PACKS.zh = {
     "Bandeau orange « La transcription est bloquée » ? Corrige la cause puis clique « Réessayer les morceaux en échec ».": "看到橙色的“转录已被阻止”横幅？先排除原因，再点击“重试失败的片段”。",
     "Après une mise à jour, Jarvis te montre une fois les nouveautés de la version à la place de l'astuce : ferme-les quand tu les as lues.": "更新后，Jarvis 会在提示的位置只显示一次该版本的新功能：读完后关闭即可。",
     "Tu peux revoir le guide de démarrage à tout moment dans Réglages > Général.": "你可以随时在“设置 > 常规”中重新查看入门指南。",
+    "Le bouton à côté des réglages (« Paramètres et état de l'ordinateur ») ouvre un panneau avec la mémoire, le processeur et l'espace libre : utile pour le mode local.": "设置旁边的按钮（“设置和电脑状态”）会打开一个面板，显示内存、处理器和可用空间：适合本地模式。",
+    "Réglages > Intelligence artificielle : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Ajouter une IA > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet.": "设置 > 人工智能：标有“付费”的模型不包含在你密钥的免费套餐中。而“添加 AI > Whisper（本地安装）”可在这台电脑上离线转写你的语音。",
+    "Réglages > Connecteurs et outils : branche plusieurs connecteurs E-mail, Notion, Slack ou Webhook, chacun avec son nom (« Notion · Asso A », « Slack · #direction »…). Le bouton « Envoyer vers » d'une note les propose tous.": "设置 > 连接器和工具：可连接多个邮件、Notion、Slack 或 Webhook 连接器，每个都有自己的名字（“Notion · 协会 A”、“Slack · #管理层”……）。笔记的“发送到”按钮会列出全部。",
     // AI choice (ai-setup.js)
     "Adresse d'Ollama": "Ollama 地址",
     "Tester la connexion": "测试连接",
