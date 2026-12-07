@@ -1831,7 +1831,7 @@ function showUpdateCard(u) {
   $("update-install").disabled = false;
   $("update-msg").textContent = "";
 }
-// Penpot (Navigation / Barre du haut): the chip sits before Focus. When the round buttons leave no room for it,
+// Penpot (Navigation / Barre du haut): the chip sits before the round buttons. When the round buttons leave no room for it,
 // it moves to the left, beside ☰, and when even that is too tight it shrinks to its dot (the label stays for screen readers).
 function placeUpdateChip() {
   const bar = document.querySelector(".topbar"), chip = $("update-chip");

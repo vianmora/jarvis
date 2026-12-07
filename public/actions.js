@@ -19,10 +19,13 @@
   // ---- styles (kept here so style.css stays untouched) ----
   const css = document.createElement("style");
   css.textContent = `
-.pc-banner { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 9000; display: flex; align-items: center; gap: 10px; max-width: min(640px, 92vw);
+/* In the page flow under the top bar, so it never covers the tabs (#188). */
+.pc-banner { position: relative; z-index: 5; flex: 0 0 auto; align-self: center; margin: 0 auto 8px; display: flex; align-items: center; gap: 10px; max-width: min(640px, 92vw);
   background: var(--couleur-orange-50); color: var(--couleur-orange-600); border: 1px solid currentColor; border-radius: 999px; padding: 6px 8px 6px 14px; font-size: 0.9rem; box-shadow: 0 4px 16px rgba(0,0,0,.12); }
 .pc-banner span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pc-banner button { flex: none; }
+/* display: flex above would otherwise beat the hidden attribute and keep the banner on screen (#188). */
+.pc-banner[hidden] { display: none; }
 .tool-card .pc-summary { white-space: pre-wrap; word-break: break-word; margin: 0 0 8px; }
 .tool-card .pc-warn { color: var(--couleur-orange-600); font-size: 0.88rem; margin: 0 0 8px; }
 .tool-card .pc-always { display: flex; gap: 6px; align-items: center; font-size: 0.88rem; margin: 0 0 8px; }
@@ -313,9 +316,11 @@
   const bannerStop = el("button", "pill-btn primary", "Arrêter"); bannerStop.type = "button";
   bannerStop.addEventListener("click", () => stopAll("page"));
   banner.append(bannerText, bannerStop);
-  document.body.append(banner);
+  const topbar = document.querySelector(".topbar");
+  if (topbar) topbar.after(banner); else document.body.prepend(banner);
 
   async function stopAll(source) {
+    banner.hidden = true;   // at once, even if the server is slow to answer
     await api("POST", "/api/actions/stop", { source });
     if (window.pendingToolConfirm) window.pendingToolConfirm = null;
     for (const c of document.querySelectorAll(".tool-card")) {

@@ -100,13 +100,13 @@ Ces informations sont enregistrées sur ton PC (`%APPDATA%\Jarvis`), mais elles 
 - Quand un rendez-vous commence, une notification s'affiche près de l'horloge et un bandeau apparaît dans Jarvis.
 - Tu peux demander à Jarvis « qu'est-ce que j'ai demain ? » : il connaît tes rendez-vous des 7 prochains jours (ils sont envoyés à l'IA choisie avec tes questions).
 
-**Onglet Notes** (le premier des trois onglets en haut : Notes · Dialogue · Réunion, ouvert au lancement) : tes notes personnelles.
+**Onglet Notes** (le troisième des onglets en haut : Réunions · Dialogue · Notes · Focus) : tes notes personnelles.
 - **Nouvelle note** ouvre une note vide : un titre, le texte, la date. Tout est enregistré automatiquement ; une note laissée vide est supprimée en la quittant.
 - Le **bouton micro** de la note dicte à l'endroit du curseur (ou à la place du texte sélectionné), avec la même chaîne que la dictée Ctrl + Windows ; clique à nouveau pour arrêter. Ctrl + Windows dicte aussi dans la note ouverte.
 - Dis ou écris à Jarvis « nouvelle note perso » : il crée la note, ouvre l'onglet Notes et se met à t'écouter.
 - Les notes sont gardées dans le dossier `notes` des données de Jarvis, une par fichier.
 
-**Onglet Réunion** : la prise de notes de réunion.
+**Onglet Réunions** (le premier en haut, ouvert au lancement) : la prise de notes de réunion.
 - **+ Nouvelle note** : ouvre une note et lance l'enregistrement. Jarvis enregistre deux pistes séparées : ton micro (toi) et le son de ton PC (les autres participants de la visio). Pense à les prévenir.
 - Tes rendez-vous du jour et du lendemain apparaissent en haut : « Démarrer » (rendez-vous en cours ou qui commence dans 15 min) ouvre la note et enregistre ; « Préparer » ouvre la note sans enregistrer. Le bandeau « ton rendez-vous commence » propose aussi « Prendre des notes ».
 - **Agenda** (bouton calendrier) : clique sur un rendez-vous pour voir le détail et le lien « Rejoindre la réunion ». À droite : « Préparer » (ouvre la note), « Rejoindre » (seulement s'il y a un lien visio et que ça commence dans 15 min : ouvre la visio, la note et l'enregistrement) ou « Ouvrir la note ».
@@ -152,7 +152,7 @@ Quand tu lui demandes, Jarvis **propose** l'action dans la discussion avec ce qu
 - « Jarvis, note que je dois rappeler le garage » : la ligne s'ajoute à la note ouverte, sinon à la note « Notes rapides ».
 - « Crée les tâches de ma réunion avec Marc » : Jarvis affiche les tâches à confirmer avant de les créer dans Notion.
 
-**Mode focus** (bouton cible en haut à droite) : dis sur quoi tu veux travailler et combien de temps. Jarvis découpe la tâche en 3 à 5 étapes. Les durées proposées (ajoute ou retire-en, ★ = celle par défaut) et la liste des sites qui distraient se règlent dans Réglages > Mode focus.
+**Mode focus** (onglet **Focus**, le dernier des onglets en haut) : dis sur quoi tu veux travailler et combien de temps. Jarvis découpe la tâche en 3 à 5 étapes. Les durées proposées (ajoute ou retire-en, ★ = celle par défaut) et la liste des sites qui distraient se règlent dans Réglages > Mode focus.
 - Une petite fenêtre reste au-dessus de tes fenêtres (en bas à droite, déplaçable) avec le chrono et l'étape en cours : ✓ pour la cocher, ■ deux fois pour terminer, clic sur le texte pour ouvrir Jarvis.
 - Si un site ou une appli qui distrait passe devant (YouTube, Instagram, X, TikTok… liste modifiable), un rappel s'affiche en grand avec ta tâche : « Retourner à ma tâche » réduit la fenêtre qui distrait (rien n'est fermé).
 - À la fin (temps écoulé, toutes les étapes cochées ou arrêt), Jarvis fait un petit bilan : ce que tu as fini, combien de fois tu as décroché. L'historique de tes sessions est en bas du panneau.
@@ -168,7 +168,7 @@ Les raccourcis Windows habituels (Ctrl + Windows + flèche, Ctrl + Windows + D�
 **L'assistant (Alt + Windows)** : la capture ne concerne que la fenêtre où tu es (ou, si c'est Jarvis, la dernière que tu utilisais), prise au moment où tu appuies. Elle part avec ta question à l'IA de « Conversation et synthèses », qui doit savoir lire les images (Gemini, Claude, GPT-4o…) : sinon Jarvis te le dit. Elle n'est jamais enregistrée, et si tu ne dis rien elle est oubliée. Jarvis refuse les gestionnaires de mots de passe (KeePass, Bitwarden, 1Password…) et la navigation privée, comme pour « Lire l'écran ».
 
 ## Dictionnaire
-Le bouton **Dictionnaire** (le livre, en haut à droite, à côté de l'engrenage) a deux parties :
+Le bouton **Dictionnaire** (le livre, en bas du panneau de droite ouvert par l'engrenage, juste au-dessus de **Paramètres**) a deux parties :
 - **Mots à reconnaître** : noms, outils et acronymes que Jarvis doit toujours bien écrire. Ils sont ajoutés à la consigne envoyée au moteur de transcription, pour la dictée et pour les réunions (un mot par ligne).
 - **Raccourcis texte** : ce que tu ne devrais pas avoir à dire deux fois. Choisis un mot déclencheur (par exemple « mon lien ») et le texte à écrire (une URL, une intro, une signature, un prompt). Quand tu dictes et que tu prononces le déclencheur, Jarvis écrit le texte enregistré à la place. La casse, les accents et la ponctuation n'ont pas d'importance, et un déclencheur plus long l'emporte sur un plus court. Rien n'est remplacé dans les transcriptions de réunion ni dans le dialogue avec Jarvis.
 
@@ -207,7 +207,9 @@ Tout se règle dans **Réglages > Connecteurs et outils > Serveurs MCP (plugins)
 Le **panneau de droite** (bouton engrenage, en haut à droite) montre comment ton ordinateur tient le coup, ce qui compte surtout pour le mode local (whisper.cpp, Ollama) : mémoire (RAM), processeur, espace disque libre et batterie (sur un portable seulement).
 Quand le moteur local tourne, il affiche aussi ce qu'il consomme (mémoire et part du processeur) et le modèle choisi.
 Si le modèle demande plus de mémoire que ton ordinateur n'en a, ou s'il en reste peu en ce moment, une alerte propose de **Passer à un modèle plus léger** : elle t'amène au choix du modèle local dans **Réglages > Intelligence artificielle**.
-Les mesures se rafraîchissent toutes les 2 secondes, seulement tant que le panneau est ouvert, et n'ont pas besoin de droits administrateur. Le bouton **Paramètres** du panneau ouvre les réglages complets.
+Les mesures se rafraîchissent toutes les 2 secondes, seulement tant que le panneau est ouvert, et n'ont pas besoin de droits administrateur. Le bouton **Paramètres** du panneau ouvre les réglages complets, et **Dictionnaire**, juste au-dessus, ouvre le dictionnaire.
+
+**Statistiques**, sous les jauges : quatre chiffres, gardés sur ton ordinateur seulement : mots dictés, mots par minute (vitesse de dictée), durée totale des réunions et échanges en Dialogue.
 
 Sous les statistiques, **Un problème, une envie ?** déplie un petit formulaire : choisis **Problème** ou **Envie**, écris ton message, et ajoute si tu veux ton nom et ton e-mail (seulement si tu souhaites une réponse). Le serveur de Jarvis l'envoie par e-mail à l'auteur. Seul ce que tu tapes est envoyé, avec la version de Jarvis et ton système (Windows, macOS ou Linux) : jamais tes clés, tes réglages, tes notes ni tes conversations. Les messages sont limités à 4000 caractères et à quelques envois par heure.
 

@@ -100,13 +100,13 @@ This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the
 - When an appointment starts, a notification appears next to the clock and a banner shows up in Jarvis.
 - You can ask Jarvis "qu'est-ce que j'ai demain ?" (what do I have tomorrow?): it knows your appointments for the next 7 days (they are sent to the chosen AI with your questions).
 
-**Notes tab** (the first of the three tabs at the top: Notes · Dialogue · Réunion, open at launch): your personal notes.
+**Notes tab** (the third of the tabs at the top: Réunions · Dialogue · Notes · Focus): your personal notes.
 - **Nouvelle note** (New note) opens an empty note: a title, the text, the date. Everything is saved automatically; a note left empty is deleted when you leave it.
 - The note's **microphone button** dictates where the cursor is (or over the selected text), through the same pipeline as Ctrl + Windows dictation; click again to stop. Ctrl + Windows also dictates into the open note.
 - Say or type "nouvelle note perso" (new personal note) to Jarvis: it creates the note, opens the Notes tab and starts listening.
 - Notes are kept in the `notes` folder of Jarvis's data, one per file.
 
-**Réunion tab** (Meeting): meeting notes.
+**Réunions tab** (Meetings, the first tab at the top, open at launch): meeting notes.
 - **+ Nouvelle note** (New note): opens a note and starts recording. Jarvis records two separate tracks: your microphone (you) and your PC's sound (the other people in the call). Remember to tell them.
 - Today's and tomorrow's appointments appear at the top: **Démarrer** (Start, for an appointment in progress or starting within 15 minutes) opens the note and records; **Préparer** (Prepare) opens the note without recording. The "your appointment is starting" banner also offers **Prendre des notes** (Take notes).
 - **Calendar** (calendar button): click an appointment to see its details and the **Rejoindre la réunion** (Join the meeting) link. On the right: **Préparer** (opens the note), **Rejoindre** (Join: only if there is a video-call link and it starts within 15 minutes; opens the call, the note and the recording) or **Ouvrir la note** (Open the note).
@@ -151,7 +151,7 @@ When you ask, Jarvis **proposes** the action in the chat with what it will send:
 - "Jarvis, note que je dois rappeler le garage" (Jarvis, note that I must call the garage back): the line is added to the open note, otherwise to the **Notes rapides** (Quick notes) note.
 - "Crée les tâches de ma réunion avec Marc" (create the tasks from my meeting with Marc): Jarvis shows the tasks to confirm before creating them in Notion.
 
-**Focus mode** (target button at the top right): say what you want to work on and for how long. Jarvis splits the task into 3 to 5 steps. The suggested durations (add or remove some, ★ = default) and the list of distracting sites are set in Réglages > **Mode focus**.
+**Focus mode** (the **Focus** tab, last of the tabs at the top): say what you want to work on and for how long. Jarvis splits the task into 3 to 5 steps. The suggested durations (add or remove some, ★ = default) and the list of distracting sites are set in Réglages > **Mode focus**.
 - A small window stays on top of your windows (bottom right, movable) with the timer and the current step: ✓ checks it, ■ twice ends the session, a click on the text opens Jarvis.
 - If a distracting site or app comes to the front (YouTube, Instagram, X, TikTok… the list is editable), a large reminder shows your task: **Retourner à ma tâche** (Back to my task) minimises the distracting window (nothing is closed).
 - At the end (time is up, all steps checked, or stopped), Jarvis gives a short review: what you finished, how many times you drifted. Your session history is at the bottom of the panel.
@@ -167,7 +167,7 @@ The usual Windows shortcuts (Ctrl + Windows + arrow, Ctrl + Windows + D…) keep
 **The assistant (Alt + Windows)**: the capture is only the window you are in (or, if that is Jarvis, the last one you used), taken when you press the keys. It goes with your question to the "Conversation and summaries" AI, which must read images (Gemini, Claude, GPT-4o…): otherwise Jarvis says so. It is never saved, and is forgotten if you say nothing. Jarvis refuses password managers (KeePass, Bitwarden, 1Password…) and private browsing, as for "Read the screen".
 
 ## Dictionary
-The **Dictionary** button (the book, top right, next to the gear) has two parts:
+The **Dictionary** button (the book, at the bottom of the right-hand panel opened by the gear, just above **Settings**) has two parts:
 - **Words to recognise**: names, tools and acronyms Jarvis must always spell right. They are added to the instructions sent to the transcription engine, for dictation and for meetings (one word per line).
 - **Text shortcuts**: what you should never have to say twice. Pick a trigger word (for example "my link") and the text to write (a URL, an intro, a signature, a prompt). When you dictate and say the trigger, Jarvis writes the saved text instead. Case, accents and punctuation do not matter, and a longer trigger wins over a shorter one. Nothing is replaced in meeting transcripts or in the dialog with Jarvis.
 
@@ -206,7 +206,9 @@ Everything is in **Settings > Connectors and tools > MCP servers (plugins)**:
 The **right-hand panel** (gear button, top right) shows how your computer is coping, which matters most for the local mode (whisper.cpp, Ollama): memory (RAM), processor, free disk space and battery (only on a laptop).
 When the local engine is running, it also shows what it uses (memory and share of the processor) and the model you chose.
 If the model needs more memory than your computer has, or little memory is available right now, a warning offers **Switch to a lighter model**: it takes you to the choice of the local model in **Settings > Artificial intelligence**.
-Measurements refresh every 2 seconds, only while the panel is open, and need no administrator rights. The panel's **Settings** button opens the full settings.
+Measurements refresh every 2 seconds, only while the panel is open, and need no administrator rights. The panel's **Settings** button opens the full settings, and **Dictionary**, just above it, opens the dictionary.
+
+**Statistics**, under the gauges: four figures, kept on your computer only: words dictated, words per minute (dictation speed), total meeting time, and exchanges in Dialogue.
 
 Under the statistics, **Got a problem or an idea?** unfolds a small form: pick **Problem** or **Idea**, write your message, and optionally add your name and e-mail (only if you want an answer). Jarvis's server sends it by e-mail to the author. Only what you type is sent, with the Jarvis version and your system (Windows, macOS or Linux): never your keys, settings, notes or conversations. Messages are limited to 4000 characters and a few per hour.
 
