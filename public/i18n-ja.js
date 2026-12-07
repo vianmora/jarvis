@@ -1225,3 +1225,20 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Le bouton haut-parleur en haut à droite de la sphère coupe la voix de Jarvis : il répond alors seulement par écrit.": "球の右上のスピーカーボタンで Jarvis をミュートできます。その間は文字だけで答えます。",
   "Le panneau de droite (engrenage en haut) affiche tes statistiques : mots dictés, réunions, échanges. Elles restent sur ton ordinateur.": "右のパネル（上の歯車）に統計が表示されます：音声入力の単語数、会議、やり取り。データはあなたのパソコンにだけ残ります。",
 });
+// Notes tab: personal notes (perso-notes.js, notes-perso.js, #152)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Réunions": "会議",
+  "Tes notes personnelles : écris-les, ou clique sur le micro pour les dicter.": "個人用のノートです。入力するか、マイクをクリックして口述できます。",
+  "Aucune note pour l'instant. Clique sur « Nouvelle note », ou dis « nouvelle note perso » à Jarvis.": "まだノートはありません。「新しいノート」をクリックするか、Jarvis に「新しい個人メモ」と言ってください。",
+  "Note vide": "空のノート",
+  "Dicter dans la note": "ノートに口述する",
+  "Arrêter la dictée": "口述を止める",
+  "Écris ou dicte ta note…": "ノートを入力または口述…",
+  "Je t'écoute : parle, le texte s'écrit à l'endroit du curseur. Clique à nouveau sur le micro pour arrêter.": "聞いています。話すと、カーソルの位置に文字が書き込まれます。もう一度マイクをクリックすると止まります。",
+  "Supprimer définitivement cette note ?": "このノートを完全に削除しますか？",
+  "Nouvelle note perso ouverte : je t'écoute.": "新しい個人メモを開きました。聞いています。",
+  "Ouvre Réunion : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "「会議」を開くと、Jarvis が会議をリアルタイムで文字起こしし、要約を書き、やるべきタスクを抜き出します。",
+  "L'onglet Réunion (en haut, après Notes et Dialogue) sert à prendre des notes de réunion.": "「会議」タブ（上部、「ノート」と「チャット」の後）は会議のメモ用です。",
+  "L'onglet Notes garde tes notes perso : dis « nouvelle note perso » à Jarvis, il ouvre une note et t'écoute.": "「ノート」タブには個人メモが保存されます。Jarvis に「新しい個人メモ」と言うと、ノートを開いて聞き取りを始めます。",
+  "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement.": "「会議」では、今日の予定に「開始」ボタンがあり、ノートを開いて録音を始めます。",
+});

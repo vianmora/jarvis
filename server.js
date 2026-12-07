@@ -19,6 +19,7 @@ const prompts = require("./prompts");
 const tools = require("./tools");
 const dictionary = require("./dictionary-store");
 const focus = require("./focus");
+const notesPerso = require("./notes-perso");
 const shortcuts = require("./shortcuts");
 const assistant = require("./assistant");
 const { createStats } = require("./stats");
@@ -38,6 +39,7 @@ agenda.init(DATA_DIR);
 dictionary.init({ dataDir: DATA_DIR });
 const profileSource = require("./profile-source").createProfileSource({ dataDir: DATA_DIR, log: (m) => console.error("[Jarvis]", m) });
 connectors.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a), removeKey: (...a) => removeKey(...a) });
+notesPerso.init(DATA_DIR);
 tools.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a) });
 
 const SETTINGS_FILE = path.join(DATA_DIR, "reglages.json");
@@ -221,6 +223,7 @@ function parseAction(kind, arg) {
   if (kind === "MINUTEUR") { const minutes = num(first, 24 * 60); return minutes ? { type: "timer", minutes, label: rest.join(" | ").slice(0, 100) || "Minuteur" } : null; }
   if (kind === "POMODORO") return { type: "pomodoro", cycles: Math.round(num(first, 12)) || 4, work: num(rest[0], 120) || 25, rest: num(rest[1], 60) || 5 };
   if (kind === "NOTE") return arg ? { type: "note", text: arg.slice(0, 1000) } : null;
+  if (kind === "NOTEPERSO") return { type: "perso-note", text: arg.slice(0, 2000) };   // the page opens the Notes tab and listens (#152)
   if (kind === "TACHES") {
     let all = [];
     try { all = meetings.list().filter((m) => m.hasSummary || m.chunks); } catch (_) {}
@@ -246,7 +249,7 @@ function applyMemoryTags(raw) {
       forgotten.push(...forgetMemory(f));
       return "";
     })
-    .replace(/\[\[\s*(RAPPEL|MINUTEUR|POMODORO|NOTE|TACHES)\s*(?::\s*([\s\S]*?))?\]\]/gi, (_, kind, arg) => {
+    .replace(/\[\[\s*(RAPPEL|MINUTEUR|POMODORO|NOTEPERSO|NOTE|TACHES)\s*(?::\s*([\s\S]*?))?\]\]/gi, (_, kind, arg) => {
       const a = parseAction(kind.toUpperCase(), String(arg || "").trim());
       if (a) actions.push(a);
       return "";
@@ -280,6 +283,7 @@ N'invente aucun rendez-vous ; si l'information n'y est pas, dis-le :\n${rdv}`;
 - Minuteur (« minuteur 10 minutes pour les pâtes ») : [[MINUTEUR: minutes | libellé court]].
 - Pomodoro : [[POMODORO: nombre de cycles | minutes de travail | minutes de pause]] (par défaut 4 | 25 | 5).
 - Note rapide (« note que… », « ajoute à mes notes… ») : [[NOTE: le texte à noter, reformulé proprement]]. Il s'ajoute à la note ouverte ou à la note « Notes rapides ».
+- Nouvelle note perso (« ouvre une nouvelle note perso », « je veux dicter une note ») : [[NOTEPERSO]], ou [[NOTEPERSO: texte de départ]] s'il dicte déjà le contenu. Jarvis ouvre l'onglet Notes avec une note vide et se met à écouter.
 - Tâches Notion depuis une réunion (« crée les tâches de ma réunion avec … ») : [[TACHES: titre ou participant de la réunion]] (vide = la dernière réunion). Jarvis affiche la liste des tâches à confirmer : rien n'est créé avant la confirmation.
 Ces actions ne marchent que tant que la fenêtre de Jarvis est ouverte ; dis-le si on te demande un rappel lointain.
 CALCULS ET CONVERSIONS : calcule avec soin, étape par étape dans ta tête, et donne le résultat exact (arrondi raisonnable) dans une phrase facile à dire, avec l'unité en toutes lettres.`;
@@ -1352,6 +1356,8 @@ const server = http.createServer(async (req, res) => {
     }
 
     // where the meeting notes are saved (issue #7)
+    // personal notes of the Notes tab (notes-perso.js)
+    if (await notesPerso.handle(req, res, url, { readBody, sendJson })) return;
     if (url === "/api/notes-folder") {
       if (req.method === "GET") return sendJson(res, 200, meetings.folderInfo());
       if (req.method === "PUT") { const r = meetings.setFolder(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }

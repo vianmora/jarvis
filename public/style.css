@@ -1435,6 +1435,20 @@ html[dir="rtl"] body:has(#side-panel:not([hidden])) { padding-right: 0; padding-
 .set-sec #profile-preview[hidden] { display: none; }
 
 
+/* Notes tab: personal notes (perso-notes.js, #152) */
+html[data-view="perso"] .stage, html[data-view="perso"] #new-session-btn, html[data-view="perso"] #session-label { display: none; }
+html[data-view="perso"] #history-btn { visibility: hidden; }
+.perso-view { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--espace-8); max-width: 860px; width: 100%; margin: 0 auto; padding: var(--espace-8) var(--espace-6) var(--espace-20); }
+.perso-view[hidden] { display: none; }
+.perso-bar { display: flex; align-items: center; gap: var(--espace-8); }
+.perso-bar .note-saved { flex: 1; text-align: end; }
+.perso-mic.on { background: var(--grad); color: var(--texte-sur-accent); border-color: transparent; animation: blink 1.4s ease-in-out infinite; }
+.perso-title { border: none; background: none; outline: none; font: inherit; font-size: 1.8rem; font-weight: 600; color: var(--ink); padding: 0; }
+.perso-date { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.perso-text { flex: 1; min-height: 40vh; resize: none; border: 1px solid var(--line); border-radius: 18px; background: var(--fond-surface); padding: var(--espace-16) var(--espace-20); font: inherit; font-size: 1.04rem; line-height: 1.7; color: var(--ink); caret-color: var(--accent); outline: none; }
+.perso-text:focus { border-color: var(--accent); }
+.perso-hint { margin: 0; font-size: 0.85rem; }
+.perso-hint[hidden] { display: none; }
 /* Sphere area: mute button, hotkey help (under the sphere, or a popover behind a "?" on narrow screens), and the side panel's statistics. */
 .orb-tools { position: absolute; top: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: var(--espace-6); z-index: 2; }
 .orb-tool { width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%; background: var(--fond-surface); color: var(--muted); font: inherit; font-weight: 700; cursor: pointer; }
