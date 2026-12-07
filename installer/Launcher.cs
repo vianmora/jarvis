@@ -326,6 +326,7 @@ class TrayContext : ApplicationContext
 
         RecorderLink.Start();
         ScreenGrab.Start();
+        Actions.Start();
 
         visibility.Tick += (s, e) => UpdateBubble();
         visibility.Start();
@@ -2055,6 +2056,7 @@ static class RecorderLink
                             else if (cmd == "view") HotkeyWatcher.PageView = Convert.ToString(msg.ContainsKey("view") ? msg["view"] : "") == "notes" ? "notes" : "dialog";
                             else if (cmd == "shortcuts-pause") HotkeyWatcher.Pause(msg.ContainsKey("on") && msg["on"] is bool && (bool)msg["on"]);
                             else if (cmd == "dictation-state") { if (!(msg.ContainsKey("on") && msg["on"] is bool && (bool)msg["on"])) HotkeyWatcher.PageStopped(); }
+                            else if (cmd.StartsWith("act-")) Actions.Handle(cmd, msg);   // acting on the computer (#162, Actions.cs)
                         }
                     }
                 }

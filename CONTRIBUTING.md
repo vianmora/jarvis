@@ -45,13 +45,16 @@ flowchart LR
 | [connector.js](connector.js), [mailer.js](mailer.js) | Notion and SMTP calls, given one connector's settings and secret |
 | [tools.js](tools.js) | Webhooks and Brevo actions the AI may propose, sent only after the user confirms |
 | [stats.js](stats.js) | Usage counters (`statistiques.json`): `GET /api/stats`, `POST /api/stats/dictation` `{ words, seconds }` |
+| [local-tools.js](local-tools.js) | Acting on the computer (#162), off by default: the closed list of `pc-*` tools offered through [tools.js](tools.js) (open, web search and page reading, download, print, screen and clipboard reading, keyboard, sequences, driven browser), allow-lists, "always allow", confirmation, `actions.log`, emergency stop, SSRF-guarded downloads. Reading tools run inside the chat turn and their result goes back to the model framed as untrusted data; anything proposed after it is flagged and always confirmed again |
+| [browser-pilot.js](browser-pilot.js) | Driven browser: a Chrome with its own empty profile (`navigateur-pilote/`), driven through the DevTools protocol on 127.0.0.1 with Node's `WebSocket`; never fills password or payment fields |
 | [focus.js](focus.js) | Focus mode: steps, timer, distraction detection |
 | [notes-perso.js](notes-perso.js) | Personal notes of the Notes tab: one JSON file per note, routes `GET`/`POST /api/notes`, `GET`/`PUT`/`DELETE /api/notes/<id>` |
 | [shortcuts.js](shortcuts.js), [assistant.js](assistant.js) | Keyboard shortcuts (format, rules, conflicts) and screen captures sent to the AI (models that read images, private windows, the assistant's capture) |
 | [profile-source.js](profile-source.js) | Optional profile read from a local file or a web address (cached) |
 | [prompts.js](prompts.js) | Default and editable system prompts (dictation clean-up, which also receives the dictionary words, and Dialogue); `prompts` in `reglages.json` keeps only overrides (#158) |
-| [public/](public/) | The interface: `app.js` (dialog and voice), `perso-notes.js` (Notes tab: personal notes, dictation at the cursor, « nouvelle note perso » command), `notes.js` (Réunion tab: meetings, and the switch between the three tabs), `connectors.js` (Settings > Connectors and tools), `sphere.js` (the animated sphere), `welcome.js` (guided first launch), `tutorial.js` (5-card mini-tutorial after it), `tips.js` ("Did you know?" banner), `dictionary.js` (Dictionary panel and snippet replacement in dictation) |
+| [public/](public/) | The interface: `app.js` (dialog and voice), `perso-notes.js` (Notes tab: personal notes, dictation at the cursor, « nouvelle note perso » command), `notes.js` (Réunion tab: meetings, and the switch between the three tabs), `connectors.js` (Settings > Connectors and tools), `sphere.js` (the animated sphere), `welcome.js` (guided first launch), `tutorial.js` (5-card mini-tutorial after it), `tips.js` ("Did you know?" banner), `dictionary.js` (Dictionary panel and snippet replacement in dictation), `actions.js` (Settings > Computer control, confirmation cards of computer actions, the stop banner) |
 | [installer/Launcher.cs](installer/Launcher.cs) | `Jarvis.exe`: tray icon, keyboard hook, recording, floating sphere, focus window |
+| [installer/Actions.cs](installer/Actions.cs) | `Jarvis.exe`, acting on the computer: the `act-*` orders of [local-tools.js](local-tools.js) (open an allowed app, print through the file's `print`/`printto` verb, read the active window with UI Automation or the clipboard, keys and UIA clicks in the allowed app only), sensitive windows refused, Ctrl + Alt + Esc emergency stop |
 | [installer/Setup.cs](installer/Setup.cs) | `Jarvis-Setup.exe`: per-user installer that embeds every file above and its own `node.exe` |
 | [installer/Theme.cs](installer/Theme.cs) | Shared look (light, violet gradient, rounded) of the native installer, uninstall and error windows |
 | [installer/node-runtime.txt](installer/node-runtime.txt) | The Node.js version shipped in every installer, with the SHA-256 of each download |
@@ -74,6 +77,10 @@ The installed app keeps everything in `%APPDATA%\Jarvis` (Windows), `~/Library/A
 | `etat-modeles.json` | State of each model of the lists (`provider:model`): paused until a date (quota, overload) or blocked (refused key, model not on this plan, unknown model), with the reason; `plan:<provider>` when a key reached a paid model. No key, only a short fingerprint |
 | `raccourcis.json` | Keyboard shortcuts of `Jarvis.exe` (`talk`, `handsfree`, `assistant`), written by [shortcuts.js](shortcuts.js) and reread by the launcher when the file changes |
 | `transcription.log` (+ `transcription.old.log`) | One line per meeting chunk event: `queued`, `start` (tracks, bytes), `done` (call time `ms`, engine/host, segment count), `silent`, `failed`/`gave-up` (code, sanitised error). Rotated past 512 KB. Never a key nor transcribed text |
+
+| `actions.json` | Acting on the computer: `enabled` (false by default), `families`, allowed `folders` and `apps`, search `engine`, `downloadDomains`, `browserDomains`, `always` (the "always allow" keys `kind:type:target`) |
+| `actions.log` (+ `actions.log.1`) | One line per computer action: `date \| tool \| target \| result \| by` (`clic`, `voix`, `toujours`, `lecture`, `plan`, `raccourci`…). URLs without their query string, typed text as a length only. Rotated past 1 MB |
+| `navigateur-pilote/` | The driven browser's own Chrome profile, separate from Jarvis's window and from the user's Chrome |
 
 These names are in French because existing installs rely on them.
 The local transcription engine keeps whisper.cpp and its models in `whisper/` inside the data folder.
