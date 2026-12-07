@@ -1161,6 +1161,34 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Le webhook met trop de temps à répondre.": "Webhook の応答に時間がかかりすぎています。",
   "Impossible de joindre le webhook (vérifie ta connexion).": "Webhook に接続できません（接続を確認してください）。",
   "Notion met trop de temps à répondre.": "Notion の応答に時間がかかりすぎています。",
+  // editable AI prompts (chain-ui.js, #158)
+  "Consignes de l'IA": "AI への指示",
+  "Consigne de nettoyage de la dictée": "音声入力のクリーンアップ指示",
+  "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement.": "他のアプリで音声入力したテキスト（口癖、句読点、言い直し）を整えるためのものです。話した内容に従うことはありません。プロフィールは自動で追加されます。",
+  "Consigne de Jarvis (Dialogue)": "Jarvis への指示（会話）",
+  "Sa personnalité et sa façon de répondre. Garde {{date}} et {{longueur}} : Jarvis y met la date et la longueur choisie. Ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement.": "性格と答え方です。{{date}} と {{longueur}} は残してください。Jarvis が日付と選んだ長さを入れます。プロフィール、好み、記憶、予定、アクション（リマインダー、メモなど）は自動で追加されます。",
+  "Nettoyer le texte dicté dans les autres applis avec l'IA (un peu plus lent, le texte brut est écrit si l'IA ne répond pas)": "他のアプリに音声入力したテキストを AI で整える（少し遅くなります。AI が応答しない場合は元のテキストが入力されます）",
+  "Revenir au texte par défaut": "初期のテキストに戻す",
+  "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original.": "設定 > 人工知能の一番下で、音声入力のクリーンアップ指示と Jarvis の指示を編集できます。「初期のテキストに戻す」で元に戻ります。",
+});
+// usage statistics, mute button, hotkey help
+Object.assign(I18N_PACKS.ja.strings, {
+  "Comment parler à Jarvis": "Jarvis への話しかけ方",
+  "Couper la voix de Jarvis": "Jarvis をミュートする",
+  "Rétablir la voix de Jarvis": "Jarvis のミュートを解除する",
+  "Jarvis parle à voix haute": "Jarvis が声に出して話す",
+  "Décoché, Jarvis répond seulement par écrit. Le bouton haut-parleur en haut à droite de la sphère fait la même chose.": "オフにすると、Jarvis は文字だけで答えます。球の右上のスピーカーボタンでも同じ操作ができます。",
+  "Statistiques": "統計",
+  "Mots dictés": "音声入力した単語数",
+  "Mots dictés ce mois-ci": "今月音声入力した単語数",
+  "Vitesse de dictée (mots par minute)": "音声入力の速度（1分あたりの単語数）",
+  "Réunions enregistrées": "録音した会議",
+  "Durée des réunions": "会議の合計時間",
+  "Échanges en Dialogue": "対話のやり取り",
+  "Ensemble depuis (jours)": "一緒に過ごした日数",
+  "Ces compteurs restent sur ton ordinateur : ils ne sont jamais envoyés.": "これらのカウンターはあなたのパソコンにだけ保存され、送信されることはありません。",
+  "Le bouton haut-parleur en haut à droite de la sphère coupe la voix de Jarvis : il répond alors seulement par écrit.": "球の右上のスピーカーボタンで Jarvis をミュートできます。その間は文字だけで答えます。",
+  "Le panneau de droite (engrenage en haut) affiche tes statistiques : mots dictés, réunions, échanges. Elles restent sur ton ordinateur.": "右のパネル（上の歯車）に統計が表示されます：音声入力の単語数、会議、やり取り。データはあなたのパソコンにだけ残ります。",
 });
 // Notes tab: personal notes (perso-notes.js, notes-perso.js, #152)
 Object.assign(I18N_PACKS.ja.strings, {

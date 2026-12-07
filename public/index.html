@@ -73,9 +73,14 @@
       </svg>
       <canvas id="orb" aria-label="Jarvis"></canvas>
       <button id="orb-btn" class="orb-btn" aria-label="Activer le mode mains libres"></button>
+      <div class="orb-tools">
+        <button type="button" id="help-btn" class="orb-tool orb-help-btn" title="Comment parler à Jarvis" aria-label="Comment parler à Jarvis" aria-expanded="false" aria-controls="hotkey-help">?</button>
+        <button type="button" id="mute-btn" class="orb-tool" title="Couper la voix de Jarvis" aria-label="Couper la voix de Jarvis" aria-pressed="false"><svg class="ic-sound" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg><svg class="ic-muted" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg></button>
+      </div>
+      <p id="hotkey-help" class="orb-help"></p>
     </div>
 
-    <p id="status" class="status">Clique sur la sphère, ou maintiens Ctrl + Windows pour parler</p>
+    <p id="status" class="status"></p>
     <p id="interim" class="interim"></p>
     <p id="wake-badge" class="wake-badge" hidden title="Jarvis écoute son nom. Désactivable dans Réglages > Voix."><span class="wake-dot"></span>Dis « Jarvis »</p>
 
@@ -308,6 +313,17 @@
         <button type="button" id="side-machine-switch-model" class="link-btn" hidden>Passer à un modèle plus léger</button>
       </div>
     </div>
+    <h3 class="side-title">Statistiques</h3>
+    <dl id="side-stats" class="side-stats">
+      <div><dt>Mots dictés</dt><dd id="stat-words">—</dd></div>
+      <div><dt>Mots dictés ce mois-ci</dt><dd id="stat-words-month">—</dd></div>
+      <div><dt>Vitesse de dictée (mots par minute)</dt><dd id="stat-wpm">—</dd></div>
+      <div><dt>Réunions enregistrées</dt><dd id="stat-meetings">—</dd></div>
+      <div><dt>Durée des réunions</dt><dd id="stat-meetings-time">—</dd></div>
+      <div><dt>Échanges en Dialogue</dt><dd id="stat-dialogues">—</dd></div>
+      <div><dt>Ensemble depuis (jours)</dt><dd id="stat-since">—</dd></div>
+    </dl>
+    <p class="muted">Ces compteurs restent sur ton ordinateur : ils ne sont jamais envoyés.</p>
     </div>
     <button type="button" id="side-settings" class="side-settings">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
@@ -521,6 +537,8 @@
       </section>
       <section class="set-sec" data-sec="voix" hidden>
       <h3>Voix de Jarvis</h3>
+      <label class="check-row"><input type="checkbox" id="speak-toggle" checked /> <span>Jarvis parle à voix haute</span></label>
+      <p class="muted">Décoché, Jarvis répond seulement par écrit. Le bouton haut-parleur en haut à droite de la sphère fait la même chose.</p>
       <div class="row">
         <select id="voice-select"></select>
         <button type="button" id="voice-test" class="pill-btn">Écouter</button>
@@ -748,6 +766,7 @@
   <script src="/chain-ui.js"></script>
   <script src="/welcome.js"></script>
   <script src="/tutorial.js"></script>
+  <script src="/stats-ui.js"></script>
   <script src="/dictionary.js"></script>
   <script src="/tips.js"></script>
 </body>

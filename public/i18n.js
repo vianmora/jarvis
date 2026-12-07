@@ -801,6 +801,23 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Aucune IA n'est configurée.": "No AI is set up.",
     "Reconnaissance vocale de Chrome": "Chrome speech recognition",
     "Transcription sur ce PC (whisper.cpp)": "Transcription on this PC (whisper.cpp)",
+    // mute button, hotkey help, usage statistics, tips
+    "Comment parler à Jarvis": "How to talk to Jarvis",
+    "Couper la voix de Jarvis": "Mute Jarvis",
+    "Rétablir la voix de Jarvis": "Unmute Jarvis",
+    "Jarvis parle à voix haute": "Jarvis speaks aloud",
+    "Décoché, Jarvis répond seulement par écrit. Le bouton haut-parleur en haut à droite de la sphère fait la même chose.": "Unchecked, Jarvis answers in writing only. The speaker button at the top right of the sphere does the same.",
+    "Statistiques": "Statistics",
+    "Mots dictés": "Words dictated",
+    "Mots dictés ce mois-ci": "Words dictated this month",
+    "Vitesse de dictée (mots par minute)": "Dictation speed (words per minute)",
+    "Réunions enregistrées": "Meetings recorded",
+    "Durée des réunions": "Meetings duration",
+    "Échanges en Dialogue": "Dialogue exchanges",
+    "Ensemble depuis (jours)": "Together since (days)",
+    "Ces compteurs restent sur ton ordinateur : ils ne sont jamais envoyés.": "These counters stay on your computer: they are never sent anywhere.",
+    "Le bouton haut-parleur en haut à droite de la sphère coupe la voix de Jarvis : il répond alors seulement par écrit.": "The speaker button at the top right of the sphere mutes Jarvis: he then answers in writing only.",
+    "Le panneau de droite (engrenage en haut) affiche tes statistiques : mots dictés, réunions, échanges. Elles restent sur ton ordinateur.": "The right panel (gear at the top) shows your statistics: words dictated, meetings, exchanges. They stay on your computer.",
     // AI settings labels and paid models (#145)
     "Ollama (connecter en local)": "Ollama (connect locally)",
     "Whisper (installer en local)": "Whisper (install locally)",
@@ -815,6 +832,15 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Je n'ai pas pu vérifier pour le moment. Réessaie plus tard.": "I couldn't check right now. Try again later.",
     "Ajoute d'abord la clé de ce service.": "Add this service's key first.",
     "Aucun modèle payant à essayer pour ce service.": "No paid model to try for this service.",
+    // editable AI prompts (chain-ui.js, #158)
+    "Consignes de l'IA": "AI instructions",
+    "Consigne de nettoyage de la dictée": "Dictation clean-up instructions",
+    "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement.": "Used to fix text dictated into another app (filler words, punctuation, self-corrections) without ever obeying what you dictate. Your profile is added automatically.",
+    "Consigne de Jarvis (Dialogue)": "Jarvis instructions (Dialogue)",
+    "Sa personnalité et sa façon de répondre. Garde {{date}} et {{longueur}} : Jarvis y met la date et la longueur choisie. Ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement.": "His personality and way of answering. Keep {{date}} and {{longueur}}: Jarvis fills in the date and the chosen length. Your profile, preferences, memory, agenda and actions (reminders, notes…) are added automatically.",
+    "Nettoyer le texte dicté dans les autres applis avec l'IA (un peu plus lent, le texte brut est écrit si l'IA ne répond pas)": "Clean up text dictated into other apps with AI (a bit slower; the raw text is typed if the AI does not answer)",
+    "Revenir au texte par défaut": "Back to the default text",
+    "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original.": "Settings > Artificial intelligence, at the very bottom: edit the dictation clean-up instructions and Jarvis's own; \"Back to the default text\" restores the original.",
   };
   // sentences with a variable part
   const RULES = [
@@ -924,7 +950,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
       }
     }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
     // spoken sentences and alerts
-    if (typeof window.speak === "function") { const o = window.speak; window.speak = (t) => o(tr(t)); }
+    if (typeof window.speak === "function") { const o = window.speak; window.speak = (t, ...a) => o(tr(t), ...a); }
     const al = window.alert; window.alert = (t) => al(tr(String(t)));
     const cf = window.confirm; window.confirm = (t) => cf(tr(String(t)));
     const pr = window.prompt; window.prompt = (t, d) => pr(tr(String(t)), d);

@@ -169,7 +169,7 @@
         const s3 = el("section", { className: "ai-step" });
         AiSetup.renderRecap(s3, ai.chains);
         s3.className = "ai-step ai-summary";
-        box.append(s1, s2, s3);
+        box.append(s1, s2, s3, renderPrompts());
       }
       if (focus) { const f = box.querySelector(`[data-focus="${focus}"]`); if (f) f.focus(); }
     }
@@ -577,6 +577,57 @@
       return el("div", { className: "ai-how" },
         el("strong", { textContent: "Comment Jarvis change de modèle" }),
         el("p", { textContent: "Jarvis essaie le premier modèle disponible de la liste. Quand un service dit qu'une limite est atteinte, qu'il est surchargé ou qu'il ne répond pas à temps, Jarvis met ce modèle en pause et passe au suivant. Il y revient tout seul à la fin de la pause. Il n'y a rien à régler." }));
+    }
+
+    // ---------- 4. editable system prompts (#158) ----------
+    // The textareas keep their draft in `pr`, so a re-render (render() rebuilds the whole box) does not lose typing.
+    let pr = null, prLoading = false;
+    const PROMPTS = [
+      { key: "dictation", title: "Consigne de nettoyage de la dictée", hint: "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement." },
+      { key: "dialog", title: "Consigne de Jarvis (Dialogue)", hint: "Sa personnalité et sa façon de répondre. Garde {{date}} et {{longueur}} : Jarvis y met la date et la longueur choisie. Ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement." },
+    ];
+    async function loadPrompts() {
+      prLoading = true;
+      const r = await api("GET", "/api/prompts");
+      prLoading = false;
+      if (r.error || !r.defaults) { pr = { error: r.error || NO_SERVER }; } else pr = { defaults: r.defaults, max: r.max || 8000, saved: { ...r.prompts }, draft: { dictation: r.prompts.dictation || r.defaults.dictation, dialog: r.prompts.dialog || r.defaults.dialog }, clean: !!r.prompts.cleanDictation };
+      render();
+    }
+    function renderPrompts() {
+      const sec = el("section", { className: "ai-step ai-prompts" }, el("h4", { textContent: "Consignes de l'IA" }));
+      if (!pr) { if (!prLoading) loadPrompts(); return sec; }
+      if (pr.error) { sec.append(el("p", { className: "warn", textContent: pr.error })); return sec; }
+      const saveBody = async (patch, note) => {
+        const r = await api("PUT", "/api/settings", { prompts: patch });
+        if (r.error) { note.textContent = r.error; return false; }
+        pr.saved = { ...pr.saved, ...r.prompts };
+        note.textContent = "✓ Enregistré.";
+        setTimeout(() => { if (note.textContent === "✓ Enregistré.") note.textContent = ""; }, 2000);
+        return true;
+      };
+      const cleanId = "ai-clean-dictation";
+      const clean = el("input", { type: "checkbox", id: cleanId, checked: pr.clean });
+      const cleanNote = el("span", { className: "ok-msg" });
+      clean.addEventListener("change", async () => { pr.clean = clean.checked; if (!(await saveBody({ cleanDictation: pr.clean }, cleanNote))) { pr.clean = !pr.clean; clean.checked = pr.clean; } });
+      sec.append(el("div", { className: "row" }, clean, el("label", { htmlFor: cleanId, textContent: "Nettoyer le texte dicté dans les autres applis avec l'IA (un peu plus lent, le texte brut est écrit si l'IA ne répond pas)" }), cleanNote));
+      for (const p of PROMPTS) {
+        const ta = el("textarea", { rows: 10, maxLength: pr.max, spellcheck: false, value: pr.draft[p.key] });
+        ta.setAttribute("data-noi18n", "");
+        ta.setAttribute("aria-label", p.title);
+        const count = el("span", { className: "muted small" });
+        const note = el("span", { className: "ok-msg", "aria-live": "polite" });
+        const same = () => ta.value.trim() === pr.defaults[p.key].trim();
+        const upd = () => { count.textContent = ta.value.length + " / " + pr.max; reset.disabled = same() && !pr.saved[p.key]; };
+        const save = el("button", { type: "button", className: "pill-btn primary", textContent: "Enregistrer" });
+        const reset = el("button", { type: "button", className: "pill-btn", textContent: "Revenir au texte par défaut" });
+        ta.addEventListener("input", () => { pr.draft[p.key] = ta.value; upd(); });
+        save.addEventListener("click", async () => { if (await saveBody({ [p.key]: same() ? "" : ta.value }, note)) { pr.saved[p.key] = same() ? "" : ta.value.trim(); upd(); } });
+        reset.addEventListener("click", async () => { ta.value = pr.defaults[p.key]; pr.draft[p.key] = ta.value; if (await saveBody({ [p.key]: "" }, note)) pr.saved[p.key] = ""; upd(); });
+        upd();
+        sec.append(el("h5", { textContent: p.title }), el("p", { className: "muted small", textContent: p.hint }), ta,
+          el("div", { className: "row save-row" }, count, note, reset, save));
+      }
+      return sec;
     }
 
     refresh();
