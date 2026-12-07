@@ -1162,3 +1162,22 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Impossible de joindre le webhook (vérifie ta connexion).": "Webhook に接続できません（接続を確認してください）。",
   "Notion met trop de temps à répondre.": "Notion の応答に時間がかかりすぎています。",
 });
+// usage statistics, mute button, hotkey help
+Object.assign(I18N_PACKS.ja.strings, {
+  "Comment parler à Jarvis": "Jarvis への話しかけ方",
+  "Couper la voix de Jarvis": "Jarvis をミュートする",
+  "Rétablir la voix de Jarvis": "Jarvis のミュートを解除する",
+  "Jarvis parle à voix haute": "Jarvis が声に出して話す",
+  "Décoché, Jarvis répond seulement par écrit. Le bouton haut-parleur en haut à droite de la sphère fait la même chose.": "オフにすると、Jarvis は文字だけで答えます。球の右上のスピーカーボタンでも同じ操作ができます。",
+  "Statistiques": "統計",
+  "Mots dictés": "音声入力した単語数",
+  "Mots dictés ce mois-ci": "今月音声入力した単語数",
+  "Vitesse de dictée (mots par minute)": "音声入力の速度（1分あたりの単語数）",
+  "Réunions enregistrées": "録音した会議",
+  "Durée des réunions": "会議の合計時間",
+  "Échanges en Dialogue": "対話のやり取り",
+  "Ensemble depuis (jours)": "一緒に過ごした日数",
+  "Ces compteurs restent sur ton ordinateur : ils ne sont jamais envoyés.": "これらのカウンターはあなたのパソコンにだけ保存され、送信されることはありません。",
+  "Le bouton haut-parleur en haut à droite de la sphère coupe la voix de Jarvis : il répond alors seulement par écrit.": "球の右上のスピーカーボタンで Jarvis をミュートできます。その間は文字だけで答えます。",
+  "Le panneau de droite (engrenage en haut) affiche tes statistiques : mots dictés, réunions, échanges. Elles restent sur ton ordinateur.": "右のパネル（上の歯車）に統計が表示されます：音声入力の単語数、会議、やり取り。データはあなたのパソコンにだけ残ります。",
+});

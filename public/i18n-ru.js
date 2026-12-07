@@ -1162,3 +1162,22 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Impossible de joindre le webhook (vérifie ta connexion).": "Не удаётся связаться с вебхуком (проверьте подключение).",
   "Notion met trop de temps à répondre.": "Notion слишком долго не отвечает.",
 });
+// usage statistics, mute button, hotkey help
+Object.assign(I18N_PACKS.ru.strings, {
+  "Comment parler à Jarvis": "Как говорить с Jarvis",
+  "Couper la voix de Jarvis": "Отключить голос Jarvis",
+  "Rétablir la voix de Jarvis": "Включить голос Jarvis",
+  "Jarvis parle à voix haute": "Jarvis говорит вслух",
+  "Décoché, Jarvis répond seulement par écrit. Le bouton haut-parleur en haut à droite de la sphère fait la même chose.": "Если снять галочку, Jarvis отвечает только письменно. Кнопка с динамиком справа вверху у сферы делает то же самое.",
+  "Statistiques": "Статистика",
+  "Mots dictés": "Надиктовано слов",
+  "Mots dictés ce mois-ci": "Надиктовано слов в этом месяце",
+  "Vitesse de dictée (mots par minute)": "Скорость диктовки (слов в минуту)",
+  "Réunions enregistrées": "Записано встреч",
+  "Durée des réunions": "Длительность встреч",
+  "Échanges en Dialogue": "Обменов репликами в диалоге",
+  "Ensemble depuis (jours)": "Вместе уже (дней)",
+  "Ces compteurs restent sur ton ordinateur : ils ne sont jamais envoyés.": "Эти счётчики остаются на вашем компьютере: они никуда не отправляются.",
+  "Le bouton haut-parleur en haut à droite de la sphère coupe la voix de Jarvis : il répond alors seulement par écrit.": "Кнопка с динамиком справа вверху у сферы отключает голос Jarvis: он отвечает только письменно.",
+  "Le panneau de droite (engrenage en haut) affiche tes statistiques : mots dictés, réunions, échanges. Elles restent sur ton ordinateur.": "Правая панель (шестерёнка вверху) показывает вашу статистику: слова, встречи, обмены. Она остаётся на вашем компьютере.",
+});

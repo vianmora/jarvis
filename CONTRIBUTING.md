@@ -44,6 +44,7 @@ flowchart LR
 | [connectors-store.js](connectors-store.js) | Connectors (E-mail, Notion, Slack, Webhook), several named ones per type: `connectors.json`, their secrets in `MES_CLES.txt`, migration of the older Notion and SMTP settings, tests, Slack and webhook sending |
 | [connector.js](connector.js), [mailer.js](mailer.js) | Notion and SMTP calls, given one connector's settings and secret |
 | [tools.js](tools.js) | Webhooks and Brevo actions the AI may propose, sent only after the user confirms |
+| [stats.js](stats.js) | Usage counters (`statistiques.json`): `GET /api/stats`, `POST /api/stats/dictation` `{ words, seconds }` |
 | [focus.js](focus.js) | Focus mode: steps, timer, distraction detection |
 | [profile-source.js](profile-source.js) | Optional profile read from a local file or a web address (cached) |
 | [public/](public/) | The interface: `app.js` (dialog and voice), `notes.js` (meetings), `connectors.js` (Settings > Connectors and tools), `sphere.js` (the animated sphere), `welcome.js` (guided first launch), `tutorial.js` (5-card mini-tutorial after it), `tips.js` ("Did you know?" banner), `dictionary.js` (Dictionary panel and snippet replacement in dictation) |
@@ -64,6 +65,7 @@ The installed app keeps everything in `%APPDATA%\Jarvis` (Windows), `~/Library/A
 | `reglages.json`, `memoire.json` | Profile, preferences, memories |
 | `sessions/`, `reunions/` | Conversations, meeting notes and transcripts (`reunions/` is the default notes folder; `dossier-notes.json` holds the one chosen in Settings > General) |
 | `profil-source.json` (cached web profile), `focus.json`, `outils.json`, `connectors.json`, `modeles-synthese.json` | Web profile cache, focus history, tools, connectors (no secret), summary templates. `notion.json` and `mail.json` are the older single Notion and SMTP settings, read once by the migration |
+| `statistiques.json` | Local usage counters shown in the side panel ([stats.js](stats.js)): words dictated per month, dictation time, meetings with their duration, dialogue exchanges, first use. Built once from the existing meetings and sessions, never sent anywhere |
 | `dictionnaire.json` | Dictionary: `words` (names, tools, acronyms added to the transcription prompts of dictation and meetings, via [dictionary-store.js](dictionary-store.js)) and `snippets` (`{ trigger, text }`, a spoken trigger replaced by its text after a dictation, never in meetings: `applySnippets` in [public/dictionary.js](public/dictionary.js)). Routes `GET`/`PUT /api/dictionary` |
 | `etat-modeles.json` | State of each model of the lists (`provider:model`): paused until a date (quota, overload) or blocked (refused key, model not on this plan, unknown model), with the reason; `plan:<provider>` when a key reached a paid model. No key, only a short fingerprint |
 | `transcription.log` (+ `transcription.old.log`) | One line per meeting chunk event: `queued`, `start` (tracks, bytes), `done` (call time `ms`, engine/host, segment count), `silent`, `failed`/`gave-up` (code, sanitised error). Rotated past 512 KB. Never a key nor transcribed text |
