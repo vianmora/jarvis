@@ -45,7 +45,7 @@ Write-Host '3/4 Jarvis.exe...'
 & $csc /nologo /target:winexe /optimize+ "/win32icon:$ico" `
   /r:System.Windows.Forms.dll /r:System.Management.dll /r:System.Web.Extensions.dll `
   "/lib:$(Split-Path $csc)\WPF" /r:UIAutomationClient.dll /r:UIAutomationTypes.dll /r:WindowsBase.dll `
-  "/out:$build\Jarvis.exe" (Join-Path $PSScriptRoot 'Launcher.cs') (Join-Path $PSScriptRoot 'Theme.cs')
+  "/out:$build\Jarvis.exe" (Join-Path $PSScriptRoot 'Launcher.cs') (Join-Path $PSScriptRoot 'Actions.cs') (Join-Path $PSScriptRoot 'Theme.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Compiling Jarvis.exe failed.' }
 
 Write-Host '4/4 Jarvis-Setup.exe...'
@@ -66,12 +66,20 @@ $res = @(
   "/resource:$root\connector.js,connector.js",
   "/resource:$root\tools.js,tools.js",
   "/resource:$root\focus.js,focus.js",
+  "/resource:$root\notes-perso.js,notes-perso.js",
+  "/resource:$root\stats.js,stats.js",
   "/resource:$root\profile-source.js,profile-source.js",
+  "/resource:$root\prompts.js,prompts.js",
+  "/resource:$root\dictionary-store.js,dictionary-store.js",
+  "/resource:$root\local-tools.js,local-tools.js",
+  "/resource:$root\browser-pilot.js,browser-pilot.js",
+  "/resource:$root\public\actions.js,actions.js",
   "/resource:$root\public\index.html,index.html",
   "/resource:$root\public\style.css,style.css",
   "/resource:$root\public\app.js,app.js",
   "/resource:$root\public\sphere.js,sphere.js",
   "/resource:$root\public\notes.js,notes.js",
+  "/resource:$root\public\perso-notes.js,perso-notes.js",
   "/resource:$root\public\focus-ui.js,focus-ui.js",
   "/resource:$root\public\templates-ui.js,templates-ui.js",
   "/resource:$root\public\tools-ui.js,tools-ui.js",
@@ -79,7 +87,9 @@ $res = @(
   "/resource:$root\public\connectors.js,connectors.js",
   "/resource:$root\public\welcome.js,welcome.js",
   "/resource:$root\public\tutorial.js,tutorial.js",
+  "/resource:$root\public\stats-ui.js,stats-ui.js",
   "/resource:$root\public\tips.js,tips.js",
+  "/resource:$root\public\dictionary.js,dictionary.js",
   "/resource:$root\public\i18n.js,i18n.js",
   "/resource:$root\public\i18n-es.js,i18n-es.js",
   "/resource:$root\public\i18n-pt.js,i18n-pt.js",
@@ -97,6 +107,9 @@ $res = @(
   "/resource:$root\public\rich-select.js,rich-select.js",
   "/resource:$root\chain.js,chain.js",
   "/resource:$root\public\chain-ui.js,chain-ui.js",
+  "/resource:$root\shortcuts.js,shortcuts.js",
+  "/resource:$root\assistant.js,assistant.js",
+  "/resource:$root\public\shortcuts-ui.js,shortcuts-ui.js",
   "/resource:$root\public\manifest.webmanifest,manifest.webmanifest",
   "/resource:$root\public\icon-192.png,icon-192.png",
   "/resource:$root\public\icon-512.png,icon-512.png",

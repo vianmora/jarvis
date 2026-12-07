@@ -151,7 +151,7 @@
     setTimeout(look, 800);
     $("wel-hotkey").hidden = OS !== "win";
   }
-  $("wel-hear").addEventListener("click", () => { if (typeof speak === "function") speak("Salut ! C'est Jarvis. Je suis là si tu as besoin de moi."); });
+  $("wel-hear").addEventListener("click", () => { if (typeof speak === "function") speak("Salut ! C'est Jarvis. Je suis là si tu as besoin de moi.", true); });
   $("wel-talk").addEventListener("click", () => {
     const msg = $("wel-talk-msg"), said = $("wel-said");
     said.textContent = "";

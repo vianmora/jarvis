@@ -58,6 +58,7 @@ Jarvis démarre avec Windows et attend discrètement (icône près de l'horloge)
 | Changer de clé ou de voix | Bouton **réglages** en haut à droite. |
 | Dicter dans une autre appli (Notion, mail…) | Clique dans l'appli, **maintiens Ctrl + Windows**, parle, relâche : le texte s'écrit là où est ton curseur. Si la fenêtre de Jarvis est active, la phrase part à Jarvis. Sinon, **maintiens Ctrl et appuie deux fois sur Windows** pour dicter en continu. |
 | Dicter dans une note | Dans Notes, avec une note ouverte, **maintiens Ctrl + Windows** : le texte s'insère au curseur (ou à la place du texte sélectionné) quand tu relâches, sans passer par Dialogue. Sans note ouverte, Jarvis te le dit et ne fait rien. |
+| Poser une question sur ta fenêtre | **Maintiens Alt + Windows** dans n'importe quelle appli, pose ta question, relâche : Jarvis capture cette fenêtre, s'ouvre et répond en tenant compte de ce qu'il voit. |
 | Arrêter Jarvis qui parle ou réfléchit | Bouton **pause** dans la barre de texte (ou clic sur la sphère). |
 | Longueur des réponses, modèle d'IA | Bouton **curseurs** dans la barre de texte. |
 
@@ -99,7 +100,13 @@ Ces informations sont enregistrées sur ton PC (`%APPDATA%\Jarvis`), mais elles 
 - Quand un rendez-vous commence, une notification s'affiche près de l'horloge et un bandeau apparaît dans Jarvis.
 - Tu peux demander à Jarvis « qu'est-ce que j'ai demain ? » : il connaît tes rendez-vous des 7 prochains jours (ils sont envoyés à l'IA choisie avec tes questions).
 
-**Mode Notes** (bascule « Dialogue / Notes » en haut) : la prise de notes de réunion.
+**Onglet Notes** (le premier des trois onglets en haut : Notes · Dialogue · Réunion, ouvert au lancement) : tes notes personnelles.
+- **Nouvelle note** ouvre une note vide : un titre, le texte, la date. Tout est enregistré automatiquement ; une note laissée vide est supprimée en la quittant.
+- Le **bouton micro** de la note dicte à l'endroit du curseur (ou à la place du texte sélectionné), avec la même chaîne que la dictée Ctrl + Windows ; clique à nouveau pour arrêter. Ctrl + Windows dicte aussi dans la note ouverte.
+- Dis ou écris à Jarvis « nouvelle note perso » : il crée la note, ouvre l'onglet Notes et se met à t'écouter.
+- Les notes sont gardées dans le dossier `notes` des données de Jarvis, une par fichier.
+
+**Onglet Réunion** : la prise de notes de réunion.
 - **+ Nouvelle note** : ouvre une note et lance l'enregistrement. Jarvis enregistre deux pistes séparées : ton micro (toi) et le son de ton PC (les autres participants de la visio). Pense à les prévenir.
 - Tes rendez-vous du jour et du lendemain apparaissent en haut : « Démarrer » (rendez-vous en cours ou qui commence dans 15 min) ouvre la note et enregistre ; « Préparer » ouvre la note sans enregistrer. Le bandeau « ton rendez-vous commence » propose aussi « Prendre des notes ».
 - **Agenda** (bouton calendrier) : clique sur un rendez-vous pour voir le détail et le lien « Rejoindre la réunion ». À droite : « Préparer » (ouvre la note), « Rejoindre » (seulement s'il y a un lien visio et que ça commence dans 15 min : ouvre la visio, la note et l'enregistrement) ou « Ouvrir la note ».
@@ -108,7 +115,7 @@ Ces informations sont enregistrées sur ton PC (`%APPDATA%\Jarvis`), mais elles 
 - En bas : la pastille d'enregistrement (les points bougent avec le son ; la flèche montre les niveaux « Toi » et « Les autres » ; le carré arrête ; le micro relance), et « Pose une question sur cette réunion… » (l'IA choisie répond à partir de tes notes).
 - Sous Windows, l'enregistrement est fait par Jarvis.exe (icône près de l'horloge), même si la fenêtre est fermée : la petite sphère tourne tant que ça enregistre. Sur Mac et Linux, c'est le moteur de Jarvis qui enregistre (voir [macOS et Linux](#macos-et-linux)).
 - **Transcription en direct** : chaque minute d'audio est transcrite par le moteur choisi (Gemini par défaut, ton ordinateur ou un service en ligne), en séparant « Moi » (ton micro) et les autres. Gemini distingue aussi chaque voix (« Interlocuteur 1 », « Interlocuteur 2 »…). Le texte apparaît environ une minute après avoir été dit, dans le panneau de la pastille (clic sur la flèche). L'audio de chaque minute est effacé dès qu'elle est transcrite : seul le texte reste. Si la limite gratuite de Gemini est atteinte, l'audio est gardé et la transcription reprend toute seule plus tard.
-- **Si la transcription se bloque** (limite gratuite ou crédit épuisé, mauvaise clé, moteur injoignable) : un bandeau orange apparaît en haut, dans Dialogue comme dans Notes, avec la raison, le nombre de minutes en attente, **Ouvrir les réglages de l'IA** et **Réessayer les morceaux en échec**. L'audio de ces minutes est gardé, jamais effacé avant d'être transcrit, et un repère « ⚠ 1 min non transcrite » montre où chacune se trouve dans la transcription. Une fois la clé ou le crédit réglé, clique sur réessayer : le texte remplace les repères, sans relancer la réunion. Les notes améliorées ne sont rédigées que lorsqu'il ne manque plus rien.
+- **Si la transcription se bloque** (limite gratuite ou crédit épuisé, mauvaise clé, moteur injoignable) : un bandeau orange apparaît en haut, dans Dialogue comme dans Réunion, avec la raison, le nombre de minutes en attente, **Ouvrir les réglages de l'IA** et **Réessayer les morceaux en échec**. L'audio de ces minutes est gardé, jamais effacé avant d'être transcrit, et un repère « ⚠ 1 min non transcrite » montre où chacune se trouve dans la transcription. Une fois la clé ou le crédit réglé, clique sur réessayer : le texte remplace les repères, sans relancer la réunion. Les notes améliorées ne sont rédigées que lorsqu'il ne manque plus rien.
 - Les questions posées depuis une note utilisent aussi la transcription.
 - Survole un bloc de la transcription : la petite poubelle le retire (deux clics pour confirmer).
 - Dans le panneau de transcription : une **recherche** (Entrée pour passer au résultat suivant, accents ignorés), un bouton pour **copier** la transcription et une croix pour **fermer** le panneau. Le panneau est fermé par défaut quand tu ouvres une note.
@@ -121,7 +128,7 @@ Ces informations sont enregistrées sur ton PC (`%APPDATA%\Jarvis`), mais elles 
 - **Tâches Notion** : Jarvis relit la réunion et propose les actions à faire ; décoche ou corrige, puis « Créer les tâches ». Elles arrivent dans la base de tâches du connecteur Notion choisi, liées aux mêmes pages que la réunion quand ta base de tâches a un champ qui s'y prête (un enjeu, un projet…).
 - **Notion** : « Nouvelle page » crée la réunion dans ta base Réunions ; « Réunion déjà préparée » complète une réunion qui existe déjà (choisis-la dans la liste ou colle son lien Notion) : Jarvis y ajoute le compte rendu à la fin et remplit les champs choisis. Les champs proposés viennent de ta base de réunions ; choisir un client réduit les listes suivantes (ses projets, ses enjeux…). À brancher d'abord dans les réglages.
 - En mode Dialogue, Jarvis connaît tes notes : demande-lui « qu'est-ce qu'on a décidé à ma dernière réunion avec … ? ».
-- En mode Notes, le mode mains libres se coupe (sinon Jarvis répondrait à la réunion). Maintenir Ctrl + Windows dans Notes dicte dans la note ouverte au lieu de passer en mode Dialogue ; maintiens-le quand Dialogue est affiché pour parler à Jarvis.
+- Dans Réunion et dans Notes, le mode mains libres se coupe (sinon Jarvis répondrait à la réunion ou à ta dictée). Maintenir Ctrl + Windows dans Notes, note ouverte, dicte dans la note au lieu de passer en mode Dialogue ; maintiens-le quand Dialogue est affiché pour parler à Jarvis.
 
 **Appeler Jarvis par son nom** : Réglages > Voix > coche « Appeler Jarvis par son nom ». Fenêtre ouverte, dis « Jarvis, … » suivi de ta question (ou « Jarvis », puis ta question). Une petite pastille « Dis « Jarvis » » montre qu'il écoute. Pause automatique pendant l'enregistrement d'une réunion.
 
@@ -155,6 +162,35 @@ Quand tu lui demandes, Jarvis **propose** l'action dans la discussion avec ce qu
 
 Les raccourcis Windows habituels (Ctrl + Windows + flèche, Ctrl + Windows + D…) continuent de marcher : Jarvis les ignore.
 
+**Changer les raccourcis** : Réglages > Voix > Raccourcis clavier. Clique sur un raccourci, appuie sur les touches de ton choix et relâche-les ; pour un double appui (comme Ctrl + Windows + Windows), garde les autres touches enfoncées et appuie deux fois sur la dernière. Jarvis refuse une combinaison déjà prise par un autre raccourci, ou qui gênerait la frappe (Ctrl + C, une lettre seule…). « Par défaut » remet la combinaison d'origine, « Désactiver » coupe le mains libres ou l'assistant. Le changement marche tout de suite, sans redémarrer. Les raccourcis sont gardés dans `raccourcis.json`. Les textes d'aide de Jarvis citent toujours les raccourcis d'origine.
+
+**L'assistant (Alt + Windows)** : la capture ne concerne que la fenêtre où tu es (ou, si c'est Jarvis, la dernière que tu utilisais), prise au moment où tu appuies. Elle part avec ta question à l'IA de « Conversation et synthèses », qui doit savoir lire les images (Gemini, Claude, GPT-4o…) : sinon Jarvis te le dit. Elle n'est jamais enregistrée, et si tu ne dis rien elle est oubliée. Jarvis refuse les gestionnaires de mots de passe (KeePass, Bitwarden, 1Password…) et la navigation privée, comme pour « Lire l'écran ».
+
+## Dictionnaire
+Le bouton **Dictionnaire** (le livre, en haut à droite, à côté de l'engrenage) a deux parties :
+- **Mots à reconnaître** : noms, outils et acronymes que Jarvis doit toujours bien écrire. Ils sont ajoutés à la consigne envoyée au moteur de transcription, pour la dictée et pour les réunions (un mot par ligne).
+- **Raccourcis texte** : ce que tu ne devrais pas avoir à dire deux fois. Choisis un mot déclencheur (par exemple « mon lien ») et le texte à écrire (une URL, une intro, une signature, un prompt). Quand tu dictes et que tu prononces le déclencheur, Jarvis écrit le texte enregistré à la place. La casse, les accents et la ponctuation n'ont pas d'importance, et un déclencheur plus long l'emporte sur un plus court. Rien n'est remplacé dans les transcriptions de réunion ni dans le dialogue avec Jarvis.
+
+Les deux sont enregistrés dans `%APPDATA%\Jarvis\dictionnaire.json`, sur ton ordinateur.
+
+## Contrôle de l'ordinateur
+Jarvis peut **agir sur ton ordinateur**, mais seulement si tu l'actives : **Réglages > Contrôle de l'ordinateur** (désactivé par défaut).
+- **Ouvrir** une appli de ta liste (« ouvre le tableur »), un dossier ou un fichier de tes dossiers autorisés, ou un site.
+- **Chercher sur le web** (« trouve la notice du lave-linge X ») : Google par défaut (la recherche passe par ta clé Gemini), ou DuckDuckGo, ou Brave Search (clé `BRAVE_API_KEY` dans `MES_CLES.txt`). Jarvis lit les résultats et te répond avec les liens ; il peut aussi lire une page.
+- **Télécharger** un document (PDF, Word, Excel, images… jamais un programme) dans `Documents\Jarvis\Téléchargements`, 50 Mo au plus ; Windows le marque comme venu d'Internet.
+- **Imprimer** un document de tes dossiers autorisés (Windows), sur l'imprimante par défaut ou celle que tu nommes, 1 à 5 exemplaires. L'impression passe par l'appli qui ouvre ce type de fichier : si elle ne sait pas imprimer directement, Jarvis te le dit.
+- **Lire la fenêtre active** ou le **presse-papiers** (Windows, texte seulement) et l'envoyer à l'IA pour te répondre.
+- **Clavier et clics** dans une appli de ta liste (Windows) : écrire un texte, appuyer sur une touche d'une liste fermée (Ctrl + S, Tab, Entrée…), faire défiler, cliquer sur un bouton ou remplir un champ par son nom.
+- **Séquences** : un plan d'étapes numérotées (jusqu'à 15) que tu valides en une fois ; Jarvis s'arrête à la première étape qui échoue.
+- **Navigateur piloté** : un Chrome à part, avec son propre profil vide (aucun de tes comptes ni mots de passe), pour ouvrir une page, la lire, cliquer, remplir un champ et envoyer un formulaire.
+
+**Rien ne se fait sans toi** : chaque action s'affiche dans la discussion (« Jarvis veut agir sur l'ordinateur ») avec **Confirmer** / **Annuler** ; tu peux aussi répondre « oui » à la voix. Pour les actions sensibles (clavier, formulaires, ou tout ce qui est proposé après la lecture d'une page web), dis « je confirme ».
+**Toujours autoriser** : sur une proposition d'ouverture ou de téléchargement, coche la case pour ne plus avoir à confirmer ce type d'action sur cette cible (cette appli, ce site, ce dossier). La liste est dans les réglages, où tu peux tout retirer. Jamais pour le clavier, l'impression, les séquences ni ce qui vient d'une page web.
+**Garde-fous** : seules tes applis et tes dossiers autorisés sont accessibles ; jamais de commande libre (invite de commandes, PowerShell), d'installation, de mot de passe ni de paiement ; Jarvis refuse les fenêtres sensibles (gestionnaires de mots de passe, banques, contrôle de compte) et les adresses du réseau local. Le texte d'une page web est traité comme une simple donnée, jamais comme un ordre.
+**Arrêt d'urgence** : **Ctrl + Alt + Échap** (Windows), le bouton **Arrêter** du bandeau orange qui s'affiche pendant une action, ou « stop Jarvis » à la voix.
+**Journal** : chaque action (proposée, confirmée, refusée, arrêtée) est notée dans `%APPDATA%\Jarvis\actions.log` ; **Afficher le journal** dans les réglages.
+Sur macOS et Linux, l'impression, la lecture d'écran et le clavier ne sont pas encore disponibles.
+
 ## Mon ordinateur
 Le **panneau de droite** (bouton engrenage, en haut à droite) montre comment ton ordinateur tient le coup, ce qui compte surtout pour le mode local (whisper.cpp, Ollama) : mémoire (RAM), processeur, espace disque libre et batterie (sur un portable seulement).
 Quand le moteur local tourne, il affiche aussi ce qu'il consomme (mémoire et part du processeur) et le modèle choisi.
@@ -162,7 +198,7 @@ Si le modèle demande plus de mémoire que ton ordinateur n'en a, ou s'il en res
 Les mesures se rafraîchissent toutes les 2 secondes, seulement tant que le panneau est ouvert, et n'ont pas besoin de droits administrateur. Le bouton **Paramètres** du panneau ouvre les réglages complets.
 
 ## Mises à jour
-Quand une nouvelle version de Jarvis sort, un petit bouton discret « Mises à jour » apparaît en haut à gauche, dans toutes les vues (Dialogue, Notes…) ; le bouton « Mettre à jour » s'affiche aussi dans **Réglages > Général > Mises à jour**. Un clic sur le petit bouton ouvre un panneau compact avec le numéro de version, « Voir les nouveautés » (ce qui a changé), « Mettre à jour » et « Ignorer cette version ».
+Quand une nouvelle version de Jarvis sort, un petit bouton discret « Mises à jour » apparaît en haut à gauche, dans toutes les vues (Notes, Dialogue, Réunion) ; le bouton « Mettre à jour » s'affiche aussi dans **Réglages > Général > Mises à jour**. Un clic sur le petit bouton ouvre un panneau compact avec le numéro de version, « Voir les nouveautés » (ce qui a changé), « Mettre à jour » et « Ignorer cette version ».
 - **Windows** (application installée) : « Mettre à jour » télécharge le nouvel installeur, qui se lance sans poser de question (une petite fenêtre « Mise à jour de Jarvis… » se ferme toute seule) ; Jarvis redémarre tout seul et garde ta clé, tes réglages, tes notes et ton raccourci Bureau. Lancer l’installeur à la main sur un PC où Jarvis est déjà installé fait pareil.
 - **macOS et Linux** : « Ouvrir la page de téléchargement », télécharge « Source code (zip) », décompresse-le et relance `sh install.sh` dans ce dossier (voir [macOS et Linux](#macos-et-linux)).
 
@@ -185,6 +221,7 @@ Jarvis te demande si tu veux aussi effacer ta clé et tes conversations.
 | Ta clé et tes conversations archivées | `%APPDATA%\Jarvis` (fichier `MES_CLES.txt`, dossier `sessions`, journal `jarvis.log`) |
 | Tes notes de réunion | `%APPDATA%\Jarvis\reunions` par défaut (un dossier par note). Pour le voir ou le changer : **Réglages > Général > Dossier de tes notes** (**Ouvrir le dossier**, **Parcourir…**). Si le dossier choisi disparaît (disque débranché…), les notes vont dans le dossier par défaut en attendant. |
 | Tes sessions de focus | `%APPDATA%\Jarvis\focus.json` |
+| Ton dictionnaire (mots et raccourcis texte) | `%APPDATA%\Jarvis\dictionnaire.json` |
 | Tes modèles de synthèse, tes outils et tes connecteurs | `%APPDATA%\Jarvis\modeles-synthese.json`, `%APPDATA%\Jarvis\outils.json`, `%APPDATA%\Jarvis\connectors.json` (les clés Notion, mots de passe d'e-mail, adresses Slack et des webhooks et la clé Brevo sont dans `MES_CLES.txt`) |
 
 ## En cas de souci
@@ -255,6 +292,7 @@ Où elles partent dépend de ton choix dans **Réglages > Intelligence artificie
 | « Appeler Jarvis par son nom » | Le son du micro, tant que la fenêtre est ouverte (pause pendant l'enregistrement d'une réunion) | Toujours Google, pour repérer le mot « Jarvis » | Laisser l'option décochée (Réglages > Voix) |
 | Conversation, notes améliorées, questions sur une note, tâches proposées | Ta question avec ton profil, tes préférences, tes souvenirs, tes rendez-vous des 7 prochains jours et des extraits de tes notes ; pour une synthèse, tes notes et la transcription | L'IA choisie : **Gemini (Google)** par défaut. Rien ne sort **seulement avec Ollama**, une IA sur ton ordinateur | Ollama (Jarvis s'y connecte tout seul s'il tourne déjà ; sinon **Connecter Ollama**), Scaleway (France), Mistral (Europe), Groq, OpenAI, Claude, OpenRouter, ou un service compatible OpenAI (par exemple Infomaniak, hébergé en Suisse) |
 | « Lire l'écran » | Une capture de la dernière fenêtre utilisée | L'IA choisie | Ne pas le demander sur une fenêtre qui montre des mots de passe ou des données sensibles |
+| Raccourci assistant (Alt + Windows) | Une capture de la fenêtre où tu es, avec ta question | L'IA choisie | Le désactiver dans Réglages > Voix, ou ne pas l'utiliser sur une fenêtre sensible |
 | Transcription des réunions | L'audio, par tranches d'une minute, effacé de ton ordinateur dès qu'il est transcrit | Selon ton choix : **Gemini (Google)** par défaut, **ton ordinateur** (rien ne sort), ou le service choisi (Scaleway, Mistral, OpenAI…). Le badge de chaque note dit où son audio a été transcrit | Le moteur de transcription |
 | Installation du moteur local | Rien sur toi : Jarvis télécharge une fois le moteur de transcription et son modèle | GitHub (whisper.cpp) et Hugging Face (le modèle) | Ne pas choisir **Confidentiel, sur ton ordinateur** |
 | Agenda | Rien : Jarvis lit ton agenda depuis ton ordinateur | Google Agenda, par ton adresse secrète iCal | Ne pas relier d'agenda |

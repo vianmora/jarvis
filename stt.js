@@ -5,6 +5,7 @@ const path = require("path");
 const { languageName } = require("./languages");
 const chain = require("./chain");
 const { rateHeaders } = require("./providers");
+const dictionary = require("./dictionary-store");
 
 const GEMINI_API = chain.GEMINI_BASE;
 const TRANSCRIPTION_ENGINES = ["gemini", "openai", "local"];
@@ -124,7 +125,7 @@ async function callGemini(apiKey, model, parts, generationConfig, timeout = 1200
   return fail(res.status === 400 && /API key/i.test(msg) || res.status === 403 ? "badKey" : "refused", `Gemini ${model} ${res.status} ${msg}`, info);
 }
 
-function geminiPrompt({ language, attendees = [], hasMic, hasPc }) {
+function geminiPrompt({ language, attendees = [], hasMic, hasPc, words }) {
   const who = attendees.map((a) => (typeof a === "string" ? a : a.name || a.email)).filter(Boolean);
   return [
     `Tu transcris un extrait d'une réunion (le plus souvent en ${languageName(language || "fr")} ; transcris chaque phrase dans la langue où elle est dite).`,
@@ -139,7 +140,8 @@ function geminiPrompt({ language, attendees = [], hasMic, hasPc }) {
     "speaker : pour la piste micro, mets « Moi ». Pour la piste pc, distingue les voix : « Interlocuteur 1 », « Interlocuteur 2 »… (garde le même numéro pour une même voix)" +
       (who.length ? `. Participants prévus : ${who.join(", ")} ; utilise un prénom seulement si la personne est clairement identifiable (elle se présente ou on l'appelle par son nom).` : "."),
     "Ignore les silences, bruits, musiques. S'il n'y a aucune parole, renvoie une liste vide.",
-  ].join("\n");
+    dictionary.wordsHint(words),
+  ].filter(Boolean).join("\n");
 }
 
 const geminiModel = (item) => item.model || chain.STT_DEFAULTS.gemini[0];
@@ -161,7 +163,7 @@ async function geminiChunk(tracks, { language, attendees, keys, model }) {
 }
 
 async function geminiClip(buf, { mime, language, keys, model, timeout }) {
-  const prompt = `Transcris mot à mot ce que dit la personne (le plus souvent en ${languageName(language || "fr")}), avec la ponctuation. Renvoie seulement le texte, sans commentaire. S'il n'y a aucune parole, renvoie un texte vide.`;
+  const prompt = `Transcris mot à mot ce que dit la personne (le plus souvent en ${languageName(language || "fr")}), avec la ponctuation. Renvoie seulement le texte, sans commentaire. S'il n'y a aucune parole, renvoie un texte vide. ${dictionary.wordsHint()}`.trim();
   return callGemini(keys.GEMINI_API_KEY, model,
     [{ text: prompt }, { inlineData: { mimeType: mime || "audio/webm", data: buf.toString("base64") } }], { temperature: 0, maxOutputTokens: 4096 }, timeout);
 }
@@ -179,6 +181,9 @@ async function openaiTranscribe(buf, { baseUrl, model, apiKey, mime = "audio/wav
   form.append("model", model || "whisper-1");
   if (language) form.append("language", String(language).slice(0, 2));
   form.append("temperature", "0");
+  // Whisper-style models take the vocabulary as a prompt.
+  const hint = dictionary.wordsHint();
+  if (hint) form.append("prompt", hint);
   if (verbose) { form.append("response_format", "verbose_json"); form.append("timestamp_granularities[]", "segment"); }
   const started = Date.now();
   let res, data;

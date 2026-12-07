@@ -60,6 +60,7 @@ Jarvis starts with Windows and waits quietly (icon next to the clock).
 | Change the key or the voice | **Settings** button (gear) at the top right. |
 | Dictate into another app (Notion, e-mail…) | Click in the app, **hold Ctrl + Windows**, speak, let go: the text is typed where your cursor is. If the Jarvis window is active, the sentence goes to Jarvis instead. Alternatively, **hold Ctrl and press Windows twice** to dictate continuously. |
 | Dictate into a note | In Notes, with a note open, **hold Ctrl + Windows**: the text is inserted where the cursor is (or over the selected text) when you let go, with no switch to Dialog. With no note open, Jarvis says so and does nothing. |
+| Ask about your window | **Hold Alt + Windows** in any app, ask your question, let go: Jarvis captures that window, opens and answers with what it sees in mind. |
 | Stop Jarvis talking or thinking | **Pause** button in the text bar (or click the sphere). |
 | Answer length, AI model | **Sliders** button in the text bar. |
 
@@ -99,7 +100,13 @@ This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the
 - When an appointment starts, a notification appears next to the clock and a banner shows up in Jarvis.
 - You can ask Jarvis "qu'est-ce que j'ai demain ?" (what do I have tomorrow?): it knows your appointments for the next 7 days (they are sent to the chosen AI with your questions).
 
-**Notes mode** (**Dialogue / Notes** switch at the top): meeting notes.
+**Notes tab** (the first of the three tabs at the top: Notes · Dialogue · Réunion, open at launch): your personal notes.
+- **Nouvelle note** (New note) opens an empty note: a title, the text, the date. Everything is saved automatically; a note left empty is deleted when you leave it.
+- The note's **microphone button** dictates where the cursor is (or over the selected text), through the same pipeline as Ctrl + Windows dictation; click again to stop. Ctrl + Windows also dictates into the open note.
+- Say or type "nouvelle note perso" (new personal note) to Jarvis: it creates the note, opens the Notes tab and starts listening.
+- Notes are kept in the `notes` folder of Jarvis's data, one per file.
+
+**Réunion tab** (Meeting): meeting notes.
 - **+ Nouvelle note** (New note): opens a note and starts recording. Jarvis records two separate tracks: your microphone (you) and your PC's sound (the other people in the call). Remember to tell them.
 - Today's and tomorrow's appointments appear at the top: **Démarrer** (Start, for an appointment in progress or starting within 15 minutes) opens the note and records; **Préparer** (Prepare) opens the note without recording. The "your appointment is starting" banner also offers **Prendre des notes** (Take notes).
 - **Calendar** (calendar button): click an appointment to see its details and the **Rejoindre la réunion** (Join the meeting) link. On the right: **Préparer** (opens the note), **Rejoindre** (Join: only if there is a video-call link and it starts within 15 minutes; opens the call, the note and the recording) or **Ouvrir la note** (Open the note).
@@ -108,7 +115,7 @@ This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the
 - At the bottom: the recording pill (the dots move with the sound; the arrow shows the levels of "Toi" (you) and "Les autres" (the others); the square stops; the microphone restarts), and **Pose une question sur cette réunion…** (Ask a question about this meeting: the chosen AI answers from your notes).
 - On Windows, recording is done by Jarvis.exe (icon next to the clock), even when the window is closed: the small sphere spins while it records. On a Mac or Linux, the Jarvis engine records (see [macOS and Linux](#macos-and-linux)).
 - **Live transcript**: each minute of audio is transcribed by the chosen engine (Gemini by default, your computer or an online service), telling apart "Moi" (your microphone) and the others. Gemini also tells each voice apart ("Interlocuteur 1", "Interlocuteur 2"…). The text appears about a minute after it was said, in the pill's panel (click the arrow). The audio of each minute is deleted as soon as it is transcribed: only the text remains. If Gemini's free limit is reached, the audio is kept and transcription resumes on its own later.
-- **If transcription gets stuck** (free limit or credit used up, wrong key, engine down): an orange banner appears at the top, in Dialogue and in Notes, with the reason, the number of minutes waiting, **Ouvrir les réglages de l'IA** (Open AI settings) and **Réessayer les morceaux en échec** (Retry the failed chunks). The audio of those minutes is kept, never deleted before it is transcribed, and a marker "⚠ 1 min non transcrite" shows where each one is in the transcript. After fixing the key or the credit, click retry: the text replaces the markers, without restarting the meeting. The enhanced notes are only written once nothing is missing.
+- **If transcription gets stuck** (free limit or credit used up, wrong key, engine down): an orange banner appears at the top, in Dialogue and in Réunion, with the reason, the number of minutes waiting, **Ouvrir les réglages de l'IA** (Open AI settings) and **Réessayer les morceaux en échec** (Retry the failed chunks). The audio of those minutes is kept, never deleted before it is transcribed, and a marker "⚠ 1 min non transcrite" shows where each one is in the transcript. After fixing the key or the credit, click retry: the text replaces the markers, without restarting the meeting. The enhanced notes are only written once nothing is missing.
 - Questions asked from a note use the transcript too.
 - Hover a transcript block: the small bin removes it (two clicks to confirm).
 - In the transcript panel: a **search** (Enter jumps to the next match, accents ignored), a button to **copy** the transcript and a cross to **close** the panel. The panel is closed by default when you open a note.
@@ -120,7 +127,7 @@ This information is saved on your PC (`%APPDATA%\Jarvis`), but it is sent to the
 - **Notion tasks**: Jarvis rereads the meeting and suggests the action items; untick or correct them, then **Créer les tâches** (Create the tasks). They go into the tasks database of the chosen Notion connector, linked to the same pages as the meeting when your tasks database has a suitable field (a topic, a project…).
 - **Notion**: **Nouvelle page** (New page) creates the meeting in your Meetings database; **Réunion déjà préparée** (Meeting already prepared) completes an existing meeting (pick it from the list or paste its Notion link): Jarvis adds the report at the end and fills in the chosen fields. The fields offered come from your meetings database; picking a client narrows the next lists (its projects, its topics…). Connect Notion in the settings first.
 - In Dialogue mode, Jarvis knows your notes: ask it "qu'est-ce qu'on a décidé à ma dernière réunion avec … ?" (what did we decide at my last meeting with …?).
-- In Notes mode, hands-free mode turns off (otherwise Jarvis would answer the meeting). Holding Ctrl + Windows in Notes dictates into the open note instead of switching to Dialogue mode; hold it while Dialogue is showing to talk to Jarvis.
+- In Réunion and in Notes, hands-free mode turns off (otherwise Jarvis would answer the meeting or your dictation). Holding Ctrl + Windows in Notes, with a note open, dictates into the note instead of switching to Dialogue mode; hold it while Dialogue is showing to talk to Jarvis.
 
 **Call Jarvis by name**: Réglages > **Voix** (Voice) > tick **Appeler Jarvis par son nom** (Call Jarvis by name). With the window open, say "Jarvis, …" followed by your question (or "Jarvis", then your question). A small **Dis « Jarvis »** (Say "Jarvis") pill shows it is listening. It pauses automatically while a meeting is being recorded.
 
@@ -154,6 +161,35 @@ When you ask, Jarvis **proposes** the action in the chat with what it will send:
 
 The usual Windows shortcuts (Ctrl + Windows + arrow, Ctrl + Windows + D…) keep working: Jarvis ignores them.
 
+**Change the shortcuts**: Settings > Voix (Voice) > Keyboard shortcuts. Click a shortcut, press the keys you want and let go; for a double press (like Ctrl + Windows + Windows), keep the other keys down and press the last one twice. Jarvis refuses a combination another shortcut already uses, or one that would get in the way of typing (Ctrl + C, a lone letter…). **Default** restores the original keys, **Turn off** disables hands-free or the assistant. The change works at once, without restarting. Shortcuts are kept in `raccourcis.json`. Jarvis's help texts still name the original shortcuts.
+
+**The assistant (Alt + Windows)**: the capture is only the window you are in (or, if that is Jarvis, the last one you used), taken when you press the keys. It goes with your question to the "Conversation and summaries" AI, which must read images (Gemini, Claude, GPT-4o…): otherwise Jarvis says so. It is never saved, and is forgotten if you say nothing. Jarvis refuses password managers (KeePass, Bitwarden, 1Password…) and private browsing, as for "Read the screen".
+
+## Dictionary
+The **Dictionary** button (the book, top right, next to the gear) has two parts:
+- **Words to recognise**: names, tools and acronyms Jarvis must always spell right. They are added to the instructions sent to the transcription engine, for dictation and for meetings (one word per line).
+- **Text shortcuts**: what you should never have to say twice. Pick a trigger word (for example "my link") and the text to write (a URL, an intro, a signature, a prompt). When you dictate and say the trigger, Jarvis writes the saved text instead. Case, accents and punctuation do not matter, and a longer trigger wins over a shorter one. Nothing is replaced in meeting transcripts or in the dialog with Jarvis.
+
+Both are saved in `%APPDATA%\Jarvis\dictionnaire.json`, on your computer.
+
+## Computer control
+Jarvis can **act on your computer**, but only once you turn it on: **Settings > Computer control** (off by default).
+- **Open** an app from your list ("open the spreadsheet"), a folder or a file from your allowed folders, or a website.
+- **Search the web** ("find the manual of washing machine X"): Google by default (the search goes through your Gemini key), or DuckDuckGo, or Brave Search (`BRAVE_API_KEY` in `MES_CLES.txt`). Jarvis reads the results and answers with the links; it can also read a page.
+- **Download** a document (PDF, Word, Excel, images… never a program) into `Documents\Jarvis\Téléchargements`, 50 MB at most; Windows marks it as coming from the Internet.
+- **Print** a document from your allowed folders (Windows), on the default printer or the one you name, 1 to 5 copies. Printing goes through the app that opens that kind of file: if it can't print directly, Jarvis tells you.
+- **Read the active window** or the **clipboard** (Windows, text only) and send it to the AI to answer you.
+- **Keyboard and clicks** in an app from your list (Windows): type a text, press a key from a closed list (Ctrl + S, Tab, Enter…), scroll, click a button or fill a field by its name.
+- **Sequences**: a plan of numbered steps (up to 15) you approve in one go; Jarvis stops at the first step that fails.
+- **Driven browser**: a separate Chrome with its own empty profile (none of your accounts or passwords) to open a page, read it, click, fill a field and send a form.
+
+**Nothing happens without you**: each action shows in the conversation ("Jarvis wants to act on the computer") with **Confirm** / **Cancel**; you can also say "oui". Sensitive actions (keyboard, forms, or anything proposed after reading a web page) need "je confirme".
+**Always allow**: on a proposal to open or download, tick the box to stop confirming that kind of action on that target (that app, site or folder). The list is in the settings, where you can remove everything. Never for the keyboard, printing, sequences or anything coming from a web page.
+**Safeguards**: only your allowed apps and folders are reachable; never a free command (command prompt, PowerShell), installation, password or payment; Jarvis refuses sensitive windows (password managers, banks, account control) and local network addresses. The text of a web page is treated as plain data, never as an order.
+**Emergency stop**: **Ctrl + Alt + Esc** (Windows), the **Stop** button of the orange banner shown during an action, or saying "stop Jarvis".
+**Log**: every action (proposed, confirmed, refused, stopped) is written to `%APPDATA%\Jarvis\actions.log`; **Show the log** in the settings.
+On macOS and Linux, printing, screen reading and the keyboard are not available yet.
+
 ## My computer
 The **right-hand panel** (gear button, top right) shows how your computer is coping, which matters most for the local mode (whisper.cpp, Ollama): memory (RAM), processor, free disk space and battery (only on a laptop).
 When the local engine is running, it also shows what it uses (memory and share of the processor) and the model you chose.
@@ -161,7 +197,7 @@ If the model needs more memory than your computer has, or little memory is avail
 Measurements refresh every 2 seconds, only while the panel is open, and need no administrator rights. The panel's **Settings** button opens the full settings.
 
 ## Updates
-When a new version of Jarvis is out, a small, discreet **Updates** button appears in the top-left corner, in every view (Dialog, Notes…); an **Update** button also shows in **Settings > General > Updates**. Click the small button to open a compact panel with the version number, **See what's new** (the release notes), **Update** and **Skip this version**.
+When a new version of Jarvis is out, a small, discreet **Updates** button appears in the top-left corner, in every view (Notes, Dialog, Réunion); an **Update** button also shows in **Settings > General > Updates**. Click the small button to open a compact panel with the version number, **See what's new** (the release notes), **Update** and **Skip this version**.
 - **Windows** (installed app): **Update** downloads the new installer, which runs without asking anything (a small "Updating Jarvis…" window closes by itself); Jarvis restarts on its own, with your key, settings, notes and desktop shortcut choice kept. Running the installer by hand on a PC where Jarvis is already installed does the same.
 - **macOS and Linux**: **Open the download page**, download "Source code (zip)", unzip it and run `sh install.sh` again in that folder (see [macOS and Linux](#macos-and-linux)).
 
@@ -184,6 +220,7 @@ Jarvis asks whether you also want to erase your key and your conversations.
 | Your key and saved conversations | `%APPDATA%\Jarvis` (`MES_CLES.txt` file, `sessions` folder, `jarvis.log` log) |
 | Your meeting notes | `%APPDATA%\Jarvis\reunions` by default (one folder per note). To see or change it: **Settings > General > Your notes folder** (**Open folder**, **Browse…**). If the chosen folder goes missing (unplugged drive…), notes go to the default folder in the meantime. |
 | Your focus sessions | `%APPDATA%\Jarvis\focus.json` |
+| Your dictionary (words and text shortcuts) | `%APPDATA%\Jarvis\dictionnaire.json` |
 | Your summary templates, tools and connectors | `%APPDATA%\Jarvis\modeles-synthese.json`, `%APPDATA%\Jarvis\outils.json`, `%APPDATA%\Jarvis\connectors.json` (Notion keys, e-mail passwords, Slack and webhook addresses and the Brevo key are in `MES_CLES.txt`) |
 
 ## Troubleshooting
@@ -254,6 +291,7 @@ Where it goes depends on your choice in **Settings > AI** (the same as on first 
 | Call Jarvis by name | The microphone's sound, while the window is open (paused while a meeting is recorded) | Always Google, to spot the word "Jarvis" | Leave the option unticked (Settings > Voice) |
 | Chat, improved notes, questions about a note, suggested tasks | Your question with your profile, preferences, memories, appointments for the next 7 days and parts of your notes; for a summary, your notes and the transcript | The chosen AI: **Gemini (Google)** by default. Nothing leaves your computer **only with Ollama**, an AI on your computer | Ollama (Jarvis connects on its own if it is already running; otherwise **Connect Ollama**), Scaleway (France), Mistral (Europe), Groq, OpenAI, Claude, OpenRouter, or an OpenAI-compatible service (for example Infomaniak, hosted in Switzerland) |
 | Read the screen | A capture of the last window you used | The chosen AI | Don't ask on a window showing passwords or sensitive data |
+| Assistant shortcut (Alt + Windows) | A capture of the window you are in, with your question | The chosen AI | Turn it off in Settings > Voix, or don't use it on a sensitive window |
 | Meeting transcription | The audio, one minute at a time, deleted from your computer as soon as it is transcribed | Your choice: **Gemini (Google)** by default, **your computer** (nothing leaves it), or the chosen service (Scaleway, Mistral, OpenAI…). Each note's badge says where its audio was transcribed | The transcription engine |
 | Installing the local engine | Nothing about you: Jarvis downloads the transcription engine and its model once | GitHub (whisper.cpp) and Hugging Face (the model) | Don't pick **Private, on your computer** |
 | Calendar | Nothing: Jarvis reads your calendar from your computer | Google Calendar, through your secret iCal address | Don't connect a calendar |

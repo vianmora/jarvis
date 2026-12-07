@@ -12,11 +12,11 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Jarvis Setup")]
 [assembly: AssemblyProduct("Jarvis")]
-[assembly: AssemblyVersion("1.27.0.0")]
+[assembly: AssemblyVersion("1.28.0.0")]
 
 static class JarvisSetup
 {
-    public const string Version = "1.27.0";
+    public const string Version = "1.28.0";
     static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     public static readonly string Dest = Path.Combine(Local, "Programs", "Jarvis");
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Jarvis";
@@ -39,13 +39,21 @@ static class JarvisSetup
         { "connector.js", "connector.js" },
         { "tools.js", "tools.js" },
         { "focus.js", "focus.js" },
+        { "notes-perso.js", "notes-perso.js" },
+        { "stats.js", "stats.js" },
         { "profile-source.js", "profile-source.js" },
+        { "prompts.js", "prompts.js" },
+        { "dictionary-store.js", "dictionary-store.js" },
+        { "local-tools.js", "local-tools.js" },
+        { "browser-pilot.js", "browser-pilot.js" },
+        { "actions.js", @"public\actions.js" },
         { "jarvis.ico", "jarvis.ico" },
         { "index.html", @"public\index.html" },
         { "style.css", @"public\style.css" },
         { "app.js", @"public\app.js" },
         { "sphere.js", @"public\sphere.js" },
         { "notes.js", @"public\notes.js" },
+        { "perso-notes.js", @"public\perso-notes.js" },
         { "focus-ui.js", @"public\focus-ui.js" },
         { "templates-ui.js", @"public\templates-ui.js" },
         { "tools-ui.js", @"public\tools-ui.js" },
@@ -53,7 +61,9 @@ static class JarvisSetup
         { "connectors.js", @"public\connectors.js" },
         { "welcome.js", @"public\welcome.js" },
         { "tutorial.js", @"public\tutorial.js" },
+        { "stats-ui.js", @"public\stats-ui.js" },
         { "tips.js", @"public\tips.js" },
+        { "dictionary.js", @"public\dictionary.js" },
         { "i18n.js", @"public\i18n.js" },
         { "i18n-es.js", @"public\i18n-es.js" },
         { "i18n-pt.js", @"public\i18n-pt.js" },
@@ -71,6 +81,9 @@ static class JarvisSetup
         { "rich-select.js", @"public\rich-select.js" },
         { "chain.js", "chain.js" },
         { "chain-ui.js", @"public\chain-ui.js" },
+        { "shortcuts.js", "shortcuts.js" },
+        { "assistant.js", "assistant.js" },
+        { "shortcuts-ui.js", @"public\shortcuts-ui.js" },
         { "manifest.webmanifest", @"public\manifest.webmanifest" },
         { "icon-192.png", @"public\icon-192.png" },
         { "icon-512.png", @"public\icon-512.png" },

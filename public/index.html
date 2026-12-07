@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-view="perso">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -19,8 +19,9 @@
     </button>
     <div class="brand">
       <div class="view-switch" role="tablist" aria-label="Mode de Jarvis">
-        <button type="button" id="view-dialog" role="tab" class="on"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Dialogue</span></button>
-        <button type="button" id="view-notes" role="tab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span>Notes</span><span class="rec-dot" title="Enregistrement en cours"></span></button>
+        <button type="button" id="view-perso" role="tab" class="on"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.38 5.63a1 1 0 0 0-3-3l-5.01 5.01a2 2 0 0 0-.51.85l-.84 2.87a.5.5 0 0 0 .62.62l2.87-.84a2 2 0 0 0 .85-.51z"/></svg><span>Notes</span></button>
+        <button type="button" id="view-dialog" role="tab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Dialogue</span></button>
+        <button type="button" id="view-notes" role="tab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span>Réunion</span><span class="rec-dot" title="Enregistrement en cours"></span></button>
       </div>
       <span id="session-label" class="session-label">Nouvelle session</span>
     </div>
@@ -33,6 +34,9 @@
       </button>
       <button id="agenda-btn" class="icon-btn" title="Agenda" aria-label="Agenda">
  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+      </button>
+      <button id="dict-btn" class="icon-btn" title="Dictionnaire : mots à reconnaître et raccourcis texte" aria-label="Dictionnaire : mots à reconnaître et raccourcis texte" aria-controls="dictionary" aria-haspopup="dialog">
+ <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="m8 13 2.5-6L13 13"/><path d="M9 11h3"/></svg>
       </button>
       <button id="settings-btn" class="icon-btn" title="Paramètres et état de l'ordinateur" aria-label="Paramètres et état de l'ordinateur" aria-controls="side-panel" aria-expanded="false">
  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
@@ -69,9 +73,14 @@
       </svg>
       <canvas id="orb" aria-label="Jarvis"></canvas>
       <button id="orb-btn" class="orb-btn" aria-label="Activer le mode mains libres"></button>
+      <div class="orb-tools">
+        <button type="button" id="help-btn" class="orb-tool orb-help-btn" title="Comment parler à Jarvis" aria-label="Comment parler à Jarvis" aria-expanded="false" aria-controls="hotkey-help">?</button>
+        <button type="button" id="mute-btn" class="orb-tool" title="Couper la voix de Jarvis" aria-label="Couper la voix de Jarvis" aria-pressed="false"><svg class="ic-sound" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg><svg class="ic-muted" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg></button>
+      </div>
+      <p id="hotkey-help" class="orb-help"></p>
     </div>
 
-    <p id="status" class="status">Clique sur la sphère, ou maintiens Ctrl + Windows pour parler</p>
+    <p id="status" class="status"></p>
     <p id="interim" class="interim"></p>
     <p id="wake-badge" class="wake-badge" hidden title="Jarvis écoute son nom. Désactivable dans Réglages > Voix."><span class="wake-dot"></span>Dis « Jarvis »</p>
 
@@ -113,7 +122,7 @@
   <section id="notes" class="notes" hidden>
     <div id="notes-home" class="notes-home">
       <div class="notes-home-head">
-        <h2>Notes</h2>
+        <h2>Réunions</h2>
         <button type="button" id="note-new" class="btn-primary"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Nouvelle note</span></button>
       </div>
       <p class="notes-sub">Une note enregistre ton micro (toi) et le son de ton PC (les autres). Pense à prévenir les participants.</p>
@@ -304,6 +313,17 @@
         <button type="button" id="side-machine-switch-model" class="link-btn" hidden>Passer à un modèle plus léger</button>
       </div>
     </div>
+    <h3 class="side-title">Statistiques</h3>
+    <dl id="side-stats" class="side-stats">
+      <div><dt>Mots dictés</dt><dd id="stat-words">—</dd></div>
+      <div><dt>Mots dictés ce mois-ci</dt><dd id="stat-words-month">—</dd></div>
+      <div><dt>Vitesse de dictée (mots par minute)</dt><dd id="stat-wpm">—</dd></div>
+      <div><dt>Réunions enregistrées</dt><dd id="stat-meetings">—</dd></div>
+      <div><dt>Durée des réunions</dt><dd id="stat-meetings-time">—</dd></div>
+      <div><dt>Échanges en Dialogue</dt><dd id="stat-dialogues">—</dd></div>
+      <div><dt>Ensemble depuis (jours)</dt><dd id="stat-since">—</dd></div>
+    </dl>
+    <p class="muted">Ces compteurs restent sur ton ordinateur : ils ne sont jamais envoyés.</p>
     </div>
     <button type="button" id="side-settings" class="side-settings">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
@@ -339,6 +359,22 @@
     <div id="agenda-list" class="drawer-list"></div>
   </aside>
   <div id="scrim" class="scrim" hidden></div>
+
+  <div id="dictionary" class="modal" hidden>
+    <div class="modal-box dict-box" role="dialog" aria-modal="true" aria-labelledby="dict-title">
+      <button type="button" id="dict-x" class="icon-btn modal-x" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      <h2 id="dict-title">Dictionnaire</h2>
+      <h3>Mots à reconnaître</h3>
+      <p class="muted small">Noms, outils, acronymes que Jarvis doit toujours bien écrire en dictée et en réunion. Un mot par ligne.</p>
+      <textarea id="dict-words" rows="5" maxlength="20000" spellcheck="false" placeholder="Par exemple : Jarvis, Notion, RGPD"></textarea>
+      <h3>Raccourcis texte</h3>
+      <p class="muted small">Ce que tu ne devrais pas avoir à dire deux fois. Prononce le mot déclencheur en dictée : Jarvis le remplace par le texte enregistré (URL, intro, signature, prompt…). Rien n'est remplacé dans les réunions.</p>
+      <div id="dict-snippets" class="dict-snippets"></div>
+      <button type="button" id="dict-add" class="btn-ghost small">+ Ajouter un raccourci</button>
+      <p id="dict-msg" class="muted small" role="status"></p>
+      <div class="modal-foot"><button type="button" id="dict-close" class="btn-ghost">Fermer</button><button type="button" id="dict-save" class="btn-primary">Enregistrer</button></div>
+    </div>
+  </div>
 
   <div id="focus" class="modal" hidden>
     <div class="modal-box focus-box">
@@ -501,6 +537,8 @@
       </section>
       <section class="set-sec" data-sec="voix" hidden>
       <h3>Voix de Jarvis</h3>
+      <label class="check-row"><input type="checkbox" id="speak-toggle" checked /> <span>Jarvis parle à voix haute</span></label>
+      <p class="muted">Décoché, Jarvis répond seulement par écrit. Le bouton haut-parleur en haut à droite de la sphère fait la même chose.</p>
       <div class="row">
         <select id="voice-select"></select>
         <button type="button" id="voice-test" class="pill-btn">Écouter</button>
@@ -509,6 +547,12 @@
       <h3>Appeler Jarvis par son nom</h3>
       <label class="check-row"><input type="checkbox" id="wake-toggle" /> <span>Quand la fenêtre de Jarvis est ouverte, dire « Jarvis, … » suffit pour lui parler</span></label>
       <p class="muted">Exemple : « Jarvis, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de Chrome envoie le son à Google pour repérer le mot « Jarvis ». L'écoute se met en pause pendant l'enregistrement d'une réunion.</p>
+
+      <h3>Raccourcis clavier</h3>
+      <p class="muted">Clique sur un raccourci, puis appuie sur les touches de ton choix et relâche-les. Pour un double appui, garde les autres touches enfoncées et appuie deux fois sur la dernière.</p>
+      <p id="shortcuts-na" class="muted small" hidden>Les raccourcis clavier ne marchent que dans l'application Windows pour l'instant.</p>
+      <div id="shortcuts-box"></div>
+      <p id="shortcuts-msg" class="ok-msg"></p>
 
       </section>
       <section class="set-sec" data-sec="focus" hidden>
@@ -715,10 +759,13 @@
   <script src="/i18n.js"></script>
   <script src="/sphere.js"></script>
   <script src="/app.js"></script>
+  <script src="/perso-notes.js"></script>
   <script src="/notes.js"></script>
   <script src="/focus-ui.js"></script>
   <script src="/templates-ui.js"></script>
+  <script src="/shortcuts-ui.js"></script>
   <script src="/tools-ui.js"></script>
+  <script src="/actions.js"></script>
   <script src="/mail-ui.js"></script>
   <script src="/connectors.js"></script>
   <script src="/rich-select.js"></script>
@@ -727,6 +774,8 @@
   <script src="/chain-ui.js"></script>
   <script src="/welcome.js"></script>
   <script src="/tutorial.js"></script>
+  <script src="/stats-ui.js"></script>
+  <script src="/dictionary.js"></script>
   <script src="/tips.js"></script>
 </body>
 </html>

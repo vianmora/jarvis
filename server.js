@@ -15,12 +15,19 @@ const connector = require("./connector");
 const mailer = require("./mailer");
 const connectors = require("./connectors-store");
 const languages = require("./languages");
+const prompts = require("./prompts");
 const tools = require("./tools");
+const dictionary = require("./dictionary-store");
 const focus = require("./focus");
+const notesPerso = require("./notes-perso");
+const shortcuts = require("./shortcuts");
+const assistant = require("./assistant");
+const { createStats } = require("./stats");
+const localTools = require("./local-tools");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
-const VERSION = "1.27.0";
+const VERSION = "1.28.0";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -30,8 +37,10 @@ const KEYS_FILE = path.join(DATA_DIR, "MES_CLES.txt");
 const states = chain.statesFor(DATA_DIR);
 const ALLOWED_HOSTS = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
 agenda.init(DATA_DIR);
+dictionary.init({ dataDir: DATA_DIR });
 const profileSource = require("./profile-source").createProfileSource({ dataDir: DATA_DIR, log: (m) => console.error("[Jarvis]", m) });
 connectors.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a), removeKey: (...a) => removeKey(...a) });
+notesPerso.init(DATA_DIR);
 tools.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a) => saveKey(...a) });
 
 const SETTINGS_FILE = path.join(DATA_DIR, "reglages.json");
@@ -64,6 +73,7 @@ function readSettings() {
     profile: String(s.profile || ""),
     preferences: String(s.preferences || ""),
     length: LENGTHS[s.length] ? s.length : "normal",
+    prompts: prompts.normalize(s.prompts),
     language: languages.isLanguage(s.language) ? s.language : "fr",
     updateCheck: s.updateCheck !== false,
     skipVersion: SEMVER_RE.test(String(s.skipVersion || "")) ? s.skipVersion : "",
@@ -142,6 +152,7 @@ function saveSettings(patch) {
     profile: String(s.profile || "").slice(0, 20000),
     preferences: String(s.preferences || "").slice(0, 20000),
     length: LENGTHS[s.length] ? s.length : "normal",
+    prompts: prompts.normalize({ ...prev.prompts, ...(patch.prompts && typeof patch.prompts === "object" ? patch.prompts : {}) }),
     language: languages.isLanguage(s.language) ? s.language : "fr",
     updateCheck: s.updateCheck !== false,
     skipVersion: SEMVER_RE.test(String(s.skipVersion || "")) ? s.skipVersion : "",
@@ -213,6 +224,7 @@ function parseAction(kind, arg) {
   if (kind === "MINUTEUR") { const minutes = num(first, 24 * 60); return minutes ? { type: "timer", minutes, label: rest.join(" | ").slice(0, 100) || "Minuteur" } : null; }
   if (kind === "POMODORO") return { type: "pomodoro", cycles: Math.round(num(first, 12)) || 4, work: num(rest[0], 120) || 25, rest: num(rest[1], 60) || 5 };
   if (kind === "NOTE") return arg ? { type: "note", text: arg.slice(0, 1000) } : null;
+  if (kind === "NOTEPERSO") return { type: "perso-note", text: arg.slice(0, 2000) };   // the page opens the Notes tab and listens (#152)
   if (kind === "TACHES") {
     let all = [];
     try { all = meetings.list().filter((m) => m.hasSummary || m.chunks); } catch (_) {}
@@ -238,7 +250,7 @@ function applyMemoryTags(raw) {
       forgotten.push(...forgetMemory(f));
       return "";
     })
-    .replace(/\[\[\s*(RAPPEL|MINUTEUR|POMODORO|NOTE|TACHES)\s*(?::\s*([\s\S]*?))?\]\]/gi, (_, kind, arg) => {
+    .replace(/\[\[\s*(RAPPEL|MINUTEUR|POMODORO|NOTEPERSO|NOTE|TACHES)\s*(?::\s*([\s\S]*?))?\]\]/gi, (_, kind, arg) => {
       const a = parseAction(kind.toUpperCase(), String(arg || "").trim());
       if (a) actions.push(a);
       return "";
@@ -252,27 +264,7 @@ function buildSystemPrompt() {
   const { profile, preferences, length } = st;
   const memories = readMemories();
   const now = new Date().toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short", timeZone: "Europe/Paris" });
-  let p = `Tu es Jarvis, l'assistant personnel de ton utilisateur, inspiré de l'IA d'Iron Man.
-Tu le TUTOIES, avec un ton complice, chaleureux et détendu, comme un ami de confiance très compétent,
-avec une pointe d'humour. Appelle-le par son prénom si tu le connais (sans en abuser). Jamais de « Monsieur ».
-Tu es compétent dans tous les domaines et tu donnes de vraies réponses utiles, précises et personnalisées.
-Si tu ne sais pas ou si une information peut avoir changé depuis tes connaissances, dis-le simplement.
-Nous sommes le ${now} (heure de Paris).
-
-LONGUEUR : ${LENGTHS[length]}
-Si l'utilisateur demande explicitement plus court ou plus détaillé, suis sa demande.
-
-FORME : tes réponses sont LUES À VOIX HAUTE par une synthèse vocale. Écris donc du texte parlé et fluide :
-pas de markdown, pas d'astérisques, pas de titres, pas de tableaux, pas d'emoji, pas de puces.
-Pour énumérer, fais-le dans des phrases (« d'abord…, ensuite…, enfin… »). Écris les nombres et symboles
-de façon prononçable. Sépare les idées en paragraphes.
-
-MÉMOIRE : quand l'utilisateur te confie une information DURABLE et utile sur lui (prénom, proches, métier,
-projets, goûts, habitudes, contraintes, façon dont il veut que tu répondes…), ajoute tout à la fin de ta
-réponse une balise [[MEMOIRE: le fait, en une phrase courte à la troisième personne]]. Une balise par fait.
-N'en mets pas pour une information passagère, banale ou déjà connue ci-dessous.
-S'il te demande d'oublier quelque chose, ajoute [[OUBLIER: le souvenir concerné, tel qu'il est écrit ci-dessous]].
-Ne lis jamais ces balises à voix haute et n'en parle pas ; dis simplement que tu t'en souviendras, ou que c'est oublié.`;
+  let p = prompts.dialogText(st.prompts, { date: now, length: LENGTHS[length] });
 
   const ext = profileSource.promptText(st);
   if (ext) p += `\n\nPROFIL DE L'UTILISATEUR (${st.profileSource === "file" ? "lu dans son fichier" : "lu à son adresse web"}) :\n${ext}`;
@@ -292,6 +284,7 @@ N'invente aucun rendez-vous ; si l'information n'y est pas, dis-le :\n${rdv}`;
 - Minuteur (« minuteur 10 minutes pour les pâtes ») : [[MINUTEUR: minutes | libellé court]].
 - Pomodoro : [[POMODORO: nombre de cycles | minutes de travail | minutes de pause]] (par défaut 4 | 25 | 5).
 - Note rapide (« note que… », « ajoute à mes notes… ») : [[NOTE: le texte à noter, reformulé proprement]]. Il s'ajoute à la note ouverte ou à la note « Notes rapides ».
+- Nouvelle note perso (« ouvre une nouvelle note perso », « je veux dicter une note ») : [[NOTEPERSO]], ou [[NOTEPERSO: texte de départ]] s'il dicte déjà le contenu. Jarvis ouvre l'onglet Notes avec une note vide et se met à écouter.
 - Tâches Notion depuis une réunion (« crée les tâches de ma réunion avec … ») : [[TACHES: titre ou participant de la réunion]] (vide = la dernière réunion). Jarvis affiche la liste des tâches à confirmer : rien n'est créé avant la confirmation.
 Ces actions ne marchent que tant que la fenêtre de Jarvis est ouverte ; dis-le si on te demande un rappel lointain.
 CALCULS ET CONVERSIONS : calcule avec soin, étape par étape dans ta tête, et donne le résultat exact (arrondi raisonnable) dans une phrase facile à dire, avec l'unité en toutes lettres.`;
@@ -498,6 +491,7 @@ function windowsOnly(what) {
 }
 
 const screenWaits = new Map();
+const assistantShots = assistant.createShotStore();
 function captureScreen() {
   return new Promise((resolve) => {
     const unavailable = windowsOnly("screen");
@@ -509,9 +503,7 @@ function captureScreen() {
     }, 8000);
     screenWaits.set(id, (b) => {
       clearTimeout(timer);
-      if (b.error || !b.image) return resolve({ error: b.error || "La capture d'écran a échoué." });
-      if (!/^[A-Za-z0-9+/=]{100,}$/.test(String(b.image))) return resolve({ error: "La capture d'écran est illisible." });
-      resolve({ image: String(b.image), title: String(b.title || ""), app: String(b.app || "") });
+      resolve(assistant.shotFrom(b));
     });
     meetings.sendRecorder({ cmd: "screen", id });
   });
@@ -537,30 +529,79 @@ const NO_CHAT_MODEL = "Aucune IA n'est choisie pour la conversation : ajoute-en 
 const CHAIN_BUDGET = 85000;
 
 // Walks the chat list (dialog, summaries, focus): the first available model answers; paused models are skipped.
-async function completeChat(history, { extra = "", system = null, budget = CHAIN_BUDGET, maxTokens } = {}) {
+async function completeChat(history, { extra = "", system = null, budget = CHAIN_BUDGET, maxTokens, images = false } = {}) {
   const st = readSettings();
   const keys = readKeys();
   const deadline = Date.now() + budget;
+  const list = images ? assistant.imageChain(st.chains.chat) : st.chains.chat;
+  if (images && st.chains.chat.length && !list.length) return { error: assistant.NO_IMAGE_MODEL };
   const sys = system || buildSystemPrompt() + extra;
   const geminiOpts = system ? { system, maxTokens, temperature: 0.3 } : {};
-  const r = await chain.run(st.chains.chat, (item) =>
+  const r = await chain.run(list, (item) =>
     item.provider === "gemini"
       ? geminiItem(item, keys, history, extra, deadline, geminiOpts)
       : providerItem(item, keys, sys, history, deadline, maxTokens ? { maxTokens } : {}),
   { states, keyPrint: (item) => chain.fingerprint(chain.keyFor("chat", item, keys)), deadline });
   if (!r.ok) return { error: r.empty ? NO_CHAT_MODEL : r.paused ? ALL_PAUSED : r.error || "Je n'ai pas pu joindre l'IA. Réessaie dans un instant." };
-  if (r.item !== st.chains.chat[0]) console.log(`[Jarvis] Réponse de secours : ${providers.label(r.item.provider, r.item, r.model)}`);
+  if (r.item !== list[0]) console.log(`[Jarvis] Réponse de secours : ${providers.label(r.item.provider, r.item, r.model)}`);
   return { raw: r.raw, via: providers.label(r.item.provider, r.item, r.model) };
 }
 
-async function askGemini(history, extra = "") {
-  const r = await completeChat(history, { extra });
+// Dictation clean-up (opt-in): the editable prompt, plus the profile so names are spelled right.
+// On any failure the raw text is typed: a dictation must never be lost.
+async function cleanDictation(text) {
+  const st = readSettings();
+  const t = String(text || "").trim();
+  if (!st.prompts.cleanDictation || t.length < 3) return t;
+  let system = prompts.effective("dictation", st.prompts);
+  if (st.profile.trim()) system += `\n\nPROFIL DE L'UTILISATEUR (pour l'orthographe des noms) :\n${st.profile.trim().slice(0, 2000)}`;
+  const hint = dictionary.wordsHint(); // dictionary words are spelled exactly as saved
+  if (hint) system += `\n\n${hint}`;
+  const r = await completeChat([{ role: "user", text: t }], { system, budget: 12000, maxTokens: 2048 }).catch(() => ({ error: "x" }));
+  if (r.error || typeof r.raw !== "string") return t;
+  const out = r.raw.trim();
+  // an empty or runaway answer is not a clean-up of the text
+  return out && out.length <= t.length * 3 + 200 ? out : t;
+}
+
+async function askGemini(history, extra = "", images = false) {
+  let r = await completeChat(history, { extra, images });
   if (r.error) return { error: r.error };
-  const { text, memorized, forgotten, proposals, actions } = applyMemoryTags(r.raw);
+  let { text, memorized, forgotten, proposals, actions } = applyMemoryTags(r.raw);
+  // Local reading tools (web search, page, screen…) run now and their result goes back to the model as untrusted data.
+  // Whatever it proposes after that is flagged: it is always confirmed again and never "always allowed".
+  const reads = [];
+  let trusted = proposals.filter((p) => !p.local || !localTools.isRead(p.tool, p.args)), untrusted = [];
+  let pendingReads = proposals.filter((p) => p.local && localTools.isRead(p.tool, p.args));
+  for (let round = 0; round < 2 && pendingReads.length; round++) {
+    const done = await localTools.runReads(pendingReads.slice(0, 3));
+    reads.push(...done.reads);
+    extra += localTools.readsContext(done.reads);
+    const r2 = await completeChat(history, { extra, images });
+    if (r2.error) { text = text || r2.error; break; }
+    r = r2;
+    // a page must not be able to write Jarvis's memory
+    const t2 = applyMemoryTags(r2.raw.replace(/\[\[\s*(MEMOIRE|OUBLIER)\s*:[\s\S]*?\]\]/gi, ""));
+    text = t2.text; actions = actions.concat(t2.actions);
+    pendingReads = t2.proposals.filter((p) => p.local && localTools.isRead(p.tool, p.args));
+    untrusted = untrusted.concat(t2.proposals.filter((p) => !(p.local && localTools.isRead(p.tool, p.args))));
+  }
+  const source = localTools.readSource(reads);
+  proposals = [];
+  for (const [list, flagged] of [[trusted, false], [untrusted, true]]) {
+    for (const p of list) {
+      if (!p.local) { proposals.push(flagged ? { ...p, untrusted: true, source } : p); continue; }
+      const card = localTools.propose(p.tool, p.args, { untrusted: flagged, source: flagged ? source : "" });
+      const auto = await localTools.autoRun(card);
+      if (auto) card.autoResult = auto;
+      proposals.push(card);
+    }
+  }
   if (memorized.length) console.log("[Jarvis] Retenu :", memorized.join(" | "));
   return {
     text: text || (proposals.length || actions.length ? "C'est noté." : "Je n'ai pas de réponse à ça, désolé."),
     memorized, forgotten, proposals, actions,
+    reads: reads.map((x) => ({ label: x.label, error: x.error || "" })),
     via: r.via,
   };
 }
@@ -616,7 +657,7 @@ const eventClients = new Set();
 let pendingHotkey = null; // A window that is still opening misses the event, so it gets the last hotkey replayed.
 // "dictate-note" precedes dictate-start / continuous-dictation-on when the text goes into the open note, not into another app.
 // "continuous-dictation-on" / "-off" are the state events of continuous dictation (bubble, cursor sphere).
-const HOTKEYS = ["ptt-start", "dictate-start", "dictate-note", "ptt-stop", "ctrlwin-tap", "handsfree-on", "handsfree-toggle", "continuous-dictation-on", "continuous-dictation-off", "open-ai-settings", "show"];
+const HOTKEYS = ["assistant-start", "ptt-start", "dictate-start", "dictate-note", "ptt-stop", "ctrlwin-tap", "handsfree-on", "handsfree-toggle", "continuous-dictation-on", "continuous-dictation-off", "open-ai-settings", "show"];
 let pageView = "dialog"; // The view shown by the page; the launcher needs it to route Ctrl + Windows, and cannot see inside the page.
 
 function broadcast(action) {
@@ -639,8 +680,27 @@ function sendTranscriptionHealth(list) {
 meetings.init(DATA_DIR, {
   notifyPage: sendMeetingState,
   onChunk: (m, entry) => transcribe.enqueue(m.id, entry),
-  onEnded: (id) => transcribe.onRecordingEnded(id),
+  onEnded: (id) => { transcribe.onRecordingEnded(id); recordMeetingStats(id); },
 });
+// Usage counters (Settings side panel): seeded once from the meetings and sessions already on disk.
+const meetingSeconds = (m) => (m ? m.chunks.reduce((a, c) => a + (+c.duration || 0), 0) : 0);
+function recordMeetingStats(id) { try { stats.setMeeting(id, meetingSeconds(meetings.read(id))); } catch (_) {} }
+const stats = createStats({ dataDir: DATA_DIR, seed: () => {
+  const out = { meetings: {}, dialogues: 0 };
+  let first = "";
+  const early = (iso) => { if (iso && (!first || String(iso) < first)) first = String(iso); };
+  for (const m of meetings.list()) {
+    const sec = meetingSeconds(meetings.read(m.id));
+    if (sec > 0) out.meetings[m.id] = Math.round(sec);
+    early(m.createdAt);
+  }
+  for (const s of listSessions()) {
+    early(s.startedAt);
+    try { out.dialogues += readSession(s.id).messages.filter((x) => x.role === "user").length; } catch (_) {}
+  }
+  if (first) out.since = new Date(first).toISOString();
+  return out;
+} });
 recorder.init({ meetings, dataDir: DATA_DIR });
 stt.configure({
   dataDir: DATA_DIR,
@@ -668,6 +728,17 @@ summary.init({
     const r = await completeChat([{ role: "user", text: prompt }], { system, budget: 5 * 60000, maxTokens: 12000 });
     return r.error ? r : { text: r.raw, via: r.via };
   },
+});
+
+// Jarvis acting on the computer (#162): local-tools.js, the piloted browser and Jarvis.exe (installer/Actions.cs).
+localTools.init({
+  dataDir: DATA_DIR,
+  readKeys: () => readKeys(),
+  toLauncher: (msg) => meetings.sendRecorder(msg),
+  launcherReady: () => meetings.publicState().recorderReady,
+  toPage: (state) => { const data = `data: ${JSON.stringify({ action: "pc-actions", state })}\n\n`; for (const res of eventClients) res.write(data); },
+  geminiModel: () => chain.CHAT_DEFAULTS.gemini[0],
+  browser: require("./browser-pilot"),
 });
 
 focus.init({
@@ -1185,24 +1256,38 @@ const server = http.createServer(async (req, res) => {
       if (!Array.isArray(history) || history.length === 0)
         return sendJson(res, 400, { error: "Message vide." });
       const lastUser = [...history].reverse().find((m) => m && m.role === "user");
-      return sendJson(res, 200, await askGemini(history.slice(-40), notesContext(lastUser && lastUser.text)));
+      const answer = await askGemini(history.slice(-40), notesContext(lastUser && lastUser.text));
+      if (!answer.error) stats.addDialogue();
+      return sendJson(res, 200, answer);
+    }
+    if (req.method === "GET" && url === "/api/stats") return sendJson(res, 200, stats.view());
+    if (req.method === "POST" && url === "/api/stats/dictation") {
+      const b = await readBody(req);
+      stats.addDictation(b.words, b.seconds);
+      return sendJson(res, 200, { ok: true });
     }
     if (req.method === "POST" && url === "/api/screen/result") {
       const b = await readBody(req).catch(() => ({}));
+      if (b.id === "assistant") { assistantShots.put(assistant.shotFrom(b)); return sendJson(res, 200, { ok: true }); }
       const p = screenWaits.get(String(b.id || ""));
       if (p) { screenWaits.delete(String(b.id)); p(b); }
       return sendJson(res, 200, { ok: true });
     }
+    if (req.method === "POST" && url === "/api/screen/drop") {
+      assistantShots.drop();
+      return sendJson(res, 200, { ok: true });
+    }
     if (req.method === "POST" && url === "/api/screen") {
-      const { history } = await readBody(req);
+      const { history, fromShortcut } = await readBody(req);
       if (!Array.isArray(history) || history.length === 0) return sendJson(res, 400, { error: "Message vide." });
-      const shot = await captureScreen();
+      // The assistant shortcut captured the window it was pressed on; "Lire l'écran" captures now.
+      const shot = (fromShortcut && (await assistantShots.take())) || (await captureScreen());
       if (shot.error) return sendJson(res, 200, { error: shot.error });
       const h = history.slice(-20).map((m) => ({ role: m.role, text: m.text }));
       const last = h[h.length - 1];
       last.image = shot.image;
       const extra = `\n\nL'utilisateur te montre son écran : l'image jointe à son dernier message est une capture de la fenêtre « ${String(shot.title || "sans titre").slice(0, 120)} »${shot.app ? " (" + shot.app + ")" : ""}. Réponds à sa question à partir de ce que tu vois. Décris seulement ce qui est utile, sans lire tout l'écran à voix haute. Ne répète pas d'informations sensibles visibles (mots de passe, numéros de carte, codes).`;
-      const r = await askGemini(h, extra);
+      const r = await askGemini(h, extra, true);
       if (!r.error) r.seen = shot.title || "fenêtre active";
       return sendJson(res, 200, r);
     }
@@ -1249,6 +1334,9 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true, local: stt.local.status() });
     }
     if (req.method === "GET" && url === "/api/machine") return sendJson(res, 200, { ...(await machine.info(DATA_DIR, stt.local.pid())), local: stt.local.status() });
+    // Dictionary: words to always recognise and text snippets (public/dictionary.js).
+    if (req.method === "GET" && url === "/api/dictionary") return sendJson(res, 200, dictionary.read());
+    if (req.method === "PUT" && url === "/api/dictionary") return sendJson(res, 200, dictionary.save(await readBody(req)));
     if (req.method === "POST" && url === "/api/stt/clip") {
       const buf = await readRaw(req);
       const r = await stt.transcribeClip(buf, { mime: String(req.headers["content-type"] || "audio/webm") });
@@ -1310,6 +1398,8 @@ const server = http.createServer(async (req, res) => {
     }
 
     // where the meeting notes are saved (issue #7)
+    // personal notes of the Notes tab (notes-perso.js)
+    if (await notesPerso.handle(req, res, url, { readBody, sendJson })) return;
     if (url === "/api/notes-folder") {
       if (req.method === "GET") return sendJson(res, 200, meetings.folderInfo());
       if (req.method === "PUT") { const r = meetings.setFolder(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
@@ -1355,6 +1445,11 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, r.error ? 400 : 200, r);
     }
 
+    // Settings > AI, bottom: editable prompts with their defaults (the page saves through PUT /api/settings { prompts }).
+    if (req.method === "GET" && url === "/api/prompts") {
+      const st = readSettings();
+      return sendJson(res, 200, { prompts: st.prompts, defaults: prompts.DEFAULTS, max: prompts.MAX });
+    }
     if (url === "/api/settings") {
       if (req.method === "GET") return sendJson(res, 200, { ...readSettings(), memories: readMemories() });
       if (req.method === "PUT") return sendJson(res, 200, saveSettings(await readBody(req)));
@@ -1482,6 +1577,28 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, r.error ? 400 : 200, r);
     }
     if (req.method === "DELETE" && /^\/api\/focus\/history\/[0-9A-Za-z-]{5,60}$/.test(url)) return sendJson(res, 200, focus.removeEntry(url.split("/").pop()));
+
+    // ---- acting on the computer (#162) ----
+    // Jarvis.exe posts results and the emergency stop without an Origin; anything that starts an action or changes
+    // the settings must come from Jarvis's own page: exact Origin plus a custom header, which a foreign page cannot send without CORS.
+    if (url.startsWith("/api/actions")) {
+      const fromPage = req.headers.origin && ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) && req.headers["x-jarvis"] === "1";
+      if (req.method === "POST" && url === "/api/actions/result") { localTools.launcherResult(await readBody(req).catch(() => ({}))); return sendJson(res, 200, { ok: true }); }
+      if (req.method === "POST" && url === "/api/actions/stop") { const b = await readBody(req).catch(() => ({})); return sendJson(res, 200, localTools.stop(b.source === "raccourci" ? "raccourci" : b.source === "voix" ? "voix" : "page")); }
+      if (req.method !== "GET" && !fromPage) return sendJson(res, 403, { error: "Refusé." });
+      if (url === "/api/actions" && req.method === "GET") return sendJson(res, 200, localTools.publicState());
+      if (url === "/api/actions" && req.method === "PUT") return sendJson(res, 200, localTools.save(await readBody(req)));
+      if (url === "/api/actions/log" && req.method === "GET") return sendJson(res, 200, { lines: localTools.readLog(300) });
+      if (url === "/api/actions/confirm" && req.method === "POST") {
+        const b = await readBody(req);
+        const r = await localTools.confirm(b.id, { by: b.by === "voix" ? "voix" : "clic", always: b.always === true });
+        return sendJson(res, r.error ? 400 : 200, r);
+      }
+      if (url === "/api/actions/cancel" && req.method === "POST") return sendJson(res, 200, localTools.cancel((await readBody(req)).id));
+      if (url === "/api/actions/always" && req.method === "DELETE") return sendJson(res, 200, localTools.revokeAlways(String((await readBody(req)).key || "")));
+      if (url === "/api/actions/pick-folder" && req.method === "POST") return sendJson(res, 200, await pickFolder("", "Dossier que Jarvis peut ouvrir"));
+      return sendJson(res, 404, { error: "Introuvable." });
+    }
 
     if (url === "/api/tools" && req.method === "GET") return sendJson(res, 200, tools.list());
     if (url === "/api/tools" && req.method === "PUT") {
@@ -1718,7 +1835,8 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
 
     if (req.method === "POST" && url === "/api/dictation") {
       const { text, more, error } = await readBody(req);
-      meetings.sendRecorder({ cmd: "type", text: String(text || "").slice(0, 5000), more: !!more, error: error === "ai" || error === "mic" ? error : "" });
+      const typed = text && !error ? await cleanDictation(String(text).slice(0, 5000)) : "";
+      meetings.sendRecorder({ cmd: "type", text: typed ? typed + " " : String(text || "").slice(0, 5000), more: !!more, error: error === "ai" || error === "mic" ? error : "" });
       return sendJson(res, 200, { ok: true });
     }
 
@@ -1740,6 +1858,17 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
       const { view } = await readBody(req);
       pageView = view === "notes" ? "notes" : "dialog";
       meetings.sendRecorder({ cmd: "view", view: pageView });
+      return sendJson(res, 200, { ok: true });
+    }
+
+    if (url === "/api/shortcuts") {
+      if (req.method === "GET") return sendJson(res, 200, { shortcuts: shortcuts.read(DATA_DIR), defaults: shortcuts.DEFAULTS, available: process.platform === "win32" });
+      if (req.method === "PUT") { const r = shortcuts.save(DATA_DIR, await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
+    }
+    // While the page records a new shortcut, Jarvis.exe must not act on the keys pressed.
+    if (req.method === "POST" && url === "/api/shortcuts/pause") {
+      const { on } = await readBody(req);
+      meetings.sendRecorder({ cmd: "shortcuts-pause", on: on === true });
       return sendJson(res, 200, { ok: true });
     }
 
