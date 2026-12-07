@@ -44,6 +44,7 @@ flowchart LR
 | [connector.js](connector.js), [mailer.js](mailer.js) | Notion and SMTP calls, given one connector's settings and secret |
 | [tools.js](tools.js) | Webhooks and Brevo actions the AI may propose, sent only after the user confirms |
 | [focus.js](focus.js) | Focus mode: steps, timer, distraction detection |
+| [shortcuts.js](shortcuts.js), [assistant.js](assistant.js) | Keyboard shortcuts (format, rules, conflicts) and screen captures sent to the AI (models that read images, private windows, the assistant's capture) |
 | [profile-source.js](profile-source.js) | Optional profile read from a local file or a web address (cached) |
 | [public/](public/) | The interface: `app.js` (dialog and voice), `notes.js` (meetings), `connectors.js` (Settings > Connectors and tools), `sphere.js` (the animated sphere), `welcome.js` (guided first launch), `tutorial.js` (5-card mini-tutorial after it), `tips.js` ("Did you know?" banner) |
 | [installer/Launcher.cs](installer/Launcher.cs) | `Jarvis.exe`: tray icon, keyboard hook, recording, floating sphere, focus window |
@@ -64,6 +65,7 @@ The installed app keeps everything in `%APPDATA%\Jarvis` (Windows), `~/Library/A
 | `sessions/`, `reunions/` | Conversations, meeting notes and transcripts (`reunions/` is the default notes folder; `dossier-notes.json` holds the one chosen in Settings > General) |
 | `profil-source.json` (cached web profile), `focus.json`, `outils.json`, `connectors.json`, `modeles-synthese.json` | Web profile cache, focus history, tools, connectors (no secret), summary templates. `notion.json` and `mail.json` are the older single Notion and SMTP settings, read once by the migration |
 | `etat-modeles.json` | State of each model of the lists (`provider:model`): paused until a date (quota, overload) or blocked (refused key, model not on this plan, unknown model), with the reason; `plan:<provider>` when a key reached a paid model. No key, only a short fingerprint |
+| `raccourcis.json` | Keyboard shortcuts of `Jarvis.exe` (`talk`, `handsfree`, `assistant`), written by [shortcuts.js](shortcuts.js) and reread by the launcher when the file changes |
 | `transcription.log` (+ `transcription.old.log`) | One line per meeting chunk event: `queued`, `start` (tracks, bytes), `done` (call time `ms`, engine/host, segment count), `silent`, `failed`/`gave-up` (code, sanitised error). Rotated past 512 KB. Never a key nor transcribed text |
 
 These names are in French because existing installs rely on them.

@@ -510,6 +510,12 @@
       <label class="check-row"><input type="checkbox" id="wake-toggle" /> <span>Quand la fenêtre de Jarvis est ouverte, dire « Jarvis, … » suffit pour lui parler</span></label>
       <p class="muted">Exemple : « Jarvis, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de Chrome envoie le son à Google pour repérer le mot « Jarvis ». L'écoute se met en pause pendant l'enregistrement d'une réunion.</p>
 
+      <h3>Raccourcis clavier</h3>
+      <p class="muted">Clique sur un raccourci, puis appuie sur les touches de ton choix et relâche-les. Pour un double appui, garde les autres touches enfoncées et appuie deux fois sur la dernière.</p>
+      <p id="shortcuts-na" class="muted small" hidden>Les raccourcis clavier ne marchent que dans l'application Windows pour l'instant.</p>
+      <div id="shortcuts-box"></div>
+      <p id="shortcuts-msg" class="ok-msg"></p>
+
       </section>
       <section class="set-sec" data-sec="focus" hidden>
       <h3>Durées proposées</h3>
@@ -718,6 +724,7 @@
   <script src="/notes.js"></script>
   <script src="/focus-ui.js"></script>
   <script src="/templates-ui.js"></script>
+  <script src="/shortcuts-ui.js"></script>
   <script src="/tools-ui.js"></script>
   <script src="/mail-ui.js"></script>
   <script src="/connectors.js"></script>

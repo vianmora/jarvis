@@ -1072,11 +1072,71 @@ static class CaretLocator
     }
 }
 
+// One shortcut of raccourcis.json: keys held together, or for a double press the other keys held and Trigger pressed twice.
+class Shortcut
+{
+    public HashSet<int> Keys = new HashSet<int>();
+    public int Trigger;
+    public bool Double;
+    public int Key;          // the one key that is not Ctrl, Alt, Shift or Windows, 0 if none (it is kept from the app)
+    public int Mods;         // HotkeyWatcher.ModBit of each modifier
+    public bool Masks;       // holds Windows or Alt, whose release alone opens the Start menu or a menu bar
+
+    public bool Is(HashSet<int> down) { return down.SetEquals(Keys); }
+
+    // "Ctrl+Win", "Ctrl+Win+Win" (double press), "Ctrl+Alt+J", "F9". Returns null if a key is unknown.
+    public static Shortcut Parse(string s)
+    {
+        if (string.IsNullOrEmpty(s)) return null;
+        var sc = new Shortcut();
+        string[] parts = s.Split('+');
+        int last = 0;
+        for (int i = 0; i < parts.Length; i++)
+        {
+            int vk = TokenVk(parts[i].Trim());
+            if (vk == 0) return null;
+            if (sc.Keys.Contains(vk))
+            {
+                if (i != parts.Length - 1 || vk != last) return null;
+                sc.Double = true;
+            }
+            sc.Keys.Add(vk);
+            last = vk;
+        }
+        sc.Trigger = last;
+        foreach (int k in sc.Keys)
+        {
+            int bit = HotkeyWatcher.ModBit(k);
+            if (bit == 0) sc.Key = k; else sc.Mods |= bit;
+        }
+        sc.Masks = sc.Keys.Contains(0x5B) || sc.Keys.Contains(0x12);
+        return sc;
+    }
+
+    static int TokenVk(string t)
+    {
+        switch (t)
+        {
+            case "Ctrl": return 0x11;
+            case "Alt": return 0x12;
+            case "Shift": return 0x10;
+            case "Win": return 0x5B;
+            case "Space": return 0x20;
+        }
+        if (t.Length == 1 && t[0] >= 'A' && t[0] <= 'Z') return t[0];
+        if (t.Length == 1 && t[0] >= '0' && t[0] <= '9') return t[0];
+        int n;
+        if (t.Length >= 2 && t[0] == 'F' && int.TryParse(t.Substring(1), out n) && n >= 1 && n <= 24) return 0x70 + n - 1;
+        return 0;
+    }
+}
+
 class HotkeyWatcher
 {
-    const int VK_LWIN = 0x5B, VK_RWIN = 0x5C, VK_CONTROL = 0x11, VK_LCONTROL = 0xA2, VK_RCONTROL = 0xA3;
+    const int VK_LWIN = 0x5B, VK_RWIN = 0x5C, VK_CONTROL = 0x11, VK_SHIFT = 0x10, VK_MENU = 0x12;
     const int HoldDelayMs = 250;
     const int DoubleTapMs = 450;
+    static readonly string ConfigFile = Path.Combine(JarvisLauncher.DataDir, "raccourcis.json");
 
     struct KeyEvt { public int Vk; public bool Down; }
 
@@ -1088,16 +1148,31 @@ class HotkeyWatcher
     Win.LowLevelKeyboardProc proc;   // Keep a reference, or the garbage collector frees the hook delegate.
     IntPtr hook = IntPtr.Zero;
 
-    bool winDown, ctrlDown, comboPress, comboUsed, armed;
+    // Read by the hook thread to keep a shortcut's letter or F key from the app in front.
+    static volatile Shortcut[] swallowable = new Shortcut[0];
+    static volatile int swallowedVk;
+
+    Shortcut talk, handsfree, assistant;
+    DateTime configStamp = DateTime.MinValue, configCheckedAt = DateTime.MinValue;
+    string configError;
+
+    // Normalised keys held now (left and right Ctrl are both 0x11, both Windows keys 0x5B…).
+    readonly HashSet<int> down = new HashSet<int>();
+    Shortcut combo;          // the shortcut whose keys were all pressed last, until one of them is released
+    Shortcut armed;          // hold shortcut waiting for HoldDelayMs
+    Shortcut holding;        // hold shortcut in progress
+    bool used;               // another key was pressed with these: a Windows or app shortcut, not Jarvis
     DateTime continuousSince = DateTime.MinValue;
 
     // State shared with the bubble and the server events. "continuous-dictation-on/off" go out on every change.
-    // Continuous dictation: started by a double press outside Dialog, stopped only by the next Ctrl + Windows press.
+    // Continuous dictation: started by the hands-free shortcut outside Dialog, stopped only by the next talk or hands-free press.
     public static volatile bool ContinuousActive;
-    // A Ctrl + Windows hold is in progress (push to talk or dictation).
+    // A talk or assistant hold is in progress (push to talk, dictation, or a question about the screen).
     public static volatile bool HoldActive;
     // The view the page shows ("dialog" or "notes"), pushed by the server: the launcher cannot see inside the page.
     public static volatile string PageView = "dialog";
+    // The page is recording a new shortcut: keys must reach it without starting anything (ticks, UTC).
+    static long pausedUntil;
     DateTime armedAt, lastTapAt = DateTime.MinValue, focusAt = DateTime.MaxValue;
     DateTime lastEventAt = DateTime.UtcNow, lastSyncAt = DateTime.UtcNow;
 
@@ -1106,6 +1181,82 @@ class HotkeyWatcher
         this.openWindow = openWindow;
         this.openWindowHidden = openWindowHidden;
         this.onUi = onUi;
+        LoadConfig();
+    }
+
+    public static void Pause(bool on)
+    {
+        Interlocked.Exchange(ref pausedUntil, on ? DateTime.UtcNow.AddSeconds(30).Ticks : 0);
+    }
+
+    static bool Paused { get { return DateTime.UtcNow.Ticks < Interlocked.Read(ref pausedUntil); } }
+
+    public static int ModBit(int vk)
+    {
+        if (vk == VK_CONTROL) return 1;
+        if (vk == VK_MENU) return 2;
+        if (vk == VK_SHIFT) return 4;
+        if (vk == VK_LWIN) return 8;
+        return 0;
+    }
+
+    static int Norm(int vk)
+    {
+        if (vk == 0xA2 || vk == 0xA3) return VK_CONTROL;
+        if (vk == 0xA0 || vk == 0xA1) return VK_SHIFT;
+        if (vk == 0xA4 || vk == 0xA5) return VK_MENU;
+        if (vk == VK_RWIN) return VK_LWIN;
+        return vk;
+    }
+
+    void LoadConfig()
+    {
+        var d = new Dictionary<string, object>();
+        DateTime stamp = DateTime.MinValue;
+        bool failed = false;
+        try
+        {
+            if (File.Exists(ConfigFile))
+            {
+                stamp = File.GetLastWriteTimeUtc(ConfigFile);
+                d = new System.Web.Script.Serialization.JavaScriptSerializer().DeserializeObject(File.ReadAllText(ConfigFile, Encoding.UTF8)) as Dictionary<string, object> ?? d;
+            }
+        }
+        catch (Exception e)
+        {
+            // Being written, or edited by hand: keep the current shortcuts and read it again in a second.
+            if (configError != e.Message) JarvisLauncher.Log("Raccourcis (lecture) : " + e.Message);
+            configError = e.Message;
+            failed = true;
+            if (talk != null) return;
+        }
+        if (!failed) { configError = null; configStamp = stamp; }
+        talk = Read(d, "talk", "Ctrl+Win", false);
+        handsfree = Read(d, "handsfree", "Ctrl+Win+Win", true);
+        assistant = Read(d, "assistant", "Alt+Win", true);
+        var list = new List<Shortcut>();
+        foreach (var s in new[] { talk, handsfree, assistant }) if (s != null && s.Key != 0) list.Add(s);
+        swallowable = list.ToArray();
+        armed = holding = null;
+        combo = null;
+    }
+
+    // An empty value turns the shortcut off; a missing or unreadable one gives the default.
+    static Shortcut Read(Dictionary<string, object> d, string name, string def, bool canBeOff)
+    {
+        if (!d.ContainsKey(name) || !(d[name] is string)) return Shortcut.Parse(def);
+        string v = (string)d[name];
+        if (v.Length == 0 && canBeOff) return null;
+        return Shortcut.Parse(v) ?? Shortcut.Parse(def);
+    }
+
+    void CheckConfig(DateTime now)
+    {
+        if ((now - configCheckedAt).TotalMilliseconds < 1000) return;
+        configCheckedAt = now;
+        DateTime stamp = DateTime.MinValue;
+        try { if (File.Exists(ConfigFile)) stamp = File.GetLastWriteTimeUtc(ConfigFile); } catch { return; }
+        if (stamp != configStamp) LoadConfig();
     }
 
     public void Start()
@@ -1148,6 +1299,7 @@ class HotkeyWatcher
 
     IntPtr HookProc(int nCode, IntPtr wParam, IntPtr lParam)
     {
+        bool swallow = false;
         if (nCode >= 0)
         {
             try
@@ -1157,12 +1309,37 @@ class HotkeyWatcher
                 {
                     int msg = wParam.ToInt32();
                     bool down = msg == 0x100 || msg == 0x104, up = msg == 0x101 || msg == 0x105;
-                    if (down || up) keys.TryAdd(new KeyEvt { Vk = (int)kb.vkCode, Down = down });
+                    if (down || up)
+                    {
+                        keys.TryAdd(new KeyEvt { Vk = (int)kb.vkCode, Down = down });
+                        swallow = Swallow((int)kb.vkCode, down);
+                    }
                 }
             }
             catch { }
         }
+        if (swallow) return (IntPtr)1;
         return Win.CallNextHookEx(hook, nCode, wParam, lParam);
+    }
+
+    // A shortcut's letter, digit, Space or F key must not also type into the app in front. Kept short: it runs on every keystroke.
+    static bool Swallow(int vk, bool isDown)
+    {
+        if (!isDown)
+        {
+            if (swallowedVk != 0 && vk == swallowedVk) { swallowedVk = 0; return true; }
+            return false;
+        }
+        if (vk == swallowedVk) return true;   // auto-repeat
+        if (Paused) return false;
+        var list = swallowable;
+        if (list.Length == 0 || ModBit(Norm(vk)) != 0) return false;
+        int mods = (Pressed(VK_CONTROL) ? 1 : 0) | (Pressed(VK_MENU) ? 2 : 0) | (Pressed(VK_SHIFT) ? 4 : 0) | (Pressed(VK_LWIN) || Pressed(VK_RWIN) ? 8 : 0);
+        foreach (var s in list)
+        {
+            if (s.Key == vk && s.Mods == mods) { swallowedVk = vk; return true; }
+        }
+        return false;
     }
 
     void DecisionLoop()
@@ -1176,39 +1353,27 @@ class HotkeyWatcher
                 if (keys.TryTake(out ev, 25))
                 {
                     lastEventAt = DateTime.UtcNow;
-                    if (ev.Down) OnDown(ev.Vk); else OnUp(ev.Vk);
+                    if (ev.Down) OnDown(Norm(ev.Vk)); else OnUp(Norm(ev.Vk));
                 }
                 else if ((now - lastEventAt).TotalMilliseconds > 300 && (now - lastSyncAt).TotalMilliseconds > 150)
                 {
                     // A key-up can be lost (Win+L, admin window, sleep): read the real key state to avoid a stuck key.
+                    // A swallowed key never reaches that state, so it is left alone.
                     lastSyncAt = now;
-                    if (winDown && !Pressed(VK_LWIN) && !Pressed(VK_RWIN)) OnUp(VK_LWIN);
-                    if (ctrlDown && !Pressed(VK_CONTROL)) OnUp(VK_CONTROL);
+                    foreach (int k in down.ToArray())
+                    {
+                        if (k == swallowedVk) continue;
+                        bool real = k == VK_LWIN ? Pressed(VK_LWIN) || Pressed(VK_RWIN) : Pressed(k);
+                        if (!real) OnUp(k);
+                    }
                 }
                 now = DateTime.UtcNow;
-                if (armed && winDown && ctrlDown && (now - armedAt).TotalMilliseconds >= HoldDelayMs)
+                CheckConfig(now);
+                if (armed != null && armed.Is(down) && (now - armedAt).TotalMilliseconds >= HoldDelayMs)
                 {
-                    armed = false;
-                    HoldActive = true;
-                    IntPtr fg = Win.GetForegroundWindow();
-                    IntPtr target = Dictation.TargetFor(fg);
-                    if (target != IntPtr.Zero)
-                    {
-                        outbox.Add("dictate-start");
-                        CaretUi.Begin(false);
-                        onUi(() => Dictation.Begin(target, openWindowHidden));
-                    }
-                    else if (PageView == "notes" && Dictation.IsJarvisWindow(fg))
-                    {
-                        // Jarvis is in Notes: dictation stays dictation, the page types into the open note.
-                        outbox.Add("dictate-note");
-                        outbox.Add("dictate-start");
-                    }
-                    else
-                    {
-                        outbox.Add("ptt-start");
-                        onUi(openWindow);
-                    }
+                    var s = armed;
+                    armed = null;
+                    BeginHold(s);
                 }
                 if (now >= focusAt)
                 {
@@ -1220,102 +1385,155 @@ class HotkeyWatcher
         }
     }
 
-    static bool Pressed(int vk) { return (Win.GetAsyncKeyState(vk) & 0x8000) != 0; }
-    static bool IsWin(int vk) { return vk == VK_LWIN || vk == VK_RWIN; }
-    static bool IsCtrl(int vk) { return vk == VK_CONTROL || vk == VK_LCONTROL || vk == VK_RCONTROL; }
-
-    void StartCombo()
+    void BeginHold(Shortcut s)
     {
-        comboPress = true;
-        comboUsed = false;
-        Win.SendMaskKey();   // Stops the Start menu from opening when Windows is released.
-        // A new press ends continuous dictation; this press is neither a hold nor a tap.
-        if (ContinuousActive)
+        holding = s;
+        HoldActive = true;
+        IntPtr fg = Win.GetForegroundWindow();
+        if (s == assistant)
         {
-            SetContinuous(false);
-            comboUsed = true;
+            // The window is captured before Jarvis comes to the front, then the page listens for the question.
+            outbox.Add("assistant-start");
+            IntPtr target = ScreenGrab.TargetFor(fg);
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                ScreenGrab.Capture("assistant", target);
+                onUi(openWindow);
+            });
             return;
         }
-        Arm();
+        IntPtr dictTarget = Dictation.TargetFor(fg);
+        if (dictTarget != IntPtr.Zero)
+        {
+            outbox.Add("dictate-start");
+            CaretUi.Begin(false);
+            onUi(() => Dictation.Begin(dictTarget, openWindowHidden));
+        }
+        else if (PageView == "notes" && Dictation.IsJarvisWindow(fg))
+        {
+            // Jarvis is in Notes: dictation stays dictation, the page types into the open note.
+            outbox.Add("dictate-note");
+            outbox.Add("dictate-start");
+        }
+        else
+        {
+            outbox.Add("ptt-start");
+            onUi(openWindow);
+        }
+    }
+
+    static bool Pressed(int vk) { return (Win.GetAsyncKeyState(vk) & 0x8000) != 0; }
+
+    // The shortcut whose keys are exactly those held, hold shortcuts first.
+    Shortcut Matching()
+    {
+        foreach (var s in new[] { talk, assistant, handsfree }) if (s != null && s.Is(down)) return s;
+        return null;
+    }
+
+    bool PartOfAny()
+    {
+        foreach (var s in new[] { talk, assistant, handsfree }) if (s != null && s.Keys.IsSupersetOf(down)) return true;
+        return false;
     }
 
     void OnDown(int vk)
     {
-        if (IsWin(vk))
+        if (!down.Add(vk)) return;   // auto-repeat
+        if (Paused)
         {
-            if (winDown) return;
-            winDown = true;
-            comboPress = false;
-            if (ctrlDown) StartCombo();
+            used = true;
+            armed = null;
+            if (down.Contains(VK_LWIN)) Win.SendMaskKey();   // the Start menu would cover the settings
+            return;
         }
-        else if (IsCtrl(vk))
+        // Any key added ends a hold in progress (the user went on to a Windows shortcut, Ctrl+Win+→…).
+        // Continuous dictation is deliberately not stopped here: the user may type or correct while dictating.
+        if (holding != null) EndHold();
+        armed = null;
+        combo = null;
+        var m = Matching();
+        if (m == null)
         {
-            if (ctrlDown) return;
-            ctrlDown = true;
-            if (winDown && !comboPress) StartCombo();
+            if (!PartOfAny()) { used = true; lastTapAt = DateTime.MinValue; }
+            return;
         }
-        else
+        combo = m;
+        used = false;
+        if (m.Masks) Win.SendMaskKey();   // Stops the Start menu (Windows) or a menu bar (Alt) from opening on release.
+        // A new talk or hands-free press ends continuous dictation; this press is neither a hold nor a tap.
+        if (ContinuousActive && (m == talk || m == handsfree || (handsfree != null && handsfree.Is(down))))
         {
-            // Another key means a Windows shortcut (Ctrl+Win+→, Ctrl+Win+D…), not Jarvis.
-            if (winDown) comboUsed = true;
-            armed = false;
-            lastTapAt = DateTime.MinValue;
-            // Continuous dictation is deliberately not stopped here: the user may type or correct while dictating.
-            if (HoldActive) { HoldActive = false; outbox.Add("ptt-stop"); CaretUi.Release(); }
+            SetContinuous(false);
+            used = true;
+            return;
+        }
+        Shortcut hold = talk != null && talk.Is(down) ? talk : assistant != null && assistant.Is(down) ? assistant : null;
+        if (hold != null)
+        {
+            armed = hold;
+            armedAt = DateTime.UtcNow;
         }
     }
 
     void OnUp(int vk)
     {
-        if (IsWin(vk))
+        if (!down.Contains(vk)) return;
+        var pressed = combo;
+        bool wasHold = holding != null;
+        down.Remove(vk);
+        combo = null;
+        armed = null;
+        if (wasHold) EndHold();
+        if (Paused || used || wasHold || pressed == null)
         {
-            if (!winDown) return;
-            winDown = false;
-            bool wasHold = HoldActive;
-            EndHold();
-            if (comboPress && !comboUsed && !wasHold && ctrlDown)
+            lastTapAt = DateTime.MinValue;
+            if (down.Count == 0) used = false;
+            return;
+        }
+        // A short press of the talk or hands-free keys: it stops hands-free listening on the page.
+        if (pressed == talk || (handsfree != null && handsfree.Keys.SetEquals(pressed.Keys))) outbox.Add("ctrlwin-tap");
+        var now = DateTime.UtcNow;
+        if (handsfree != null && handsfree.Keys.SetEquals(pressed.Keys))
+        {
+            if (!handsfree.Double) { lastTapAt = DateTime.MinValue; HandsFree(now); }
+            else if (vk == handsfree.Trigger && down.Count == handsfree.Keys.Count - 1)
             {
-                var now = DateTime.UtcNow;
-                outbox.Add("ctrlwin-tap");
-                if ((now - lastTapAt).TotalMilliseconds < DoubleTapMs)
-                {
-                    lastTapAt = DateTime.MinValue;
-                    IntPtr fg = Win.GetForegroundWindow();
-                    bool inJarvis = Dictation.IsJarvisWindow(fg);
-                    if (inJarvis && PageView != "notes")
-                    {
-                        // Double press while Dialog is in front: hands-free, as before.
-                        outbox.Add("handsfree-on");
-                        focusAt = now;
-                    }
-                    else if (inJarvis)
-                    {
-                        // Notes in front: continuous dictation into the open note.
-                        outbox.Add("dictate-note");
-                        SetContinuous(true);
-                    }
-                    else
-                    {
-                        // Any other window: continuous dictation typed into it. Never opens Dialog.
-                        IntPtr target = Dictation.TargetFor(fg);
-                        if (target != IntPtr.Zero)
-                        {
-                            SetContinuous(true);
-                            CaretUi.Begin(true);
-                            onUi(() => Dictation.Begin(target, openWindowHidden));
-                        }
-                    }
-                }
+                if ((now - lastTapAt).TotalMilliseconds < DoubleTapMs) { lastTapAt = DateTime.MinValue; HandsFree(now); }
                 else lastTapAt = now;
             }
             else lastTapAt = DateTime.MinValue;
-            comboPress = false;
         }
-        else if (IsCtrl(vk))
+        else lastTapAt = DateTime.MinValue;
+        if (down.Count == 0) used = false;
+    }
+
+    void HandsFree(DateTime now)
+    {
+        IntPtr fg = Win.GetForegroundWindow();
+        bool inJarvis = Dictation.IsJarvisWindow(fg);
+        if (inJarvis && PageView != "notes")
         {
-            ctrlDown = false;
-            EndHold();
-            lastTapAt = DateTime.MinValue;
+            // Dialog in front: hands-free listening.
+            outbox.Add("handsfree-on");
+            focusAt = now;
+        }
+        else if (inJarvis)
+        {
+            // Notes in front: continuous dictation into the open note.
+            outbox.Add("dictate-note");
+            SetContinuous(true);
+        }
+        else
+        {
+            // Any other window: continuous dictation typed into it. Never opens Dialog.
+            IntPtr target = Dictation.TargetFor(fg);
+            if (target != IntPtr.Zero)
+            {
+                SetContinuous(true);
+                CaretUi.Begin(true);
+                onUi(() => Dictation.Begin(target, openWindowHidden));
+            }
         }
     }
 
@@ -1346,17 +1564,14 @@ class HotkeyWatcher
         ThreadPool.QueueUserWorkItem(_ => Dictation.Type("", false));
     }
 
-    void Arm()
-    {
-        if (HoldActive || armed) return;
-        armed = true;
-        armedAt = DateTime.UtcNow;
-    }
-
     void EndHold()
     {
-        armed = false;
-        if (HoldActive) { HoldActive = false; outbox.Add("ptt-stop"); CaretUi.Release(); }
+        armed = null;
+        if (holding == null) return;
+        holding = null;
+        HoldActive = false;
+        outbox.Add("ptt-stop");
+        CaretUi.Release();
     }
 }
 
@@ -1838,6 +2053,7 @@ static class RecorderLink
                             }
                             else if (cmd == "level") { if (msg.ContainsKey("level")) CaretUi.Level(msg["level"]); }
                             else if (cmd == "view") HotkeyWatcher.PageView = Convert.ToString(msg.ContainsKey("view") ? msg["view"] : "") == "notes" ? "notes" : "dialog";
+                            else if (cmd == "shortcuts-pause") HotkeyWatcher.Pause(msg.ContainsKey("on") && msg["on"] is bool && (bool)msg["on"]);
                             else if (cmd == "dictation-state") { if (!(msg.ContainsKey("on") && msg["on"] is bool && (bool)msg["on"])) HotkeyWatcher.PageStopped(); }
                         }
                     }
@@ -1872,12 +2088,20 @@ static class ScreenGrab
         }, null, 1000, 400);
     }
 
-    public static void Capture(string id)
+    public static void Capture(string id) { Capture(id, last); }
+
+    // The window in front, or the last one used before Jarvis when Jarvis (or the desktop) is in front.
+    public static IntPtr TargetFor(IntPtr fg)
+    {
+        IntPtr t = Dictation.TargetFor(fg);
+        return t != IntPtr.Zero ? t : last;
+    }
+
+    public static void Capture(string id, IntPtr h)
     {
         var d = new Dictionary<string, object> { { "id", id } };
         try
         {
-            IntPtr h = last;
             if (h == IntPtr.Zero || !Win.IsWindow(h)) { d["error"] = JarvisLauncher.L("Je ne sais pas encore quelle fenêtre regarder : clique sur la fenêtre à me montrer, puis redemande-moi.", "I don't know which window to look at yet: click the window to show me, then ask again."); Send(d); return; }
             if (Win.IsIconic(h) || !IsWindowVisible(h)) { d["error"] = JarvisLauncher.English ? "The window “" + Win.WindowTitle(h) + "” is minimised: bring it back, then ask again." : "La fenêtre « " + Win.WindowTitle(h) + " » est réduite : affiche-la, puis redemande-moi."; Send(d); return; }
             RC r;
