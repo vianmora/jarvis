@@ -42,13 +42,13 @@ const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,80}$/;
 const HEADER_NAME = /^[A-Za-z0-9!#$%&'*+.^_`|~-]{1,80}$/;
 const URL_OK = (u) => /^https:\/\/[^\s"'<>]{4,1500}$/i.test(u) || /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])([:/][^\s"'<>]{0,1500})?$/i.test(u);
 
-// "a b 'c d' \"e f\"" -> ["a", "b", "c d", "e f"]
+// "a b 'c d' \"e f\"" -> ["a", "b", "c d", "e f"]; only \" is an escape, so Windows paths keep their backslashes
 function splitArgs(s) {
   if (Array.isArray(s)) return s.map(String).slice(0, 60);
   const out = [];
-  const re = /"((?:[^"\\]|\\.)*)"|'([^']*)'|(\S+)/g;
+  const re = /"((?:\\"|[^"])*)"|'([^']*)'|(\S+)/g;
   let m;
-  while ((m = re.exec(String(s || "")))) out.push(m[1] !== undefined ? m[1].replace(/\\(.)/g, "$1") : m[2] !== undefined ? m[2] : m[3]);
+  while ((m = re.exec(String(s || "")))) out.push(m[1] !== undefined ? m[1].replace(/\\"/g, '"') : m[2] !== undefined ? m[2] : m[3]);
   return out.slice(0, 60);
 }
 

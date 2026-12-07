@@ -156,6 +156,7 @@ scopes = []
   assert.deepStrictEqual(vibe[1].headers, { "X-Client": "vibe", Authorization: "Bearer vibe-tok" });
   assert.strictEqual(vibe[2].unsupported, "oauth");
   assert.deepStrictEqual(importer.locations({ home, env: {}, platform: "win32" })["claude-desktop"][0], path.join(home, "AppData", "Roaming", "Claude", "claude_desktop_config.json"));
+  assert.deepStrictEqual(require("../mcp").splitArgs('-y "C:\\Users\\moi\\Mes docs" \'a b\' "say \\"hi\\""'), ["-y", "C:\\Users\\moi\\Mes docs", "a b", 'say "hi"'], "Windows paths keep their backslashes");
   assert.throws(() => importer.parseToml("a = "), /TOML/);
   assert.deepStrictEqual(importer.parseToml('a."b c" = 1\n[t]\nx = [1, [2, 3]]\ny = """\nl1\nl2"""'), { a: { "b c": 1 }, t: { x: [1, [2, 3]], y: "l1\nl2" } });
 
