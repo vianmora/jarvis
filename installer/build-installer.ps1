@@ -67,11 +67,8 @@ $res = @(
   "/resource:$root\tools.js,tools.js",
   "/resource:$root\focus.js,focus.js",
   "/resource:$root\profile-source.js,profile-source.js",
-<<<<<<< HEAD
   "/resource:$root\prompts.js,prompts.js",
-=======
   "/resource:$root\dictionary-store.js,dictionary-store.js",
->>>>>>> origin/dev
   "/resource:$root\public\index.html,index.html",
   "/resource:$root\public\style.css,style.css",
   "/resource:$root\public\app.js,app.js",
