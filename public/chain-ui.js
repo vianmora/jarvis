@@ -85,6 +85,94 @@
   const logo = (id, cls = "ai-logo") => el("img", { src: AiSetup.logoUrl(id), alt: "", className: cls, width: 24, height: 24 });
   const GRIP = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
 
+  // ---------- what each AI can do, its free tier and prices (#204, ai-catalog.js) ----------
+  // Lucide icons, like the rest of the page: audio-lines, image, brain (Nod shows the same three).
+  const ICONS = {
+    audio: '<path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>',
+    images: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+    reasoning: '<path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5"/><path d="M17.997 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.464"/><path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.464"/><path d="M6.003 5.125a4 4 0 0 0-2.526 5.77"/>',
+  };
+  const CAPS = [
+    ["audio", "Son", "Son : sert à la dictée et aux réunions"],
+    ["images", "Images", "Images : lit les captures d'écran"],
+    ["reasoning", "Réflexion", "Réflexion : raisonne avant de répondre"],
+  ];
+  const catalog = (id) => (window.AiCatalog ? AiCatalog.info(id === "whisper" ? "local" : id) : null);
+  const icon = (k) => {
+    const s = el("span", { className: "ai-cap" });
+    s.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[k] + "</svg>";
+    return s;
+  };
+  // The small icons next to an AI: the details are in its hover card, so they are only labelled for screen readers.
+  function capsEl(id) {
+    const c = catalog(id);
+    if (!c) return null;
+    const wrap = el("span", { className: "ai-caps" });
+    for (const [k, , long] of CAPS) if (c.caps[k]) { const s = icon(k); s.setAttribute("role", "img"); s.setAttribute("aria-label", long); wrap.append(s); }
+    return wrap.childNodes.length ? wrap : null;
+  }
+
+  // One floating card for the whole page, shown on hover or focus: fixed, so the scrolling menu does not clip it.
+  let tip = null;
+  function hideInfo() { if (tip) tip.hidden = true; }
+  function showInfo(target, id) {
+    const c = catalog(id);
+    if (!c) return;
+    if (!tip) { tip = el("div", { className: "ai-info", id: "ai-info-tip", role: "tooltip", hidden: true }); document.body.append(tip); }
+    tip.textContent = "";
+    const name = id === "whisper" ? AiSetup.WHISPER.name : AiSetup.metaOf(id).name;
+    tip.append(el("strong", { className: "ai-info-name", textContent: name }));
+    const caps = el("div", { className: "ai-info-caps" });
+    for (const [k, short] of CAPS) if (c.caps[k]) caps.append(el("span", { className: "ai-info-cap" }, icon(k), el("span", { textContent: short })));
+    if (c.capsNote) caps.append(el("span", { className: "muted", textContent: c.capsNote }));
+    tip.append(caps,
+      el("p", {}, el("b", { textContent: "Offre gratuite" }), el("br"), el("span", { textContent: c.free })),
+      el("p", {}, el("b", { textContent: "Coût" }), el("br"), el("span", { textContent: c.cost })),
+      el("p", { className: "muted ai-info-date" }, el("span", { textContent: "Infos vérifiées le" }), " ",
+        el("span", { textContent: new Date(AiCatalog.UPDATED + "T12:00:00").toLocaleDateString(LOCALE, { day: "numeric", month: "long", year: "numeric" }), dataset: { noi18n: "" } }),
+        el("span", { textContent: ", à confirmer sur le site du service." })));
+    tip.hidden = false;
+    // beside the target when there is room (so a menu stays readable), else below or above; kept inside the window
+    const r = target.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    const rtl = document.documentElement.dir === "rtl";
+    const side = rtl ? r.left - w - 8 : r.right + 8;
+    let left, top;
+    if (side >= 8 && side + w <= window.innerWidth - 8) { left = side; top = Math.max(8, Math.min(r.top, window.innerHeight - h - 8)); }
+    else {
+      left = Math.max(8, Math.min(rtl ? r.right - w : r.left, window.innerWidth - w - 8));
+      top = r.bottom + 6 + h <= window.innerHeight - 8 ? r.bottom + 6 : Math.max(8, r.top - h - 6);
+    }
+    tip.style.left = left + "px";
+    tip.style.top = top + "px";
+  }
+  function withInfo(target, id) {
+    if (!catalog(id)) return target;
+    target.setAttribute("aria-describedby", "ai-info-tip");
+    target.addEventListener("mouseenter", () => showInfo(target, id));
+    target.addEventListener("mouseleave", hideInfo);
+    target.addEventListener("focusin", () => showInfo(target, id));
+    target.addEventListener("focusout", hideInfo);
+    return target;
+  }
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideInfo(); });
+  window.addEventListener("scroll", hideInfo, true);
+
+  // Price of a model in a list row: "Gratuit" inside a free tier, else the catalog's price; the details on hover.
+  const UNIT = { tokens: "par million de jetons (envoyés / écrits)", min: "par minute d'audio", hour: "par heure d'audio" };
+  function costEl(e) {
+    if (!window.AiCatalog) return null;
+    const p = AiCatalog.priceOf(e.provider, e.model);
+    const paid = p && (p.in || p.out || p.min || p.hour) ? AiCatalog.priceText(p) + " " + t(UNIT[p.min != null ? "min" : p.hour != null ? "hour" : "tokens"]) : "";
+    const more = (p && p.approx ? " " + t("Prix du modèle le plus récent de cette famille.") : "") + (p && p.from2027 ? " " + t("Prix doublé à partir du 1er janvier 2027.") : "");
+    if (AiCatalog.isFree(e)) {
+      const title = t(e.provider === "chrome" || e.provider === "local" || e.provider === "ollama" ? "Gratuit : tourne sur ton ordinateur ou dans Chrome." : "Gratuit dans les limites de l'offre gratuite.")
+        + (paid ? " " + t("Avec un compte payant :") + " " + paid + "." + more : "");
+      return el("span", { className: "ai-cost free", textContent: "Gratuit", title });
+    }
+    if (!paid) return null;
+    return el("span", { className: "ai-cost", textContent: AiCatalog.priceText(p), title: paid + "." + more, dataset: { noi18n: "" } });
+  }
+
   function modelLabel(e) {
     if (e.label && e.provider !== "chrome" && e.provider !== "local") return e.label;
     if (e.provider === "chrome") return "Chrome (reconnaissance vocale de la page)";
@@ -155,6 +243,7 @@
     function render() {
       if (!ai) return;
       const focus = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset.focus : "";
+      hideInfo();
       box.textContent = "";
       if (welcome) {
         box.append(el("p", { className: "muted", textContent: "Jarvis se sert d'une IA pour comprendre ta voix, te répondre et transcrire tes réunions. Choisis-en une pour commencer." }));
@@ -183,8 +272,8 @@
       const list = el("div", { className: "ai-cards" });
       for (const p of ai.providers.filter((x) => x.added && AiSetup.AIS[x.id])) list.append(renderCard(p));
       if (ai.local.installed && !welcome) {
-        list.append(el("div", { className: "ai-card" }, logo("local"),
-          el("div", { className: "ai-card-text" }, el("strong", { textContent: "Ce PC (whisper.cpp)" }), el("span", { className: "ai-card-state ok", textContent: "Reconnu sur ce PC · aucune clé nécessaire" }))));
+        list.append(withInfo(el("div", { className: "ai-card" }, logo("local"),
+          el("div", { className: "ai-card-text" }, el("span", { className: "ai-card-name" }, el("strong", { textContent: "Ce PC (whisper.cpp)" }), capsEl("local")), el("span", { className: "ai-card-state ok", textContent: "Reconnu sur ce PC · aucune clé nécessaire" }))), "local"));
       }
       return list;
     }
@@ -194,14 +283,14 @@
       const state = p.keyState === "refused" ? el("span", { className: "ai-card-state bad", textContent: "Clé refusée" })
         : p.detected || p.id === "ollama" ? el("span", { className: "ai-card-state ok", textContent: "Reconnu sur ce PC · aucune clé nécessaire" })
         : el("span", { className: "ai-card-state ok", textContent: "Clé enregistrée ✓" });
-      const text = el("div", { className: "ai-card-text" }, name, state);
+      const text = el("div", { className: "ai-card-text" }, el("span", { className: "ai-card-name" }, name, capsEl(p.id)), state);
       const c = p.credit;
       if (c && c.remaining != null) text.append(el("span", { className: "ai-card-state" }, el("span", { textContent: "Crédit restant :" }), " ", el("span", { textContent: "$" + Number(c.remaining).toLocaleString(LOCALE, { maximumFractionDigits: 2 }), dataset: { noi18n: "" } })));
       else if (c && c.freeRequestsLeft != null) text.append(el("span", { className: "ai-card-state" }, el("span", { textContent: "Requêtes gratuites restantes aujourd'hui :" }), " ", el("span", { textContent: String(c.freeRequestsLeft), dataset: { noi18n: "" } })));
       // latest end of a quota pause among this provider's models
       const until = Object.entries(ai.states).reduce((m, [k, s]) => (k.startsWith(p.id + ":") && isQuota(s) ? Math.max(m, s.until) : m), 0);
       if (until) text.append(el("span", { className: "ai-card-state wait" }, el("span", { textContent: "Quota atteint : Jarvis passe aux autres IA jusqu'à" }), " ", el("span", { textContent: untilText(until), dataset: { noi18n: "" } })));
-      const card = el("div", { className: "ai-card" }, logo(p.id), text);
+      const card = withInfo(el("div", { className: "ai-card" }, logo(p.id), text), p.id);
       if (p.keyState === "refused") {
         const change = el("button", { type: "button", className: "link-btn", textContent: "Changer la clé", dataset: { focus: "change-" + p.id } });
         change.addEventListener("click", () => openAdd(p.id));
@@ -243,7 +332,9 @@
       for (const id of menuIds()) {
         const meta = menuMeta(id);
         const item = el("button", { type: "button", className: "ai-option", role: "menuitem", dataset: { focus: "opt-" + id } }, menuLogo(id),
-          el("span", { className: "ai-option-text" }, el("strong", { textContent: meta.name }), meta.sub ? el("span", { className: "ai-option-sub", textContent: meta.sub }) : null));
+          el("span", { className: "ai-option-text" }, el("strong", { textContent: meta.name }), meta.sub ? el("span", { className: "ai-option-sub", textContent: meta.sub }) : null),
+          capsEl(id));
+        withInfo(item, id);
         item.addEventListener("click", () => openAdd(id));
         menu.append(item);
       }
@@ -274,8 +365,10 @@
       if (adding === "whisper") return renderLocalForm();
       const id = adding, meta = AiSetup.metaOf(id), p = providerOf(id);
       const form = el("form", { className: "ai-add", autocomplete: "off" });
-      form.append(el("div", { className: "ai-add-head" }, logo(id), el("strong", { textContent: meta.name })));
+      form.append(el("div", { className: "ai-add-head" }, logo(id), el("strong", { textContent: meta.name }), capsEl(id)));
       if (meta.sub && id === "gemini") form.append(el("p", { className: "muted small", textContent: meta.sub }));
+      const info = catalog(id);
+      if (info) form.append(el("p", { className: "muted small" }, el("b", { textContent: "Offre gratuite" }), " · ", el("span", { textContent: info.free })));
       if (id === "ollama") {
         form.append(el("p", { className: "muted small", textContent: "Jarvis cherche Ollama sur ce PC. Il n'a pas besoin de clé." }),
           el("div", { className: "row" }, el("input", { type: "text", name: "url", value: p.baseUrl || OLLAMA_URL, "aria-label": "Adresse d'Ollama" })));
@@ -528,7 +621,8 @@
       const offered = ai.compatible[use].filter((c) => sameEntry(c, e) || !list.some((x) => sameEntry(x, c)));
       if (!offered.some((c) => sameEntry(c, e))) offered.unshift(e);
       offered.forEach((c, k) => {
-        const o = new Option(modelLabel(c) + (c.paid ? " · " + t("Payant") : ""), String(k));
+        const price = window.AiCatalog ? AiCatalog.priceText(AiCatalog.priceOf(c.provider, c.model)) : "";
+        const o = new Option(modelLabel(c) + (price ? " · " + price : "") + (c.paid ? " · " + t("Payant") : ""), String(k));
         o.selected = sameEntry(c, e);
         o.disabled = c.paid && !o.selected;
         group.append(o);
@@ -544,7 +638,7 @@
       const only = list.length === 1;
       const del = el("button", { type: "button", className: "ai-row-del", title: only ? "Garde au moins un modèle dans chaque liste." : "Retirer ce modèle de la liste", "aria-label": "Retirer ce modèle de la liste", textContent: "✕", disabled: only, dataset: { focus: `del-${use}-${i}` } });
       del.addEventListener("click", () => saveChains({ ...ai.chains, [use]: list.filter((_, k) => k !== i) }, use));
-      li.append(handle, el("span", { className: "ai-rank", textContent: String(i + 1), "aria-hidden": "true" }), logo(e.provider), sel, stateOf(use, e, i, list), del);
+      li.append(handle, el("span", { className: "ai-rank", textContent: String(i + 1), "aria-hidden": "true" }), logo(e.provider), sel, costEl(e), stateOf(use, e, i, list), del);
       return li;
     }
 

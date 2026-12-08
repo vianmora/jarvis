@@ -816,6 +816,20 @@ body.mode-speaking #composer-mic, body.mode-thinking #composer-mic { background:
 .ai-state.last { color: var(--texte-attenue); background: var(--fond-neutre); }
 .ai-state.paid { color: var(--texte-attenue); background: var(--fond-neutre); }
 .ai-paid-note { margin-top: var(--espace-8); }
+/* What each AI can do, its free tier and prices (#204, ai-catalog.js) */
+.ai-caps { display: inline-flex; align-items: center; gap: var(--espace-4); color: var(--icone-discret); flex: none; }
+.ai-option .ai-caps { margin-inline-start: auto; }
+.ai-cap { display: inline-flex; }
+.ai-card-name { display: flex; align-items: center; gap: var(--espace-8); flex-wrap: wrap; }
+.ai-cost { flex: none; font-size: var(--taille-12); color: var(--texte-attenue); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ai-cost.free { color: var(--etat-succes); }
+.ai-info { position: fixed; z-index: 60; width: min(320px, calc(100vw - 16px)); padding: var(--espace-12); border: var(--trait-1) solid var(--line); border-radius: var(--arrondi-12); background: var(--fond-surface); box-shadow: 0 8px 28px var(--couleur-encre-ombre-forte); font-size: var(--taille-13); color: var(--ink); pointer-events: none; display: flex; flex-direction: column; gap: var(--espace-8); }
+.ai-info[hidden] { display: none; }
+.ai-info p { margin: 0; line-height: 1.4; }
+.ai-info-name { font-size: var(--taille-14); }
+.ai-info-caps { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace-4) var(--espace-12); color: var(--deep); }
+.ai-info-cap { display: inline-flex; align-items: center; gap: var(--espace-4); }
+.ai-info-date { font-size: var(--taille-12); }
 .ai-row-del { flex: none; width: 28px; height: 28px; border: none; border-radius: var(--arrondi-8); background: none; color: var(--icone-discret); cursor: pointer; }
 .ai-row-del:hover:not(:disabled) { color: var(--etat-danger); background: var(--etat-danger-fond); }
 .ai-row-del:disabled { opacity: 0.35; cursor: default; }

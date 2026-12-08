@@ -110,6 +110,7 @@ $res = @(
   "/resource:$root\mailer.js,mailer.js",
   "/resource:$root\connectors-store.js,connectors-store.js",
   "/resource:$root\machine.js,machine.js",
+  "/resource:$root\public\ai-catalog.js,ai-catalog.js",
   "/resource:$root\public\ai-setup.js,ai-setup.js",
   "/resource:$root\public\rich-select.js,rich-select.js",
   "/resource:$root\chain.js,chain.js",
