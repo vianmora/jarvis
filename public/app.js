@@ -1246,10 +1246,14 @@ const moFmt = (n) => (n >= 1000 ? goFmt(n / 1000) : Math.round(n) + " Mo");
 const mEls = (id) => [$("machine-" + id), $("side-machine-" + id)].filter(Boolean);
 const mText = (id, t) => { for (const el of mEls(id)) el.textContent = t; };
 const mHide = (id, h) => { for (const el of mEls(id)) el.hidden = h; };
-function setGauge(id, pct) {
+// Usage gauges: low = green, high = red. Battery (inverse = true): full = green, empty = red.
+function setGauge(id, pct, inverse) {
+  const v = pct || 0;
+  const lvl = inverse ? (v >= 50 ? "ok" : v >= 20 ? "mid" : "hot") : (v < 60 ? "ok" : v < 85 ? "mid" : "hot");
   for (const bar of mEls(id)) {
-    bar.style.width = Math.max(0, Math.min(100, pct || 0)) + "%";
-    bar.classList.toggle("hot", pct >= 90);
+    bar.style.width = Math.max(0, Math.min(100, v)) + "%";
+    bar.classList.remove("lvl-ok", "lvl-mid", "lvl-hot");
+    bar.classList.add("lvl-" + lvl);
   }
 }
 async function refreshMachineInfo() {
@@ -1277,7 +1281,7 @@ async function refreshMachineInfo() {
 
     const hasBattery = m.batteryPercent != null;
     mHide("battery-gauge", !hasBattery);
-    if (hasBattery) { mText("battery", m.batteryPercent + " %"); setGauge("battery-bar", m.batteryPercent); for (const el of mEls("battery-bar")) el.classList.remove("hot"); }
+    if (hasBattery) { mText("battery", m.batteryPercent + " %"); setGauge("battery-bar", m.batteryPercent, true); }
 
     mHide("ollama", !(m.ollama && m.ollama.running));
     const loc = m.local || {};
