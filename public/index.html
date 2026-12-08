@@ -414,10 +414,18 @@
         <div class="row"><span id="agents-msg" class="warn"></span><button type="button" id="agents-new" class="pill-btn primary">+ Nouvel agent</button></div>
         <p class="muted small">Journal : agents.log, dans le dossier des données.</p>
       </div>
+      <div id="agents-examples-view" hidden>
+        <h3>Partir d'un exemple</h3>
+        <p class="muted small">Des agents pensés pour ton ordinateur : ta fenêtre, ton presse-papiers, tes dossiers, tes réunions et tes notes. Tout reste modifiable avant d'enregistrer.</p>
+        <div id="agents-examples" class="ex-grid"></div>
+        <div class="modal-foot"><button type="button" id="agents-ex-back" class="btn-ghost">Retour</button><button type="button" id="agents-blank" class="btn-primary">Page blanche</button></div>
+      </div>
       <form id="agents-form" hidden autocomplete="off">
         <div class="row field-row"><input id="ag-icon" type="text" maxlength="4" class="ag-icon" placeholder="🤖" aria-label="Icône" /><input id="ag-name" type="text" maxlength="40" placeholder="Nom de l'agent (ex. : Compta)" aria-label="Nom" /></div>
         <div class="field"><span class="field-label">Consigne : qui il est, ce qu'il fait</span>
           <textarea id="ag-persona" rows="5" maxlength="2000" placeholder="Tu es mon assistant comptable. Tu réponds en chiffres, sans détour…"></textarea></div>
+        <div class="field"><span class="field-label">Image</span><div id="ag-avatar"></div></div>
+        <div class="field"><span class="field-label">Voix</span><div id="ag-voice"></div></div>
         <div class="field"><span class="field-label">Déclencheurs</span>
           <label class="check-row"><input type="checkbox" data-trig="manual" /> <span>Bouton dans le Dialogue</span></label>
           <label class="check-row"><input type="checkbox" data-trig="voice" /> <span>Mot-clé en début de phrase</span></label>
@@ -889,6 +897,7 @@
   <script src="/i18n.js"></script>
   <script src="/platform.js"></script>
   <script src="/sphere.js"></script>
+  <script src="/identity.js"></script>
   <script src="/app.js"></script>
   <script src="/attach-ui.js"></script>
   <script src="/perso-notes.js"></script>

@@ -25,8 +25,13 @@
     const d = await api("GET", "/api/agents");
     if (!d.error) apply(d);
   }
+  // identity.js keeps the one copy of the agents; this file redraws when it changes
   function apply(d) {
     if (!d || !d.agents) return;
+    if (window.Identity) window.Identity.set(d); else onData(d);
+  }
+  if (window.Identity) window.Identity.onChange(onData);
+  function onData(d) {
     data = d;
     if (active && !data.agents.some((a) => a.id === active.id && a.enabled)) active = null;
     renderBar(); renderList();
@@ -35,8 +40,9 @@
   // ---- Dialogue ----
   window.activeAgentId = () => (active ? active.id : "");
   window.onAgentReply = (a) => { if (!active || active.id !== a.id) memo(T("Agent") + " : " + (a.icon ? a.icon + " " : "") + a.name); };
+  const face = (a, size) => (window.Identity ? window.Identity.avatarEl(a, size) : el("span", "", a.icon || ""));
   function activate(a) {
-    active = a && (!active || active.id !== a.id) ? { id: a.id, name: a.name, icon: a.icon } : null;
+    active = a && (!active || active.id !== a.id) ? { id: a.id, name: a.name, icon: a.icon, avatar: a.avatar } : null;
     renderBar();
     if (active) memo(T("Agent activé") + " : " + active.name);
   }
@@ -47,14 +53,14 @@
     for (const a of data.agents) {
       if (!a.enabled || !a.triggers.some((t) => t.type === "manual") || (active && active.id === a.id)) continue;
       const b = btn("chip agent-chip", "", T("Parler à cet agent"));
-      b.append(own("span", "", (a.icon ? a.icon + " " : "") + a.name));
+      b.append(face(a, 20), own("span", "", a.name));
       b.addEventListener("click", () => activate(a));
       chips.append(b);
     }
     act.hidden = !active;
     act.innerHTML = "";
     if (active) {
-      act.append(el("span", "", "Agent"), " ", own("strong", "", (active.icon ? active.icon + " " : "") + active.name));
+      act.append(el("span", "", "Agent"), " ", face(active, 20), " ", own("strong", "", active.name));
       const x = btn("link-btn", "✕", T("Revenir au Dialogue habituel"));
       x.setAttribute("aria-label", T("Revenir au Dialogue habituel"));
       x.addEventListener("click", () => activate(null));
@@ -86,7 +92,32 @@
 
   // ---- Agents window: list ----
   function openWindow() { $("agents").hidden = false; showList(); load(); }
-  function showList() { editing = null; $("agents-form").hidden = true; $("agents-list-view").hidden = false; $("agents-msg").textContent = ""; }
+  function showList() { editing = null; $("agents-form").hidden = true; $("agents-examples-view").hidden = true; $("agents-list-view").hidden = false; $("agents-msg").textContent = ""; }
+  window.activateAgent = (id) => { const a = data.agents.find((x) => x.id === id); if (a && (!active || active.id !== a.id)) activate(a); };
+  window.openAgentForm = (id) => { $("agents").hidden = false; const a = data.agents.find((x) => x.id === id); if (a) showForm(a); else showList(); };
+  window.openAgentExamples = () => { $("agents").hidden = false; showExamples(); };
+
+  // ---- Agents window: start from an example or a blank page ----
+  function showExamples() {
+    editing = null;
+    $("agents-list-view").hidden = true;
+    $("agents-form").hidden = true;
+    $("agents-examples-view").hidden = false;
+    const grid = $("agents-examples");
+    grid.innerHTML = "";
+    for (const x of data.examples || []) {
+      const b = btn("ex-card", "");
+      b.append(face(x, 36));
+      const t = el("span", "ex-text");
+      t.append(el("b", "", x.name), el("span", "muted small", x.about));
+      b.append(t);
+      b.addEventListener("click", () => showForm({ name: x.name, icon: x.icon, avatar: x.avatar, persona: x.persona, triggers: x.triggers, capabilities: { tools: x.tools || [] },
+        delivery: ["page"], limits: { callsPerDay: 20 }, model: null }));
+      grid.append(b);
+    }
+  }
+  $("agents-blank").addEventListener("click", () => showForm(null));
+  $("agents-ex-back").addEventListener("click", showList);
   $("agents-x").addEventListener("click", () => { $("agents").hidden = true; });
   $("agents").addEventListener("click", (e) => { if (e.target === $("agents")) $("agents").hidden = true; });
 
@@ -110,23 +141,34 @@
       const li = el("li", "tool-item");
       const info = el("div");
       info.style.minWidth = "0";
-      const name = el("strong");
-      name.append(b.icon ? b.icon + " " : "", el("span", "", b.name));
-      info.append(name, " ", el("span", "muted small", "fourni avec Jarvis"));
+      const name = el("strong", "ag-name");
+      name.append(face(b, 22), " ", own("span", "", b.name));
+      info.append(name, " ", el("span", "muted small", b.role), " · ", el("span", "muted small", "fourni avec Jarvis"));
       info.append(el("div", "muted small", b.about));
       const meta = el("div", "muted small");
       meta.append(el("span", "", "Déclencheurs"), " : ", triggersLine(b.triggers));
       info.append(meta);
-      const edit = btn("link-btn", b.edit === "syntheses" ? "Modèles de synthèse" : "Consignes système");
-      edit.addEventListener("click", () => { $("agents").hidden = true; if (window.openSetup) window.openSetup("", b.edit); });
-      li.append(info, edit);
+      const btns = el("div", "row");
+      btns.style.flexWrap = "wrap";
+      btns.style.justifyContent = "flex-end";
+      const ident = btn("link-btn", "Personnaliser");
+      ident.addEventListener("click", () => { if (window.Identity) window.Identity.edit(b.id); });
+      btns.append(ident);
+      if (b.edit) {
+        const edit = btn("link-btn", b.edit === "syntheses" ? "Modèles de synthèse" : "Consignes système");
+        edit.addEventListener("click", () => { $("agents").hidden = true; if (window.openSetup) window.openSetup("", b.edit); });
+        btns.append(edit);
+      }
+      li.append(info, btns);
       ul.append(li);
     }
     for (const a of data.agents) {
       const li = el("li", "tool-item");
       const info = el("div");
       info.style.minWidth = "0";
-      info.append(own("strong", "", (a.icon ? a.icon + " " : "") + a.name));
+      const nm = el("strong", "ag-name");
+      nm.append(face(a, 22), " ", own("span", "", a.name));
+      info.append(nm);
       if (!a.enabled) info.append(" ", el("span", "muted small", "en pause"));
       info.append(own("div", "muted small ag-persona", a.persona));
       const meta = el("div", "muted small");
@@ -155,21 +197,29 @@
       ul.append(li);
     }
   }
-  $("agents-new").addEventListener("click", () => showForm(null));
+  $("agents-new").addEventListener("click", showExamples);
 
   // ---- Agents window: form ----
   const trigBox = (type) => document.querySelector('#agents-form [data-trig="' + type + '"]');
   function syncSubs() {
     for (const sub of document.querySelectorAll("#agents-form .ag-sub")) sub.hidden = !trigBox(sub.dataset.for).checked;
   }
+  let avatarPick = null, voicePick = null;
   function showForm(a) {
     editing = a || {};
     $("agents-list-view").hidden = true;
+    $("agents-examples-view").hidden = true;
     $("agents-form").hidden = false;
     $("ag-msg").textContent = "";
     $("ag-icon").value = (a && a.icon) || "";
     $("ag-name").value = (a && a.name) || "";
     $("ag-persona").value = (a && a.persona) || "";
+    if (window.Identity) {
+      avatarPick = window.Identity.avatarPicker((a && a.avatar) || "", a || {});
+      voicePick = window.Identity.voicePicker((a && a.voice) || "", () => $("ag-name").value);
+      $("ag-avatar").replaceChildren(avatarPick.el);
+      $("ag-voice").replaceChildren(voicePick.el);
+    }
     const trig = (type) => (a ? a.triggers.find((t) => t.type === type) : null);
     for (const box of document.querySelectorAll("#agents-form [data-trig]")) box.checked = a ? !!trig(box.dataset.trig) : box.dataset.trig === "manual";
     $("ag-keyword").value = (trig("voice") || {}).keyword || "";
@@ -232,6 +282,7 @@
     for (const c of document.querySelectorAll("#ag-connectors input:checked")) delivery.push(c.value);
     const body = {
       name: $("ag-name").value, icon: $("ag-icon").value, persona: $("ag-persona").value, triggers,
+      avatar: avatarPick ? avatarPick.value() : undefined, voice: voicePick ? voicePick.value() : undefined,
       capabilities: { tools: [...document.querySelectorAll("#ag-tools input:checked")].map((c) => c.value) },
       model: provider ? { provider, model } : null, delivery, limits: { callsPerDay: +$("ag-calls").value || 20 },
     };

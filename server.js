@@ -39,7 +39,7 @@ const agents = require("./agents");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
-const VERSION = "1.34.0";
+const VERSION = "1.35.0";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -193,6 +193,7 @@ function saveSettings(patch) {
     chains,
   };
   for (const k of LEGACY_FIELDS) if (k in raw) clean[k] = raw[k];
+  if (raw.agentIdentities) clean.agentIdentities = raw.agentIdentities;   // written only by agents.js (#242)
   fs.writeFileSync(SETTINGS_FILE, JSON.stringify(clean, null, 2), "utf8");
   return readSettings();
 }
@@ -262,6 +263,7 @@ CALCULS ET CONVERSIONS : calcule avec soin, étape par étape dans ta tête, et 
   if (preferences.trim()) p += `\n\nSES PRÉFÉRENCES POUR TES RÉPONSES (à respecter) :\n${preferences.trim()}`;
   p += memory.promptBlock();
   p += skills.promptSection();
+  p += agents.identityPrompt("dialogue");   // name and personality chosen on the home page (#242): stable until edited
   p += `\n\nSers-toi de tout cela pour personnaliser tes réponses, naturellement, sans le réciter.`;
   p += langLine();
 
@@ -823,11 +825,14 @@ agents.init({
   meeting: (id) => meetings.read(id),
   agendaNow: () => agenda.startingNow(),
   note: (id) => notesPerso.get(id),
+  readIdentities: () => readRawSettings().agentIdentities,
+  writeIdentities: (v) => { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(SETTINGS_FILE, JSON.stringify({ ...readRawSettings(), agentIdentities: v }, null, 2), "utf8"); },
 }).start();
 
 focus.init({
   dataDir: DATA_DIR,
-  complete: (prompt) => summary.complete(prompt),
+  // the Focus agent's personality (#242) sets the tone of the steps and of the review
+  complete: (prompt) => summary.complete(prompt + agents.identityPrompt("focus", { name: "never" })),
   getLanguage: () => readSettings().language,
   toLauncher: (msg) => meetings.sendRecorder(msg),
   toPage: (state) => { const data = `data: ${JSON.stringify({ action: "focus", state })}\n\n`; for (const res of eventClients) res.write(data); },
@@ -1633,7 +1638,7 @@ const server = http.createServer(async (req, res) => {
       const h = history.slice(-20).map((x) => ({ role: x.role === "assistant" ? "assistant" : "user", text: String(x.text || "").slice(0, 4000) }));
       const said = h[h.length - 1].text;   // before the notes are put in front of the first message
       h[0] = { ...h[0], text: ctx + h[0].text };
-      return sendJson(res, 200, await askGemini(h, "", false, [], { userText: said }));
+      return sendJson(res, 200, await askGemini(h, agents.identityPrompt("reunion", { name: "always" }), false, [], { userText: said }));
     }
     {
       const mt = url.match(/^.api.meeting.([0-9A-Za-z-]{5,60}).transcript.delete$/);

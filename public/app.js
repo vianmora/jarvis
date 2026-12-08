@@ -126,10 +126,16 @@ function idle() {
 }
 
 // via: the provider and model that wrote an answer ("Groq · openai/gpt-oss-120b"), shown discreetly under it.
-function addMsg(role, text, container = logEl, via) {
+// agent: id of the agent that answered (identity.js); its avatar and, for an added agent, its name head the bubble.
+function addMsg(role, text, container = logEl, via, agent) {
   const div = document.createElement("div");
   div.className = "msg " + role;
   div.textContent = text;
+  if (role === "assistant" && window.Identity) {
+    const it = window.Identity.get(agent || "dialogue");
+    if (it.avatar !== "g:jarvis") { const av = window.Identity.avatarEl(it, 40); av.classList.add("msg-avatar"); div.prepend(av); div.classList.add("has-avatar"); }
+    if (agent && agent !== "dialogue") { const who = document.createElement("small"); who.className = "msg-who"; who.dataset.noi18n = ""; who.textContent = it.name; div.prepend(who); }
+  }
   if (via && role === "assistant") {
     const v = document.createElement("small");
     v.className = "msg-via";
@@ -144,9 +150,14 @@ function addMsg(role, text, container = logEl, via) {
 
 function renderSession() {
   logEl.innerHTML = "";
-  for (const m of session.messages) addMsg(m.role, m.text, logEl, m.via);
+  for (const m of session.messages) addMsg(m.role, m.text, logEl, m.via, m.agent);
   const first = session.messages.find((m) => m.role === "user");
   $("session-label").textContent = first ? first.text : "";
+}
+// The identities arrive after the first paint: draw the bubbles again once, with the right avatars.
+if (window.Identity) {
+  let drawn = false;
+  window.Identity.onChange(() => { if (!drawn && session && session.messages.some((m) => m.role === "assistant")) renderSession(); drawn = true; });
 }
 
 let saveTimer = null;
@@ -162,12 +173,13 @@ function persist() {
   }, 300);
 }
 
-function pushMsg(role, text, via) {
+function pushMsg(role, text, via, agent) {
   const m = { role, text, at: new Date().toISOString() };
   if (via) m.via = via;
+  if (agent) m.agent = agent;
   session.messages.push(m);
   persist();
-  addMsg(role, text, logEl, via);
+  addMsg(role, text, logEl, via, agent);
   if (role === "user" && session.messages.filter((m) => m.role === "user").length === 1)
     $("session-label").textContent = text;
 }
@@ -243,8 +255,9 @@ function setSpeakOn(on) {
   btn.setAttribute("aria-label", label);
   if (!on && isSpeaking()) stopSpeaking();
 }
-// force: a voice test speaks even when Jarvis is muted.
-function speak(text, force = false) {
+// force: a voice test speaks even when Jarvis is muted. voiceName: an agent's own voice (identity.js), when installed.
+function speak(text, force = false, voiceName = "") {
+  const own = voiceName ? frenchVoices().find((v) => v.name === voiceName) : null;
   if (!speakOn && !force) return Promise.resolve();
   return new Promise((resolve) => {
     hushed = false;
@@ -262,7 +275,7 @@ function speak(text, force = false) {
     for (const part of parts) {
       const u = new SpeechSynthesisUtterance(part.trim());
       u.lang = SPEECH_LOCALE;
-      if (voice) u.voice = voice;
+      if (own || voice) u.voice = own || voice;
       u.rate = 1.05;
       u.onstart = () => { if (hushed || done) { speechSynthesis.cancel(); return; } sphere.kick(1); };
       u.onboundary = () => { if (hushed || done) { speechSynthesis.cancel(); return; } sphere.kick(0.8); };
@@ -273,12 +286,13 @@ function speak(text, force = false) {
   });
 }
 
-async function say(text, record = true, via) {
-  if (record) pushMsg("assistant", text, via);
+// agent: the added agent that answered, if any; its voice, or the Dialogue's own voice, reads the answer.
+async function say(text, record = true, via, agent) {
+  if (record) pushMsg("assistant", text, via, agent);
   const msg = record ? session.messages[session.messages.length - 1] : null;
   if (speakOn) setMode("speaking", "Jarvis parle… (clique sur la sphère pour l'interrompre)");
   speakingMsg = msg;
-  try { await speak(text); } finally { if (speakingMsg === msg) speakingMsg = null; }
+  try { await speak(text, false, window.Identity ? window.Identity.voiceFor(agent || "dialogue") : ""); } finally { if (speakingMsg === msg) speakingMsg = null; }
 }
 // What the model sees of the history: a message cut off by the user says so.
 const historyForModel = () => session.messages.map(({ role, text, interrupted }) => ({ role, text: interrupted && role === "assistant" ? text + " [réponse orale interrompue par l'utilisateur avant la fin]" : text }));
@@ -945,7 +959,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false } = {
       for (const m of reply.memoryRefused || []) addMsg("memo", (MEMORY_REFUSED[m.reason] || MEMORY_REFUSED.injection) + m.text);
       // proposals to keep, notices of what changed, end-of-session timer (learning-ui.js, #221)
       if (window.onLearning) window.onLearning(reply, withScreen ? "" : session.id);
-      await say(reply.text, true, typeof reply.via === "string" ? reply.via : "");
+      await say(reply.text, true, typeof reply.via === "string" ? reply.via : "", reply.agent && reply.agent.id);
     }
   } finally {
     busy = false;
@@ -1289,7 +1303,7 @@ async function showDetail(id) {
   $("detail-meta").textContent = `Commencée le ${fmtDate(s.startedAt, true)} · ${s.messages.length} messages`;
   const box = $("detail-log");
   box.innerHTML = "";
-  for (const m of s.messages) addMsg(m.role, m.text, box, m.via);
+  for (const m of s.messages) addMsg(m.role, m.text, box, m.via, m.agent);
   box.scrollTop = 0;
   $("detail-resume").hidden = s.id === session.id;
 }
