@@ -872,7 +872,9 @@ function pauseJarvis() {
 
 async function handleUserText(text, { screen = false, fromShortcut = false } = {}) {
   if (busy) return;
-  const withScreen = screen || isScreenRequest(text);
+  // files and photos of this question (attach-ui.js, #163): in memory for this call; the session keeps only a mention
+  const atts = window.takeAttachments ? window.takeAttachments() : [];
+  const withScreen = !atts.length && (screen || isScreenRequest(text));
   busy = true;
   stopRecognition();
   try {
@@ -894,8 +896,8 @@ async function handleUserText(text, { screen = false, fromShortcut = false } = {
       window.newPersoNote({ listen: true }).then((ok) => { if (ok) addMsg("memo", "Nouvelle note perso ouverte : je t'écoute."); });
       return;
     }
-    pushMsg("user", text);
-    setMode("thinking", withScreen ? "Je regarde ton écran…" : "Je réfléchis…");
+    pushMsg("user", atts.length ? `${text}\n${window.attachmentsMention(atts)}` : text);
+    setMode("thinking", withScreen ? "Je regarde ton écran…" : atts.length ? "Je regarde ce que tu as joint…" : "Je réfléchis…");
 
     let reply;
     thinking = new AbortController();
@@ -905,7 +907,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false } = {
         signal: thinking.signal,
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ history: historyForModel(), sessionId: session.id, fromShortcut: withScreen && fromShortcut }),
+        body: JSON.stringify({ history: historyForModel(), sessionId: session.id, fromShortcut: withScreen && fromShortcut, attachments: atts }),
       });
       reply = await res.json();
     } catch (_) {
@@ -914,6 +916,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false } = {
       clearTimeout(timer);
       thinking = null;
     }
+    if ((cancelled || reply.cancelled || reply.error) && window.putBackAttachments) window.putBackAttachments();
     if (cancelled || reply.cancelled) {
       cancelled = false;
       session.messages.pop();
@@ -1140,7 +1143,8 @@ $("composer-screen").addEventListener("click", () => {
 });
 $("text-form").addEventListener("submit", (e) => {
   e.preventDefault();
-  const v = $("text-input").value.trim();
+  const withFiles = window.hasAttachments && window.hasAttachments();
+  const v = $("text-input").value.trim() || (withFiles ? "Regarde ce que je t'ai joint : qu'est-ce que tu vois, et qu'est-ce qui pourrait m'être utile ?" : "");
   if (!v) return;
   $("text-input").value = "";
   handleUserText(v);

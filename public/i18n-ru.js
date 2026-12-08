@@ -1,6 +1,26 @@
 // Русский (ru) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ru = {
   strings: {
+    // files and photos attached to a question (#163)
+    "Joindre un fichier (image, PDF ou texte)": "Прикрепить файл (изображение, PDF или текст)",
+    "Prendre une photo avec la caméra": "Сделать фото камерой",
+    "Prendre la photo": "Сделать фото",
+    "Joindre la photo": "Прикрепить фото",
+    "Rien n'est enregistré : la photo n'est envoyée à l'IA qu'avec ta question.": "Ничего не сохраняется: фото уходит ИИ только вместе с вашим вопросом.",
+    "Dépose ton fichier pour le joindre à ta question": "Перетащите файл, чтобы прикрепить его к вопросу",
+    "Retirer la pièce jointe": "Убрать вложение",
+    "Autorise la caméra dans la demande du navigateur, puis réessaie.": "Разрешите камеру в запросе браузера и повторите попытку.",
+    "Aucune caméra n'a été trouvée sur cet ordinateur.": "На этом компьютере не найдена камера.",
+    "La caméra ne démarre pas pour le moment.": "Камера пока не запускается.",
+    "Les fichiers joints sont trop lourds (4 Mo au plus en tout).": "Вложенные файлы слишком большие (всего не более 4 МБ).",
+    "Ce type de fichier n'est pas lu (images, PDF et fichiers texte seulement).": "Этот тип файла не читается (только изображения, PDF и текстовые файлы).",
+    "Joins 4 fichiers au plus à la fois.": "Прикрепляйте не более 4 файлов за раз.",
+    "Ce fichier n'a pas pu être lu.": "Не удалось прочитать этот файл.",
+    "Aucune IA de ta liste « Conversation et synthèses » ne sait lire les PDF : ajoute Gemini, Claude ou OpenAI dans les réglages (Intelligence artificielle), ou joins le texte du document.": "Ни один ИИ из вашего списка «Диалог и сводки» не умеет читать PDF: добавьте Gemini, Claude или OpenAI в настройках (Искусственный интеллект) или вставьте текст документа.",
+    "Les pièces jointes sont illisibles.": "Вложения нечитаемы.",
+    "Caméra": "Камера",
+    "Je regarde ce que tu as joint…": "Смотрю, что вы прикрепили…",
+    "Dans le Dialogue, le trombone joint un fichier (image, PDF, texte) à ta question, et l'appareil photo prend une photo : glisse aussi un fichier dans la fenêtre.": "В Диалоге скрепка прикрепляет файл (изображение, PDF, текст) к вопросу, а кнопка камеры делает фото: файл можно и перетащить в окно.",
     // bounded memory and search in past conversations (memory.js, history-search.js, #216, #218)
     "Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, il fusionne des souvenirs proches. Les souvenirs archivés restent ici mais ne sont plus envoyés à l'IA.": "Его память имеет фиксированный размер, чтобы оставаться быстрой: когда она заполнена, он объединяет похожие воспоминания. Архивные воспоминания остаются здесь, но больше не отправляются ИИ.",
     "Taille de la mémoire": "Размер памяти",

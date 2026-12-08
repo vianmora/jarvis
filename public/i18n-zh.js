@@ -1,6 +1,26 @@
 // 中文（简体） (zh) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.zh = {
   strings: {
+    // files and photos attached to a question (#163)
+    "Joindre un fichier (image, PDF ou texte)": "附加文件（图片、PDF 或文本）",
+    "Prendre une photo avec la caméra": "用摄像头拍照",
+    "Prendre la photo": "拍照",
+    "Joindre la photo": "附上照片",
+    "Rien n'est enregistré : la photo n'est envoyée à l'IA qu'avec ta question.": "不会保存任何内容：照片只会随你的问题发送给 AI。",
+    "Dépose ton fichier pour le joindre à ta question": "拖放文件，将其附加到你的问题",
+    "Retirer la pièce jointe": "移除附件",
+    "Autorise la caméra dans la demande du navigateur, puis réessaie.": "请在浏览器的提示中允许使用摄像头，然后重试。",
+    "Aucune caméra n'a été trouvée sur cet ordinateur.": "在这台电脑上没有找到摄像头。",
+    "La caméra ne démarre pas pour le moment.": "摄像头暂时无法启动。",
+    "Les fichiers joints sont trop lourds (4 Mo au plus en tout).": "附加的文件太大（总共最多 4 MB）。",
+    "Ce type de fichier n'est pas lu (images, PDF et fichiers texte seulement).": "无法读取此类型的文件（仅支持图片、PDF 和文本文件）。",
+    "Joins 4 fichiers au plus à la fois.": "一次最多附加 4 个文件。",
+    "Ce fichier n'a pas pu être lu.": "无法读取此文件。",
+    "Aucune IA de ta liste « Conversation et synthèses » ne sait lire les PDF : ajoute Gemini, Claude ou OpenAI dans les réglages (Intelligence artificielle), ou joins le texte du document.": "你的“对话和摘要”列表中没有能读取 PDF 的 AI：请在设置（人工智能）中添加 Gemini、Claude 或 OpenAI，或直接粘贴文档文本。",
+    "Les pièces jointes sont illisibles.": "附件无法读取。",
+    "Caméra": "摄像头",
+    "Je regarde ce que tu as joint…": "我正在查看你附加的内容…",
+    "Dans le Dialogue, le trombone joint un fichier (image, PDF, texte) à ta question, et l'appareil photo prend une photo : glisse aussi un fichier dans la fenêtre.": "在对话中，回形针可将文件（图片、PDF、文本）附加到你的问题，相机按钮可拍照：也可以把文件拖进窗口。",
     // bounded memory and search in past conversations (memory.js, history-search.js, #216, #218)
     "Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, il fusionne des souvenirs proches. Les souvenirs archivés restent ici mais ne sont plus envoyés à l'IA.": "它的记忆容量固定，以保持快速：满了之后，它会合并相近的记忆。已归档的记忆仍保留在这里，但不再发送给 AI。",
     "Taille de la mémoire": "记忆容量",

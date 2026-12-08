@@ -99,6 +99,8 @@ static class JarvisSetup
         { "chain-ui.js", @"public\chain-ui.js" },
         { "shortcuts.js", "shortcuts.js" },
         { "assistant.js", "assistant.js" },
+        { "attachments.js", "attachments.js" },
+        { "attach-ui.js", @"public\attach-ui.js" },
         { "shortcuts-ui.js", @"public\shortcuts-ui.js" },
         { "platform.js", @"public\platform.js" },
         { "open-url.js", "open-url.js" },

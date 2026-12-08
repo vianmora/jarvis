@@ -1,6 +1,26 @@
 // Español (es) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.es = {
   strings: {
+    // files and photos attached to a question (#163)
+    "Joindre un fichier (image, PDF ou texte)": "Adjuntar un archivo (imagen, PDF o texto)",
+    "Prendre une photo avec la caméra": "Hacer una foto con la cámara",
+    "Prendre la photo": "Hacer la foto",
+    "Joindre la photo": "Adjuntar la foto",
+    "Rien n'est enregistré : la photo n'est envoyée à l'IA qu'avec ta question.": "No se guarda nada: la foto solo llega a la IA junto con tu pregunta.",
+    "Dépose ton fichier pour le joindre à ta question": "Suelta tu archivo para adjuntarlo a tu pregunta",
+    "Retirer la pièce jointe": "Quitar el archivo adjunto",
+    "Autorise la caméra dans la demande du navigateur, puis réessaie.": "Permite la cámara en la ventana del navegador y vuelve a intentarlo.",
+    "Aucune caméra n'a été trouvée sur cet ordinateur.": "No se encontró ninguna cámara en este ordenador.",
+    "La caméra ne démarre pas pour le moment.": "La cámara no se inicia por ahora.",
+    "Les fichiers joints sont trop lourds (4 Mo au plus en tout).": "Los archivos adjuntos son demasiado grandes (4 MB como máximo en total).",
+    "Ce type de fichier n'est pas lu (images, PDF et fichiers texte seulement).": "Este tipo de archivo no se lee (solo imágenes, PDF y archivos de texto).",
+    "Joins 4 fichiers au plus à la fois.": "Adjunta 4 archivos como máximo a la vez.",
+    "Ce fichier n'a pas pu être lu.": "No se pudo leer este archivo.",
+    "Aucune IA de ta liste « Conversation et synthèses » ne sait lire les PDF : ajoute Gemini, Claude ou OpenAI dans les réglages (Intelligence artificielle), ou joins le texte du document.": "Ninguna IA de tu lista «Conversación y resúmenes» sabe leer PDF: añade Gemini, Claude u OpenAI en los ajustes (Inteligencia artificial), o adjunta el texto del documento.",
+    "Les pièces jointes sont illisibles.": "Los archivos adjuntos son ilegibles.",
+    "Caméra": "Cámara",
+    "Je regarde ce que tu as joint…": "Estoy mirando lo que has adjuntado…",
+    "Dans le Dialogue, le trombone joint un fichier (image, PDF, texte) à ta question, et l'appareil photo prend une photo : glisse aussi un fichier dans la fenêtre.": "En el Diálogo, el clip adjunta un archivo (imagen, PDF, texto) a tu pregunta y el botón de cámara hace una foto: también puedes arrastrar un archivo a la ventana.",
     // bounded memory and search in past conversations (memory.js, history-search.js, #216, #218)
     "Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, il fusionne des souvenirs proches. Les souvenirs archivés restent ici mais ne sont plus envoyés à l'IA.": "Su memoria tiene un tamaño fijo para seguir siendo rápida: cuando está llena, fusiona recuerdos parecidos. Los recuerdos archivados se quedan aquí pero ya no se envían a la IA.",
     "Taille de la mémoire": "Tamaño de la memoria",

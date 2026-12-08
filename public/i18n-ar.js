@@ -1,6 +1,26 @@
 // العربية (ar) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ar = {
   strings: {
+    // files and photos attached to a question (#163)
+    "Joindre un fichier (image, PDF ou texte)": "إرفاق ملف (صورة أو PDF أو نص)",
+    "Prendre une photo avec la caméra": "التقاط صورة بالكاميرا",
+    "Prendre la photo": "التقاط الصورة",
+    "Joindre la photo": "إرفاق الصورة",
+    "Rien n'est enregistré : la photo n'est envoyée à l'IA qu'avec ta question.": "لا يُحفظ شيء: تُرسل الصورة إلى الذكاء الاصطناعي مع سؤالك فقط.",
+    "Dépose ton fichier pour le joindre à ta question": "أفلت ملفك لإرفاقه بسؤالك",
+    "Retirer la pièce jointe": "إزالة المرفق",
+    "Autorise la caméra dans la demande du navigateur, puis réessaie.": "اسمح بالكاميرا في رسالة المتصفح ثم أعد المحاولة.",
+    "Aucune caméra n'a été trouvée sur cet ordinateur.": "لم يتم العثور على كاميرا في هذا الحاسوب.",
+    "La caméra ne démarre pas pour le moment.": "لا تعمل الكاميرا حاليًا.",
+    "Les fichiers joints sont trop lourds (4 Mo au plus en tout).": "الملفات المرفقة كبيرة جدًا (4 ميغابايت كحد أقصى في المجموع).",
+    "Ce type de fichier n'est pas lu (images, PDF et fichiers texte seulement).": "هذا النوع من الملفات غير مدعوم (الصور وملفات PDF والنصوص فقط).",
+    "Joins 4 fichiers au plus à la fois.": "أرفق 4 ملفات كحد أقصى في المرة الواحدة.",
+    "Ce fichier n'a pas pu être lu.": "تعذّرت قراءة هذا الملف.",
+    "Aucune IA de ta liste « Conversation et synthèses » ne sait lire les PDF : ajoute Gemini, Claude ou OpenAI dans les réglages (Intelligence artificielle), ou joins le texte du document.": "لا يوجد في قائمة «المحادثة والملخصات» ذكاء اصطناعي يقرأ ملفات PDF: أضف Gemini أو Claude أو OpenAI في الإعدادات (الذكاء الاصطناعي) أو أرفق نص المستند.",
+    "Les pièces jointes sont illisibles.": "المرفقات غير مقروءة.",
+    "Caméra": "الكاميرا",
+    "Je regarde ce que tu as joint…": "أنظر إلى ما أرفقته…",
+    "Dans le Dialogue, le trombone joint un fichier (image, PDF, texte) à ta question, et l'appareil photo prend une photo : glisse aussi un fichier dans la fenêtre.": "في الحوار، يرفق المشبك ملفًا (صورة أو PDF أو نص) بسؤالك ويلتقط زر الكاميرا صورة: يمكنك أيضًا سحب ملف إلى النافذة.",
     // bounded memory and search in past conversations (memory.js, history-search.js, #216, #218)
     "Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, il fusionne des souvenirs proches. Les souvenirs archivés restent ici mais ne sont plus envoyés à l'IA.": "لذاكرته حجم ثابت ليبقى سريعًا: عندما تمتلئ، يدمج الذكريات المتشابهة. تبقى الذكريات المؤرشفة هنا لكنها لم تعد تُرسل إلى الذكاء الاصطناعي.",
     "Taille de la mémoire": "حجم الذاكرة",

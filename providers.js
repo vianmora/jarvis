@@ -1,5 +1,6 @@
 // Chat and summary providers. Speech-to-text (meetings, dictation) has its own engines in stt.js.
 
+const attachments = require("./attachments");
 const PROVIDERS = {
   gemini: { name: "Gemini (Google, gratuit)", short: "Gemini", keyName: "GEMINI_API_KEY", keyHelp: "https://aistudio.google.com/apikey", free: true },
   groq: { name: "Groq (gratuit, très rapide)", short: "Groq", keyName: "GROQ_API_KEY", base: "https://api.groq.com/openai/v1", kind: "openai", keyHelp: "https://console.groq.com/keys", free: true },
@@ -124,7 +125,9 @@ async function chat(id, settings, key, model, system, history, { maxTokens = 819
           : system,
         messages: history.map((m) => ({
           role: m.role === "assistant" ? "assistant" : "user",
-          content: m.image ? [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: m.image } }, { type: "text", text: m.text }] : m.text,
+          content: attachments.filesOf(m).length
+            ? [...attachments.filesOf(m).map((f) => ({ type: f.mime === "application/pdf" ? "document" : "image", source: { type: "base64", media_type: f.mime, data: f.data } })), { type: "text", text: m.text }]
+            : m.text,
         })),
       };
       const headers = headersFor(id, key);
@@ -150,7 +153,11 @@ async function chat(id, settings, key, model, system, history, { maxTokens = 819
         model,
         messages: [{ role: "system", content: Array.isArray(system) ? system.join("") : system }, ...history.map((m) => ({
           role: m.role === "assistant" ? "assistant" : "user",
-          content: m.image ? [{ type: "text", text: m.text }, { type: "image_url", image_url: { url: "data:image/jpeg;base64," + m.image } }] : m.text,
+          content: attachments.filesOf(m).length
+            ? [{ type: "text", text: m.text }, ...attachments.filesOf(m).map((f) => (f.mime === "application/pdf"
+              ? { type: "file", file: { filename: f.name || "document.pdf", file_data: "data:application/pdf;base64," + f.data } }
+              : { type: "image_url", image_url: { url: `data:${f.mime};base64,${f.data}` } }))]
+            : m.text,
         }))],
         max_tokens: maxTokens,
       }),
