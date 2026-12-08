@@ -520,9 +520,10 @@ async function cleanDictation(text) {
 
 // meetingsRead: ids of the meeting notes already in extra (#200), not read again.
 // sessionId: the conversation in progress, left out of the search in past conversations (#218).
-async function askGemini(history, extra = "", images = false, meetingsRead = [], { sessionId = "" } = {}) {
+// userText: the user's own words (no attached file, no meeting notes), for corrections and "retiens…" (#221).
+async function askGemini(history, extra = "", images = false, meetingsRead = [], { sessionId = "", userText: said } = {}) {
   const lastUser = [...history].reverse().find((m) => m && m.role === "user");
-  const userText = lastUser ? String(lastUser.text || "") : "";
+  const userText = typeof said === "string" ? said : lastUser ? String(lastUser.text || "") : "";
   // the user corrects Jarvis: offer to keep the correction (#221); at the variable end of the prompt
   if (learning.detectCorrection(userText)) {
     extra += learning.correctionHint(readSettings().learnAsk);
@@ -1319,7 +1320,7 @@ const server = http.createServer(async (req, res) => {
       if (mi.count) console.log(`[Jarvis] Contexte : mémoire de ${mi.count} souvenir(s), pleine à ${mi.percent} % (${mi.used}/${mi.budget} caractères)`);
       const att = attachments.prepare(body.attachments);   // files of this question, in memory only (#163)
       if (att.error) return sendJson(res, 200, { error: att.error });
-      const answer = await askGemini(attachments.attach(hc.messages, att), mc.extra + att.extra, att.need, mc.read, { sessionId: sid });
+      const answer = await askGemini(attachments.attach(hc.messages, att), mc.extra + att.extra, att.need, mc.read, { sessionId: sid, userText: String((lastUser && lastUser.text) || "") });
       if (!answer.error) stats.addDialogue();
       return sendJson(res, 200, answer);
     }
@@ -1595,8 +1596,9 @@ const server = http.createServer(async (req, res) => {
           : "") +
         `]\n\n`;
       const h = history.slice(-20).map((x) => ({ role: x.role === "assistant" ? "assistant" : "user", text: String(x.text || "").slice(0, 4000) }));
+      const said = h[h.length - 1].text;   // before the notes are put in front of the first message
       h[0] = { ...h[0], text: ctx + h[0].text };
-      return sendJson(res, 200, await askGemini(h));
+      return sendJson(res, 200, await askGemini(h, "", false, [], { userText: said }));
     }
     {
       const mt = url.match(/^.api.meeting.([0-9A-Za-z-]{5,60}).transcript.delete$/);
