@@ -80,6 +80,7 @@ $res = @(
   "/resource:$root\prompts.js,prompts.js",
   "/resource:$root\dictionary-store.js,dictionary-store.js",
   "/resource:$root\local-tools.js,local-tools.js",
+  "/resource:$root\local-files.js,local-files.js",
   "/resource:$root\browser-pilot.js,browser-pilot.js",
   "/resource:$root\mcp.js,mcp.js",
   "/resource:$root\mcp-client.js,mcp-client.js",
