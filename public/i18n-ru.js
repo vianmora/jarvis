@@ -1,6 +1,14 @@
 // Русский (ru) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ru = {
   strings: {
+    // home page (home.js, #236)
+    "Accueil": "Главная",
+    "Choisis un onglet pour commencer.": "Выберите вкладку, чтобы начать.",
+    "Enregistre tes réunions et retrouve la transcription et des notes claires.": "Записывайте встречи и получайте расшифровку и понятные заметки.",
+    "Parle à Jarvis ou écris-lui : il répond, rappelle et agit pour toi.": "Говорите или пишите Джарвису: он отвечает, напоминает и действует за вас.",
+    "Écris ou dicte tes notes personnelles, rangées au même endroit.": "Пишите или диктуйте личные заметки, всё в одном месте.",
+    "Découpe une tâche en étapes et reste concentré, minuteur compris.": "Разбейте задачу на шаги и сохраняйте концентрацию, с таймером.",
+    "Le bouton maison en haut à gauche ouvre l'accueil : tous les onglets en cartes, avec une phrase pour chacun.": "Кнопка с домиком вверху слева открывает главную: все вкладки карточками, с одной фразой для каждой.",
     // agents (agents-ui.js, agents.js, #161)
     "Pour un agent, choisis une heure qui revient : « tous les jours à 8:00 », « en semaine à 18:00 »…": "Для агента выбери повторяющееся время: «каждый день в 8:00», «по будням в 18:00»…",
     "Agents": "Агенты",

@@ -1,6 +1,14 @@
 // বাংলা (bn) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.bn = {
   strings: {
+    // home page (home.js, #236)
+    "Accueil": "হোম",
+    "Choisis un onglet pour commencer.": "শুরু করতে একটি ট্যাব বেছে নিন।",
+    "Enregistre tes réunions et retrouve la transcription et des notes claires.": "আপনার মিটিং রেকর্ড করুন এবং ট্রান্সক্রিপ্ট ও পরিষ্কার নোট পান।",
+    "Parle à Jarvis ou écris-lui : il répond, rappelle et agit pour toi.": "Jarvis-কে বলুন বা লিখুন: সে উত্তর দেয়, মনে করিয়ে দেয় এবং আপনার হয়ে কাজ করে।",
+    "Écris ou dicte tes notes personnelles, rangées au même endroit.": "আপনার ব্যক্তিগত নোট লিখুন বা বলে লেখান, সব এক জায়গায়।",
+    "Découpe une tâche en étapes et reste concentré, minuteur compris.": "কাজকে ধাপে ভাগ করুন এবং মনোযোগ ধরে রাখুন, টাইমারসহ।",
+    "Le bouton maison en haut à gauche ouvre l'accueil : tous les onglets en cartes, avec une phrase pour chacun.": "উপরের বাঁ দিকের ঘরের বোতামটি হোম খোলে: সব ট্যাব কার্ড হিসেবে, প্রতিটির জন্য একটি বাক্য।",
     // agents (agents-ui.js, agents.js, #161)
     "Pour un agent, choisis une heure qui revient : « tous les jours à 8:00 », « en semaine à 18:00 »…": "এজেন্টের জন্য পুনরাবৃত্ত সময় বেছে নাও: “প্রতিদিন ৮:০০-এ”, “কাজের দিনে ১৮:০০-এ”…",
     "Agents": "এজেন্ট",

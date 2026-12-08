@@ -1,6 +1,14 @@
 // Español (es) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.es = {
   strings: {
+    // home page (home.js, #236)
+    "Accueil": "Inicio",
+    "Choisis un onglet pour commencer.": "Elige una pestaña para empezar.",
+    "Enregistre tes réunions et retrouve la transcription et des notes claires.": "Graba tus reuniones y obtén la transcripción y notas claras.",
+    "Parle à Jarvis ou écris-lui : il répond, rappelle et agit pour toi.": "Habla o escribe a Jarvis: responde, te recuerda cosas y actúa por ti.",
+    "Écris ou dicte tes notes personnelles, rangées au même endroit.": "Escribe o dicta tus notas personales, todas en un solo lugar.",
+    "Découpe une tâche en étapes et reste concentré, minuteur compris.": "Divide una tarea en pasos y mantén la concentración, con temporizador.",
+    "Le bouton maison en haut à gauche ouvre l'accueil : tous les onglets en cartes, avec une phrase pour chacun.": "El botón de la casa, arriba a la izquierda, abre el inicio: todas las pestañas en tarjetas, con una frase cada una.",
     // agents (agents-ui.js, agents.js, #161)
     "Pour un agent, choisis une heure qui revient : « tous les jours à 8:00 », « en semaine à 18:00 »…": "Para un agente, elige una hora que se repita: «todos los días a las 8:00», «entre semana a las 18:00»…",
     "Agents": "Agentes",
