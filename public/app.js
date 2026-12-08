@@ -909,7 +909,8 @@ async function handleUserText(text, { screen = false, fromShortcut = false } = {
         signal: thinking.signal,
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ history: historyForModel(), sessionId: session.id, fromShortcut: withScreen && fromShortcut, attachments: atts }),
+        // agentId: the agent chosen in the Dialogue (agents-ui.js, #161)
+        body: JSON.stringify({ history: historyForModel(), sessionId: session.id, fromShortcut: withScreen && fromShortcut, attachments: atts, agentId: window.activeAgentId ? window.activeAgentId() : "" }),
       });
       reply = await res.json();
     } catch (_) {
@@ -935,6 +936,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false } = {
       await speak(reply.error);
     } else {
       if (reply.seen) addMsg("memo", "Regardé : " + reply.seen);
+      if (reply.agent && window.onAgentReply) window.onAgentReply(reply.agent);
       for (const r of reply.reads || []) addMsg("memo", "Lu : " + r.label);
       for (const pr of reply.proposals || []) if (window.showToolProposal) window.showToolProposal(pr);
       for (const a of reply.actions || []) if (window.handleJarvisAction) window.handleJarvisAction(a);

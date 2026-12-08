@@ -20,6 +20,7 @@
     { id: "assistant-shortcut", text: "Maintiens Alt + Windows et pose ta question : Jarvis regarde la fenêtre où tu es et te répond. Change tes raccourcis dans Réglages > Voix." },
     { id: "reminder", text: "Dis « Rappelle-moi dans 20 minutes d'appeler Paul » : Jarvis te le dit à voix haute à l'heure dite." },
     { id: "scheduled-task", text: "Dis « Chaque matin à 8 h, résume mon agenda » : Jarvis le fait seul à l'heure dite, même fenêtre fermée. Tes rappels et tâches sont dans Réglages > Rappels et notifications." },
+    { id: "agents", text: "Crée un agent depuis le Dialogue (bouton Agents) : une consigne, des outils et un déclencheur à toi, comme « mode compta : … » ou « chaque lundi à 9 h »." },
     { id: "ntfy-phone", text: "Reçois tes rappels sur ton téléphone : installe l'appli ntfy et règle-la dans Réglages > Rappels et notifications." },
     { id: "timer-pomodoro", text: "Dis « Lance un minuteur de 10 minutes » ou « Lance un Pomodoro » : le temps restant s'affiche en haut à droite." },
     { id: "calc", text: "Jarvis sait calculer : « Combien font 18 % de 2 450 ? » ou « 5 miles en kilomètres ? »." },

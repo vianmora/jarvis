@@ -100,7 +100,7 @@
   function resultCard(it) {
     const card = el("div", "msg tool-card");
     const head = el("div", "tool-head");
-    head.append(el("span", "", it.kind === "alerte" ? "⚠ " : "Tâche planifiée · "), it.kind === "alerte" ? el("span", "", it.title) : own("span", "", it.title));
+    head.append(el("span", "", it.kind === "alerte" ? "⚠ " : it.kind === "agent" ? "Agent · " : "Tâche planifiée · "), it.kind === "alerte" ? el("span", "", it.title) : own("span", "", it.title));
     const body = it.kind === "alerte" ? el("p", "", it.text) : own("p", "", it.text);
     body.style.whiteSpace = "pre-wrap";
     body.style.margin = "0 0 var(--espace-8)";
@@ -190,7 +190,7 @@
       const info = el("div");
       info.style.minWidth = "0";
       const head = el("div");
-      const title = it.kind === "consigne" ? own("strong", "", it.title) : el("strong", "", it.title);
+      const title = it.kind === "consigne" || it.kind === "agent" ? own("strong", "", it.title) : el("strong", "", it.title);
       if (!it.read) title.append(" •");
       head.append(title, " ", own("span", "muted small", when(it.at)));
       const text = it.kind === "alerte" ? el("div", "small", it.text) : own("div", "small", it.text);
