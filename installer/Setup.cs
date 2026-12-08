@@ -84,6 +84,7 @@ static class JarvisSetup
         { "mailer.js", "mailer.js" },
         { "connectors-store.js", "connectors-store.js" },
         { "machine.js", "machine.js" },
+        { "ai-catalog.js", @"public\ai-catalog.js" },
         { "ai-setup.js", @"public\ai-setup.js" },
         { "rich-select.js", @"public\rich-select.js" },
         { "chain.js", "chain.js" },

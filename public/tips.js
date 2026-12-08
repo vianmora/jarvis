@@ -64,6 +64,7 @@
     { id: "dictionary", text: "Le bouton Dictionnaire (le livre, en bas du panneau de droite) retient tes noms et sigles, et des raccourcis : dis « mon lien » en dictée et Jarvis écrit l'URL enregistrée." },
     { id: "whats-new", text: "Après une mise à jour, Jarvis te montre une fois les nouveautés de la version à la place de l'astuce : ferme-les quand tu les as lues." },
     { id: "ai-paid-whisper", text: "Réglages > Intelligence artificielle : les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé. Et « Ajouter une IA > Whisper (installer en local) » transcrit ta voix sur ce PC, sans internet." },
+    { id: "ai-provider-info", text: "Réglages > Intelligence artificielle : survole une IA pour voir ce qu'elle sait faire (son, images, réflexion), son offre gratuite et ses prix. Chaque modèle de la liste affiche aussi son coût." },
     { id: "connectors-many", text: "Réglages > Connecteurs et outils : branche plusieurs connecteurs E-mail, Notion, Slack ou Webhook, chacun avec son nom (« Notion · Asso A », « Slack · #direction »…). Le bouton « Envoyer vers » d'une note les propose tous." },
     { id: "computer-control", text: "Réglages > Contrôle de l'ordinateur : Jarvis peut ouvrir une appli, chercher sur le web, télécharger et imprimer un document, toujours après ta confirmation." },
     { id: "mcp-plugins", text: "Réglages > Connecteurs et outils > Serveurs MCP : « Récupérer depuis… » reprend les plugins MCP de Claude, ChatGPT ou Vibe pour que Jarvis s'en serve aussi." },
