@@ -1,6 +1,14 @@
 // العربية (ar) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ar = {
   strings: {
+    // home page (home.js, #236)
+    "Accueil": "الرئيسية",
+    "Choisis un onglet pour commencer.": "اختر علامة تبويب للبدء.",
+    "Enregistre tes réunions et retrouve la transcription et des notes claires.": "سجّل اجتماعاتك واحصل على النص المفرّغ وملاحظات واضحة.",
+    "Parle à Jarvis ou écris-lui : il répond, rappelle et agit pour toi.": "تحدّث إلى Jarvis أو اكتب له: يجيب ويذكّرك وينفّذ عنك.",
+    "Écris ou dicte tes notes personnelles, rangées au même endroit.": "اكتب ملاحظاتك الشخصية أو أمْلِها، كلها في مكان واحد.",
+    "Découpe une tâche en étapes et reste concentré, minuteur compris.": "قسّم المهمة إلى خطوات وحافظ على تركيزك، مع مؤقّت.",
+    "Le bouton maison en haut à gauche ouvre l'accueil : tous les onglets en cartes, avec une phrase pour chacun.": "زر البيت في أعلى اليسار يفتح الرئيسية: كل علامات التبويب في بطاقات، مع جملة لكل منها.",
     // agents (agents-ui.js, agents.js, #161)
     "Pour un agent, choisis une heure qui revient : « tous les jours à 8:00 », « en semaine à 18:00 »…": "للوكيل، اختر وقتًا يتكرر: «كل يوم الساعة 8:00»، «أيام العمل الساعة 18:00»…",
     "Agents": "الوكلاء",

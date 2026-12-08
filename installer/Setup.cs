@@ -69,6 +69,7 @@ static class JarvisSetup
         { "sphere.js", @"public\sphere.js" },
         { "notes.js", @"public\notes.js" },
         { "perso-notes.js", @"public\perso-notes.js" },
+        { "home.js", @"public\home.js" },
         { "focus-ui.js", @"public\focus-ui.js" },
         { "templates-ui.js", @"public\templates-ui.js" },
         { "tools-ui.js", @"public\tools-ui.js" },
