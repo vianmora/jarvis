@@ -1,6 +1,8 @@
 // 中文（简体） (zh) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.zh = {
   strings: {
+    "Passées": "已结束",
+    "Dans Réunions, les rendez-vous à venir sont en haut et tes réunions passées juste en dessous, séparés par un titre.": "在“会议”中，即将开始的日程在上方，已结束的会议紧随其下，中间有标题分隔。",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "Serveurs MCP (plugins)": "MCP 服务器（插件）",
     "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis te propose chaque appel dans la discussion ; rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "MCP 服务器为 Jarvis 带来新工具（文件、GitHub、日程、数据库……）。Jarvis 会在对话中提出每次调用；在你点击“确认”之前不会执行任何操作。工具返回的内容被视为不可信数据。",

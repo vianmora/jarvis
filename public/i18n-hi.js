@@ -1,6 +1,8 @@
 // हिन्दी (hi) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.hi = {
   strings: {
+    "Passées": "बीती हुई",
+    "Dans Réunions, les rendez-vous à venir sont en haut et tes réunions passées juste en dessous, séparés par un titre.": "मीटिंग में आने वाले अपॉइंटमेंट ऊपर और बीती हुई मीटिंग ठीक उनके नीचे दिखती हैं, बीच में एक शीर्षक होता है।",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "Serveurs MCP (plugins)": "MCP सर्वर (प्लगइन)",
     "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis te propose chaque appel dans la discussion ; rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "MCP सर्वर Jarvis को नए टूल देता है (फ़ाइलें, GitHub, कैलेंडर, डेटाबेस…)। Jarvis हर कॉल चैट में प्रस्तावित करता है; जब तक तुम «पुष्टि करें» नहीं दबाते, कुछ नहीं होता। टूल जो लौटाता है उसे अविश्वसनीय डेटा माना जाता है।",

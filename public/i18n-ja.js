@@ -1,6 +1,8 @@
 // 日本語 (ja) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ja = {
   strings: {
+    "Passées": "過去",
+    "Dans Réunions, les rendez-vous à venir sont en haut et tes réunions passées juste en dessous, séparés par un titre.": "「会議」では、これからの予定が上に、過去の会議がその下に、見出しで区切って表示されます。",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "Serveurs MCP (plugins)": "MCP サーバー（プラグイン）",
     "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis te propose chaque appel dans la discussion ; rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "MCP サーバーは Jarvis に新しいツール（ファイル、GitHub、予定表、データベースなど）を追加します。Jarvis は呼び出しごとにチャットで提案し、「確認」を押すまで何も実行しません。ツールが返す内容は信頼できないデータとして扱われます。",

@@ -587,6 +587,9 @@ html.recording .note-avatar { animation: spin 14s linear infinite; }
 .btn-ghost { border: 1px solid var(--line); background: var(--fond-surface); color: var(--texte-accent); cursor: pointer; font-size: 0.88rem; padding: var(--espace-8) var(--espace-16); border-radius: var(--arrondi-pilule); white-space: nowrap; }
 .btn-ghost:hover { border-color: var(--accent); }
 .home-section { font-size: 0.74rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 26px var(--espace-6) 10px; }
+/* Réunions home: "À venir" and "Passées" are two clearly separated blocks (#206). */
+.home-group { display: flex; align-items: center; gap: var(--espace-12); margin: var(--espace-24) var(--espace-6) var(--espace-4); font-size: 1.05rem; font-weight: 600; color: var(--ink); }
+.home-group::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .list-card { background: var(--fond-surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 10px 40px rgba(31, 24, 53, 0.05); overflow: hidden; }
 .home-row { display: flex; align-items: center; gap: 22px; padding: var(--espace-16) 22px; border-top: 1px solid var(--line); position: relative; }
 .home-row:first-child { border-top: none; }

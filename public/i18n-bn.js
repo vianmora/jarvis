@@ -1,6 +1,8 @@
 // বাংলা (bn) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.bn = {
   strings: {
+    "Passées": "অতীত",
+    "Dans Réunions, les rendez-vous à venir sont en haut et tes réunions passées juste en dessous, séparés par un titre.": "মিটিংয়ে আসন্ন অ্যাপয়েন্টমেন্ট উপরে এবং অতীতের মিটিং ঠিক নিচে থাকে, মাঝখানে একটি শিরোনাম দিয়ে আলাদা করা।",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "Serveurs MCP (plugins)": "MCP সার্ভার (প্লাগইন)",
     "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis te propose chaque appel dans la discussion ; rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "MCP সার্ভার Jarvis-কে নতুন টুল দেয় (ফাইল, GitHub, ক্যালেন্ডার, ডেটাবেস…)। Jarvis প্রতিটি কল চ্যাটে প্রস্তাব করে; তুমি «নিশ্চিত করো» না চাপা পর্যন্ত কিছুই হয় না। টুল যা ফেরত দেয় তা অবিশ্বস্ত ডেটা হিসেবে ধরা হয়।",
