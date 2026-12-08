@@ -47,6 +47,12 @@ I18N_PACKS.bn = {
     "Retrouve dans mes fichiers": "আমার ফাইলে খুঁজে দাও",
     "Retrouve un fichier de tes dossiers autorisés par son nom, son type ou sa date, sans rien modifier.": "অনুমোদিত ফোল্ডারে নাম, ধরন বা তারিখ দিয়ে ফাইল খুঁজে দেয়, কিছু না বদলে।",
     "Dans Réglages > Contrôle de l'ordinateur, coche « Gérer les fichiers » et tes dossiers, puis dis « range mes téléchargements » : Jarvis montre tout le plan avant de déplacer quoi que ce soit, et tu peux l'annuler.": "সেটিংস > কম্পিউটার নিয়ন্ত্রণ-এ “ফাইল সামলানো” আর আপনার ফোল্ডারগুলো বেছে নিন, তারপর বলুন “range mes téléchargements”: Jarvis কিছু সরানোর আগে পুরো পরিকল্পনা দেখায়, আর আপনি তা বাতিল করতে পারেন।",
+    // agents called by their name in hands-free (wake-words.js, #247)
+    "Agent appelé": "এজেন্টকে ডাকা হয়েছে",
+    "Moins de 3 lettres : il ne pourra pas être appelé par son nom en mains libres.": "৩টির কম অক্ষর: হ্যান্ডস-ফ্রিতে একে নাম ধরে ডাকা যাবে না।",
+    "Mot courant : en mains libres, il ne répond que si son nom est précédé de « dis » ou « ok », pour éviter les faux déclenchements.": "সাধারণ শব্দ: ভুল চালু হওয়া এড়াতে, হ্যান্ডস-ফ্রিতে নামের আগে “হে” বা “ওকে” বললে তবেই এটি সাড়া দেয়।",
+    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nora, résume la réunion », « Timo, 25 minutes sur le rapport », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté. Un nom changé dans sa fiche est reconnu aussitôt.": "প্রতিটি এজেন্ট বাক্যের শুরুতে নিজের নাম শুনেও সাড়া দেয়, এখানে এবং হ্যান্ডস-ফ্রি মোডে: “Nora, মিটিংয়ের সারাংশ দাও”, “Timo, রিপোর্টে ২৫ মিনিট”, “হে Notes, রুটি কিনতে হবে”, অথবা তোমার যোগ করা এজেন্টের নাম। কার্ডে বদলানো নাম সঙ্গে সঙ্গে চেনা যায়।",
+    "En mains libres, chaque agent répond à son nom : « Nora, résume la réunion », « Timo, 25 minutes », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté.": "হ্যান্ডস-ফ্রিতে প্রতিটি এজেন্ট নিজের নামে সাড়া দেয়: “Nora, মিটিংয়ের সারাংশ দাও”, “Timo, ২৫ মিনিট”, “হে Notes, রুটি কিনতে হবে”, অথবা তোমার যোগ করা এজেন্টের নাম।",
     // agent identities and examples (identity.js, home.js, agents.js)
     "Choisis un agent pour commencer.": "শুরু করতে একটি এজেন্ট বেছে নিন।",
     "Personnaliser l'agent": "এজেন্ট কাস্টমাইজ করুন",

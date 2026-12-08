@@ -422,6 +422,7 @@
       </div>
       <form id="agents-form" hidden autocomplete="off">
         <div class="row field-row"><input id="ag-icon" type="text" maxlength="4" class="ag-icon" placeholder="🤖" aria-label="Icône" /><input id="ag-name" type="text" maxlength="40" placeholder="Nom de l'agent (ex. : Compta)" aria-label="Nom" /></div>
+        <p id="ag-name-hint" class="muted small" hidden></p>
         <div class="field"><span class="field-label">Consigne : qui il est, ce qu'il fait</span>
           <textarea id="ag-persona" rows="5" maxlength="2000" placeholder="Tu es mon assistant comptable. Tu réponds en chiffres, sans détour…"></textarea></div>
         <div class="field"><span class="field-label">Image</span><div id="ag-avatar"></div></div>
@@ -656,6 +657,7 @@
       <h3>Appeler Jarvis par son nom</h3>
       <label class="check-row"><input type="checkbox" id="wake-toggle" /> <span>Quand la fenêtre de Jarvis est ouverte, dire « Jarvis, … » suffit pour lui parler</span></label>
       <p class="muted">Exemple : « Jarvis, quel temps fera-t-il demain ? ». Le micro reste alors ouvert en permanence et la reconnaissance vocale de Chrome envoie le son à Google pour repérer le mot « Jarvis ». L'écoute se met en pause pendant l'enregistrement d'une réunion.</p>
+      <p class="muted">Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nora, résume la réunion », « Timo, 25 minutes sur le rapport », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté. Un nom changé dans sa fiche est reconnu aussitôt.</p>
 
       <h3>Raccourcis clavier</h3>
       <p class="muted">Clique sur un raccourci, puis appuie sur les touches de ton choix et relâche-les. Pour un double appui, garde les autres touches enfoncées et appuie deux fois sur la dernière.</p>
@@ -897,6 +899,7 @@
   <script src="/i18n.js"></script>
   <script src="/platform.js"></script>
   <script src="/sphere.js"></script>
+  <script src="/wake-words.js"></script>
   <script src="/identity.js"></script>
   <script src="/app.js"></script>
   <script src="/attach-ui.js"></script>

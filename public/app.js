@@ -752,6 +752,9 @@ function listenHandsFree() {
         toggleHandsFree();
         return;
       }
+      // another agent's name opens the sentence (#247); "Jarvis" and the Dialogue's own name go on as before
+      const w = matchAgentName(final);
+      if (w && w.id !== "dialogue") return routeAgentName(w, "mains libres");
       handleUserText(final.trim());
     }
   };
@@ -788,7 +791,22 @@ function startWake() {
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const n = normalize(e.results[i][0].transcript);
       const m = n.match(WAKE_RE);
-      if (!m) continue;
+      if (!m) {
+        // another agent's name (#247): acted on once the sentence is final
+        const w = matchAgentName(e.results[i][0].transcript);
+        if (!w || (w.common && !e.results[i].isFinal)) continue;   // a common word: wait for the whole sentence
+        if (!heard) { heard = true; sphere.kick(0.8); setMode("listening", "Oui ? Je t'écoute…"); }
+        interimEl.textContent = w.rest;
+        clearTimeout(waitTimer);
+        if (e.results[i].isFinal) {
+          interimEl.textContent = "";
+          stopRecognition();
+          setWakeBadge(false);
+          routeAgentName(w, "nom");
+          return;
+        }
+        continue;
+      }
       const rest = m[1].trim();
       if (!heard) { heard = true; if (window.showView) window.showView("dialog"); sphere.kick(0.8); setMode("listening", "Oui ? Je t'écoute…"); }
       interimEl.textContent = rest;
@@ -827,6 +845,51 @@ function original(t) {
   const words = t.trim().split(/\s+/);
   const i = words.findIndex((w) => /^(jarvis+e?|jarvi|djarvis|jarvisse|jarviss|jervis|charvis)$/.test(normalize(w)));
   return (i >= 0 ? words.slice(i + 1) : words).join(" ").replace(/^[,.!?;:\s]+/, "").trim() || t.trim();
+}
+// ---- every agent answers to its name (#247): wake-words.js matches, this routes ----
+let agentNames = [];
+function refreshAgentNames() { agentNames = window.WakeWords && window.Identity ? window.WakeWords.build(window.Identity.list()) : []; }
+if (window.Identity) window.Identity.onChange(refreshAgentNames);
+refreshAgentNames();
+function matchAgentName(text) { return agentNames.length && window.WakeWords ? window.WakeWords.match(text, agentNames) : null; }
+// The added agent named with nothing after its name answers the next request (one turn only).
+let namedAgent = "";
+// One line in jarvis.log: which agent and how, never what was said.
+function logAgentName(id, via) {
+  fetch("/api/wake-log", { method: "POST", headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: JSON.stringify({ agent: id, via }) }).catch(() => {});
+}
+// via: "nom" (wake listening) or "mains libres" (hands-free mode).
+function routeAgentName(w, via) {
+  logAgentName(w.id, via);
+  const handsFree = listenMode === "handsfree";
+  const again = () => { if (handsFree && listenMode === "handsfree") listenHandsFree(); else idle(); };
+  if (w.id === "dialogue") {   // the Dialogue renamed: its new name acts as "Jarvis"
+    if (window.showView) window.showView("dialog");
+    if (w.rest) return handleUserText(w.rest);
+    return handsFree ? again() : listenOnce();
+  }
+  if (w.id === "reunion") {
+    if (window.showView) window.showView("notes");
+    if (w.rest && window.askMeeting) window.askMeeting(w.rest);
+    return again();
+  }
+  if (w.id === "focus") {
+    if (window.openFocus) window.openFocus();
+    if (window.prefillFocus) window.prefillFocus(window.WakeWords.splitFocus(w.rest));
+    return again();
+  }
+  if (w.id === "notes") {
+    // with words after the name, they start the note; with none, dictation starts in it (it ends hands-free mode)
+    if (window.newPersoNote) window.newPersoNote({ listen: !w.rest, text: w.rest }).then((ok) => { if (!ok || w.rest) again(); });
+    return;
+  }
+  // an added agent: the Dialogue with it; a button agent stays chosen, any other answers this request only
+  if (window.showView) window.showView("dialog");
+  if (w.manual && window.activateAgent) window.activateAgent(w.id);
+  if (w.rest) return handleUserText(w.rest, { agentId: w.id });
+  namedAgent = w.id;
+  if (!w.manual) addMsg("memo", tr("Agent appelé") + " : " + w.name);
+  return handsFree ? again() : listenOnce();
 }
 function listenOnce() {
   if (busy || listenMode) return;
@@ -886,8 +949,11 @@ function pauseJarvis() {
   return false;
 }
 
-async function handleUserText(text, { screen = false, fromShortcut = false } = {}) {
+async function handleUserText(text, { screen = false, fromShortcut = false, agentId = "" } = {}) {
   if (busy) return;
+  // an agent called by its name (#247): this turn goes to it, whatever its triggers
+  const byName = agentId || namedAgent;
+  namedAgent = "";
   // files and photos of this question (attach-ui.js, #163): in memory for this call; the session keeps only a mention
   const atts = window.takeAttachments ? window.takeAttachments() : [];
   const withScreen = !atts.length && (screen || isScreenRequest(text));
@@ -924,7 +990,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false } = {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         // agentId: the agent chosen in the Dialogue (agents-ui.js, #161)
-        body: JSON.stringify({ history: historyForModel(), sessionId: session.id, fromShortcut: withScreen && fromShortcut, attachments: atts, agentId: window.activeAgentId ? window.activeAgentId() : "" }),
+        body: JSON.stringify({ history: historyForModel(), sessionId: session.id, fromShortcut: withScreen && fromShortcut, attachments: atts, agentId: byName || (window.activeAgentId ? window.activeAgentId() : ""), byName: !!byName }),
       });
       reply = await res.json();
     } catch (_) {

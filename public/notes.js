@@ -955,6 +955,18 @@ $("note-ask").addEventListener("submit", async (e) => {
   renderAnswers();
 });
 
+// "Nora, résume la réunion" (#247): the question goes to the open meeting note, or to the latest one.
+window.askMeeting = async (q) => {
+  if (!openNote) {
+    try { notesCache = await (await fetch("/api/meetings")).json(); } catch (_) {}
+    if (!notesCache.length) return;
+    await openNoteById(notesCache[0].id);
+    if (!openNote) return;
+  }
+  $("note-ask-input").value = q;
+  $("note-ask").requestSubmit();
+};
+
 (async () => {
   let st = { active: false };
   try { st = await (await fetch("/api/meeting/current")).json(); } catch (_) {}

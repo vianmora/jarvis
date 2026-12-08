@@ -80,6 +80,7 @@
     { id: "connectors-many", text: "Réglages > Connecteurs et outils : branche plusieurs connecteurs E-mail, Notion, Slack ou Webhook, chacun avec son nom (« Notion · Asso A », « Slack · #direction »…). Le bouton « Envoyer vers » d'une note les propose tous." },
     { id: "computer-control", text: "Réglages > Contrôle de l'ordinateur : Jarvis peut ouvrir une appli, chercher sur le web, télécharger et imprimer un document, toujours après ta confirmation." },
     { id: "never-list", text: "Réglages > Contrôle de l'ordinateur > « Jamais autorisé » : les sites, applis et dossiers que Jarvis ne touchera jamais, même si tu as coché « Toujours autoriser »." },
+    { id: "agent-names", text: "En mains libres, chaque agent répond à son nom : « Nora, résume la réunion », « Timo, 25 minutes », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté." },
     { id: "handsfree-stop", text: "En mode mains libres, dis seulement « stop » (ou « c'est tout ») pour fermer l'écoute sans rien envoyer à Jarvis." },
     { id: "mcp-plugins", text: "Réglages > Connecteurs et outils > Serveurs MCP : « Récupérer depuis… » reprend les plugins MCP de Claude, ChatGPT ou Vibe pour que Jarvis s'en serve aussi." },
     { id: "ai-prompts", text: "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original." },

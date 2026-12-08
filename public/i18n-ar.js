@@ -47,6 +47,12 @@ I18N_PACKS.ar = {
     "Retrouve dans mes fichiers": "ابحث في ملفاتي",
     "Retrouve un fichier de tes dossiers autorisés par son nom, son type ou sa date, sans rien modifier.": "يجد ملفاً في مجلداتك المسموحة باسمه أو نوعه أو تاريخه، دون تغيير أي شيء.",
     "Dans Réglages > Contrôle de l'ordinateur, coche « Gérer les fichiers » et tes dossiers, puis dis « range mes téléchargements » : Jarvis montre tout le plan avant de déplacer quoi que ce soit, et tu peux l'annuler.": "في الإعدادات > التحكم في الحاسوب، حدّد «إدارة الملفات» ومجلداتك، ثم قل «range mes téléchargements»: يعرض Jarvis الخطة كاملة قبل نقل أي شيء، ويمكنك التراجع عنها.",
+    // agents called by their name in hands-free (wake-words.js, #247)
+    "Agent appelé": "تم استدعاء الوكيل",
+    "Moins de 3 lettres : il ne pourra pas être appelé par son nom en mains libres.": "أقل من 3 أحرف: لن يمكن مناداته باسمه في وضع التحدث الحر.",
+    "Mot courant : en mains libres, il ne répond que si son nom est précédé de « dis » ou « ok », pour éviter les faux déclenchements.": "كلمة شائعة: في وضع التحدث الحر، لا يستجيب إلا إذا سبق اسمَه «هاي» أو «أوكي»، لتجنب التشغيل الخاطئ.",
+    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nora, résume la réunion », « Timo, 25 minutes sur le rapport », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté. Un nom changé dans sa fiche est reconnu aussitôt.": "يستجيب كل وكيل أيضًا لاسمه في بداية الجملة، هنا وفي وضع التحدث الحر: «Nora، لخّصي الاجتماع»، «Timo، 25 دقيقة على التقرير»، «هاي Notes، شراء خبز»، أو اسم وكيل أضفته. الاسم الذي تغيّره في بطاقته يُتعرَّف عليه فورًا.",
+    "En mains libres, chaque agent répond à son nom : « Nora, résume la réunion », « Timo, 25 minutes », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté.": "في وضع التحدث الحر، يستجيب كل وكيل لاسمه: «Nora، لخّصي الاجتماع»، «Timo، 25 دقيقة»، «هاي Notes، شراء خبز»، أو اسم وكيل أضفته.",
     // agent identities and examples (identity.js, home.js, agents.js)
     "Choisis un agent pour commencer.": "اختر وكيلًا للبدء.",
     "Personnaliser l'agent": "تخصيص الوكيل",

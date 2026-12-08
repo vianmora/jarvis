@@ -47,6 +47,12 @@ I18N_PACKS.hi = {
     "Retrouve dans mes fichiers": "मेरी फ़ाइलों में खोजो",
     "Retrouve un fichier de tes dossiers autorisés par son nom, son type ou sa date, sans rien modifier.": "अनुमत फ़ोल्डरों में नाम, प्रकार या तारीख से फ़ाइल खोजता है, कुछ भी बदले बिना।",
     "Dans Réglages > Contrôle de l'ordinateur, coche « Gérer les fichiers » et tes dossiers, puis dis « range mes téléchargements » : Jarvis montre tout le plan avant de déplacer quoi que ce soit, et tu peux l'annuler.": "सेटिंग्स > कंप्यूटर नियंत्रण में “फ़ाइलें संभालना” और अपने फ़ोल्डर चुनें, फिर कहें “range mes téléchargements”: Jarvis कुछ भी हटाने से पहले पूरी योजना दिखाता है, और आप उसे पूर्ववत कर सकते हैं।",
+    // agents called by their name in hands-free (wake-words.js, #247)
+    "Agent appelé": "एजेंट बुलाया गया",
+    "Moins de 3 lettres : il ne pourra pas être appelé par son nom en mains libres.": "3 अक्षरों से कम: हैंड्स-फ़्री में इसे नाम से नहीं बुलाया जा सकेगा।",
+    "Mot courant : en mains libres, il ne répond que si son nom est précédé de « dis » ou « ok », pour éviter les faux déclenchements.": "आम शब्द: ग़लत ट्रिगर से बचने के लिए, हैंड्स-फ़्री में यह तभी जवाब देता है जब नाम से पहले “हे” या “ओके” कहा जाए।",
+    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nora, résume la réunion », « Timo, 25 minutes sur le rapport », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté. Un nom changé dans sa fiche est reconnu aussitôt.": "हर एजेंट वाक्य की शुरुआत में अपना नाम सुनकर भी जवाब देता है, यहाँ भी और हैंड्स-फ़्री में भी: “Nora, मीटिंग का सार बताओ”, “Timo, रिपोर्ट पर 25 मिनट”, “हे Notes, ब्रेड ख़रीदनी है”, या आपके जोड़े गए एजेंट का नाम। कार्ड में बदला गया नाम तुरंत पहचाना जाता है।",
+    "En mains libres, chaque agent répond à son nom : « Nora, résume la réunion », « Timo, 25 minutes », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté.": "हैंड्स-फ़्री में हर एजेंट अपने नाम पर जवाब देता है: “Nora, मीटिंग का सार बताओ”, “Timo, 25 मिनट”, “हे Notes, ब्रेड ख़रीदनी है”, या आपके जोड़े गए एजेंट का नाम।",
     // agent identities and examples (identity.js, home.js, agents.js)
     "Choisis un agent pour commencer.": "शुरू करने के लिए एक एजेंट चुनें।",
     "Personnaliser l'agent": "एजेंट को अनुकूलित करें",

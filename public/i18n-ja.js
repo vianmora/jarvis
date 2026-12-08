@@ -47,6 +47,12 @@ I18N_PACKS.ja = {
     "Retrouve dans mes fichiers": "ファイルから探す",
     "Retrouve un fichier de tes dossiers autorisés par son nom, son type ou sa date, sans rien modifier.": "許可されたフォルダーから名前・種類・日付でファイルを探します。何も変更しません。",
     "Dans Réglages > Contrôle de l'ordinateur, coche « Gérer les fichiers » et tes dossiers, puis dis « range mes téléchargements » : Jarvis montre tout le plan avant de déplacer quoi que ce soit, et tu peux l'annuler.": "設定 > パソコンの操作 で「ファイルの管理」とフォルダーにチェックを入れ、「range mes téléchargements」と言ってください。Jarvis は何かを動かす前に計画全体を見せ、あとで取り消すこともできます。",
+    // agents called by their name in hands-free (wake-words.js, #247)
+    "Agent appelé": "エージェントを呼び出しました",
+    "Moins de 3 lettres : il ne pourra pas être appelé par son nom en mains libres.": "3 文字未満：ハンズフリーでは名前で呼び出せません。",
+    "Mot courant : en mains libres, il ne répond que si son nom est précédé de « dis » ou « ok », pour éviter les faux déclenchements.": "よく使う語：誤作動を防ぐため、ハンズフリーでは名前の前に「ヘイ」か「OK」と言ったときだけ応答します。",
+    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nora, résume la réunion », « Timo, 25 minutes sur le rapport », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté. Un nom changé dans sa fiche est reconnu aussitôt.": "各エージェントは文の最初に名前を呼ぶと応答します（ここでもハンズフリーでも）：「Nora、会議を要約して」「Timo、レポートに 25 分」「ヘイ Notes、パンを買う」、または追加したエージェントの名前。カードで変えた名前はすぐに認識されます。",
+    "En mains libres, chaque agent répond à son nom : « Nora, résume la réunion », « Timo, 25 minutes », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté.": "ハンズフリーでは、各エージェントが自分の名前に応答します：「Nora、会議を要約して」「Timo、25 分」「ヘイ Notes、パンを買う」、または追加したエージェントの名前。",
     // agent identities and examples (identity.js, home.js, agents.js)
     "Choisis un agent pour commencer.": "エージェントを選んで始めましょう。",
     "Personnaliser l'agent": "エージェントをカスタマイズ",
