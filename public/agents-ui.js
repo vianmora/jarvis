@@ -1,7 +1,7 @@
 // Agents (#161): the bar of the Dialogue (active agent, agents with a button, ways to the agents and the connectors),
 // the Agents window (list, form) and the in-page shortcuts. The server (agents.js) keeps, checks and runs everything;
 // the chosen agent goes with each chat request as agentId (app.js).
-{
+(() => {
   const $ = (id) => document.getElementById(id);
   const T = (s) => (window.tr ? window.tr(s) : s);
   const memo = (t) => (typeof addMsg === "function" ? addMsg("memo", t) : null);
@@ -303,4 +303,4 @@
   });
 
   load();
-}
+})();

@@ -688,6 +688,8 @@ function writeSession(id, messages) {
       const out = { role: m.role, text: m.text.slice(0, 20000), at: m.at || null };
       // the provider and model that wrote an answer, e.g. "Groq · openai/gpt-oss-120b"
       if (m.role === "assistant" && typeof m.via === "string" && m.via) out.via = m.via.slice(0, 160);
+      // the agent that answered (#242): its avatar heads the bubble again when the session is reopened
+      if (m.role === "assistant" && typeof m.agent === "string" && /^[\w-]{1,40}$/.test(m.agent)) out.agent = m.agent;
       return out;
     });
   if (clean.length === 0) return true;

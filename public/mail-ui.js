@@ -1,6 +1,6 @@
 // Floating window to send a note by e-mail (through one E-mail connector set in the settings).
 // Recipients prefilled from the meeting participants, light editing toolbar, nothing leaves before "Envoyer".
-{
+(() => {
   const $ = (id) => document.getElementById(id);
   const EMAIL_RE = /^[^\s@<>",;:]+@[^\s@<>",;:]+\.[^\s@<>",;:]+$/;
   const ICON = (d) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -220,4 +220,4 @@
     drafts.delete(note.id);
     setTimeout(() => { if (st.textContent.startsWith("✓")) box.hidden = true; }, 1800);
   });
-}
+})();

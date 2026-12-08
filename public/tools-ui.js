@@ -1,4 +1,4 @@
-{
+(() => {
   const $ = (id) => document.getElementById(id);
 
   async function api(method, url, body) {
@@ -326,10 +326,10 @@
     no.addEventListener("click", () => { finish(); card.classList.add("cancelled"); status.textContent = "Annulé."; });
     window.pendingToolConfirm = confirm;
   };
-}
+})();
 
 
-{
+(() => {
   const $ = (id) => document.getElementById(id);
   const KEY = "jarvis.timers";
   let items = [];
@@ -512,4 +512,4 @@
     })();
     return box;
   };
-}
+})();

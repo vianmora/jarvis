@@ -1,7 +1,7 @@
 // What Jarvis learns (#219, #221): "Jarvis propose de retenir…" cards (Garder / Ignorer), a small notice for each change
 // of the memory or the savoir-faire (Voir / Annuler), the end-of-session review, and Settings > Profil et mémoire
 // (the two learning boxes and the savoir-faire list). Server side: learning.js and skills-store.js.
-{
+(() => {
   const $ = (id) => document.getElementById(id);
   const T = (s) => (window.tr ? window.tr(s) : s);
   const api = async (method, url, body) => {
@@ -240,4 +240,4 @@
     closeForm();
     render();
   });
-}
+})();
