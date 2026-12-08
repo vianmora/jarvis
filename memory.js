@@ -132,7 +132,8 @@ function add(text) {
   if (old) list[i] = entry; else list.push(entry);
   write(list);
   if (refused && similar(refused.text, t)) refused = null;
-  return { ok: true, text: t };
+  // replaced: the similar fact it took the place of (learning.js says "modifié")
+  return old ? { ok: true, text: t, replaced: old.text } : { ok: true, text: t };
 }
 
 // Forgets every entry (archived ones too) that says the same thing. -> texts removed

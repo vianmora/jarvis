@@ -33,6 +33,8 @@ const memory = require("./memory");
 const historySearch = require("./history-search");
 const historySummary = require("./history-summary");
 const planner = require("./planner");
+const skills = require("./skills-store");
+const learning = require("./learning");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
@@ -56,6 +58,14 @@ mcp.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a
 const SETTINGS_FILE = path.join(DATA_DIR, "reglages.json");
 const MEMORY_FILE = path.join(DATA_DIR, "memoire.json");
 memory.init({ file: MEMORY_FILE, budget: () => readRawSettings().memoryBudget });
+skills.init({ dataDir: DATA_DIR });
+learning.init({
+  dataDir: DATA_DIR, memoryFile: MEMORY_FILE,
+  settings: () => { const st = readSettings(); return { ask: st.learnAsk, review: st.learnReview }; },
+  // the end-of-session review: one call on the chat list
+  complete: async (system, text) => { const r = await completeChat([{ role: "user", text }], { system, budget: 20000, maxTokens: 1024 }); return r.error ? null : r.raw; },
+  readSession: (id) => readSession(id),
+});
 const LENGTHS = {
   court: "Réponds brièvement : une à trois phrases, l'essentiel seulement.",
   normal:
@@ -90,6 +100,9 @@ function readSettings() {
     skipVersion: SEMVER_RE.test(String(s.skipVersion || "")) ? s.skipVersion : "",
     transcriptionMode: s.transcriptionMode === "live" ? "live" : "chunks",
     memoryBudget: memory.budgetOf(s.memoryBudget),
+    // #221: ask before saving what Jarvis learns (on by default), end-of-session review (off by default)
+    learnAsk: s.learnAsk !== false,
+    learnReview: s.learnReview === true,
     ...profileSourceSettings(s),
     ...aiSettings(s),
   };
@@ -171,6 +184,8 @@ function saveSettings(patch) {
     skipVersion: SEMVER_RE.test(String(s.skipVersion || "")) ? s.skipVersion : "",
     transcriptionMode: s.transcriptionMode === "live" ? "live" : "chunks",
     memoryBudget: memory.budgetOf(s.memoryBudget),
+    learnAsk: s.learnAsk !== false,
+    learnReview: s.learnReview === true,
     ...profileSourceSettings(s),
     localModel: MODEL_RE.test(String(s.localModel || "")) ? s.localModel : "",
     providerUrls: providerUrlsOf({ providerUrls: s.providerUrls }),
@@ -205,29 +220,19 @@ function parseAction(kind, arg) {
   return null;
 }
 
-function applyMemoryTags(raw) {
-  const memorized = [], forgotten = [], refused = [], actions = [];
+// Memory and savoir-faire tags go to learning.js (saved, or proposed when the user asked to validate, #221).
+function applyMemoryTags(raw, userText = "") {
+  const actions = [];
   const ex = tools.extract(raw);
-  const proposals = ex.proposals;
-  // forgetting first: merging two memories ([[OUBLIER: a]] [[OUBLIER: b]] [[MEMOIRE: a+b]]) frees room for the new one
-  const text = ex.text
-    .replace(/\[\[\s*OUBLIER\s*:\s*([\s\S]+?)\]\]/gi, (_, f) => {
-      forgotten.push(...memory.forget(f));
-      return "";
-    })
-    .replace(/\[\[\s*MEMOIRE\s*:\s*([\s\S]+?)\]\]/gi, (_, f) => {
-      const r = memory.add(f);
-      if (r && r.ok) memorized.push(r.text);
-      else if (r) refused.push({ text: r.text, reason: r.reason });
-      return "";
-    })
+  const l = learning.apply(ex.text, { userText });
+  const text = l.text
     .replace(/\[\[\s*(RAPPEL|PLANIFIER|CONSIGNE|MINUTEUR|POMODORO|NOTEPERSO|NOTE|TACHES)\s*(?::\s*([\s\S]*?))?\]\]/gi, (_, kind, arg) => {
       const a = parseAction(kind.toUpperCase(), String(arg || "").trim());
       if (a) actions.push(a);
       return "";
     })
     .trim();
-  return { text, memorized, forgotten, refused, proposals, actions };
+  return { text, memorized: l.memorized, forgotten: l.forgotten, refused: l.refused, proposals: ex.proposals, actions, learn: l.learn, learned: l.learned };
 }
 
 // The system prompt in two parts (#199): a start that stays the same from one question to the next, which providers
@@ -249,11 +254,13 @@ Les rappels et les tâches planifiées marchent même fenêtre fermée, tant que
 CALCULS ET CONVERSIONS : calcule avec soin, étape par étape dans ta tête, et donne le résultat exact (arrondi raisonnable) dans une phrase facile à dire, avec l'unité en toutes lettres.`;
   p += tools.promptSection({ results: false });
   p += historySearch.promptSection();
+  p += learning.promptSection(st.learnAsk);
   const ext = profileSource.promptText(st);
   if (ext) p += `\n\nPROFIL DE L'UTILISATEUR (${st.profileSource === "file" ? "lu dans son fichier" : "lu à son adresse web"}) :\n${ext}`;
   if (profile.trim()) p += `\n\nPROFIL DE L'UTILISATEUR (écrit par lui-même) :\n${profile.trim()}`;
   if (preferences.trim()) p += `\n\nSES PRÉFÉRENCES POUR TES RÉPONSES (à respecter) :\n${preferences.trim()}`;
   p += memory.promptBlock();
+  p += skills.promptSection();
   p += `\n\nSers-toi de tout cela pour personnaliser tes réponses, naturellement, sans le réciter.`;
   p += langLine();
 
@@ -513,13 +520,25 @@ async function cleanDictation(text) {
 
 // meetingsRead: ids of the meeting notes already in extra (#200), not read again.
 // sessionId: the conversation in progress, left out of the search in past conversations (#218).
-async function askGemini(history, extra = "", images = false, meetingsRead = [], { sessionId = "" } = {}) {
+// userText: the user's own words (no attached file, no meeting notes), for corrections and "retiens…" (#221).
+async function askGemini(history, extra = "", images = false, meetingsRead = [], { sessionId = "", userText: said } = {}) {
+  const lastUser = [...history].reverse().find((m) => m && m.role === "user");
+  const userText = typeof said === "string" ? said : lastUser ? String(lastUser.text || "") : "";
+  // the user corrects Jarvis: offer to keep the correction (#221); at the variable end of the prompt
+  if (learning.detectCorrection(userText)) {
+    extra += learning.correctionHint(readSettings().learnAsk);
+    console.log("[Jarvis] Contexte : correction de l'utilisateur repérée");
+  }
   let r = await completeChat(history, { extra, images });
   if (r.error) return { error: r.error };
-  // [[LIRE_REUNION]] and [[CHERCHER_CONVERSATIONS]] are read in the same turn
-  const parseAsks = (raw) => { const a = meetingCtx.parseReadTags(raw); const h = historySearch.parseTags(a.text); return { text: h.text, ids: a.ids, queries: h.queries }; };
+  // [[LIRE_REUNION]], [[CHERCHER_CONVERSATIONS]], [[LIRE_SAVOIRFAIRE]] and [[DECRIRE_OUTIL]] are read in the same turn
+  const parseAsks = (raw) => {
+    const a = meetingCtx.parseReadTags(raw); const h = historySearch.parseTags(a.text);
+    const k = skills.parseReadTags(h.text); const d = mcp.parseDescribeTags(k.text);
+    return { text: d.text, ids: a.ids, queries: h.queries, skills: k.names, tools: d.ids };
+  };
   let asked = parseAsks(r.raw);
-  let { text, memorized, forgotten, refused, proposals, actions } = applyMemoryTags(asked.text);
+  let { text, memorized, forgotten, refused, proposals, actions, learn, learned } = applyMemoryTags(asked.text, userText);
   // Local reading tools (web search, page, screen…) run now and their result goes back to the model as untrusted data.
   // Whatever it proposes after that is flagged: it is always confirmed again and never "always allowed".
   const reads = [];
@@ -536,7 +555,24 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
   const searched = new Set();
   const pendingSearches = () => asked.queries.filter((q) => { const k = historySearch.norm(q); return !searched.has(k) && searched.add(k); });
   let toSearch = pendingSearches();
-  for (let round = 0; round < 2 && (pendingReads.length || toRead.length || toSearch.length); round++) {
+  // savoir-faire (the user's own procedures) and MCP tool details do not make the turn untrusted
+  const seen = new Set();
+  const fresh = (list, kind) => list.filter((x) => { const k = kind + ":" + String(x).toLowerCase(); return !seen.has(k) && seen.add(k); });
+  let toSkills = fresh(asked.skills, "s"), toDescribe = fresh(asked.tools, "t");
+  let tainted = false;
+  for (let round = 0; round < 3 && (pendingReads.length || toRead.length || toSearch.length || toSkills.length || toDescribe.length); round++) {
+    if (pendingReads.length || toRead.length || toSearch.length) tainted = true;
+    if (toSkills.length) {
+      const found = [], missing = [];
+      for (const n of toSkills) { const k = skills.resolve(n); if (k && !k.blocked) found.push(k); else missing.push(n); }
+      extra += skills.context(found, missing);
+      for (const k of found) reads.push({ tool: "savoir-faire", label: `savoir-faire « ${k.name} »` });
+      console.log(`[Jarvis] Contexte : savoir-faire lu(s) à la demande : ${found.length}${missing.length ? `, ${missing.length} introuvable(s)` : ""}`);
+    }
+    if (toDescribe.length) {
+      extra += mcp.describeContext(toDescribe);
+      console.log(`[Jarvis] Contexte : détail de ${toDescribe.length} outil(s) MCP demandé`);
+    }
     if (pendingReads.length) {
       const done = await localTools.runReads(pendingReads.slice(0, 3));
       reads.push(...done.reads);
@@ -561,11 +597,15 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
     asked = parseAsks(r2.raw);
     toRead = pendingMeetings();
     toSearch = pendingSearches();
-    // a page or a transcript must not be able to write Jarvis's memory
-    const t2 = applyMemoryTags(asked.text.replace(/\[\[\s*(MEMOIRE|OUBLIER)\s*:[\s\S]*?\]\]/gi, ""));
+    toSkills = fresh(asked.skills, "s"); toDescribe = fresh(asked.tools, "t");
+    // a page or a transcript must not be able to write Jarvis's memory nor its savoir-faire
+    const t2 = applyMemoryTags(tainted ? asked.text.replace(/\[\[\s*(MEMOIRE|OUBLIER|SAVOIR[_ -]?FAIRE)\s*:[\s\S]*?\]\]/gi, "") : asked.text, userText);
     text = t2.text; actions = actions.concat(t2.actions);
+    memorized = memorized.concat(t2.memorized); forgotten = forgotten.concat(t2.forgotten); refused = refused.concat(t2.refused);
+    learn = learn.concat(t2.learn); learned = learned.concat(t2.learned);
     pendingReads = t2.proposals.filter((p) => p.local && localTools.isRead(p.tool, p.args));
-    untrusted = untrusted.concat(t2.proposals.filter((p) => !(p.local && localTools.isRead(p.tool, p.args))));
+    const next = t2.proposals.filter((p) => !(p.local && localTools.isRead(p.tool, p.args)));
+    if (tainted) untrusted = untrusted.concat(next); else trusted = trusted.concat(next);
   }
   const source = localTools.readSource(reads);
   proposals = [];
@@ -582,7 +622,7 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
   if (memorized.length) console.log("[Jarvis] Retenu :", memorized.join(" | "));
   return {
     text: text || (proposals.length || actions.length ? "C'est noté." : "Je n'ai pas de réponse à ça, désolé."),
-    memorized, forgotten, memoryRefused: refused, proposals, actions,
+    memorized, forgotten, memoryRefused: refused, proposals, actions, learn, learned,
     reads: reads.map((x) => ({ label: x.label, error: x.error || "" })),
     via: r.via,
   };
@@ -1280,7 +1320,7 @@ const server = http.createServer(async (req, res) => {
       if (mi.count) console.log(`[Jarvis] Contexte : mémoire de ${mi.count} souvenir(s), pleine à ${mi.percent} % (${mi.used}/${mi.budget} caractères)`);
       const att = attachments.prepare(body.attachments);   // files of this question, in memory only (#163)
       if (att.error) return sendJson(res, 200, { error: att.error });
-      const answer = await askGemini(attachments.attach(hc.messages, att), mc.extra + att.extra, att.need, mc.read, { sessionId: sid });
+      const answer = await askGemini(attachments.attach(hc.messages, att), mc.extra + att.extra, att.need, mc.read, { sessionId: sid, userText: String((lastUser && lastUser.text) || "") });
       if (!answer.error) stats.addDialogue();
       return sendJson(res, 200, answer);
     }
@@ -1492,6 +1532,9 @@ const server = http.createServer(async (req, res) => {
     }
     // Settings > Memory (memory.js, #216)
     if (memory.handle(req, res, url, { sendJson })) return;
+    // Savoir-faire (skills-store.js, #219) and what Jarvis learns: proposals, undo, end-of-session review (learning.js, #221)
+    if (url.startsWith("/api/skills") && (await skills.handle(req, res, url, { readBody, sendJson }))) return;
+    if (url.startsWith("/api/learning/") && (await learning.handle(req, res, url, { readBody, sendJson }))) return;
 
     if (req.method === "GET" && url === "/api/agenda") {
       const force = /[?&]refresh=1/.test(req.url);
@@ -1553,8 +1596,9 @@ const server = http.createServer(async (req, res) => {
           : "") +
         `]\n\n`;
       const h = history.slice(-20).map((x) => ({ role: x.role === "assistant" ? "assistant" : "user", text: String(x.text || "").slice(0, 4000) }));
+      const said = h[h.length - 1].text;   // before the notes are put in front of the first message
       h[0] = { ...h[0], text: ctx + h[0].text };
-      return sendJson(res, 200, await askGemini(h));
+      return sendJson(res, 200, await askGemini(h, "", false, [], { userText: said }));
     }
     {
       const mt = url.match(/^.api.meeting.([0-9A-Za-z-]{5,60}).transcript.delete$/);
