@@ -6,6 +6,7 @@ const { languageName } = require("./languages");
 const chain = require("./chain");
 const { rateHeaders } = require("./providers");
 const dictionary = require("./dictionary-store");
+const liveStt = require("./stt-live");
 
 const GEMINI_API = chain.GEMINI_BASE;
 const TRANSCRIPTION_ENGINES = ["gemini", "openai", "local"];
@@ -374,6 +375,18 @@ function isReady(kind, settings = cfg.getSettings(), keys = cfg.getKeys()) {
   return listOf(kind, settings).some((i) => usable(kind, i, settings, keys));
 }
 
+// True live transcription (#159) goes to Gemini's Live API only. Offered when Gemini heads the meeting list and has
+// a key, so meeting audio never goes to a service the user did not put first for meetings.
+function liveReady(settings = cfg.getSettings(), keys = cfg.getKeys()) {
+  const head = listOf("transcription", settings)[0];
+  return liveStt.available() && Boolean(keys.GEMINI_API_KEY) && !!head && head.provider === "gemini";
+}
+// handlers: onText, onInterim, onState, onEnd (see stt-live.js). The dictionary words bias the recognition.
+function openLive(handlers = {}) {
+  const settings = cfg.getSettings();
+  return liveStt.createStream({ apiKey: cfg.getKeys().GEMINI_API_KEY, language: settings.language || "fr", words: dictionary.read().words, ...handlers });
+}
+
 // Local engine: whisper.cpp's whisper-server, downloaded on first use and run on 127.0.0.1 only.
 
 // whisper.cpp builds, checked against these SHA-256 before use. Windows and Linux use the official ones;
@@ -582,7 +595,7 @@ const local = (() => {
 })();
 
 module.exports = {
-  configure, transcribeChunk, transcribeClip, isReady, usable, currentEngine, transcriptionHost, local,
+  configure, transcribeChunk, transcribeClip, isReady, usable, currentEngine, transcriptionHost, local, liveReady, openLive,
   TRANSCRIPTION_ENGINES, DICTATION_ENGINES,
   LOCAL_MODELS, MSG,
   _test: { geminiPrompt, segmentsFrom, dropEcho, isHallucination, thinkingStep, clipTimeout },

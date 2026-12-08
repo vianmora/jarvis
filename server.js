@@ -673,6 +673,9 @@ function sendTranscriptionHealth(list) {
 meetings.init(DATA_DIR, {
   notifyPage: sendMeetingState,
   liveMode: () => readSettings().transcriptionMode === "live",
+  streamReady: () => transcribe.streamReady(),
+  onStream: (id, rec, on) => transcribe.onStream(id, rec, on),
+  onPcm: (id, rec, at, mic, sys) => transcribe.livePcm(id, rec, at, mic, sys),
   onChunk: (m, entry) => transcribe.enqueue(m.id, entry),
   onEnded: (id) => { transcribe.onRecordingEnded(id); recordMeetingStats(id); },
 });
@@ -1499,7 +1502,7 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
-    if (req.method === "GET" && url === "/api/meeting/current") return sendJson(res, 200, { ...meetings.publicState(), transcription: transcribe.health() });
+    if (req.method === "GET" && url === "/api/meeting/current") { const st = meetings.publicState(); return sendJson(res, 200, { ...st, transcription: transcribe.health(), liveText: st.id ? transcribe.liveView(st.id) : null }); }
     if (req.method === "POST" && url === "/api/meeting/start") {
       const body = await readBody(req);
       const unavailable = windowsOnly("meeting");
@@ -1540,7 +1543,7 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, r.error ? 400 : 200, r);
       }
     }
-    // "En direct" (short chunks) or "Par morceaux": saved for the next recordings, applied at once to the current one.
+    // "En direct" (live stream, or short chunks) or "Par morceaux": saved for the next recordings, applied at once to the current one.
     if (req.method === "POST" && url === "/api/meeting/transcription-mode") {
       const { mode } = await readBody(req);
       const st = saveSettings({ transcriptionMode: mode === "live" ? "live" : "chunks" });
@@ -1806,6 +1809,14 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
     }
     if (req.method === "POST" && url === "/api/recorder/status") {
       meetings.status(await readBody(req));
+      return sendJson(res, 200, { ok: true });
+    }
+    // Live stream audio from Jarvis.exe (#159): ?id=&at=, body = n mic samples then n pc samples (16-bit LE).
+    if (req.method === "POST" && url === "/api/recorder/pcm") {
+      const q = new URLSearchParams(req.url.split("?")[1] || "");
+      const buf = await readRaw(req, 1_000_000);
+      const half = (buf.length >> 2) * 2;
+      meetings.pcm(String(q.get("id") || ""), +q.get("at") || 0, buf.subarray(0, half), buf.subarray(half, half * 2));
       return sendJson(res, 200, { ok: true });
     }
     if (req.method === "POST" && url === "/api/recorder/chunk") {

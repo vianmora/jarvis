@@ -91,6 +91,7 @@ class Track {
     this.stderr = "";
     this.proc = null;
     this.stopping = false;
+    this.live = null;   // copy of the new audio for the live stream (#159), null when off
   }
 
   start() {
@@ -107,6 +108,7 @@ class Track {
       if (!b.length) return;
       this.parts.push(b);
       this.bytes += b.length;
+      if (this.live) this.live.push(b);
       this.level = Math.max(rms(b), this.level * 0.85);
     });
     proc.stderr.on("data", (b) => { this.stderr = (this.stderr + b).slice(-2000); });
@@ -116,6 +118,12 @@ class Track {
       this.level = 0;
       if (!this.stopping) this.error = errorMessage(this.name, this.stderr);
     });
+  }
+
+  takeLive() {
+    const b = this.live && this.live.length ? Buffer.concat(this.live) : Buffer.alloc(0);
+    if (this.live) this.live = [];
+    return b;
   }
 
   take() {
@@ -150,7 +158,23 @@ function writeWav(file, pcm, len) {
   fs.writeFileSync(file, Buffer.concat([h, body]));
 }
 
-function start(id, dir, live) {
+// Live stream (#159): every 250 ms, the new audio of both tracks goes to meetings.pcm.
+function setStream(s, on) {
+  s.stream = !!on;
+  s.mic.live = on ? [] : null;
+  s.sys.live = on ? [] : null;
+  s.streamAt = Math.round(elapsed(s) * RATE);
+}
+function sendLive(s) {
+  if (!s.stream) return;
+  const a = s.mic.takeLive(), b = s.sys.takeLive();
+  const n = Math.max(a.length, b.length) >> 1;
+  if (!n) return;
+  meetings.pcm(s.id, s.streamAt, a, b);
+  s.streamAt += n;
+}
+
+function start(id, dir, live, stream) {
   if (session) stop();
   // Only accept folders inside the notes folder, like Jarvis.exe.
   const full = path.resolve(String(dir || ""));
@@ -161,8 +185,10 @@ function start(id, dir, live) {
   session = s;
   s.mic.start();
   s.sys.start();
+  setStream(s, stream);
   s.timer = setInterval(() => {
     sendStatus(s, true);
+    sendLive(s);
     if (elapsed(s) - s.chunkStart >= (s.live ? Math.min(LIVE_SECONDS, chunkSeconds) : chunkSeconds)) flush(s, false);
   }, 250);
 }
@@ -219,7 +245,8 @@ const client = {
     if (!line) return;
     let msg;
     try { msg = JSON.parse(line.slice(6)); } catch (_) { return; }
-    if (msg.cmd === "start") start(String(msg.id || ""), String(msg.dir || ""), msg.live === true);
+    if (msg.cmd === "start") start(String(msg.id || ""), String(msg.dir || ""), msg.live === true, msg.stream === true);
+    else if (msg.cmd === "stream" && session && session.id === msg.id) setStream(session, msg.on === true);
     else if (msg.cmd === "stop") stop();
     else if (msg.cmd === "chunking" && session && session.id === msg.id) session.live = msg.live === true;
   },

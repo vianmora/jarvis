@@ -62,6 +62,7 @@ $res = @(
   "/resource:$root\history-search.js,history-search.js",
   "/resource:$root\history-summary.js,history-summary.js",
   "/resource:$root\transcribe.js,transcribe.js",
+  "/resource:$root\stt-live.js,stt-live.js",
   "/resource:$root\updater.js,updater.js",
   "/resource:$root\recorder.js,recorder.js",
   "/resource:$root\stt.js,stt.js",

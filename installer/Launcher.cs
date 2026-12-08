@@ -1663,6 +1663,18 @@ class AudioTrack
         }
     }
 
+    // Copy of the waiting samples [start, start + len), for the live stream; missing samples count as silence.
+    public short[] Copy(int start, int len)
+    {
+        var a = new short[Math.Max(0, len)];
+        lock (lk)
+        {
+            int n = Math.Max(0, Math.Min(len, buf.Count - start));
+            if (n > 0) buf.CopyTo(start, a, 0, n);
+        }
+        return a;
+    }
+
     // Loudness (RMS, 0 to 1) of the waiting samples [start, start + len); missing samples count as silence.
     public double Rms(int start, int len)
     {
@@ -1806,6 +1818,12 @@ class MeetingRecorder
     public const int LiveMinChunkSeconds = 5;
     public const int LiveMaxChunkSeconds = 10;
     volatile bool live;
+    // Live stream (#159): the new audio of both tracks is posted to the server every 250 ms, on top of the chunks.
+    // streamPos = samples of the current chunk already sent; streamAt = samples sent since the start.
+    volatile bool stream;
+    int streamPos;
+    long streamAt;
+    const int StreamMaxSamples = AudioTrack.Rate * 5;
     const double PauseSeconds = 0.5;            // silence on both tracks long enough to cut
     const int FrameSamples = AudioTrack.Rate / 10;
     const double SpeechRms = 0.01;              // frame loudness above this (about -40 dBFS) = someone speaks on that track
@@ -1837,7 +1855,20 @@ class MeetingRecorder
         lock (lk) { if (active && meetingId == id) live = on; }
     }
 
-    public void Start(string meetingId, string audioDir, bool liveMode)
+    public void SetStream(string meetingId, bool on)
+    {
+        lock (lk) { if (active && meetingId == id && on != stream) StreamFromNow(on); }
+    }
+
+    // Starts sending from the current end of the buffers, so a stream switched on mid-chunk sends no old audio.
+    void StreamFromNow(bool on)
+    {
+        stream = on;
+        streamPos = Math.Max(mic.Count, sys.Count);
+        streamAt = (long)Math.Round(chunkStart * AudioTrack.Rate) + streamPos;
+    }
+
+    public void Start(string meetingId, string audioDir, bool liveMode, bool streamMode)
     {
         lock (lk)
         {
@@ -1854,6 +1885,7 @@ class MeetingRecorder
             sys = new AudioTrack("haut-parleurs", true);
             mic.Start(clock);
             sys.Start(clock);
+            StreamFromNow(streamMode);
             active = true;
             loop = new Thread(Loop) { IsBackground = true, Name = "reunion" };
             loop.Start();
@@ -1879,8 +1911,29 @@ class MeetingRecorder
             Thread.Sleep(250);
             if (!active) break;
             SendStatus(true);
-            lock (lk) { if (active) Scan(); }
+            byte[] pcm = null;
+            long at = 0;
+            lock (lk) { if (active) { Scan(); if (stream) pcm = TakeStream(out at); } }
+            // Same thread, so the server gets the pieces in order; a slow server only delays the live text.
+            if (pcm != null) Net.PostBytes("/api/recorder/pcm?id=" + Uri.EscapeDataString(id) + "&at=" + at, pcm);
         }
+    }
+
+    // New samples of both tracks since the last call: n mic samples then n pc samples, 16-bit little-endian.
+    byte[] TakeStream(out long at)
+    {
+        at = streamAt;
+        int avail = mic.Error == "" && sys.Error == "" ? Math.Min(mic.Count, sys.Count) : Math.Max(mic.Count, sys.Count);
+        int n = Math.Min(avail - streamPos, StreamMaxSamples);
+        if (n <= 0) return null;
+        var a = mic.Copy(streamPos, n);
+        var b = sys.Copy(streamPos, n);
+        streamPos += n;
+        streamAt += n;
+        var bytes = new byte[n * 4];
+        Buffer.BlockCopy(a, 0, bytes, 0, n * 2);
+        Buffer.BlockCopy(b, 0, bytes, n * 2, n * 2);
+        return bytes;
     }
 
     void SendStatus(bool recording)
@@ -1942,6 +1995,8 @@ class MeetingRecorder
         var a = mic.Take(n);
         var b = sys.Take(n);
         ResetScan();
+        // The chunk left the buffers: the stream position moves back with them.
+        streamPos = Math.Max(0, streamPos - Math.Max(a.Length, b.Length));
         int len = Math.Max(a.Length, b.Length);
         double offset = chunkStart, duration = len / (double)AudioTrack.Rate;
         chunkStart += duration;
@@ -2048,7 +2103,10 @@ static class RecorderLink
                             if (msg == null || !msg.ContainsKey("cmd")) continue;
                             string cmd = Convert.ToString(msg["cmd"]);
                             bool liveOn = msg.ContainsKey("live") && msg["live"] is bool && (bool)msg["live"];
-                            if (cmd == "start") Recorder.Start(Convert.ToString(msg["id"]), Convert.ToString(msg["dir"]), liveOn);
+                            bool streamOn = msg.ContainsKey("stream") && msg["stream"] is bool && (bool)msg["stream"];
+                            bool on = msg.ContainsKey("on") && msg["on"] is bool && (bool)msg["on"];
+                            if (cmd == "start") Recorder.Start(Convert.ToString(msg["id"]), Convert.ToString(msg["dir"]), liveOn, streamOn);
+                            else if (cmd == "stream") Recorder.SetStream(Convert.ToString(msg.ContainsKey("id") ? msg["id"] : ""), on);
                             else if (cmd == "chunking") Recorder.SetLive(Convert.ToString(msg.ContainsKey("id") ? msg["id"] : ""), liveOn);
                             else if (cmd == "stop") ThreadPool.QueueUserWorkItem(_ => Recorder.Stop());
                             else if (cmd == "screen")
@@ -2638,6 +2696,22 @@ static class Net
             req.Proxy = null;
             req.Timeout = 3000;
             var body = Encoding.UTF8.GetBytes(new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(d));
+            using (var st = req.GetRequestStream()) st.Write(body, 0, body.Length);
+            using (req.GetResponse()) { }
+        }
+        catch { }
+    }
+
+    // Raw audio for the live stream (#159): short time limit, a lost piece only costs a moment of live text.
+    public static void PostBytes(string path, byte[] body)
+    {
+        try
+        {
+            var req = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + JarvisLauncher.Port + path);
+            req.Method = "POST";
+            req.ContentType = "application/octet-stream";
+            req.Proxy = null;
+            req.Timeout = 2000;
             using (var st = req.GetRequestStream()) st.Write(body, 0, body.Length);
             using (req.GetResponse()) { }
         }

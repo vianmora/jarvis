@@ -35,6 +35,7 @@ static class JarvisSetup
         { "history-search.js", "history-search.js" },
         { "history-summary.js", "history-summary.js" },
         { "transcribe.js", "transcribe.js" },
+        { "stt-live.js", "stt-live.js" },
         { "updater.js", "updater.js" },
         { "recorder.js", "recorder.js" },
         { "stt.js", "stt.js" },
