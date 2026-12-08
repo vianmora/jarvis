@@ -96,6 +96,7 @@ $res = @(
   "/resource:$root\public\notes.js,notes.js",
   "/resource:$root\public\perso-notes.js,perso-notes.js",
   "/resource:$root\public\home.js,home.js",
+  "/resource:$root\public\identity.js,identity.js",
   "/resource:$root\public\focus-ui.js,focus-ui.js",
   "/resource:$root\public\templates-ui.js,templates-ui.js",
   "/resource:$root\public\tools-ui.js,tools-ui.js",
