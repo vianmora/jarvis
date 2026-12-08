@@ -2,6 +2,7 @@
 const fs = require("fs");
 const path = require("path");
 const stt = require("./stt");
+const { mix, RATE } = require("./stt-live");
 
 // Peak under which a track is not sent for transcription. Real mics peak at 0.0005 to 0.002 in full speech, so keep it low.
 const SILENCE = 0.0005;
@@ -167,6 +168,96 @@ async function pump() {
   }
 }
 
+// ---- True live stream (#159) ----
+// Display only: the text that comes back is kept in memory and shown under the transcript until the chunks covering
+// it are transcribed. One recording at a time, so one stream. live = what the page shows for the last streamed meeting.
+const NO_AUDIO_MS = 8000;   // an older Jarvis.exe ignores the "stream" command: no audio after this = give up
+const LIVE_MAX = 300;
+let stream = null;
+let live = null;            // { id, rec, entries: [{ pos, text }], interim }
+let liveTimer = null;
+
+// End of the audio already transcribed for this recording: chunks in order, stopping at the first one still waiting.
+function coveredUntil(m, rec) {
+  let end = 0;
+  for (const c of m.chunks.filter((x) => (x.rec || 1) === rec).sort((a, b) => a.index - b.index)) {
+    if (c.audio && !c.transcribed) break;
+    end = Math.max(end, (c.offset || 0) + (c.duration || 0));
+  }
+  return end;
+}
+
+// Live text not yet covered by the transcript. pos = where the stream was when the text came back, so the
+// utterance ended a little before it: one second of slack.
+function liveView(id, m = null) {
+  if (!live || live.id !== id) return null;
+  m = m || meetings.read(id);
+  const covered = m ? coveredUntil(m, live.rec) : 0;
+  live.entries = live.entries.filter((e) => e.pos - 1 > covered);
+  return { text: live.entries.map((e) => e.text), interim: live.interim || "", streaming: !!(stream && stream.id === id) };
+}
+
+// Interim hypotheses come several times a second: one page update per 150 ms at most.
+function pushLive(now) {
+  if (!live) return;
+  if (liveTimer && !now) return;
+  clearTimeout(liveTimer);
+  liveTimer = setTimeout(() => { liveTimer = null; if (live) notify(live.id, { live: liveView(live.id) }); }, now ? 0 : 150);
+}
+
+function streamStop() {
+  const s = stream;
+  if (!s) return;
+  stream = null;
+  clearTimeout(s.watchdog);
+  s.conn.stop();
+  pushLive(true);
+}
+
+function streamStart(id, rec) {
+  streamStop();
+  const j = { id, rec, index: 0 };
+  live = { id, rec, entries: [], interim: "" };
+  const s = { id, rec, pos: 0, gotPcm: false, live };
+  const giveUp = (reason) => {
+    if (stream !== s) return;
+    log("live-off", j, { reason: "stream", error: cleanError(reason) });
+    streamStop();
+    meetings.streamFailed(id, "stream");
+  };
+  s.conn = stt.openLive({
+    onText: (text) => {
+      s.live.entries.push({ pos: s.pos, text });
+      if (s.live.entries.length > LIVE_MAX) s.live.entries.shift();
+      s.live.interim = "";
+      if (live === s.live) pushLive(true);
+    },
+    onInterim: (text) => { if (text !== s.live.interim) { s.live.interim = text; if (live === s.live) pushLive(false); } },
+    onState: ({ ms }) => log("live-on", j, { ms }),
+    onEnd: giveUp,
+  });
+  s.watchdog = setTimeout(() => { if (!s.gotPcm) giveUp("no audio from the recorder"); }, NO_AUDIO_MS);
+  stream = s;
+  log("live-start", j);
+}
+
+function onStream(id, rec, on) {
+  if (on) streamStart(id, rec);
+  else if (stream && stream.id === id) streamStop();
+}
+
+// mic, sys: the two tracks of the same samples (16 kHz mono 16-bit); at: first sample since the recording started.
+function livePcm(id, rec, at, mic, sys) {
+  const s = stream;
+  if (!s || s.id !== id || s.rec !== rec) return false;
+  const pcm = mix(mic, sys);
+  if (!pcm.length) return false;
+  s.gotPcm = true;
+  s.pos = (at + pcm.length / 2) / RATE;
+  s.conn.push(pcm);
+  return true;
+}
+
 const missingOf = (id) => { const m = meetings.read(id); return m ? meetings.missingChunks(m) : []; };
 
 function wav(dir, rel) {
@@ -262,7 +353,8 @@ async function handle(j) {
   const final = finalPass(fresh);
   meetings.write(fresh);
   clearHealth(j.id);
-  notify(j.id, { segments: fresh.transcript, pending: pendingCount(j.id), missing: meetings.missingChunks(fresh), error: "", errorCode: "" });
+  const lv = liveView(j.id, fresh);
+  notify(j.id, { segments: fresh.transcript, pending: pendingCount(j.id), missing: meetings.missingChunks(fresh), error: "", errorCode: "", ...(lv ? { live: lv } : {}) });
   if (final) onFinal(j.id);
 }
 
@@ -292,4 +384,8 @@ function onRecordingEnded(id) {
   if (final) { notify(id, { segments: m.transcript, pending: 0, missing: [], error: "" }); onFinal(id); }
 }
 
-module.exports = { init, enqueue, pendingCount, onRecordingEnded, resumePending, retry, health: healthList, _test: { finalPass, queue, health } };
+module.exports = {
+  init, enqueue, pendingCount, onRecordingEnded, resumePending, retry, health: healthList,
+  streamReady: () => stt.liveReady(), onStream, livePcm, liveView,
+  _test: { finalPass, queue, health, coveredUntil },
+};

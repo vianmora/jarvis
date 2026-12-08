@@ -907,6 +907,13 @@ body.mode-speaking #composer-mic, body.mode-thinking #composer-mic { background:
 .tr-live { height: 28px; padding: 0 var(--espace-8); border: 1px solid var(--line); border-radius: 14px; background: none; font: inherit; font-size: .78rem; color: var(--texte-attenue); cursor: pointer; white-space: nowrap; flex-shrink: 0; }
 .tr-live:hover { background: var(--lav); color: var(--texte-accent-sombre); }
 .tr-live.on { background: var(--lav); border-color: transparent; color: var(--texte-accent-sombre); font-weight: 600; }
+/* Live stream text (#159): provisional, replaced by the chunks' transcript */
+.tseg.live .tseg-bubble { background: none; border: 1px dashed var(--line); }
+.tseg.live .tseg-head b { color: var(--texte-accent); font-weight: 600; }
+.tseg.live .tseg-text { color: var(--texte-attenue); }
+.tseg-interim { opacity: .7; }
+.ai-trmode { margin-top: var(--espace-12); }
+.ai-trmode .seg { margin: var(--espace-6) 0; }
 .tseg-text mark { background: var(--etat-surlignage); color: inherit; border-radius: 3px; padding: 0 1px; }
 .tseg-text mark.cur { background: var(--couleur-ambre-500); color: var(--texte-sur-accent); }
 
