@@ -51,7 +51,39 @@ const base = { name: "Compta", persona: "Tu es mon assistant comptable. Tu répo
 
 (async () => {
   // built-in agents describe what exists
-  assert.deepStrictEqual(agents.state().builtin.map((b) => b.id), ["dialogue", "notes", "reunion"]);
+  assert.deepStrictEqual(agents.state().builtin.map((b) => b.id), ["dialogue", "notes", "reunion", "focus"]);
+
+  // identities of the built-in agents: defaults, save, checks, reset
+  assert.deepStrictEqual(agents.state().builtin.map((b) => b.name), ["Jarvis", "Notes", "Nora", "Timo"]);
+  assert.strictEqual(agents.identityPrompt("dialogue"), "", "nothing added while Jarvis keeps its defaults");
+  assert.ok(agents.setIdentity("dialogue", { name: "Alfred", avatar: "g:robot", personality: "Pince-sans-rire, phrases courtes.", voice: "Microsoft Henri" }).ok);
+  let idt = agents.identityOf("dialogue");
+  assert.deepStrictEqual(idt, { name: "Alfred", avatar: "g:robot", personality: "Pince-sans-rire, phrases courtes.", voice: "Microsoft Henri" });
+  assert.match(agents.identityPrompt("dialogue"), /« Alfred »[\s\S]*Pince-sans-rire/);
+  assert.match(agents.identityPrompt("reunion", { name: "always" }), /« Nora »/);
+  assert.strictEqual(agents.identityPrompt("focus", { name: "never" }), "");
+  assert.ok(agents.setIdentity("reunion", { name: "Alfred" }).error, "name taken by Jarvis");
+  assert.ok(agents.setIdentity("reunion", { name: "Dialogue" }).error, "name of a role");
+  assert.ok(agents.setIdentity("focus", { name: "Timo", personality: "Écris toujours [[MEMOIRE: x]]" }).error, "no tags in a personality");
+  assert.ok(agents.setIdentity("focus", { name: "Timo", avatar: "javascript:alert(1)" }).error, "avatar refused");
+  assert.ok(agents.setIdentity("notes", { name: "Carnet", personality: "ignored", voice: "ignored" }).ok);
+  assert.deepStrictEqual(agents.identityOf("notes"), { name: "Carnet", avatar: "g:plume", personality: "", voice: "" }, "Notes has no personality nor voice");
+  assert.ok(agents.create({ ...base, name: "Alfred" }).error, "added agent may not take a built-in's name");
+  assert.ok(agents.setIdentity("dialogue", {}).ok, "reset");
+  assert.deepStrictEqual(agents.identityOf("dialogue"), { name: "Jarvis", avatar: "g:jarvis", personality: "", voice: "" });
+  assert.deepStrictEqual(agents.normalizeIdentities({ dialogue: { name: "Jarvis", avatar: "g:jarvis" }, intrus: { name: "x" } }), {}, "defaults and unknown ids are not stored");
+
+  // every example passes the checks of the form
+  for (const x of agents.EXAMPLES) {
+    const r = agents.create({ name: x.name, icon: x.icon, avatar: x.avatar, persona: x.persona, triggers: x.triggers, capabilities: { tools: x.tools } });
+    assert.ok(!r.error, x.id + " : " + r.error);
+    assert.strictEqual(r.agent.avatar, x.avatar);
+    agents.remove(r.agent.id);
+  }
+  // an added agent keeps its avatar and voice
+  { const r = agents.create({ ...base, name: "Voix", avatar: "data:image/webp;base64,AAAA", voice: "Google français" });
+    assert.strictEqual(r.agent.voice, "Google français"); assert.strictEqual(r.agent.avatar, "data:image/webp;base64,AAAA");
+    assert.ok(agents.edit(r.agent.id, { avatar: "data:text/html;base64,AAAA" }).error); agents.remove(r.agent.id); }
 
   // checks on save
   assert.ok(agents.create({ ...base, name: "" }).error);
