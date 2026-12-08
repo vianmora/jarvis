@@ -35,6 +35,7 @@ const historySummary = require("./history-summary");
 const planner = require("./planner");
 const skills = require("./skills-store");
 const learning = require("./learning");
+const agents = require("./agents");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
@@ -480,11 +481,13 @@ const NO_CHAT_MODEL = "Aucune IA n'est choisie pour la conversation : ajoute-en 
 const CHAIN_BUDGET = 85000;
 
 // Walks the chat list (dialog, summaries, focus): the first available model answers; paused models are skipped.
-async function completeChat(history, { extra = "", system = null, budget = CHAIN_BUDGET, maxTokens, images = false } = {}) {
+// chain: a pinned model of an agent (#161), else the chat list.
+async function completeChat(history, { extra = "", system = null, budget = CHAIN_BUDGET, maxTokens, images = false, chain: pinned = null } = {}) {
   const st = readSettings();
   const keys = readKeys();
   const deadline = Date.now() + budget;
-  const list = images ? attachments.chainFor(st.chains.chat, images) : st.chains.chat;
+  const base = pinned || st.chains.chat;
+  const list = images ? attachments.chainFor(base, images) : base;
   if (images && st.chains.chat.length && !list.length) return { error: images === "pdf" ? attachments.NO_PDF_MODEL : assistant.NO_IMAGE_MODEL };
   // [stable, variable]: providers that cache explicitly (Claude) mark the stable start (#199)
   const sys = system || (([stable, variable]) => [stable, variable + extra])(systemParts());
@@ -520,8 +523,10 @@ async function cleanDictation(text) {
 
 // meetingsRead: ids of the meeting notes already in extra (#200), not read again.
 // sessionId: the conversation in progress, left out of the search in past conversations (#218).
+// agent: { strip(raw), chain } of an agent run from the Dialogue (agents.js, #161).
 // userText: the user's own words (no attached file, no meeting notes), for corrections and "retiens…" (#221).
-async function askGemini(history, extra = "", images = false, meetingsRead = [], { sessionId = "", userText: said } = {}) {
+async function askGemini(history, extra = "", images = false, meetingsRead = [], { sessionId = "", userText: said, agent = null } = {}) {
+  const chainOpt = agent && agent.chain ? { chain: agent.chain } : {};
   const lastUser = [...history].reverse().find((m) => m && m.role === "user");
   const userText = typeof said === "string" ? said : lastUser ? String(lastUser.text || "") : "";
   // the user corrects Jarvis: offer to keep the correction (#221); at the variable end of the prompt
@@ -529,11 +534,11 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
     extra += learning.correctionHint(readSettings().learnAsk);
     console.log("[Jarvis] Contexte : correction de l'utilisateur repérée");
   }
-  let r = await completeChat(history, { extra, images });
+  let r = await completeChat(history, { extra, images, ...chainOpt });
   if (r.error) return { error: r.error };
   // [[LIRE_REUNION]], [[CHERCHER_CONVERSATIONS]], [[LIRE_SAVOIRFAIRE]] and [[DECRIRE_OUTIL]] are read in the same turn
   const parseAsks = (raw) => {
-    const a = meetingCtx.parseReadTags(raw); const h = historySearch.parseTags(a.text);
+    const a = meetingCtx.parseReadTags(agent ? agent.strip(raw) : raw); const h = historySearch.parseTags(a.text);
     const k = skills.parseReadTags(h.text); const d = mcp.parseDescribeTags(k.text);
     return { text: d.text, ids: a.ids, queries: h.queries, skills: k.names, tools: d.ids };
   };
@@ -591,7 +596,7 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
       reads.push({ tool: "conversations", label: `conversations passées « ${q} »` });
       console.log(`[Jarvis] Contexte : recherche dans les conversations passées, ${found.length} extrait(s) ajouté(s)`);
     }
-    const r2 = await completeChat(history, { extra, images });
+    const r2 = await completeChat(history, { extra, images, ...chainOpt });
     if (r2.error) { text = text || r2.error; break; }
     r = r2;
     asked = parseAsks(r2.raw);
@@ -765,7 +770,8 @@ summary.init({
   meetings,
   getLanguage: () => readSettings().language,
   dataDir: DATA_DIR,
-  notify: sendTranscript,
+  // a summary written at the end of a meeting starts the "meeting.end" agents (#161)
+  notify: (id, payload) => { sendTranscript(id, payload); if (payload && payload.summaryStatus === "done") agents.onMeetingSummary(id); },
   // Summaries follow the chat list, like the dialog.
   complete: async (prompt) => {
     const system = "Tu rédiges des comptes rendus de réunion fidèles et concis, en " + languages.languageName(readSettings().language) + ".";
@@ -796,6 +802,28 @@ planner.init({
   readKeys: () => readKeys(), saveKey: (v, name) => saveKey(v, name), removeKey: (name) => removeKey(name),
 });
 planner.start();
+
+// Agents (#161): agents.js, on top of the planner (scheduled triggers, inbox, notifications).
+agents.init({
+  dataDir: DATA_DIR,
+  complete: (history, opts) => completeChat(history, opts),
+  extract: (raw) => tools.extract(raw),
+  deliver: (job, item, opts) => planner.deliver(job, item, opts),
+  scheduler: () => planner.scheduler(),
+  onKind: (kind, fn) => planner.handle(kind, fn),
+  scanPrompt: (t) => planner.scanPrompt(t),
+  memoryCheck: (t) => memory.check(t),
+  chatList: () => readSettings().chains.chat,
+  label: (item) => providers.label(item.provider, item, item.model),
+  classify: (id) => (tools.list().tools.some((t) => t.id === id) ? "outils" : localTools.isLocal(id) ? "pc" : (mcp.find(id) ? "mcp:" + mcp.find(id).server.id : null)),
+  toolFamilies: () => [{ id: "outils", label: "Outils et webhooks" }, { id: "pc", label: "Contrôle de l'ordinateur" },
+    ...mcp.list().map((s) => ({ id: "mcp:" + s.id, label: "MCP " + s.name }))],
+  connectors: () => connectors.list().filter((c) => c.type === "slack" || c.type === "webhook").map((c) => ({ id: c.id, name: c.name, type: c.type })),
+  post: async (id, text) => { const c = connectors.full(id); return c ? connectors.post(c, text) : { error: "Connecteur introuvable." }; },
+  meeting: (id) => meetings.read(id),
+  agendaNow: () => agenda.startingNow(),
+  note: (id) => notesPerso.get(id),
+}).start();
 
 focus.init({
   dataDir: DATA_DIR,
@@ -1320,7 +1348,11 @@ const server = http.createServer(async (req, res) => {
       if (mi.count) console.log(`[Jarvis] Contexte : mémoire de ${mi.count} souvenir(s), pleine à ${mi.percent} % (${mi.used}/${mi.budget} caractères)`);
       const att = attachments.prepare(body.attachments);   // files of this question, in memory only (#163)
       if (att.error) return sendJson(res, 200, { error: att.error });
-      const answer = await askGemini(attachments.attach(hc.messages, att), mc.extra + att.extra, att.need, mc.read, { sessionId: sid, userText: String((lastUser && lastUser.text) || "") });
+      // an agent chosen in the Dialogue, or named by its voice keyword (agents.js, #161)
+      const ag = agents.forChat(body.agentId, lastUser && lastUser.text);
+      if (ag && ag.error) return sendJson(res, 200, { error: ag.error });
+      const answer = await askGemini(attachments.attach(hc.messages, att), mc.extra + att.extra + (ag ? ag.extra : ""), att.need, mc.read, { sessionId: sid, userText: String((lastUser && lastUser.text) || ""), agent: ag });
+      if (ag && !answer.error) answer.agent = ag.agent;
       if (!answer.error) stats.addDialogue();
       return sendJson(res, 200, answer);
     }
@@ -1469,7 +1501,10 @@ const server = http.createServer(async (req, res) => {
 
     // where the meeting notes are saved (issue #7)
     // personal notes of the Notes tab (notes-perso.js)
-    if (await notesPerso.handle(req, res, url, { readBody, sendJson })) return;
+    if (await notesPerso.handle(req, res, url, { readBody, sendJson })) {
+      if (req.method === "PUT") agents.noteTouched(decodeURIComponent(url.split("/")[3] || ""));   // "note.saved" agents (#161)
+      return;
+    }
     if (url === "/api/notes-folder") {
       if (req.method === "GET") return sendJson(res, 200, meetings.folderInfo());
       if (req.method === "PUT") { const r = meetings.setFolder(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
@@ -1679,6 +1714,11 @@ const server = http.createServer(async (req, res) => {
       const fromPage = req.headers.origin ? ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) : req.method === "GET";
       if (!fromPage || req.headers["x-jarvis"] !== "1") return sendJson(res, 403, { error: "Refusé." });
       return mcp.route(req, res, url, { readBody, sendJson });
+    }
+    // Agents (agents.js, #161): Jarvis's own page only
+    if (url.startsWith("/api/agents")) {
+      const fromPage = req.headers["x-jarvis"] === "1" && (req.headers.origin ? ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) : req.method === "GET");
+      return agents.route(req, res, url, { readBody, sendJson, fromPage });
     }
     // Reminders, scheduled tasks and notifications (planner.js): Jarvis's own page only, except the bubbles Jarvis.exe reads
     if (url.startsWith("/api/schedule") || url.startsWith("/api/notify")) {

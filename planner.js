@@ -126,8 +126,12 @@ async function runConsigne(job, info = {}) {
   await deliver(job, { kind: "consigne", title: clip(job.name, 80) || "Tâche planifiée", text: text || "Des actions attendent ta confirmation.", pending, via: r.via || "" }, { phone: job.phone !== false });
 }
 
+// Other job kinds on the same scheduler (agents.js registers "agent", #161).
+const handlers = {};
+const handle = (kind, fn) => { handlers[kind] = fn; };
+
 function onDue(job, info) {
-  const run = job.kind === "consigne" ? runConsigne : job.kind === "rappel" ? runReminder : null;
+  const run = job.kind === "consigne" ? runConsigne : job.kind === "rappel" ? runReminder : handlers[job.kind] || null;
   if (!run) return log(job, "ignored", "type inconnu");
   run(job, info).catch((e) => log(job, "error", e && e.message));
 }
@@ -146,7 +150,7 @@ function publicJob(j) {
 function state() {
   const st = readStore();
   return {
-    jobs: sched.list().map(publicJob),
+    jobs: sched.list().filter((j) => j.kind === "rappel" || j.kind === "consigne").map(publicJob),
     inbox: st.inbox.map(publicItem),
     unread: st.inbox.filter((x) => !x.read).length,
     settings: st.settings,
@@ -184,7 +188,7 @@ function tooOften(job) {
 function create(b = {}) {
   const c = checkInput(b);
   if (c.error) return c;
-  const jobs = sched.list();
+  const jobs = sched.list().filter((j) => j.kind === "rappel" || j.kind === "consigne");
   if (jobs.length >= MAX_JOBS) return { error: `Pas plus de ${MAX_JOBS} tâches planifiées.` };
   if (c.kind === "consigne" && jobs.filter((j) => j.kind === "consigne").length >= MAX_CONSIGNES) return { error: `Pas plus de ${MAX_CONSIGNES} consignes planifiées.` };
   const r = sched.add({ kind: c.kind, ...c.out, when: b.when, source: b.source === "dialogue" ? "dialogue" : "reglages" });
@@ -194,7 +198,7 @@ function create(b = {}) {
 }
 function edit(id, b = {}) {
   const old = sched.get(id);
-  if (!old) return { error: "Tâche introuvable." };
+  if (!old || (old.kind !== "rappel" && old.kind !== "consigne")) return { error: "Tâche introuvable." };
   const c = checkInput(b, old);
   if (c.error) return c;
   const patch = { ...c.out };
@@ -207,7 +211,7 @@ function edit(id, b = {}) {
 }
 function runNow(id) {
   const job = sched.get(id);
-  if (!job) return { error: "Tâche introuvable." };
+  if (!job || (job.kind !== "rappel" && job.kind !== "consigne")) return { error: "Tâche introuvable." };
   onDue(job, { manual: true });
   return { ok: true };
 }
@@ -255,7 +259,7 @@ async function route(req, res, url, { readBody, sendJson, fromPage }) {
   if (m) {
     if (m[2] && req.method === "POST") return send(runNow(m[1]));
     if (!m[2] && req.method === "PUT") return send(edit(m[1], body));
-    if (!m[2] && req.method === "DELETE") return send(sched.remove(m[1]));
+    if (!m[2] && req.method === "DELETE") { const j = sched.get(m[1]); return send(j && (j.kind === "rappel" || j.kind === "consigne") ? sched.remove(m[1]) : { error: "Tâche introuvable." }); }
   }
   if (url === "/api/notify/settings" && req.method === "PUT") {
     const st = readStore();
@@ -290,4 +294,4 @@ function init(d) {
 const start = () => sched.start();
 
 // For the agents of #161: the scheduler itself (add/remove/list, "due" events with job.kind).
-module.exports = { init, start, route, create, edit, runNow, state, deliver, scanPrompt, scheduler: () => sched, DEFAULT_MAX_PER_DAY };
+module.exports = { init, start, route, create, edit, runNow, state, deliver, scanPrompt, handle, scheduler: () => sched, DEFAULT_MAX_PER_DAY };

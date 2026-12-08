@@ -1,0 +1,247 @@
+// Agents (#161): the bar of the Dialogue (active agent, agents with a button, ways to the agents and the connectors),
+// the Agents window (list, form) and the in-page shortcuts. The server (agents.js) keeps, checks and runs everything;
+// the chosen agent goes with each chat request as agentId (app.js).
+{
+  const $ = (id) => document.getElementById(id);
+  const T = (s) => (window.tr ? window.tr(s) : s);
+  const memo = (t) => (typeof addMsg === "function" ? addMsg("memo", t) : null);
+  async function api(method, url, body) {
+    try {
+      const r = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: body ? JSON.stringify(body) : undefined });
+      return await r.json();
+    } catch (_) { return { error: "Impossible de joindre le moteur de Jarvis." }; }
+  }
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const own = (tag, cls, text) => { const e = el(tag, cls, text); e.dataset.noi18n = ""; return e; };   // the user's own words
+  const btn = (cls, text, title) => { const b = el("button", cls, text); b.type = "button"; if (title) b.title = title; return b; };
+  const TRIG = { manual: "bouton", voice: "mot-clé", shortcut: "raccourci", schedule: "horaire", "meeting.end": "fin de réunion", "meeting.start": "rendez-vous", "note.saved": "note enregistrée" };
+  const STATUS = { ok: "dernière fois : fait", silence: "dernière fois : rien à signaler", failed: "dernière fois : échec", limit: "limite du jour atteinte" };
+
+  let data = { agents: [], builtin: [], families: [], models: [], connectors: [] };
+  let active = null;      // { id, name, icon }
+  let editing = null;     // agent being edited, or {} for a new one
+
+  async function load() {
+    const d = await api("GET", "/api/agents");
+    if (!d.error) apply(d);
+  }
+  function apply(d) {
+    if (!d || !d.agents) return;
+    data = d;
+    if (active && !data.agents.some((a) => a.id === active.id && a.enabled)) active = null;
+    renderBar(); renderList();
+  }
+
+  // ---- Dialogue ----
+  window.activeAgentId = () => (active ? active.id : "");
+  window.onAgentReply = (a) => { if (!active || active.id !== a.id) memo(T("Agent") + " : " + (a.icon ? a.icon + " " : "") + a.name); };
+  function activate(a) {
+    active = a && (!active || active.id !== a.id) ? { id: a.id, name: a.name, icon: a.icon } : null;
+    renderBar();
+    if (active) memo(T("Agent activé") + " : " + active.name);
+  }
+  function renderBar() {
+    const chips = $("agents-chips"), act = $("agents-active");
+    if (!chips) return;
+    chips.innerHTML = "";
+    for (const a of data.agents) {
+      if (!a.enabled || !a.triggers.some((t) => t.type === "manual") || (active && active.id === a.id)) continue;
+      const b = btn("chip agent-chip", "", T("Parler à cet agent"));
+      b.append(own("span", "", (a.icon ? a.icon + " " : "") + a.name));
+      b.addEventListener("click", () => activate(a));
+      chips.append(b);
+    }
+    act.hidden = !active;
+    act.innerHTML = "";
+    if (active) {
+      act.append(el("span", "", "Agent"), " ", own("strong", "", (active.icon ? active.icon + " " : "") + active.name));
+      const x = btn("link-btn", "✕", T("Revenir au Dialogue habituel"));
+      x.setAttribute("aria-label", T("Revenir au Dialogue habituel"));
+      x.addEventListener("click", () => activate(null));
+      act.append(" ", x);
+    }
+  }
+  $("agents-open").addEventListener("click", () => openWindow());
+  $("agents-connectors").addEventListener("click", () => { if (window.openSetup) window.openSetup("", "connecteurs"); });
+
+  // shortcuts of the agents, while Jarvis's window is in front (Jarvis.exe's global shortcuts are not concerned)
+  const comboOf = (e) => {
+    const k = e.key.length === 1 ? e.key.toUpperCase() : /^F([1-9]|1[0-2])$/.test(e.key) ? e.key : "";
+    if (!k || !/^[A-Z0-9]$|^F/.test(k)) return "";
+    const mods = [e.ctrlKey && "Ctrl", e.altKey && "Alt", e.shiftKey && "Shift", e.metaKey && "Meta"].filter(Boolean);
+    return mods.length ? mods.join("+") + "+" + k : "";
+  };
+  document.addEventListener("keydown", (e) => {
+    if (e.target && e.target.id === "ag-keys") return;
+    const c = comboOf(e);
+    if (!c) return;
+    const a = data.agents.find((x) => x.enabled && x.triggers.some((t) => t.type === "shortcut" && t.keys === c));
+    if (!a) return;
+    e.preventDefault();
+    if (window.showView) window.showView("dialog");
+    if (!active || active.id !== a.id) activate(a);
+    const input = $("text-input");
+    if (input) input.focus();
+  });
+
+  // ---- Agents window: list ----
+  function openWindow() { $("agents").hidden = false; showList(); load(); }
+  function showList() { editing = null; $("agents-form").hidden = true; $("agents-list-view").hidden = false; $("agents-msg").textContent = ""; }
+  $("agents-x").addEventListener("click", () => { $("agents").hidden = true; });
+  $("agents").addEventListener("click", (e) => { if (e.target === $("agents")) $("agents").hidden = true; });
+
+  const when = (iso) => { if (!iso) return ""; const d = new Date(iso); return d.toLocaleDateString(LOCALE, { weekday: "short", day: "numeric", month: "short" }) + " " + d.toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }); };
+  function triggersLine(list) {
+    const span = el("span");
+    list.forEach((t, i) => {
+      if (i) span.append(", ");
+      span.append(el("span", "", TRIG[t.type || t] || t.type || t));
+      if (t.keyword) span.append(" ", own("span", "", "« " + t.keyword + " »"));
+      if (t.keys) span.append(" ", own("span", "", t.keys));
+      if (t.when) span.append(" ", own("span", "", t.when));
+    });
+    return span;
+  }
+  function renderList() {
+    const ul = $("agents-list");
+    if (!ul) return;
+    ul.innerHTML = "";
+    for (const b of data.builtin) {
+      const li = el("li", "tool-item");
+      const info = el("div");
+      info.style.minWidth = "0";
+      const name = el("strong");
+      name.append(b.icon ? b.icon + " " : "", el("span", "", b.name));
+      info.append(name, " ", el("span", "muted small", "fourni avec Jarvis"));
+      info.append(el("div", "muted small", b.about));
+      const meta = el("div", "muted small");
+      meta.append(el("span", "", "Déclencheurs"), " : ", triggersLine(b.triggers));
+      info.append(meta);
+      const edit = btn("link-btn", b.edit === "syntheses" ? "Modèles de synthèse" : "Consignes système");
+      edit.addEventListener("click", () => { $("agents").hidden = true; if (window.openSetup) window.openSetup("", b.edit); });
+      li.append(info, edit);
+      ul.append(li);
+    }
+    for (const a of data.agents) {
+      const li = el("li", "tool-item");
+      const info = el("div");
+      info.style.minWidth = "0";
+      info.append(own("strong", "", (a.icon ? a.icon + " " : "") + a.name));
+      if (!a.enabled) info.append(" ", el("span", "muted small", "en pause"));
+      info.append(own("div", "muted small ag-persona", a.persona));
+      const meta = el("div", "muted small");
+      meta.append(el("span", "", "Déclencheurs"), " : ", a.triggers.length ? triggersLine(a.triggers) : el("span", "", "aucun"));
+      if (a.nextAt && a.enabled) meta.append(" · ", el("span", "", "prochaine fois"), " ", own("span", "", when(a.nextAt)));
+      info.append(meta);
+      const st = el("div", "muted small");
+      st.append(el("span", "", "Aujourd'hui"), " ", own("span", "", a.runsToday + "/" + a.limits.callsPerDay));
+      if (a.running) st.append(" · ", el("span", "", "en cours…"));
+      else if (STATUS[a.lastStatus]) st.append(" · ", el("span", "", STATUS[a.lastStatus]));
+      if (a.lastStatus === "failed" && a.lastError) st.append(" · ", own("span", "warn", a.lastError));
+      info.append(st);
+      const btns = el("div", "row");
+      btns.style.flexWrap = "wrap";
+      btns.style.justifyContent = "flex-end";
+      const run = btn("link-btn", "Lancer", T("Le faire tourner maintenant, sans action : le résultat arrive dans la boîte de réception"));
+      run.addEventListener("click", async () => { run.disabled = true; const r = await api("POST", "/api/agents/" + a.id + "/run"); if (r.error) $("agents-msg").textContent = r.error; else { apply(r); $("agents-msg").textContent = ""; } });
+      const mod = btn("link-btn", "Modifier");
+      mod.addEventListener("click", () => showForm(a));
+      const pause = btn("link-btn", a.enabled ? "Pause" : "Reprendre");
+      pause.addEventListener("click", async () => { const r = await api("PUT", "/api/agents/" + a.id, { enabled: !a.enabled }); if (r.error) $("agents-msg").textContent = r.error; else apply(r); });
+      const del = btn("link-btn danger-link", "Supprimer");
+      del.addEventListener("click", async () => { if (!confirm(T("Supprimer cet agent ?"))) return; apply(await api("DELETE", "/api/agents/" + a.id)); });
+      btns.append(run, mod, pause, del);
+      li.append(info, btns);
+      ul.append(li);
+    }
+  }
+  $("agents-new").addEventListener("click", () => showForm(null));
+
+  // ---- Agents window: form ----
+  const trigBox = (type) => document.querySelector('#agents-form [data-trig="' + type + '"]');
+  function syncSubs() {
+    for (const sub of document.querySelectorAll("#agents-form .ag-sub")) sub.hidden = !trigBox(sub.dataset.for).checked;
+  }
+  function showForm(a) {
+    editing = a || {};
+    $("agents-list-view").hidden = true;
+    $("agents-form").hidden = false;
+    $("ag-msg").textContent = "";
+    $("ag-icon").value = (a && a.icon) || "";
+    $("ag-name").value = (a && a.name) || "";
+    $("ag-persona").value = (a && a.persona) || "";
+    const trig = (type) => (a ? a.triggers.find((t) => t.type === type) : null);
+    for (const box of document.querySelectorAll("#agents-form [data-trig]")) box.checked = a ? !!trig(box.dataset.trig) : box.dataset.trig === "manual";
+    $("ag-keyword").value = (trig("voice") || {}).keyword || "";
+    $("ag-keys").value = (trig("shortcut") || {}).keys || "";
+    $("ag-when").value = (trig("schedule") || {}).when || "";
+    syncSubs();
+    const tools = $("ag-tools");
+    tools.innerHTML = "";
+    const allowed = new Set(a ? a.capabilities.tools : []);
+    for (const f of data.families) {
+      const l = el("label", "check-row");
+      const c = document.createElement("input");
+      c.type = "checkbox"; c.value = f.id; c.checked = allowed.has(f.id);
+      l.append(c, " ", f.id.startsWith("mcp:") ? own("span", "", f.label) : el("span", "", f.label));
+      tools.append(l);
+    }
+    tools.append(el("p", "muted small", "Chaque action reste à confirmer, comme dans le Dialogue."));
+    const sel = $("ag-model");
+    sel.innerHTML = "";
+    sel.append(new Option(T("Ta liste de conversation (recommandé)"), ""));
+    for (const m of data.models) { const o = new Option(m.label, m.provider + "|" + m.model); o.dataset.noi18n = ""; sel.append(o); }
+    sel.value = a && a.model ? a.model.provider + "|" + (a.model.model || "") : "";
+    if (sel.selectedIndex < 0) sel.value = "";
+    $("ag-phone").checked = !!(a && a.delivery.includes("phone"));
+    const cons = $("ag-connectors");
+    cons.innerHTML = "";
+    for (const c of data.connectors) {
+      const l = el("label", "check-row");
+      const box = document.createElement("input");
+      box.type = "checkbox"; box.value = "connector:" + c.id; box.checked = !!(a && a.delivery.includes("connector:" + c.id));
+      l.append(box, " ", own("span", "", (c.type === "slack" ? "Slack" : "Webhook") + " · " + c.name));
+      cons.append(l);
+    }
+    $("ag-calls").value = (a && a.limits.callsPerDay) || 20;
+    $("ag-name").focus();
+  }
+  for (const box of document.querySelectorAll("#agents-form [data-trig]")) box.addEventListener("change", syncSubs);
+  $("ag-keys").addEventListener("keydown", (e) => {
+    if (e.key === "Tab") return;
+    e.preventDefault();
+    if (e.key === "Backspace" || e.key === "Delete") { e.target.value = ""; return; }
+    const c = comboOf(e);
+    if (c) e.target.value = c;
+  });
+  $("ag-cancel").addEventListener("click", showList);
+  $("agents-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const triggers = [];
+    for (const box of document.querySelectorAll("#agents-form [data-trig]")) {
+      if (!box.checked) continue;
+      const t = { type: box.dataset.trig };
+      if (t.type === "voice") t.keyword = $("ag-keyword").value;
+      if (t.type === "shortcut") t.keys = $("ag-keys").value;
+      if (t.type === "schedule") t.when = $("ag-when").value;
+      triggers.push(t);
+    }
+    const [provider, model] = $("ag-model").value ? $("ag-model").value.split("|") : ["", ""];
+    const delivery = ["page"];
+    if ($("ag-phone").checked) delivery.push("phone");
+    for (const c of document.querySelectorAll("#ag-connectors input:checked")) delivery.push(c.value);
+    const body = {
+      name: $("ag-name").value, icon: $("ag-icon").value, persona: $("ag-persona").value, triggers,
+      capabilities: { tools: [...document.querySelectorAll("#ag-tools input:checked")].map((c) => c.value) },
+      model: provider ? { provider, model } : null, delivery, limits: { callsPerDay: +$("ag-calls").value || 20 },
+    };
+    $("ag-save").disabled = true;
+    const r = editing && editing.id ? await api("PUT", "/api/agents/" + editing.id, body) : await api("POST", "/api/agents", body);
+    $("ag-save").disabled = false;
+    if (r.error) { $("ag-msg").textContent = r.error; return; }
+    apply(r);
+    showList();
+  });
+
+  load();
+}
