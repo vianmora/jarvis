@@ -500,6 +500,8 @@ body {
 .icon-btn { width: 46px; height: 46px; box-shadow: 0 4px 16px rgba(31, 24, 53, 0.06); }
 #note-back { display: none; }
 html[data-view="notes"] #note-back { display: inline-flex; }
+#perso-back { display: none; }
+html[data-view="perso"] #perso-back { display: inline-flex; }
 html[data-view="notes"] #history-btn { display: none; visibility: visible; }
 
 .view-switch { padding: var(--espace-4); gap: var(--espace-2); border-color: var(--line); box-shadow: 0 6px 22px rgba(31, 24, 53, 0.06); }
@@ -631,7 +633,7 @@ kbd { border-color: var(--line); color: var(--texte-accent); }
 .topbar > :first-child { justify-self: start; }
 .topbar .brand { justify-self: center; min-width: 0; }
 .topbar .top-actions { justify-self: end; flex-wrap: nowrap; }
-#note-back, #history-btn { grid-column: 1; grid-row: 1; }
+#note-back, #perso-back, #history-btn { grid-column: 1; grid-row: 1; }
 @media (max-width: 640px) {
   .topbar { padding: 14px 14px var(--espace-8); gap: var(--espace-6); }
   .icon-btn { width: 40px; height: 40px; }
@@ -1463,7 +1465,7 @@ html[dir="rtl"] body:has(#side-panel:not([hidden])) { padding-right: 0; padding-
 
 /* Notes tab: personal notes (perso-notes.js, #152) */
 html[data-view="perso"] .stage, html[data-view="perso"] #new-session-btn, html[data-view="perso"] #session-label { display: none; }
-html[data-view="perso"] #history-btn { visibility: hidden; }
+html[data-view="perso"] #history-btn { display: none; }
 .perso-view { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--espace-8); max-width: 860px; width: 100%; margin: 0 auto; padding: var(--espace-8) var(--espace-6) var(--espace-20); }
 .perso-view[hidden] { display: none; }
 .perso-bar { display: flex; align-items: center; gap: var(--espace-8); }
