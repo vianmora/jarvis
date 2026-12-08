@@ -31,6 +31,7 @@ const meetingCtx = require("./meeting-context");
 const memory = require("./memory");
 const historySearch = require("./history-search");
 const historySummary = require("./history-summary");
+const planner = require("./planner");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
@@ -186,6 +187,8 @@ function parseAction(kind, arg) {
   const [first, ...rest] = arg.split("|").map((x) => x.trim());
   const num = (v, max) => { const n = parseFloat(String(v || "").replace(",", ".")); return n > 0 ? Math.min(n, max) : 0; };
   if (kind === "RAPPEL") { const minutes = num(first, 24 * 60); return minutes ? { type: "reminder", minutes, text: rest.join(" | ").slice(0, 300) || "Rappel" } : null; }
+  // reminders at a time or recurring, and tasks Jarvis runs alone (#217): created by the page, a consigne after a confirmation
+  if (kind === "PLANIFIER" || kind === "CONSIGNE") return first && rest.length ? { type: "schedule", kind: kind === "CONSIGNE" ? "consigne" : "rappel", when: first.slice(0, 120), text: rest.join(" | ").slice(0, 1000) } : null;
   if (kind === "MINUTEUR") { const minutes = num(first, 24 * 60); return minutes ? { type: "timer", minutes, label: rest.join(" | ").slice(0, 100) || "Minuteur" } : null; }
   if (kind === "POMODORO") return { type: "pomodoro", cycles: Math.round(num(first, 12)) || 4, work: num(rest[0], 120) || 25, rest: num(rest[1], 60) || 5 };
   if (kind === "NOTE") return arg ? { type: "note", text: arg.slice(0, 1000) } : null;
@@ -217,7 +220,7 @@ function applyMemoryTags(raw) {
       else if (r) refused.push({ text: r.text, reason: r.reason });
       return "";
     })
-    .replace(/\[\[\s*(RAPPEL|MINUTEUR|POMODORO|NOTEPERSO|NOTE|TACHES)\s*(?::\s*([\s\S]*?))?\]\]/gi, (_, kind, arg) => {
+    .replace(/\[\[\s*(RAPPEL|PLANIFIER|CONSIGNE|MINUTEUR|POMODORO|NOTEPERSO|NOTE|TACHES)\s*(?::\s*([\s\S]*?))?\]\]/gi, (_, kind, arg) => {
       const a = parseAction(kind.toUpperCase(), String(arg || "").trim());
       if (a) actions.push(a);
       return "";
@@ -234,12 +237,14 @@ function systemParts() {
   let p = prompts.dialogText(st.prompts, { length: LENGTHS[length] });
   p += `\n\nPETITES ACTIONS (balises à mettre tout à la fin de ta réponse, jamais lues à voix haute ; dis juste en une phrase ce que tu as fait) :
 - Rappel (« rappelle-moi dans 20 minutes de … ») : [[RAPPEL: minutes | ce qu'il faut rappeler]]. Convertis l'heure demandée en minutes à partir de maintenant.
+- Rappel à une heure ou une date précise, ou qui revient (« rappelle-moi demain à 9 h… », « tous les lundis à 9 h… ») : [[PLANIFIER: quand | ce qu'il faut rappeler]], quand = « à 14:30 », « demain à 9:00 », « le 24/12 à 18:00 », « tous les jours à 8:00 », « tous les lundis à 9:00 », « en semaine à 18:00 », « toutes les 2 heures ».
+- Tâche que tu feras seul plus tard (« chaque matin à 8 h, résume mon agenda », « préviens-moi à 17 h si… ») : [[CONSIGNE: quand | la consigne, écrite pour toi]]. L'utilisateur la confirme d'abord ; tu la feras sans personne devant l'écran, sans aucune action sur l'ordinateur, et le résultat lui sera notifié.
 - Minuteur (« minuteur 10 minutes pour les pâtes ») : [[MINUTEUR: minutes | libellé court]].
 - Pomodoro : [[POMODORO: nombre de cycles | minutes de travail | minutes de pause]] (par défaut 4 | 25 | 5).
 - Note rapide (« note que… », « ajoute à mes notes… ») : [[NOTE: le texte à noter, reformulé proprement]]. Il s'ajoute à la note ouverte ou à la note « Notes rapides ».
 - Nouvelle note perso (« ouvre une nouvelle note perso », « je veux dicter une note ») : [[NOTEPERSO]], ou [[NOTEPERSO: texte de départ]] s'il dicte déjà le contenu. Jarvis ouvre l'onglet Notes avec une note vide et se met à écouter.
 - Tâches Notion depuis une réunion (« crée les tâches de ma réunion avec … ») : [[TACHES: titre ou participant de la réunion]] (vide = la dernière réunion). Jarvis affiche la liste des tâches à confirmer : rien n'est créé avant la confirmation.
-Ces actions ne marchent que tant que la fenêtre de Jarvis est ouverte ; dis-le si on te demande un rappel lointain.
+Les rappels et les tâches planifiées marchent même fenêtre fermée, tant que Jarvis tourne sur l'ordinateur (et arrivent aussi sur le téléphone si ntfy est réglé) ; le minuteur et le pomodoro seulement fenêtre ouverte.
 CALCULS ET CONVERSIONS : calcule avec soin, étape par étape dans ta tête, et donne le résultat exact (arrondi raisonnable) dans une phrase facile à dire, avec l'unité en toutes lettres.`;
   p += tools.promptSection({ results: false });
   p += historySearch.promptSection();
@@ -735,6 +740,18 @@ localTools.init({
   geminiModel: () => chain.CHAT_DEFAULTS.gemini[0],
   browser: require("./browser-pilot"),
 });
+
+// Reminders and scheduled tasks (#217), phone notifications (#222): planner.js, scheduler.js, notify.js.
+planner.init({
+  dataDir: DATA_DIR,
+  complete: (history, opts) => completeChat(history, opts),
+  extract: (raw) => tools.extract(raw),
+  localPropose: (tool, args, opts) => localTools.propose(tool, args, opts),
+  toPage: (payload) => { const data = `data: ${JSON.stringify({ action: "schedule", ...payload })}\n\n`; for (const res of eventClients) res.write(data); },
+  hasPage: () => eventClients.size > 0,
+  readKeys: () => readKeys(), saveKey: (v, name) => saveKey(v, name), removeKey: (name) => removeKey(name),
+});
+planner.start();
 
 focus.init({
   dataDir: DATA_DIR,
@@ -1611,6 +1628,11 @@ const server = http.createServer(async (req, res) => {
       const fromPage = req.headers.origin ? ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) : req.method === "GET";
       if (!fromPage || req.headers["x-jarvis"] !== "1") return sendJson(res, 403, { error: "Refusé." });
       return mcp.route(req, res, url, { readBody, sendJson });
+    }
+    // Reminders, scheduled tasks and notifications (planner.js): Jarvis's own page only, except the bubbles Jarvis.exe reads
+    if (url.startsWith("/api/schedule") || url.startsWith("/api/notify")) {
+      const fromPage = req.headers["x-jarvis"] === "1" && (req.headers.origin ? ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) : req.method === "GET");
+      return planner.route(req, res, url, { readBody, sendJson, fromPage });
     }
     if (url === "/api/tools" && req.method === "GET") return sendJson(res, 200, tools.list());
     if (url === "/api/tools" && req.method === "PUT") {

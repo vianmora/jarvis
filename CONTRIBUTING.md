@@ -56,6 +56,7 @@ flowchart LR
 | [local-tools.js](local-tools.js) | Acting on the computer (#162), off by default: the closed list of `pc-*` tools offered through [tools.js](tools.js) (open, web search and page reading, download, print, screen and clipboard reading, keyboard, sequences, driven browser), allow-lists, "always allow", confirmation, `actions.log`, emergency stop, SSRF-guarded downloads. Reading tools run inside the chat turn and their result goes back to the model framed as untrusted data; anything proposed after it is flagged and always confirmed again |
 | [browser-pilot.js](browser-pilot.js) | Driven browser: a Chrome with its own empty profile (`navigateur-pilote/`), driven through the DevTools protocol on 127.0.0.1 with Node's `WebSocket`; never fills password or payment fields |
 | [focus.js](focus.js) | Focus mode: steps, timer, distraction detection |
+| [scheduler.js](scheduler.js), [planner.js](planner.js), [notify.js](notify.js) | Reminders and scheduled tasks run by the server, window closed or not (#217), and phone notifications through ntfy (#222). See "Reminders and scheduled tasks" below |
 | [notes-perso.js](notes-perso.js) | Personal notes of the Notes tab: one JSON file per note, routes `GET`/`POST /api/notes`, `GET`/`PUT`/`DELETE /api/notes/<id>` |
 | [shortcuts.js](shortcuts.js), [assistant.js](assistant.js) | Keyboard shortcuts (format, rules, conflicts) and screen captures sent to the AI (models that read images, private windows, the assistant's capture) |
 | [open-url.js](open-url.js) | `POST /api/open-url` `{ url }`: opens an http(s) link in the default browser (ShellExecute through `rundll32 url.dll`, `open`, `xdg-open`), never through a shell; only from Jarvis's page (exact Origin + `X-Jarvis: 1`) |
@@ -90,6 +91,9 @@ The installed app keeps everything in `%APPDATA%\Jarvis` (Windows), `~/Library/A
 
 | `actions.json` | Acting on the computer: `enabled` (false by default), `families`, allowed `folders` and `apps`, search `engine`, `downloadDomains`, `browserDomains`, `always` (the "always allow" keys `kind:type:target`) |
 | `actions.log` (+ `actions.log.1`) | One line per computer action: `date \| tool \| target \| result \| by` (`clic`, `voix`, `toujours`, `lecture`, `plan`, `raccourci`…). URLs without their query string, typed text as a length only. Rotated past 1 MB |
+| `planifications.json` | Reminders and scheduled tasks ([scheduler.js](scheduler.js)): `{ jobs: [{ id, kind, name, text, schedule, nextAt, enabled, lastAt, lastStatus, failures, runs, maxPerDay, phone, source }] }` |
+| `notifications.json` | Phone settings (`phoneReminders`, `phoneTasks`) and the inbox: the last 50 delivered results, with the tool proposals still waiting for a confirmation |
+| `planifications.log` (+ `planifications.old.log`) | One line per step: `date \| id \| kind \| name \| event \| detail` (`created`, `removed`, `start`, `done`, `silence`, `failed`, `limit`, `missed`, `delivered`, `ntfy-failed`…). Never the prompt nor the result. Rotated past 512 KB |
 | `navigateur-pilote/` | The driven browser's own Chrome profile, separate from Jarvis's window and from the user's Chrome |
 
 These names are in French because existing installs rely on them.
@@ -201,6 +205,20 @@ Routes (errors are `{ error }`, a French sentence):
 A note is sent with `POST /api/meeting/:id/export` (Notion), `/email`, `/send` (Slack, Webhook) or `/tasks`, each with `connector` in the body.
 `reunion.json` keeps the Notion connector used in `exported.connector`; "Create the tasks" uses the one chosen in the Send menu, else that one.
 The chat tools "E-mail" and "Notion: create a task" use the first E-mail connector ready and the first Notion connector with a task base.
+
+### Reminders and scheduled tasks
+
+[scheduler.js](scheduler.js) is a small cron with no dependency, in Europe/Paris time like the prompt's date line: `createScheduler({ file })` → `add({ kind, name, text, when })`, `update`, `remove`, `get`, `list`, `record`, and the events `due` (job, `{ late, lateMs }`), `missed` and `change`.
+It knows nothing about what a job does: [planner.js](planner.js) handles `kind: "rappel"` (a text) and `"consigne"` (a prompt); the time triggers of the agents (#161) are meant to be a new `kind` on the same scheduler (`planner.scheduler()`).
+`when` is plain words (`dans 20 min`, `à 14:30`, `demain à 9:00`, `le 24/12 à 18h`, `tous les jours à 8:00`, `en semaine à 18:00`, `tous les lundis et jeudis à 9h`, `toutes les 2 heures`, some English) or a 5-field cron.
+A missed one-time job still fires, flagged late; a recurring one fires only within half its period (2 min to 2 h), then moves on.
+
+- The chat tags `[[RAPPEL]]` and `[[PLANIFIER: quand | texte]]` create a reminder through the page; `[[CONSIGNE: quand | consigne]]` shows a card, planned only after **Planifier**.
+- A consigne runs through `completeChat` with an "unattended" frame: nothing runs on the computer, `[[OUTIL]]` proposals wait in the inbox until the user opens them in the Dialogue (cards flagged `untrusted`, always confirmed); every other tag is dropped (no memory, no new schedule); `[[SILENCE]]` sends nothing. A daily cap per task (12 by default), at most every 15 minutes, an alert after 3 failures in a row. Its prompt is checked when saved (no `[[ ]]`, `<<< >>>`, hidden characters).
+- Delivery: the page (SSE `{ action: "schedule", event: "due" | "change" }`); with no page open, a bubble (Jarvis.exe polls `GET /api/notify/pending` every 15 s; `notify-send` on Linux, `osascript` on macOS); ntfy if set up.
+- ntfy: `NTFY_SERVER` (default `https://ntfy.sh`), `NTFY_TOPIC`, `NTFY_TOKEN` in `MES_CLES.txt`, one JSON POST with a 10 s limit. On ntfy.sh the topic must be at least 20 characters. No route returns the token nor the whole topic.
+
+Routes, Jarvis's own page only (`X-Jarvis: 1`, exact Origin): `GET`/`POST /api/schedule`, `PUT`/`DELETE /api/schedule/:id`, `POST /api/schedule/:id/run`, `POST /api/schedule/inbox/read`, `DELETE /api/schedule/inbox[/:id]`, `POST /api/schedule/inbox/:id/propose`, `PUT /api/notify/settings`, `PUT`/`DELETE /api/notify/ntfy`, `GET /api/notify/ntfy/topic`, `POST /api/notify/ntfy/test`. Tested in [test/schedule.js](test/schedule.js).
 
 ### MCP servers (plugins)
 
