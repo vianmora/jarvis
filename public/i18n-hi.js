@@ -1,6 +1,24 @@
 // हिन्दी (hi) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.hi = {
   strings: {
+    // bounded memory and search in past conversations (memory.js, history-search.js, #216, #218)
+    "Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, il fusionne des souvenirs proches. Les souvenirs archivés restent ici mais ne sont plus envoyés à l'IA.": "तेज़ बने रहने के लिए उसकी मेमोरी का आकार तय है: भर जाने पर वह मिलती-जुलती यादों को मिला देता है। संग्रहित यादें यहाँ रहती हैं, पर अब AI को नहीं भेजी जातीं।",
+    "Taille de la mémoire": "मेमोरी का आकार",
+    "Petite (1500 caractères)": "छोटा (1500 अक्षर)",
+    "Normale (3000 caractères)": "सामान्य (3000 अक्षर)",
+    "Grande (5000 caractères)": "बड़ा (5000 अक्षर)",
+    "Très grande (8000 caractères)": "बहुत बड़ा (8000 अक्षर)",
+    "Archivé": "संग्रहित",
+    "Remettre": "वापस लाएँ",
+    "Remettre ce souvenir dans ce que Jarvis utilise": "इस याद को फिर से Jarvis के इस्तेमाल में लाएँ",
+    "Mémoire pleine : oublie un souvenir avant d'en remettre un.": "मेमोरी भरी है: दूसरी याद वापस लाने से पहले कोई एक याद भुलवाएँ।",
+    "Ignoré : ressemble à une consigne pour l'IA": "अनदेखा: AI के लिए निर्देश जैसा लगता है",
+    "Ignoré : adresse web suspecte": "अनदेखा: संदिग्ध वेब पता",
+    "Ignoré : caractères invisibles": "अनदेखा: अदृश्य अक्षर",
+    "Chercher dans les conversations…": "बातचीत में खोजें…",
+    "Chercher dans les conversations": "बातचीत में खोजें",
+    "Aucune conversation ne correspond.": "कोई बातचीत मेल नहीं खाती।",
+    "Demande « tu te souviens de ce qu'on avait dit sur le devis ? » : Jarvis cherche dans vos anciennes conversations. Tu peux aussi chercher dans l'historique (☰).": "पूछें «याद है, कोटेशन के बारे में हमने क्या कहा था?»: Jarvis आपकी पुरानी बातचीत में खोजता है। आप इतिहास (☰) में भी खोज सकते हैं।",
     "Jamais autorisé": "कभी अनुमति नहीं",
     "Sites, applis ou dossiers que Jarvis ne touchera jamais, même avec « Toujours autoriser ». Un par ligne ou séparés par des virgules (ex. : banque.fr, Spotify, un chemin de dossier).": "वे साइट, ऐप या फ़ोल्डर जिन्हें Jarvis कभी नहीं छुएगा, “हमेशा अनुमति” होने पर भी। हर पंक्ति में एक, या कॉमा से अलग (जैसे: bank.com, Spotify, फ़ोल्डर का पथ)।",
     "Tu as souvent confirmé :": "तुमने अक्सर पुष्टि की:",
@@ -1331,6 +1349,13 @@ I18N_PACKS.hi = {
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
+    // bounded memory and search in past conversations (memory.js, history-search.js, #216, #218)
+    "^Mémoire remplie à (\\d+) % \\((\\d+) sur (\\d+) caractères\\)$": "मेमोरी $1% भरी ($3 में से $2 अक्षर)",
+    "^Pas retenu, mémoire pleine : (.+)$": "याद नहीं रखा, मेमोरी भरी है: $1",
+    "^Pas retenu, ressemble à une consigne : (.+)$": "याद नहीं रखा, निर्देश जैसा लगता है: $1",
+    "^Pas retenu, adresse web suspecte : (.+)$": "याद नहीं रखा, संदिग्ध वेब पता: $1",
+    "^Pas retenu, caractères invisibles : (.+)$": "याद नहीं रखा, अदृश्य अक्षर: $1",
+    "^Lu : conversations passées « (.+) »$": "पढ़ा: पुरानी बातचीत “$1”",
     "^Refusé : « (.+) » est dans ta liste « Jamais » \\(Réglages > Contrôle de l'ordinateur\\)\\.$": "अस्वीकृत: “$1” तुम्हारी “कभी नहीं” सूची में है (सेटिंग > कंप्यूटर नियंत्रण)।",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "^(\\d+) outil\\(s\\)$": "$1 टूल",

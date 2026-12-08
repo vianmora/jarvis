@@ -381,6 +381,18 @@ code { background: #f3eefe; padding: 1px 5px; border-radius: 5px; }
 .memory-list li button { border: none; background: none; color: var(--muted); cursor: pointer; font-size: 0.95rem; padding: 0 var(--espace-2); }
 .memory-list li button:hover { color: var(--danger); }
 .memory-list .empty { border: none; background: none; color: var(--muted); padding: var(--espace-2) 0; }
+/* bounded memory (#216): size, fill rate, archived and ignored entries */
+.memory-size { align-items: center; }
+.memory-size select { font: inherit; font-size: var(--taille-14); color: var(--ink); padding: var(--espace-6) var(--espace-8); border: var(--trait-1) solid var(--line); border-radius: var(--arrondi-8); background: var(--fond-surface); }
+.memory-gauge.full, .memory-msg { color: var(--danger); }
+.memory-list li.archived span, .memory-list li.blocked span { color: var(--muted); }
+.memory-list li .memory-tag { display: block; flex: none; font-size: 0.75rem; color: var(--muted); }
+.memory-list li.blocked .memory-tag { color: var(--danger); }
+.memory-list li button.memory-restore { font-size: 0.8rem; color: var(--accent); }
+/* search in past conversations (#218) */
+.history-search { flex: none; margin-bottom: var(--espace-8); }
+.history-search[hidden] { display: none; }
+.sess-snippet { display: block; font-size: 0.8rem; color: var(--texte-attenue); margin-top: var(--espace-4); white-space: pre-line; overflow-wrap: anywhere; }
 .danger-link { color: var(--danger); font-size: 0.85rem; }
 .small { font-size: 0.8rem; margin-top: var(--espace-16); }
 .msg.memo { align-self: center; background: var(--etat-erreur-fond); color: var(--etat-memo-texte); border: 1px solid #ffdcc4; font-size: 0.82rem; box-shadow: none; padding: 5px var(--espace-12); }

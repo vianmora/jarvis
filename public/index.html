@@ -351,6 +351,10 @@
       <h2 id="drawer-title">Historique</h2>
       <button id="drawer-close" class="icon-btn" aria-label="Fermer">✕</button>
     </div>
+    <label id="history-search-box" class="tr-search history-search">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="history-search" type="search" placeholder="Chercher dans les conversations…" aria-label="Chercher dans les conversations" autocomplete="off" />
+    </label>
     <div id="drawer-list" class="drawer-list"></div>
     <div id="drawer-detail" class="drawer-detail" hidden>
       <button id="detail-back" class="link-btn">← Toutes les sessions</button>
@@ -545,6 +549,18 @@
 
       <h3>Ce que Jarvis a retenu</h3>
       <p class="muted">Quand tu lui confies quelque chose d'important, il s'en souvient. Tu peux aussi lui dire « oublie que… ».</p>
+      <p class="muted small">Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, il fusionne des souvenirs proches. Les souvenirs archivés restent ici mais ne sont plus envoyés à l'IA.</p>
+      <div class="row memory-size">
+        <label for="memory-budget">Taille de la mémoire</label>
+        <select id="memory-budget">
+          <option value="1500">Petite (1500 caractères)</option>
+          <option value="3000">Normale (3000 caractères)</option>
+          <option value="5000">Grande (5000 caractères)</option>
+          <option value="8000">Très grande (8000 caractères)</option>
+        </select>
+        <span id="memory-gauge" class="memory-gauge muted small"></span>
+      </div>
+      <p id="memory-msg" class="memory-msg small" hidden></p>
       <ul id="memory-list" class="memory-list"></ul>
       <button type="button" id="memory-clear" class="link-btn danger-link">Tout effacer</button>
 

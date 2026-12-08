@@ -1,6 +1,24 @@
 // বাংলা (bn) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.bn = {
   strings: {
+    // bounded memory and search in past conversations (memory.js, history-search.js, #216, #218)
+    "Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, il fusionne des souvenirs proches. Les souvenirs archivés restent ici mais ne sont plus envoyés à l'IA.": "দ্রুত থাকার জন্য তার মেমরির আকার নির্দিষ্ট: ভরে গেলে সে কাছাকাছি স্মৃতিগুলো একসাথে মিলিয়ে দেয়। আর্কাইভ করা স্মৃতি এখানে থাকে, তবে আর AI-কে পাঠানো হয় না।",
+    "Taille de la mémoire": "মেমরির আকার",
+    "Petite (1500 caractères)": "ছোট (1500 অক্ষর)",
+    "Normale (3000 caractères)": "সাধারণ (3000 অক্ষর)",
+    "Grande (5000 caractères)": "বড় (5000 অক্ষর)",
+    "Très grande (8000 caractères)": "খুব বড় (8000 অক্ষর)",
+    "Archivé": "আর্কাইভ করা",
+    "Remettre": "ফিরিয়ে আনুন",
+    "Remettre ce souvenir dans ce que Jarvis utilise": "এই স্মৃতিটি আবার Jarvis-এর ব্যবহারে ফিরিয়ে আনুন",
+    "Mémoire pleine : oublie un souvenir avant d'en remettre un.": "মেমরি পূর্ণ: আরেকটি ফিরিয়ে আনার আগে একটি স্মৃতি ভুলিয়ে দিন।",
+    "Ignoré : ressemble à une consigne pour l'IA": "উপেক্ষিত: AI-এর জন্য নির্দেশের মতো দেখায়",
+    "Ignoré : adresse web suspecte": "উপেক্ষিত: সন্দেহজনক ওয়েব ঠিকানা",
+    "Ignoré : caractères invisibles": "উপেক্ষিত: অদৃশ্য অক্ষর",
+    "Chercher dans les conversations…": "কথোপকথনে খুঁজুন…",
+    "Chercher dans les conversations": "কথোপকথনে খুঁজুন",
+    "Aucune conversation ne correspond.": "কোনো কথোপকথন মেলেনি।",
+    "Demande « tu te souviens de ce qu'on avait dit sur le devis ? » : Jarvis cherche dans vos anciennes conversations. Tu peux aussi chercher dans l'historique (☰).": "জিজ্ঞেস করুন «মনে আছে, কোটেশন নিয়ে আমরা কী বলেছিলাম?»: Jarvis আপনার পুরোনো কথোপকথনে খোঁজে। ইতিহাসেও (☰) খুঁজতে পারেন।",
     "Jamais autorisé": "কখনো অনুমতি নয়",
     "Sites, applis ou dossiers que Jarvis ne touchera jamais, même avec « Toujours autoriser ». Un par ligne ou séparés par des virgules (ex. : banque.fr, Spotify, un chemin de dossier).": "যেসব সাইট, অ্যাপ বা ফোল্ডার Jarvis কখনো ছোঁবে না, “সবসময় অনুমতি” দিলেও। প্রতি লাইনে একটি, বা কমা দিয়ে আলাদা (যেমন: bank.com, Spotify, ফোল্ডারের পথ)।",
     "Tu as souvent confirmé :": "তুমি প্রায়ই নিশ্চিত করেছ:",
@@ -1331,6 +1349,13 @@ I18N_PACKS.bn = {
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
+    // bounded memory and search in past conversations (memory.js, history-search.js, #216, #218)
+    "^Mémoire remplie à (\\d+) % \\((\\d+) sur (\\d+) caractères\\)$": "মেমরি $1% পূর্ণ ($3-এর মধ্যে $2 অক্ষর)",
+    "^Pas retenu, mémoire pleine : (.+)$": "মনে রাখা হয়নি, মেমরি পূর্ণ: $1",
+    "^Pas retenu, ressemble à une consigne : (.+)$": "মনে রাখা হয়নি, নির্দেশের মতো দেখায়: $1",
+    "^Pas retenu, adresse web suspecte : (.+)$": "মনে রাখা হয়নি, সন্দেহজনক ওয়েব ঠিকানা: $1",
+    "^Pas retenu, caractères invisibles : (.+)$": "মনে রাখা হয়নি, অদৃশ্য অক্ষর: $1",
+    "^Lu : conversations passées « (.+) »$": "পড়া হয়েছে: পুরোনো কথোপকথন “$1”",
     "^Refusé : « (.+) » est dans ta liste « Jamais » \\(Réglages > Contrôle de l'ordinateur\\)\\.$": "প্রত্যাখ্যাত: “$1” তোমার “কখনো নয়” তালিকায় আছে (সেটিংস > কম্পিউটার নিয়ন্ত্রণ)।",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "^(\\d+) outil\\(s\\)$": "$1টি টুল",

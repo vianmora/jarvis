@@ -1,6 +1,24 @@
 // Português (pt) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.pt = {
   strings: {
+    // bounded memory and search in past conversations (memory.js, history-search.js, #216, #218)
+    "Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, il fusionne des souvenirs proches. Les souvenirs archivés restent ici mais ne sont plus envoyés à l'IA.": "A memória dele tem um tamanho fixo para continuar rápida: quando está cheia, ele junta lembranças parecidas. As lembranças arquivadas ficam aqui, mas não são mais enviadas à IA.",
+    "Taille de la mémoire": "Tamanho da memória",
+    "Petite (1500 caractères)": "Pequena (1500 caracteres)",
+    "Normale (3000 caractères)": "Normal (3000 caracteres)",
+    "Grande (5000 caractères)": "Grande (5000 caracteres)",
+    "Très grande (8000 caractères)": "Muito grande (8000 caracteres)",
+    "Archivé": "Arquivada",
+    "Remettre": "Restaurar",
+    "Remettre ce souvenir dans ce que Jarvis utilise": "Colocar esta lembrança de volta no que o Jarvis usa",
+    "Mémoire pleine : oublie un souvenir avant d'en remettre un.": "Memória cheia: esqueça uma lembrança antes de restaurar outra.",
+    "Ignoré : ressemble à une consigne pour l'IA": "Ignorada: parece uma instrução para a IA",
+    "Ignoré : adresse web suspecte": "Ignorada: endereço web suspeito",
+    "Ignoré : caractères invisibles": "Ignorada: caracteres invisíveis",
+    "Chercher dans les conversations…": "Pesquisar nas conversas…",
+    "Chercher dans les conversations": "Pesquisar nas conversas",
+    "Aucune conversation ne correspond.": "Nenhuma conversa corresponde.",
+    "Demande « tu te souviens de ce qu'on avait dit sur le devis ? » : Jarvis cherche dans vos anciennes conversations. Tu peux aussi chercher dans l'historique (☰).": "Pergunte «você lembra o que dissemos sobre o orçamento?»: o Jarvis procura nas suas conversas anteriores. Você também pode pesquisar no histórico (☰).",
     "Jamais autorisé": "Nunca autorizado",
     "Sites, applis ou dossiers que Jarvis ne touchera jamais, même avec « Toujours autoriser ». Un par ligne ou séparés par des virgules (ex. : banque.fr, Spotify, un chemin de dossier).": "Sites, aplicações ou pastas que o Jarvis nunca vai tocar, mesmo com «Autorizar sempre». Um por linha ou separados por vírgulas (ex.: banco.pt, Spotify, um caminho de pasta).",
     "Tu as souvent confirmé :": "Confirmaste muitas vezes:",
@@ -1331,6 +1349,13 @@ I18N_PACKS.pt = {
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
+    // bounded memory and search in past conversations (memory.js, history-search.js, #216, #218)
+    "^Mémoire remplie à (\\d+) % \\((\\d+) sur (\\d+) caractères\\)$": "Memória $1 % cheia ($2 de $3 caracteres)",
+    "^Pas retenu, mémoire pleine : (.+)$": "Não lembrado, memória cheia: $1",
+    "^Pas retenu, ressemble à une consigne : (.+)$": "Não lembrado, parece uma instrução: $1",
+    "^Pas retenu, adresse web suspecte : (.+)$": "Não lembrado, endereço web suspeito: $1",
+    "^Pas retenu, caractères invisibles : (.+)$": "Não lembrado, caracteres invisíveis: $1",
+    "^Lu : conversations passées « (.+) »$": "Lido: conversas anteriores «$1»",
     "^Refusé : « (.+) » est dans ta liste « Jamais » \\(Réglages > Contrôle de l'ordinateur\\)\\.$": "Recusado: «$1» está na tua lista «Nunca» (Definições > Controlo do computador).",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "^(\\d+) outil\\(s\\)$": "$1 ferramenta(s)",

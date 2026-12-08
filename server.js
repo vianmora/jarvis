@@ -28,6 +28,9 @@ const { createFeedback } = require("./feedback");
 const localTools = require("./local-tools");
 const openUrl = require("./open-url");
 const meetingCtx = require("./meeting-context");
+const memory = require("./memory");
+const historySearch = require("./history-search");
+const historySummary = require("./history-summary");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
@@ -50,6 +53,7 @@ mcp.init({ dataDir: DATA_DIR, readKeys: (...a) => readKeys(...a), saveKey: (...a
 
 const SETTINGS_FILE = path.join(DATA_DIR, "reglages.json");
 const MEMORY_FILE = path.join(DATA_DIR, "memoire.json");
+memory.init({ file: MEMORY_FILE, budget: () => readRawSettings().memoryBudget });
 const LENGTHS = {
   court: "Réponds brièvement : une à trois phrases, l'essentiel seulement.",
   normal:
@@ -83,6 +87,7 @@ function readSettings() {
     updateCheck: s.updateCheck !== false,
     skipVersion: SEMVER_RE.test(String(s.skipVersion || "")) ? s.skipVersion : "",
     transcriptionMode: s.transcriptionMode === "live" ? "live" : "chunks",
+    memoryBudget: memory.budgetOf(s.memoryBudget),
     ...profileSourceSettings(s),
     ...aiSettings(s),
   };
@@ -163,6 +168,7 @@ function saveSettings(patch) {
     updateCheck: s.updateCheck !== false,
     skipVersion: SEMVER_RE.test(String(s.skipVersion || "")) ? s.skipVersion : "",
     transcriptionMode: s.transcriptionMode === "live" ? "live" : "chunks",
+    memoryBudget: memory.budgetOf(s.memoryBudget),
     ...profileSourceSettings(s),
     localModel: MODEL_RE.test(String(s.localModel || "")) ? s.localModel : "",
     providerUrls: providerUrlsOf({ providerUrls: s.providerUrls }),
@@ -174,55 +180,7 @@ function saveSettings(patch) {
 }
 
 // The model tags memories inline ([[MEMOIRE: …]] / [[OUBLIER: …]]) so no extra call spends the free quota.
-const norm = (t) =>
-  String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
-
-function readMemories() {
-  try {
-    const m = JSON.parse(fs.readFileSync(MEMORY_FILE, "utf8"));
-    return Array.isArray(m) ? m : [];
-  } catch (_) {
-    return [];
-  }
-}
-
-function writeMemories(list) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.writeFileSync(MEMORY_FILE, JSON.stringify(list, null, 2), "utf8");
-}
-
-function similar(a, b) {
-  const x = norm(a), y = norm(b);
-  if (!x || !y) return false;
-  if (x === y || x.includes(y) || y.includes(x)) return true;
-  const wx = new Set(x.split(" ").filter((w) => w.length > 2));
-  const wy = y.split(" ").filter((w) => w.length > 2);
-  if (!wx.size || !wy.length) return false;
-  const common = wy.filter((w) => wx.has(w)).length;
-  return common / Math.max(wx.size, wy.length) >= 0.6;
-}
-
-function addMemory(text) {
-  const t = String(text).trim().slice(0, 500);
-  if (!t) return null;
-  const list = readMemories();
-  const i = list.findIndex((m) => similar(m.text, t));
-  if (i !== -1) {
-    list[i] = { ...list[i], text: t, at: new Date().toISOString() };
-  } else {
-    list.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: t, at: new Date().toISOString() });
-  }
-  writeMemories(list.slice(-200));
-  return t;
-}
-
-function forgetMemory(text) {
-  const list = readMemories();
-  const kept = list.filter((m) => !similar(m.text, text));
-  if (kept.length === list.length) return [];
-  writeMemories(kept);
-  return list.filter((m) => similar(m.text, text)).map((m) => m.text);
-}
+// Budget, filter and archive: memory.js (#216).
 
 function parseAction(kind, arg) {
   const [first, ...rest] = arg.split("|").map((x) => x.trim());
@@ -244,17 +202,19 @@ function parseAction(kind, arg) {
 }
 
 function applyMemoryTags(raw) {
-  const memorized = [], forgotten = [], actions = [];
+  const memorized = [], forgotten = [], refused = [], actions = [];
   const ex = tools.extract(raw);
   const proposals = ex.proposals;
+  // forgetting first: merging two memories ([[OUBLIER: a]] [[OUBLIER: b]] [[MEMOIRE: a+b]]) frees room for the new one
   const text = ex.text
-    .replace(/\[\[\s*MEMOIRE\s*:\s*([\s\S]+?)\]\]/gi, (_, f) => {
-      const t = addMemory(f);
-      if (t) memorized.push(t);
+    .replace(/\[\[\s*OUBLIER\s*:\s*([\s\S]+?)\]\]/gi, (_, f) => {
+      forgotten.push(...memory.forget(f));
       return "";
     })
-    .replace(/\[\[\s*OUBLIER\s*:\s*([\s\S]+?)\]\]/gi, (_, f) => {
-      forgotten.push(...forgetMemory(f));
+    .replace(/\[\[\s*MEMOIRE\s*:\s*([\s\S]+?)\]\]/gi, (_, f) => {
+      const r = memory.add(f);
+      if (r && r.ok) memorized.push(r.text);
+      else if (r) refused.push({ text: r.text, reason: r.reason });
       return "";
     })
     .replace(/\[\[\s*(RAPPEL|MINUTEUR|POMODORO|NOTEPERSO|NOTE|TACHES)\s*(?::\s*([\s\S]*?))?\]\]/gi, (_, kind, arg) => {
@@ -263,7 +223,7 @@ function applyMemoryTags(raw) {
       return "";
     })
     .trim();
-  return { text, memorized, forgotten, proposals, actions };
+  return { text, memorized, forgotten, refused, proposals, actions };
 }
 
 // The system prompt in two parts (#199): a start that stays the same from one question to the next, which providers
@@ -271,7 +231,6 @@ function applyMemoryTags(raw) {
 function systemParts() {
   const st = readSettings();
   const { profile, preferences, length } = st;
-  const memories = readMemories();
   let p = prompts.dialogText(st.prompts, { length: LENGTHS[length] });
   p += `\n\nPETITES ACTIONS (balises à mettre tout à la fin de ta réponse, jamais lues à voix haute ; dis juste en une phrase ce que tu as fait) :
 - Rappel (« rappelle-moi dans 20 minutes de … ») : [[RAPPEL: minutes | ce qu'il faut rappeler]]. Convertis l'heure demandée en minutes à partir de maintenant.
@@ -283,13 +242,12 @@ function systemParts() {
 Ces actions ne marchent que tant que la fenêtre de Jarvis est ouverte ; dis-le si on te demande un rappel lointain.
 CALCULS ET CONVERSIONS : calcule avec soin, étape par étape dans ta tête, et donne le résultat exact (arrondi raisonnable) dans une phrase facile à dire, avec l'unité en toutes lettres.`;
   p += tools.promptSection({ results: false });
+  p += historySearch.promptSection();
   const ext = profileSource.promptText(st);
   if (ext) p += `\n\nPROFIL DE L'UTILISATEUR (${st.profileSource === "file" ? "lu dans son fichier" : "lu à son adresse web"}) :\n${ext}`;
   if (profile.trim()) p += `\n\nPROFIL DE L'UTILISATEUR (écrit par lui-même) :\n${profile.trim()}`;
   if (preferences.trim()) p += `\n\nSES PRÉFÉRENCES POUR TES RÉPONSES (à respecter) :\n${preferences.trim()}`;
-  if (memories.length) {
-    p += `\n\nCE QUE TU AS RETENU DE VOS CONVERSATIONS :\n` + memories.map((m) => "- " + m.text).join("\n");
-  }
+  p += memory.promptBlock();
   p += `\n\nSers-toi de tout cela pour personnaliser tes réponses, naturellement, sans le réciter.`;
   p += langLine();
 
@@ -548,11 +506,14 @@ async function cleanDictation(text) {
 }
 
 // meetingsRead: ids of the meeting notes already in extra (#200), not read again.
-async function askGemini(history, extra = "", images = false, meetingsRead = []) {
+// sessionId: the conversation in progress, left out of the search in past conversations (#218).
+async function askGemini(history, extra = "", images = false, meetingsRead = [], { sessionId = "" } = {}) {
   let r = await completeChat(history, { extra, images });
   if (r.error) return { error: r.error };
-  let asked = meetingCtx.parseReadTags(r.raw);
-  let { text, memorized, forgotten, proposals, actions } = applyMemoryTags(asked.text);
+  // [[LIRE_REUNION]] and [[CHERCHER_CONVERSATIONS]] are read in the same turn
+  const parseAsks = (raw) => { const a = meetingCtx.parseReadTags(raw); const h = historySearch.parseTags(a.text); return { text: h.text, ids: a.ids, queries: h.queries }; };
+  let asked = parseAsks(r.raw);
+  let { text, memorized, forgotten, refused, proposals, actions } = applyMemoryTags(asked.text);
   // Local reading tools (web search, page, screen…) run now and their result goes back to the model as untrusted data.
   // Whatever it proposes after that is flagged: it is always confirmed again and never "always allowed".
   const reads = [];
@@ -566,7 +527,10 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [])
     return asked.ids.map((tag) => meetingCtx.resolve(tag, all)).filter((m) => m && !readIds.has(m.id) && readIds.add(m.id));
   };
   let toRead = pendingMeetings();
-  for (let round = 0; round < 2 && (pendingReads.length || toRead.length); round++) {
+  const searched = new Set();
+  const pendingSearches = () => asked.queries.filter((q) => { const k = historySearch.norm(q); return !searched.has(k) && searched.add(k); });
+  let toSearch = pendingSearches();
+  for (let round = 0; round < 2 && (pendingReads.length || toRead.length || toSearch.length); round++) {
     if (pendingReads.length) {
       const done = await localTools.runReads(pendingReads.slice(0, 3));
       reads.push(...done.reads);
@@ -578,11 +542,19 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [])
       for (const m of toRead) reads.push({ tool: "reunion", label: `réunion « ${m.title || "Sans titre"} »` });
       console.log(`[Jarvis] Notes de réunion lues à la demande : ${toRead.length}`);
     }
+    for (const q of toSearch) {
+      // past conversations asked by the model ([[CHERCHER_CONVERSATIONS: mots]]), the current one left out
+      const found = historySearch.search(SESSIONS_DIR, q, { exclude: sessionId });
+      extra += historySearch.context(found, q);
+      reads.push({ tool: "conversations", label: `conversations passées « ${q} »` });
+      console.log(`[Jarvis] Contexte : recherche dans les conversations passées, ${found.length} extrait(s) ajouté(s)`);
+    }
     const r2 = await completeChat(history, { extra, images });
     if (r2.error) { text = text || r2.error; break; }
     r = r2;
-    asked = meetingCtx.parseReadTags(r2.raw);
+    asked = parseAsks(r2.raw);
     toRead = pendingMeetings();
+    toSearch = pendingSearches();
     // a page or a transcript must not be able to write Jarvis's memory
     const t2 = applyMemoryTags(asked.text.replace(/\[\[\s*(MEMOIRE|OUBLIER)\s*:[\s\S]*?\]\]/gi, ""));
     text = t2.text; actions = actions.concat(t2.actions);
@@ -604,7 +576,7 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [])
   if (memorized.length) console.log("[Jarvis] Retenu :", memorized.join(" | "));
   return {
     text: text || (proposals.length || actions.length ? "C'est noté." : "Je n'ai pas de réponse à ça, désolé."),
-    memorized, forgotten, proposals, actions,
+    memorized, forgotten, memoryRefused: refused, proposals, actions,
     reads: reads.map((x) => ({ label: x.label, error: x.error || "" })),
     via: r.via,
   };
@@ -612,6 +584,23 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [])
 
 const ID_RE = /^[0-9A-Za-z-]{5,40}$/;
 const sessionFile = (id) => path.join(SESSIONS_DIR, id + ".json");
+
+// Past 40 messages, the start of the conversation is summarized once per slice and cached in its file (#220).
+async function longHistory(history, sid) {
+  let cached = null;
+  try { cached = sid ? readSession(sid) : null; } catch (_) {}
+  const r = await historySummary.prepare(history, {
+    cached,
+    summarize: async (system, text) => {
+      const out = await completeChat([{ role: "user", text }], { system, budget: 15000, maxTokens: 1024 });
+      return out.error ? null : out.raw;
+    },
+    save: (data) => { if (sid) historySummary.store(sessionFile(sid), data); },
+  });
+  if (r.summarized) console.log(`[Jarvis] Contexte : résumé des ${r.summarized} premiers messages (${r.fresh ? "nouveau" : "en cache"}) + ${history.length - r.summarized} récents`);
+  else if (history.length > historySummary.LIMIT) console.log(`[Jarvis] Contexte : pas de résumé, ${historySummary.LIMIT} derniers messages sur ${history.length}`);
+  return r;
+}
 
 function makeTitle(messages) {
   const first = messages.find((m) => m.role === "user");
@@ -652,7 +641,7 @@ function writeSession(id, messages) {
   fs.mkdirSync(SESSIONS_DIR, { recursive: true });
   const old = readSession(id);
   const now = new Date().toISOString();
-  const s = { id, startedAt: old ? old.startedAt : now, updatedAt: now, title: makeTitle(clean), messages: clean };
+  const s = { id, startedAt: old ? old.startedAt : now, updatedAt: now, title: makeTitle(clean), messages: clean, ...historySummary.keep(old, clean) };
   fs.writeFileSync(sessionFile(id), JSON.stringify(s, null, 2), "utf8");
   return true;
 }
@@ -1258,12 +1247,16 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true });
     }
     if (req.method === "POST" && url === "/api/chat") {
-      const { history } = await readBody(req);
+      const { history, sessionId } = await readBody(req);
       if (!Array.isArray(history) || history.length === 0)
         return sendJson(res, 400, { error: "Message vide." });
+      const sid = ID_RE.test(String(sessionId || "")) ? String(sessionId) : "";
       const lastUser = [...history].reverse().find((m) => m && m.role === "user");
       const mc = meetingContext(lastUser && lastUser.text);
-      const answer = await askGemini(history.slice(-40), mc.extra, false, mc.read);
+      const hc = await longHistory(history, sid);
+      const mi = memory.info();
+      if (mi.count) console.log(`[Jarvis] Contexte : mémoire de ${mi.count} souvenir(s), pleine à ${mi.percent} % (${mi.used}/${mi.budget} caractères)`);
+      const answer = await askGemini(hc.messages, mc.extra, false, mc.read, { sessionId: sid });
       if (!answer.error) stats.addDialogue();
       return sendJson(res, 200, answer);
     }
@@ -1464,7 +1457,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { prompts: st.prompts, defaults: prompts.DEFAULTS, max: prompts.MAX });
     }
     if (url === "/api/settings") {
-      if (req.method === "GET") return sendJson(res, 200, { ...readSettings(), memories: readMemories() });
+      if (req.method === "GET") { const mv = memory.view(); return sendJson(res, 200, { ...readSettings(), memories: mv.items, memoryInfo: mv.info }); }
       if (req.method === "PUT") return sendJson(res, 200, saveSettings(await readBody(req)));
     }
     if (req.method === "POST" && url === "/api/profile-source/test") {
@@ -1473,15 +1466,8 @@ const server = http.createServer(async (req, res) => {
       if (st.profileSource === "text") return sendJson(res, 200, { ok: false, error: "Aucune source externe choisie.", preview: "" });
       return sendJson(res, 200, profileSource.preview(await profileSource.read(st, { force: true })));
     }
-    if (req.method === "DELETE" && url === "/api/memories") {
-      writeMemories([]);
-      return sendJson(res, 200, { ok: true });
-    }
-    const mm = url.match(/^\/api\/memories\/([0-9a-z]{4,40})$/);
-    if (req.method === "DELETE" && mm) {
-      writeMemories(readMemories().filter((m) => m.id !== mm[1]));
-      return sendJson(res, 200, { ok: true });
-    }
+    // Settings > Memory (memory.js, #216)
+    if (memory.handle(req, res, url, { sendJson })) return;
 
     if (req.method === "GET" && url === "/api/agenda") {
       const force = /[?&]refresh=1/.test(req.url);
@@ -1841,6 +1827,11 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
     }
 
     if (req.method === "GET" && url === "/api/sessions") return sendJson(res, 200, listSessions());
+    // search field of the history drawer (#218)
+    if (req.method === "GET" && url === "/api/sessions-search") {
+      const q = new URL(req.url, "http://x").searchParams.get("q") || "";
+      return sendJson(res, 200, historySearch.search(SESSIONS_DIR, q.slice(0, 200), { limit: 30 }));
+    }
     const m = url.match(/^\/api\/sessions\/([^/]+)$/);
     if (m) {
       const id = decodeURIComponent(m[1]);

@@ -1,6 +1,24 @@
 // 日本語 (ja) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ja = {
   strings: {
+    // bounded memory and search in past conversations (memory.js, history-search.js, #216, #218)
+    "Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, il fusionne des souvenirs proches. Les souvenirs archivés restent ici mais ne sont plus envoyés à l'IA.": "記憶の容量は速さを保つために固定です。いっぱいになると、似た記憶をまとめます。アーカイブした記憶はここに残りますが、AI には送られません。",
+    "Taille de la mémoire": "記憶の容量",
+    "Petite (1500 caractères)": "小（1500 文字）",
+    "Normale (3000 caractères)": "標準（3000 文字）",
+    "Grande (5000 caractères)": "大（5000 文字）",
+    "Très grande (8000 caractères)": "特大（8000 文字）",
+    "Archivé": "アーカイブ済み",
+    "Remettre": "戻す",
+    "Remettre ce souvenir dans ce que Jarvis utilise": "この記憶を Jarvis が使う内容に戻す",
+    "Mémoire pleine : oublie un souvenir avant d'en remettre un.": "記憶がいっぱいです。別の記憶を戻す前に、どれかを忘れさせてください。",
+    "Ignoré : ressemble à une consigne pour l'IA": "無視：AI への指示のように見えます",
+    "Ignoré : adresse web suspecte": "無視：不審なウェブアドレス",
+    "Ignoré : caractères invisibles": "無視：見えない文字",
+    "Chercher dans les conversations…": "会話を検索…",
+    "Chercher dans les conversations": "会話を検索",
+    "Aucune conversation ne correspond.": "一致する会話はありません。",
+    "Demande « tu te souviens de ce qu'on avait dit sur le devis ? » : Jarvis cherche dans vos anciennes conversations. Tu peux aussi chercher dans l'historique (☰).": "「見積もりについて何て話したか覚えてる？」と聞くと、Jarvis が過去の会話を探します。履歴（☰）でも検索できます。",
     "Jamais autorisé": "常に禁止",
     "Sites, applis ou dossiers que Jarvis ne touchera jamais, même avec « Toujours autoriser ». Un par ligne ou séparés par des virgules (ex. : banque.fr, Spotify, un chemin de dossier).": "「常に許可」にしていても、Jarvis が決して操作しないサイト・アプリ・フォルダ。1 行に 1 つ、またはカンマ区切り（例：bank.com、Spotify、フォルダのパス）。",
     "Tu as souvent confirmé :": "何度も確認したもの：",
@@ -1331,6 +1349,13 @@ I18N_PACKS.ja = {
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
+    // bounded memory and search in past conversations (memory.js, history-search.js, #216, #218)
+    "^Mémoire remplie à (\\d+) % \\((\\d+) sur (\\d+) caractères\\)$": "記憶の使用率 $1%（$3 文字中 $2 文字）",
+    "^Pas retenu, mémoire pleine : (.+)$": "記憶されませんでした（記憶がいっぱい）：$1",
+    "^Pas retenu, ressemble à une consigne : (.+)$": "記憶されませんでした（指示のように見えます）：$1",
+    "^Pas retenu, adresse web suspecte : (.+)$": "記憶されませんでした（不審なウェブアドレス）：$1",
+    "^Pas retenu, caractères invisibles : (.+)$": "記憶されませんでした（見えない文字）：$1",
+    "^Lu : conversations passées « (.+) »$": "読み取り：過去の会話「$1」",
     "^Refusé : « (.+) » est dans ta liste « Jamais » \\(Réglages > Contrôle de l'ordinateur\\)\\.$": "拒否しました：「$1」は「常に禁止」リストにあります（設定 > パソコンの操作）。",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "^(\\d+) outil\\(s\\)$": "ツール $1 個",

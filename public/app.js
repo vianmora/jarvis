@@ -905,7 +905,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false } = {
         signal: thinking.signal,
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ history: historyForModel(), fromShortcut: withScreen && fromShortcut }),
+        body: JSON.stringify({ history: historyForModel(), sessionId: session.id, fromShortcut: withScreen && fromShortcut }),
       });
       reply = await res.json();
     } catch (_) {
@@ -935,6 +935,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false } = {
       for (const a of reply.actions || []) if (window.handleJarvisAction) window.handleJarvisAction(a);
       for (const m of reply.memorized || []) addMsg("memo", "Retenu : " + m);
       for (const m of reply.forgotten || []) addMsg("memo", "Oublié : " + m);
+      for (const m of reply.memoryRefused || []) addMsg("memo", (MEMORY_REFUSED[m.reason] || MEMORY_REFUSED.injection) + m.text);
       await say(reply.text, true, typeof reply.via === "string" ? reply.via : "");
     }
   } finally {
@@ -1183,6 +1184,9 @@ function closeDrawer() {
 async function showList() {
   $("drawer-title").textContent = "Historique";
   $("drawer-detail").hidden = true;
+  $("history-search-box").hidden = false;
+  const q = $("history-search").value.trim();
+  if (q) return showSearch(q);
   const list = $("drawer-list");
   list.hidden = false;
   list.innerHTML = "";
@@ -1219,12 +1223,54 @@ async function showList() {
   }
 }
 
+// Search in past conversations (#218): the best extract of each matching session.
+let searchSeq = 0;
+async function showSearch(q) {
+  const seq = ++searchSeq;
+  let found = [];
+  try { found = await (await fetch("/api/sessions-search?q=" + encodeURIComponent(q))).json(); } catch (_) {}
+  if (seq !== searchSeq) return;
+  const list = $("drawer-list");
+  list.hidden = false;
+  list.innerHTML = "";
+  if (!found.length) {
+    const p = document.createElement("p");
+    p.className = "empty";
+    p.textContent = tr("Aucune conversation ne correspond.");   // #drawer-list is skipped by i18n.js
+    list.appendChild(p);
+    return;
+  }
+  for (const s of found) {
+    const b = document.createElement("button");
+    b.className = "sess" + (s.id === session.id ? " current" : "");
+    const title = document.createElement("span");
+    title.className = "sess-title";
+    title.textContent = s.title;
+    const meta = document.createElement("span");
+    meta.className = "sess-meta";
+    meta.textContent = s.at ? fmtDate(s.at) : "";
+    const snip = document.createElement("span");
+    snip.className = "sess-snippet";
+    snip.setAttribute("data-noi18n", "");
+    snip.textContent = s.snippet;
+    b.append(title, meta, snip);
+    b.addEventListener("click", () => showDetail(s.id));
+    list.appendChild(b);
+  }
+}
+let searchTimer = null;
+$("history-search").addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(showList, 250);
+});
+
 async function showDetail(id) {
   let s;
   try { s = await (await fetch("/api/sessions/" + encodeURIComponent(id))).json(); } catch (_) { return; }
   if (!s || !s.messages) return;
   viewing = s;
   $("drawer-list").hidden = true;
+  $("history-search-box").hidden = true;
   $("drawer-detail").hidden = false;
   $("drawer-title").textContent = s.title;
   $("detail-meta").textContent = `Commencée le ${fmtDate(s.startedAt, true)} · ${s.messages.length} messages`;
@@ -1381,7 +1427,37 @@ async function refreshKeyState() {
   } catch (_) { return true; }
 }
 
-function renderMemories(list) {
+// Bounded memory (#216): why a fact was not kept, why a saved one is not sent to the AI.
+const MEMORY_REFUSED = {
+  full: "Pas retenu, mémoire pleine : ",
+  injection: "Pas retenu, ressemble à une consigne : ",
+  link: "Pas retenu, adresse web suspecte : ",
+  invisible: "Pas retenu, caractères invisibles : ",
+};
+const MEMORY_BLOCKED = {
+  injection: "Ignoré : ressemble à une consigne pour l'IA",
+  link: "Ignoré : adresse web suspecte",
+  invisible: "Ignoré : caractères invisibles",
+};
+
+function renderMemoryInfo(info) {
+  if (!info) return;
+  const g = $("memory-gauge");
+  g.textContent = `Mémoire remplie à ${info.percent} % (${info.used} sur ${info.budget} caractères)`;
+  g.classList.toggle("full", info.percent >= 90);
+  $("memory-budget").value = String(info.budget);
+}
+
+async function reloadMemories() {
+  try {
+    const v = await (await fetch("/api/memories")).json();
+    renderMemories(v.items || [], v.info);
+  } catch (_) {}
+}
+
+function renderMemories(list, info) {
+  renderMemoryInfo(info);
+  $("memory-msg").hidden = true;
   const ul = $("memory-list");
   ul.innerHTML = "";
   if (!list.length) {
@@ -1393,20 +1469,44 @@ function renderMemories(list) {
     return;
   }
   $("memory-clear").hidden = false;
-  for (const m of list.slice().reverse()) {
+  // used memories first, then archived ones, most recent first
+  const order = list.slice().reverse().sort((a, b) => (a.archived ? 1 : 0) - (b.archived ? 1 : 0));
+  for (const m of order) {
     const li = document.createElement("li");
     const span = document.createElement("span");
     span.textContent = m.text;
+    const tag = m.blocked ? MEMORY_BLOCKED[m.blocked] || MEMORY_BLOCKED.injection : m.archived ? "Archivé" : "";
+    if (m.blocked) li.className = "blocked";
+    else if (m.archived) li.className = "archived";
+    if (tag) {
+      const t = document.createElement("small");
+      t.className = "memory-tag";
+      t.textContent = tr(tag);   // #memory-list is skipped by i18n.js: interface words are translated here
+      span.appendChild(t);
+    }
+    if (m.archived && !m.blocked) {
+      const back = document.createElement("button");
+      back.className = "memory-restore";
+      back.textContent = tr("Remettre");
+      back.title = tr("Remettre ce souvenir dans ce que Jarvis utilise");
+      back.addEventListener("click", async () => {
+        let v = null;
+        try { v = await (await fetch("/api/memories/" + encodeURIComponent(m.id) + "/restore", { method: "POST" })).json(); } catch (_) {}
+        if (!v) return;
+        renderMemories(v.items || [], v.info);
+        if (v.error === "full") { $("memory-msg").textContent = "Mémoire pleine : oublie un souvenir avant d'en remettre un."; $("memory-msg").hidden = false; }
+      });
+      li.append(span, back);
+    } else li.append(span);
     const del = document.createElement("button");
     del.textContent = "✕";
     del.title = "Oublier";
     del.setAttribute("aria-label", "Oublier ce souvenir");
     del.addEventListener("click", async () => {
       await fetch("/api/memories/" + encodeURIComponent(m.id), { method: "DELETE" }).catch(() => {});
-      li.remove();
-      if (!$("memory-list").children.length) renderMemories([]);
+      reloadMemories();
     });
-    li.append(span, del);
+    li.append(del);
     ul.appendChild(li);
   }
 }
@@ -1420,7 +1520,7 @@ async function loadSettings() {
     $("profile-file").value = s.profileFile || "";
     $("profile-url").value = s.profileUrl || "";
     showProfileSource();
-    renderMemories(s.memories || []);
+    renderMemories(s.memories || [], s.memoryInfo);
   } catch (_) {}
 }
 
@@ -1470,6 +1570,10 @@ $("settings-save").addEventListener("click", async () => {
   }
 });
 
+$("memory-budget").addEventListener("change", async () => {
+  await fetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ memoryBudget: Number($("memory-budget").value) }) }).catch(() => {});
+  reloadMemories();
+});
 $("memory-clear").addEventListener("click", async () => {
   if (!confirm("Effacer tout ce que Jarvis a retenu ?")) return;
   await fetch("/api/memories", { method: "DELETE" }).catch(() => {});
