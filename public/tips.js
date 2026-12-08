@@ -24,6 +24,7 @@
     { id: "memory", text: "Jarvis retient ce que tu lui confies d'important ; dis « oublie que… » ou efface un souvenir dans les Réglages." },
     { id: "profile", text: "Dans Réglages > Ton profil, dis qui tu es : Jarvis adaptera ses réponses." },
     { id: "notes-mode", text: "L'onglet Réunions (le premier en haut, ouvert au lancement) sert à prendre des notes de réunion." },
+    { id: "meetings-split", text: "Dans Réunions, les rendez-vous à venir sont en haut et tes réunions passées juste en dessous, séparés par un titre." },
     { id: "perso-notes", text: "L'onglet Notes garde tes notes perso : dis « nouvelle note perso » à Jarvis, il ouvre une note et t'écoute." },
     { id: "meeting-recall", text: "Demande « qu'est-ce qu'on s'était dit avec Paul ? » : Jarvis retrouve la bonne note de réunion et te répond." },
     { id: "new-note", text: "« + Nouvelle note » ouvre une note et lance l'enregistrement : ton micro et le son de ton PC sont enregistrés à part." },

@@ -19,8 +19,8 @@
   // ---- styles (kept here so style.css stays untouched) ----
   const css = document.createElement("style");
   css.textContent = `
-/* In the page flow under the top bar, so it never covers the tabs (#188). */
-.pc-banner { position: relative; z-index: 5; flex: 0 0 auto; align-self: center; margin: 0 auto 8px; display: flex; align-items: center; gap: 10px; max-width: min(640px, 92vw);
+/* In the page flow under the top bar, so it never covers the tabs (#188). z-index stays below the top bar (2): even if it overlaps, the round buttons win (#206). */
+.pc-banner { position: relative; z-index: 1; flex: 0 0 auto; align-self: center; margin: 0 auto 8px; display: flex; align-items: center; gap: 10px; max-width: min(640px, 92vw);
   background: var(--couleur-orange-50); color: var(--couleur-orange-600); border: 1px solid currentColor; border-radius: 999px; padding: 6px 8px 6px 14px; font-size: 0.9rem; box-shadow: 0 4px 16px rgba(0,0,0,.12); }
 .pc-banner span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pc-banner button { flex: none; }

@@ -1,6 +1,8 @@
 // Русский (ru) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ru = {
   strings: {
+    "Passées": "Прошедшие",
+    "Dans Réunions, les rendez-vous à venir sont en haut et tes réunions passées juste en dessous, séparés par un titre.": "Во вкладке «Встречи» предстоящие события вверху, а прошедшие встречи сразу под ними, под отдельным заголовком.",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "Serveurs MCP (plugins)": "Серверы MCP (плагины)",
     "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis te propose chaque appel dans la discussion ; rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "Сервер MCP даёт Jarvis новые инструменты (файлы, GitHub, календарь, база данных…). Jarvis предлагает каждый вызов в чате; ничего не выполняется, пока ты не нажмёшь «Подтвердить». То, что возвращает инструмент, считается ненадёжными данными.",

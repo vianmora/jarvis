@@ -1,6 +1,8 @@
 // Português (pt) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.pt = {
   strings: {
+    "Passées": "Passadas",
+    "Dans Réunions, les rendez-vous à venir sont en haut et tes réunions passées juste en dessous, séparés par un titre.": "Em Reuniões, os compromissos futuros ficam no topo e as reuniões passadas logo abaixo, separados por um título.",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "Serveurs MCP (plugins)": "Servidores MCP (plugins)",
     "Un serveur MCP apporte de nouveaux outils à Jarvis (fichiers, GitHub, agenda, base de données…). Jarvis te propose chaque appel dans la discussion ; rien ne part avant ton « Confirmer ». Ce qu'un outil renvoie est traité comme une donnée non fiable.": "Um servidor MCP traz novas ferramentas para o Jarvis (arquivos, GitHub, agenda, banco de dados…). O Jarvis propõe cada chamada no chat; nada é feito antes do seu «Confirmar». O que uma ferramenta devolve é tratado como dado não confiável.",
