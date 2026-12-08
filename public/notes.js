@@ -217,17 +217,19 @@ let notesCache = [];
 let recState = { active: false };
 window.isMeetingRecording = () => !!(recState.active && (recState.recording || recState.stopping));
 
-// Three views (#152, order #192): "notes" (Réunions tab, meetings, the default), "dialog", "perso" (Notes tab, personal notes).
+// Four views (#152, order #192): "notes" (Réunions tab, meetings, the default), "dialog", "perso" (Notes tab, personal notes),
+// "home" (cards of all tabs, #236: no tab lit, never remembered across launches).
 function showView(v) {
-  const view = v === "notes" || v === "perso" ? v : "dialog";
+  const view = v === "notes" || v === "perso" || v === "home" ? v : "dialog";
   const notes = view === "notes";
   document.documentElement.dataset.view = view;
   $("notes").hidden = !notes;
   if ($("perso")) $("perso").hidden = view !== "perso";
+  if ($("home")) $("home").hidden = view !== "home";
   $("view-notes").classList.toggle("on", notes);
   $("view-dialog").classList.toggle("on", view === "dialog");
   $("view-perso").classList.toggle("on", view === "perso");
-  localStorage.setItem("jarvis.view", view);
+  if (view !== "home") localStorage.setItem("jarvis.view", view);
   if (window.reportView) window.reportView();
   // No continuous listening outside Dialogue, or Jarvis would answer the meeting or the dictation.
   if (view !== "dialog" && listenMode === "handsfree") toggleHandsFree();

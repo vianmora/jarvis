@@ -1,6 +1,14 @@
 // 中文（简体） (zh) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.zh = {
   strings: {
+    // home page (home.js, #236)
+    "Accueil": "主页",
+    "Choisis un onglet pour commencer.": "选择一个标签开始。",
+    "Enregistre tes réunions et retrouve la transcription et des notes claires.": "录下会议，获得转写和清晰的笔记。",
+    "Parle à Jarvis ou écris-lui : il répond, rappelle et agit pour toi.": "对 Jarvis 说话或打字：它会回答、提醒并替你操作。",
+    "Écris ou dicte tes notes personnelles, rangées au même endroit.": "书写或口述个人笔记，集中存放在一处。",
+    "Découpe une tâche en étapes et reste concentré, minuteur compris.": "把任务拆成步骤并保持专注，含计时器。",
+    "Le bouton maison en haut à gauche ouvre l'accueil : tous les onglets en cartes, avec une phrase pour chacun.": "左上角的小房子按钮会打开主页：所有标签都以卡片呈现，每张附一句说明。",
     // agents (agents-ui.js, agents.js, #161)
     "Pour un agent, choisis une heure qui revient : « tous les jours à 8:00 », « en semaine à 18:00 »…": "智能体需要重复的时间：“每天 8:00”“工作日 18:00”……",
     "Agents": "智能体",

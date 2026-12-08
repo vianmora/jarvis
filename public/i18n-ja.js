@@ -1,6 +1,14 @@
 // 日本語 (ja) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ja = {
   strings: {
+    // home page (home.js, #236)
+    "Accueil": "ホーム",
+    "Choisis un onglet pour commencer.": "タブを選んで始めましょう。",
+    "Enregistre tes réunions et retrouve la transcription et des notes claires.": "会議を録音して、文字起こしと分かりやすいメモを得られます。",
+    "Parle à Jarvis ou écris-lui : il répond, rappelle et agit pour toi.": "Jarvis に話しかけるか書き込むと、答えたり、リマインドしたり、代わりに動いてくれます。",
+    "Écris ou dicte tes notes personnelles, rangées au même endroit.": "個人のメモを書くか音声で入力して、1か所にまとめます。",
+    "Découpe une tâche en étapes et reste concentré, minuteur compris.": "作業をステップに分けて集中を保ちます。タイマー付き。",
+    "Le bouton maison en haut à gauche ouvre l'accueil : tous les onglets en cartes, avec une phrase pour chacun.": "左上の家のボタンでホームを開きます。すべてのタブがカードで並び、それぞれに一文の説明があります。",
     // agents (agents-ui.js, agents.js, #161)
     "Pour un agent, choisis une heure qui revient : « tous les jours à 8:00 », « en semaine à 18:00 »…": "エージェントには繰り返す時刻を選んでください：「毎日 8:00」「平日 18:00」…",
     "Agents": "エージェント",

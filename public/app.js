@@ -1999,7 +1999,7 @@ function placeUpdateChip() {
   const cs = getComputedStyle(bar);
   const col = (bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2 * parseFloat(cs.columnGap) - bar.querySelector(".brand").offsetWidth) / 2;
   if (bar.querySelector(".top-actions").offsetWidth <= col) return;
-  const start = [$("note-back"), $("perso-back"), $("history-btn")].find((b) => b.offsetWidth > 0);
+  const start = [$("note-back"), $("perso-back"), $("history-btn"), $("home-btn")].find((b) => b.offsetWidth > 0);
   const gap = 12, rtl = getComputedStyle(bar).direction === "rtl";
   const put = () => {
     chip.style.left = (rtl ? start.offsetLeft - gap - chip.offsetWidth : start.offsetLeft + start.offsetWidth + gap) + "px";

@@ -26,6 +26,14 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
 
 (function () {
   const EN = {
+    // home page (home.js, #236)
+    "Accueil": "Home",
+    "Choisis un onglet pour commencer.": "Pick a tab to get started.",
+    "Enregistre tes réunions et retrouve la transcription et des notes claires.": "Record your meetings and get the transcript and clear notes.",
+    "Parle à Jarvis ou écris-lui : il répond, rappelle et agit pour toi.": "Talk or write to Jarvis: it answers, reminds you and acts for you.",
+    "Écris ou dicte tes notes personnelles, rangées au même endroit.": "Write or dictate your personal notes, all kept in one place.",
+    "Découpe une tâche en étapes et reste concentré, minuteur compris.": "Break a task into steps and stay focused, timer included.",
+    "Le bouton maison en haut à gauche ouvre l'accueil : tous les onglets en cartes, avec une phrase pour chacun.": "The house button at the top left opens the home page: every tab as a card, with one sentence each.",
     // agents (agents-ui.js, agents.js, #161)
     "Pour un agent, choisis une heure qui revient : « tous les jours à 8:00 », « en semaine à 18:00 »…": "For an agent, pick a time that comes back: “every day at 8:00”, “on weekdays at 18:00”…",
     "Agents": "Agents",

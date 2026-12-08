@@ -1,6 +1,14 @@
 // हिन्दी (hi) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.hi = {
   strings: {
+    // home page (home.js, #236)
+    "Accueil": "होम",
+    "Choisis un onglet pour commencer.": "शुरू करने के लिए कोई टैब चुनें।",
+    "Enregistre tes réunions et retrouve la transcription et des notes claires.": "अपनी मीटिंग रिकॉर्ड करें और ट्रांसक्रिप्ट व साफ़ नोट्स पाएँ।",
+    "Parle à Jarvis ou écris-lui : il répond, rappelle et agit pour toi.": "Jarvis से बोलें या लिखें: वह जवाब देता है, याद दिलाता है और आपके लिए काम करता है।",
+    "Écris ou dicte tes notes personnelles, rangées au même endroit.": "अपने निजी नोट लिखें या बोलकर लिखवाएँ, सब एक ही जगह।",
+    "Découpe une tâche en étapes et reste concentré, minuteur compris.": "काम को चरणों में बाँटें और ध्यान बनाए रखें, टाइमर के साथ।",
+    "Le bouton maison en haut à gauche ouvre l'accueil : tous les onglets en cartes, avec une phrase pour chacun.": "ऊपर बाईं ओर का घर वाला बटन होम खोलता है: सभी टैब कार्ड के रूप में, हर एक के लिए एक वाक्य।",
     // agents (agents-ui.js, agents.js, #161)
     "Pour un agent, choisis une heure qui revient : « tous les jours à 8:00 », « en semaine à 18:00 »…": "एजेंट के लिए दोहराने वाला समय चुनें: “हर दिन 8:00 बजे”, “कार्यदिवसों में 18:00 बजे”…",
     "Agents": "एजेंट",
