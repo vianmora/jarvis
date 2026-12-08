@@ -1,6 +1,15 @@
 // বাংলা (bn) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.bn = {
   strings: {
+    "Jamais autorisé": "কখনো অনুমতি নয়",
+    "Sites, applis ou dossiers que Jarvis ne touchera jamais, même avec « Toujours autoriser ». Un par ligne ou séparés par des virgules (ex. : banque.fr, Spotify, un chemin de dossier).": "যেসব সাইট, অ্যাপ বা ফোল্ডার Jarvis কখনো ছোঁবে না, “সবসময় অনুমতি” দিলেও। প্রতি লাইনে একটি, বা কমা দিয়ে আলাদা (যেমন: bank.com, Spotify, ফোল্ডারের পথ)।",
+    "Tu as souvent confirmé :": "তুমি প্রায়ই নিশ্চিত করেছ:",
+    "Toujours autoriser": "সবসময় অনুমতি দিন",
+    "Pas maintenant": "এখন নয়",
+    "Proposition expirée : redemande à Jarvis.": "প্রস্তাবের মেয়াদ শেষ: Jarvis-কে আবার বলো।",
+    "Cette proposition a expiré (plus de 5 minutes) : redemande à Jarvis.": "এই প্রস্তাবের মেয়াদ শেষ (৫ মিনিটের বেশি): Jarvis-কে আবার বলো।",
+    "Réglages > Contrôle de l'ordinateur > « Jamais autorisé » : les sites, applis et dossiers que Jarvis ne touchera jamais, même si tu as coché « Toujours autoriser ».": "সেটিংস > কম্পিউটার নিয়ন্ত্রণ > “কখনো অনুমতি নয়”: যেসব সাইট, অ্যাপ ও ফোল্ডার Jarvis কখনো ছোঁবে না, “সবসময় অনুমতি” বেছে নিলেও।",
+    "En mode mains libres, dis seulement « stop » (ou « c'est tout ») pour fermer l'écoute sans rien envoyer à Jarvis.": "হ্যান্ডস-ফ্রি মোডে শুধু “থামো” (বা “এটুকুই”) বলো: শোনা বন্ধ হবে, Jarvis-কে কিছু পাঠানো হবে না।",
     "Passées": "অতীত",
     "Dans Réunions, les rendez-vous à venir sont en haut et tes réunions passées juste en dessous, séparés par un titre.": "মিটিংয়ে আসন্ন অ্যাপয়েন্টমেন্ট উপরে এবং অতীতের মিটিং ঠিক নিচে থাকে, মাঝখানে একটি শিরোনাম দিয়ে আলাদা করা।",
     // AI providers' capabilities, free tier and prices (ai-catalog.js, chain-ui.js, #204)
@@ -1322,6 +1331,7 @@ I18N_PACKS.bn = {
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
+    "^Refusé : « (.+) » est dans ta liste « Jamais » \\(Réglages > Contrôle de l'ordinateur\\)\\.$": "প্রত্যাখ্যাত: “$1” তোমার “কখনো নয়” তালিকায় আছে (সেটিংস > কম্পিউটার নিয়ন্ত্রণ)।",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "^(\\d+) outil\\(s\\)$": "$1টি টুল",
     "^✓ (\\d+) outil\\(s\\) trouvé\\(s\\) sur (.+)\\.$": "✓ $2-এ $1টি টুল পাওয়া গেছে।",

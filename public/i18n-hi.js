@@ -1,6 +1,15 @@
 // हिन्दी (hi) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.hi = {
   strings: {
+    "Jamais autorisé": "कभी अनुमति नहीं",
+    "Sites, applis ou dossiers que Jarvis ne touchera jamais, même avec « Toujours autoriser ». Un par ligne ou séparés par des virgules (ex. : banque.fr, Spotify, un chemin de dossier).": "वे साइट, ऐप या फ़ोल्डर जिन्हें Jarvis कभी नहीं छुएगा, “हमेशा अनुमति” होने पर भी। हर पंक्ति में एक, या कॉमा से अलग (जैसे: bank.com, Spotify, फ़ोल्डर का पथ)।",
+    "Tu as souvent confirmé :": "तुमने अक्सर पुष्टि की:",
+    "Toujours autoriser": "हमेशा अनुमति दें",
+    "Pas maintenant": "अभी नहीं",
+    "Proposition expirée : redemande à Jarvis.": "प्रस्ताव की अवधि समाप्त: Jarvis से दोबारा कहो।",
+    "Cette proposition a expiré (plus de 5 minutes) : redemande à Jarvis.": "इस प्रस्ताव की अवधि समाप्त हो गई (5 मिनट से ज़्यादा): Jarvis से दोबारा कहो।",
+    "Réglages > Contrôle de l'ordinateur > « Jamais autorisé » : les sites, applis et dossiers que Jarvis ne touchera jamais, même si tu as coché « Toujours autoriser ».": "सेटिंग > कंप्यूटर नियंत्रण > “कभी अनुमति नहीं”: वे साइट, ऐप और फ़ोल्डर जिन्हें Jarvis कभी नहीं छुएगा, भले ही तुमने “हमेशा अनुमति” चुना हो।",
+    "En mode mains libres, dis seulement « stop » (ou « c'est tout ») pour fermer l'écoute sans rien envoyer à Jarvis.": "हैंड्स-फ़्री मोड में सिर्फ़ “रुको” (या “बस”) कहो: सुनना बंद हो जाएगा और Jarvis को कुछ नहीं भेजा जाएगा।",
     "Passées": "बीती हुई",
     "Dans Réunions, les rendez-vous à venir sont en haut et tes réunions passées juste en dessous, séparés par un titre.": "मीटिंग में आने वाले अपॉइंटमेंट ऊपर और बीती हुई मीटिंग ठीक उनके नीचे दिखती हैं, बीच में एक शीर्षक होता है।",
     // AI providers' capabilities, free tier and prices (ai-catalog.js, chain-ui.js, #204)
@@ -1322,6 +1331,7 @@ I18N_PACKS.hi = {
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
+    "^Refusé : « (.+) » est dans ta liste « Jamais » \\(Réglages > Contrôle de l'ordinateur\\)\\.$": "अस्वीकृत: “$1” तुम्हारी “कभी नहीं” सूची में है (सेटिंग > कंप्यूटर नियंत्रण)।",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "^(\\d+) outil\\(s\\)$": "$1 टूल",
     "^✓ (\\d+) outil\\(s\\) trouvé\\(s\\) sur (.+)\\.$": "✓ $2 पर $1 टूल मिले।",

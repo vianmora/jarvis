@@ -182,8 +182,31 @@
     if (state.families.download) domains("downloadDomains", "Sites autorisés pour les téléchargements");
     if (state.families.browser) domains("browserDomains", "Sites autorisés pour le navigateur piloté");
 
+    // "never" list (#224): wins over "always allow"
+    sec.append(el("h3", "", "Jamais autorisé"));
+    sec.append(el("p", "muted small", "Sites, applis ou dossiers que Jarvis ne touchera jamais, même avec « Toujours autoriser ». Un par ligne ou séparés par des virgules (ex. : banque.fr, Spotify, un chemin de dossier)."));
+    const nta = el("textarea"); nta.rows = 2; nta.value = (state.never || []).join(", "); nta.dataset.noi18n = "";
+    nta.addEventListener("change", () => save({ never: nta.value }));
+    sec.append(nta);
+
     // always allowed
     sec.append(el("h3", "", "Toujours autorisé"));
+    // kinds of action confirmed by hand again and again, counted from actions.log by the server
+    if ((state.suggestions || []).length) {
+      const sl = el("ul", "pc-list");
+      for (const x of state.suggestions) {
+        const li = el("li"); const t = el("span");
+        const lab = el("span", "", x.label); lab.dataset.noi18n = "";
+        const cnt = el("span", "", " (" + x.count + "×)"); cnt.dataset.noi18n = "";
+        t.append(el("span", "", "Tu as souvent confirmé :"), el("span", "", " "), lab, cnt);
+        const yes = el("button", "pill-btn", "Toujours autoriser"); yes.type = "button";
+        yes.addEventListener("click", () => save({ alwaysAdd: x.key }));
+        const no = el("button", "link-btn", "Pas maintenant"); no.type = "button";
+        no.addEventListener("click", () => save({ dismissSuggestion: x.key }));
+        li.append(t, yes, no); sl.append(li);
+      }
+      sec.append(sl);
+    }
     if (!state.always.length) sec.append(el("p", "muted small", "Rien pour l'instant. Coche « Toujours autoriser » sur une proposition pour ne plus avoir à la confirmer (jamais pour le clavier, l'impression, les séquences ou ce qui vient d'une page web)."));
     else {
       const ul = el("ul", "pc-list");
@@ -282,7 +305,9 @@
     const ok = el("button", "pill-btn primary", "Confirmer"); ok.type = "button";
     actions.append(no, ok);
 
-    const finish = () => { ok.remove(); no.remove(); if (alwaysBox) alwaysBox.disabled = true; if (window.pendingToolConfirm === voice) window.pendingToolConfirm = null; };
+    // A card left alone expires (the server refuses it too): a confirmation long after the request is not a confirmation (#224).
+    const expiry = setTimeout(() => { if (!ok.isConnected) return; finish(); card.classList.add("cancelled"); status.textContent = T("Proposition expirée : redemande à Jarvis."); }, p.expiresIn || 300000);
+    const finish = () => { clearTimeout(expiry); ok.remove(); no.remove(); if (alwaysBox) alwaysBox.disabled = true; if (window.pendingToolConfirm === voice) window.pendingToolConfirm = null; };
     const run = async (by) => {
       ok.disabled = no.disabled = true;
       status.textContent = T("En cours…");

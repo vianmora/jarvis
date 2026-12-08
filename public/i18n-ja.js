@@ -1,6 +1,15 @@
 // 日本語 (ja) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ja = {
   strings: {
+    "Jamais autorisé": "常に禁止",
+    "Sites, applis ou dossiers que Jarvis ne touchera jamais, même avec « Toujours autoriser ». Un par ligne ou séparés par des virgules (ex. : banque.fr, Spotify, un chemin de dossier).": "「常に許可」にしていても、Jarvis が決して操作しないサイト・アプリ・フォルダ。1 行に 1 つ、またはカンマ区切り（例：bank.com、Spotify、フォルダのパス）。",
+    "Tu as souvent confirmé :": "何度も確認したもの：",
+    "Toujours autoriser": "常に許可",
+    "Pas maintenant": "今はしない",
+    "Proposition expirée : redemande à Jarvis.": "提案の有効期限が切れました。もう一度 Jarvis に頼んでください。",
+    "Cette proposition a expiré (plus de 5 minutes) : redemande à Jarvis.": "この提案は期限切れです（5 分以上経過）。もう一度 Jarvis に頼んでください。",
+    "Réglages > Contrôle de l'ordinateur > « Jamais autorisé » : les sites, applis et dossiers que Jarvis ne touchera jamais, même si tu as coché « Toujours autoriser ».": "設定 > パソコンの操作 > 「常に禁止」：「常に許可」にしていても、Jarvis が決して操作しないサイト・アプリ・フォルダ。",
+    "En mode mains libres, dis seulement « stop » (ou « c'est tout ») pour fermer l'écoute sans rien envoyer à Jarvis.": "ハンズフリーモードでは「ストップ」（または「以上」）とだけ言うと、Jarvis には何も送らずに聞き取りを終了します。",
     "Passées": "過去",
     "Dans Réunions, les rendez-vous à venir sont en haut et tes réunions passées juste en dessous, séparés par un titre.": "「会議」では、これからの予定が上に、過去の会議がその下に、見出しで区切って表示されます。",
     // AI providers' capabilities, free tier and prices (ai-catalog.js, chain-ui.js, #204)
@@ -1322,6 +1331,7 @@ I18N_PACKS.ja = {
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
+    "^Refusé : « (.+) » est dans ta liste « Jamais » \\(Réglages > Contrôle de l'ordinateur\\)\\.$": "拒否しました：「$1」は「常に禁止」リストにあります（設定 > パソコンの操作）。",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "^(\\d+) outil\\(s\\)$": "ツール $1 個",
     "^✓ (\\d+) outil\\(s\\) trouvé\\(s\\) sur (.+)\\.$": "✓ $2 でツールが $1 個見つかりました。",
