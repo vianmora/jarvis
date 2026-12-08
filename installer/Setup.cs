@@ -12,11 +12,11 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Jarvis Setup")]
 [assembly: AssemblyProduct("Jarvis")]
-[assembly: AssemblyVersion("1.31.0.0")]
+[assembly: AssemblyVersion("1.32.0.0")]
 
 static class JarvisSetup
 {
-    public const string Version = "1.31.0";
+    public const string Version = "1.32.0";
     static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     public static readonly string Dest = Path.Combine(Local, "Programs", "Jarvis");
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Jarvis";
@@ -84,6 +84,7 @@ static class JarvisSetup
         { "mailer.js", "mailer.js" },
         { "connectors-store.js", "connectors-store.js" },
         { "machine.js", "machine.js" },
+        { "ai-catalog.js", @"public\ai-catalog.js" },
         { "ai-setup.js", @"public\ai-setup.js" },
         { "rich-select.js", @"public\rich-select.js" },
         { "chain.js", "chain.js" },

@@ -266,6 +266,14 @@ function sectionTitle(box, text) {
   return card;
 }
 
+// Big heading that splits the Réunions home in two: upcoming (agenda), then past ones.
+function groupTitle(box, text) {
+  const h = document.createElement("h3");
+  h.className = "home-group";
+  h.textContent = text;
+  box.appendChild(h);
+}
+
 function homeRow({ time, sub, title, meta, live, tag }) {
   const row = document.createElement("div");
   row.className = "home-row" + (live ? " live" : "");
@@ -297,7 +305,10 @@ function renderUpcoming() {
   const now = Date.now(), limit = new Date(); limit.setDate(limit.getDate() + 1); limit.setHours(23, 59, 59);
   const list = agendaData.events.filter((e) => !e.allDay && Date.parse(e.end) > now && Date.parse(e.start) < +limit).slice(0, 6);
   if (!list.length) return;
-  const card = sectionTitle(box, "À venir");
+  groupTitle(box, "À venir");
+  const card = document.createElement("div");
+  card.className = "list-card";
+  box.appendChild(card);
   for (const e of list) {
     const live = isLive(e);
     const started = now >= Date.parse(e.start);
@@ -326,6 +337,7 @@ function renderNotesList() {
     card.innerHTML = '<p class="empty home-empty">Aucune note pour l\'instant. Clique sur « Nouvelle note » au début d\'une réunion.</p>';
     return;
   }
+  groupTitle(box, "Passées");
   let lastDay = "", card = null;
   for (const n of notesCache) {
     const when = n.eventStart || n.createdAt;
