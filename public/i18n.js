@@ -26,6 +26,12 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
 
 (function () {
   const EN = {
+    // agents called by their name in hands-free (wake-words.js, #247)
+    "Agent appelé": "Agent called",
+    "Moins de 3 lettres : il ne pourra pas être appelé par son nom en mains libres.": "Fewer than 3 letters: it can't be called by its name in hands-free mode.",
+    "Mot courant : en mains libres, il ne répond que si son nom est précédé de « dis » ou « ok », pour éviter les faux déclenchements.": "Common word: in hands-free mode, it only answers when its name follows “hey” or “ok”, to avoid false triggers.",
+    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nora, résume la réunion », « Timo, 25 minutes sur le rapport », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté. Un nom changé dans sa fiche est reconnu aussitôt.": "Every agent also answers to its name, at the start of a sentence, here as in hands-free mode: “Nora, summarise the meeting”, “Timo, 25 minutes on the report”, “Hey Notes, buy bread”, or the name of an agent you added. A name changed on its card is recognised straight away.",
+    "En mains libres, chaque agent répond à son nom : « Nora, résume la réunion », « Timo, 25 minutes », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté.": "In hands-free mode, every agent answers to its name: “Nora, summarise the meeting”, “Timo, 25 minutes”, “Hey Notes, buy bread”, or the name of an agent you added.",
     // agent identities and examples (identity.js, home.js, agents.js)
     "Choisis un agent pour commencer.": "Pick an agent to get started.",
     "Personnaliser l'agent": "Customise the agent",

@@ -1,6 +1,12 @@
 // Português (pt) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.pt = {
   strings: {
+    // agents called by their name in hands-free (wake-words.js, #247)
+    "Agent appelé": "Agente chamado",
+    "Moins de 3 lettres : il ne pourra pas être appelé par son nom en mains libres.": "Menos de 3 letras: não poderá ser chamado pelo nome no modo mãos livres.",
+    "Mot courant : en mains libres, il ne répond que si son nom est précédé de « dis » ou « ok », pour éviter les faux déclenchements.": "Palavra comum: no modo mãos livres, só responde se o nome vier depois de “hey” ou “ok”, para evitar acionamentos por engano.",
+    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nora, résume la réunion », « Timo, 25 minutes sur le rapport », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté. Un nom changé dans sa fiche est reconnu aussitôt.": "Cada agente também responde ao seu nome, no início da frase, aqui e no modo mãos livres: “Nora, resuma a reunião”, “Timo, 25 minutos no relatório”, “Hey Notes, comprar pão”, ou o nome de um agente que você adicionou. Um nome alterado na ficha é reconhecido na hora.",
+    "En mains libres, chaque agent répond à son nom : « Nora, résume la réunion », « Timo, 25 minutes », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté.": "No modo mãos livres, cada agente responde ao seu nome: “Nora, resuma a reunião”, “Timo, 25 minutos”, “Hey Notes, comprar pão”, ou o nome de um agente que você adicionou.",
     // agent identities and examples (identity.js, home.js, agents.js)
     "Choisis un agent pour commencer.": "Escolha um agente para começar.",
     "Personnaliser l'agent": "Personalizar o agente",

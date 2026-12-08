@@ -162,7 +162,14 @@
     form.innerHTML = "";
     const name = el("input");
     name.type = "text"; name.maxLength = 40; name.value = it.name; name.dataset.noi18n = "";
-    form.append(field("Nom", name));
+    const nf = field("Nom", name);
+    // short or common names are hard to call by voice (#247): said while typing, never refused
+    const hint = el("p", "muted small");
+    const nameHint = () => { const t = window.WakeWords ? window.WakeWords.issueText(name.value || it.name) : ""; hint.textContent = T(t); hint.hidden = !t; };
+    name.addEventListener("input", nameHint);
+    nameHint();
+    nf.append(hint);
+    form.append(nf);
     const av = avatarPicker(it.avatar, it);
     form.append(field("Image", av.el));
     let pers = null, voice = null;
