@@ -22,6 +22,7 @@
     { id: "calc", text: "Jarvis sait calculer : « Combien font 18 % de 2 450 ? » ou « 5 miles en kilomètres ? »." },
     { id: "quick-note", text: "Dis « Jarvis, note que je dois rappeler le garage » : la ligne s'ajoute à ta note ouverte, ou à « Notes rapides »." },
     { id: "memory", text: "Jarvis retient ce que tu lui confies d'important ; dis « oublie que… » ou efface un souvenir dans les Réglages." },
+    { id: "past-conversations", text: "Demande « tu te souviens de ce qu'on avait dit sur le devis ? » : Jarvis cherche dans vos anciennes conversations. Tu peux aussi chercher dans l'historique (☰)." },
     { id: "profile", text: "Dans Réglages > Ton profil, dis qui tu es : Jarvis adaptera ses réponses." },
     { id: "notes-mode", text: "L'onglet Réunions (le premier en haut, ouvert au lancement) sert à prendre des notes de réunion." },
     { id: "meetings-split", text: "Dans Réunions, les rendez-vous à venir sont en haut et tes réunions passées juste en dessous, séparés par un titre." },

@@ -1,6 +1,24 @@
 // 中文（简体） (zh) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.zh = {
   strings: {
+    // bounded memory and search in past conversations (memory.js, history-search.js, #216, #218)
+    "Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, il fusionne des souvenirs proches. Les souvenirs archivés restent ici mais ne sont plus envoyés à l'IA.": "它的记忆容量固定，以保持快速：满了之后，它会合并相近的记忆。已归档的记忆仍保留在这里，但不再发送给 AI。",
+    "Taille de la mémoire": "记忆容量",
+    "Petite (1500 caractères)": "小（1500 个字符）",
+    "Normale (3000 caractères)": "标准（3000 个字符）",
+    "Grande (5000 caractères)": "大（5000 个字符）",
+    "Très grande (8000 caractères)": "很大（8000 个字符）",
+    "Archivé": "已归档",
+    "Remettre": "恢复",
+    "Remettre ce souvenir dans ce que Jarvis utilise": "把这条记忆放回 Jarvis 使用的内容中",
+    "Mémoire pleine : oublie un souvenir avant d'en remettre un.": "记忆已满：请先忘记一条记忆，再恢复另一条。",
+    "Ignoré : ressemble à une consigne pour l'IA": "已忽略：看起来像给 AI 的指令",
+    "Ignoré : adresse web suspecte": "已忽略：可疑的网址",
+    "Ignoré : caractères invisibles": "已忽略：不可见字符",
+    "Chercher dans les conversations…": "在对话中搜索…",
+    "Chercher dans les conversations": "在对话中搜索",
+    "Aucune conversation ne correspond.": "没有匹配的对话。",
+    "Demande « tu te souviens de ce qu'on avait dit sur le devis ? » : Jarvis cherche dans vos anciennes conversations. Tu peux aussi chercher dans l'historique (☰).": "问一句“你还记得我们关于报价说了什么吗？”：Jarvis 会在你们以前的对话中查找。你也可以在历史记录（☰）中搜索。",
     "Jamais autorisé": "永不允许",
     "Sites, applis ou dossiers que Jarvis ne touchera jamais, même avec « Toujours autoriser ». Un par ligne ou séparés par des virgules (ex. : banque.fr, Spotify, un chemin de dossier).": "Jarvis 永远不会碰的网站、应用或文件夹，即使勾选了“始终允许”。每行一个，或用逗号分隔（例如：bank.com、Spotify、某个文件夹路径）。",
     "Tu as souvent confirmé :": "你经常确认：",
@@ -1331,6 +1349,13 @@ I18N_PACKS.zh = {
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
+    // bounded memory and search in past conversations (memory.js, history-search.js, #216, #218)
+    "^Mémoire remplie à (\\d+) % \\((\\d+) sur (\\d+) caractères\\)$": "记忆已用 $1%（$2 / $3 个字符）",
+    "^Pas retenu, mémoire pleine : (.+)$": "未记住，记忆已满：$1",
+    "^Pas retenu, ressemble à une consigne : (.+)$": "未记住，看起来像指令：$1",
+    "^Pas retenu, adresse web suspecte : (.+)$": "未记住，可疑的网址：$1",
+    "^Pas retenu, caractères invisibles : (.+)$": "未记住，不可见字符：$1",
+    "^Lu : conversations passées « (.+) »$": "已读取：以前的对话“$1”",
     "^Refusé : « (.+) » est dans ta liste « Jamais » \\(Réglages > Contrôle de l'ordinateur\\)\\.$": "已拒绝：“$1”在你的“永不允许”列表中（设置 > 电脑控制）。",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "^(\\d+) outil\\(s\\)$": "$1 个工具",

@@ -1,6 +1,24 @@
 // Русский (ru) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ru = {
   strings: {
+    // bounded memory and search in past conversations (memory.js, history-search.js, #216, #218)
+    "Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, il fusionne des souvenirs proches. Les souvenirs archivés restent ici mais ne sont plus envoyés à l'IA.": "Его память имеет фиксированный размер, чтобы оставаться быстрой: когда она заполнена, он объединяет похожие воспоминания. Архивные воспоминания остаются здесь, но больше не отправляются ИИ.",
+    "Taille de la mémoire": "Размер памяти",
+    "Petite (1500 caractères)": "Маленький (1500 символов)",
+    "Normale (3000 caractères)": "Обычный (3000 символов)",
+    "Grande (5000 caractères)": "Большой (5000 символов)",
+    "Très grande (8000 caractères)": "Очень большой (8000 символов)",
+    "Archivé": "В архиве",
+    "Remettre": "Вернуть",
+    "Remettre ce souvenir dans ce que Jarvis utilise": "Вернуть это воспоминание в то, чем пользуется Jarvis",
+    "Mémoire pleine : oublie un souvenir avant d'en remettre un.": "Память заполнена: забудьте одно воспоминание, прежде чем вернуть другое.",
+    "Ignoré : ressemble à une consigne pour l'IA": "Пропущено: похоже на указание для ИИ",
+    "Ignoré : adresse web suspecte": "Пропущено: подозрительный веб-адрес",
+    "Ignoré : caractères invisibles": "Пропущено: невидимые символы",
+    "Chercher dans les conversations…": "Искать в разговорах…",
+    "Chercher dans les conversations": "Искать в разговорах",
+    "Aucune conversation ne correspond.": "Ни один разговор не подходит.",
+    "Demande « tu te souviens de ce qu'on avait dit sur le devis ? » : Jarvis cherche dans vos anciennes conversations. Tu peux aussi chercher dans l'historique (☰).": "Спросите «помнишь, что мы говорили о смете?»: Jarvis поищет в ваших прошлых разговорах. Искать можно и в истории (☰).",
     "Jamais autorisé": "Никогда не разрешено",
     "Sites, applis ou dossiers que Jarvis ne touchera jamais, même avec « Toujours autoriser ». Un par ligne ou séparés par des virgules (ex. : banque.fr, Spotify, un chemin de dossier).": "Сайты, приложения или папки, которых Jarvis никогда не коснётся, даже при «Всегда разрешать». По одному в строке или через запятую (напр.: bank.ru, Spotify, путь к папке).",
     "Tu as souvent confirmé :": "Ты часто подтверждал:",
@@ -1331,6 +1349,13 @@ I18N_PACKS.ru = {
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
+    // bounded memory and search in past conversations (memory.js, history-search.js, #216, #218)
+    "^Mémoire remplie à (\\d+) % \\((\\d+) sur (\\d+) caractères\\)$": "Память заполнена на $1 % ($2 из $3 символов)",
+    "^Pas retenu, mémoire pleine : (.+)$": "Не запомнено, память заполнена: $1",
+    "^Pas retenu, ressemble à une consigne : (.+)$": "Не запомнено, похоже на указание: $1",
+    "^Pas retenu, adresse web suspecte : (.+)$": "Не запомнено, подозрительный веб-адрес: $1",
+    "^Pas retenu, caractères invisibles : (.+)$": "Не запомнено, невидимые символы: $1",
+    "^Lu : conversations passées « (.+) »$": "Прочитано: прошлые разговоры «$1»",
     "^Refusé : « (.+) » est dans ta liste « Jamais » \\(Réglages > Contrôle de l'ordinateur\\)\\.$": "Отказано: «$1» есть в твоём списке «Никогда» (Настройки > Управление компьютером).",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "^(\\d+) outil\\(s\\)$": "инструментов: $1",

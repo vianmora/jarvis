@@ -26,6 +26,24 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
 
 (function () {
   const EN = {
+    // bounded memory and search in past conversations (memory.js, history-search.js, #216, #218)
+    "Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, il fusionne des souvenirs proches. Les souvenirs archivés restent ici mais ne sont plus envoyés à l'IA.": "Its memory has a fixed size to stay fast: when it is full, it merges similar memories. Archived memories stay here but are no longer sent to the AI.",
+    "Taille de la mémoire": "Memory size",
+    "Petite (1500 caractères)": "Small (1500 characters)",
+    "Normale (3000 caractères)": "Normal (3000 characters)",
+    "Grande (5000 caractères)": "Large (5000 characters)",
+    "Très grande (8000 caractères)": "Very large (8000 characters)",
+    "Archivé": "Archived",
+    "Remettre": "Restore",
+    "Remettre ce souvenir dans ce que Jarvis utilise": "Put this memory back into what Jarvis uses",
+    "Mémoire pleine : oublie un souvenir avant d'en remettre un.": "Memory full: forget a memory before restoring another one.",
+    "Ignoré : ressemble à une consigne pour l'IA": "Ignored: looks like an instruction for the AI",
+    "Ignoré : adresse web suspecte": "Ignored: suspicious web address",
+    "Ignoré : caractères invisibles": "Ignored: invisible characters",
+    "Chercher dans les conversations…": "Search conversations…",
+    "Chercher dans les conversations": "Search conversations",
+    "Aucune conversation ne correspond.": "No conversation matches.",
+    "Demande « tu te souviens de ce qu'on avait dit sur le devis ? » : Jarvis cherche dans vos anciennes conversations. Tu peux aussi chercher dans l'historique (☰).": "Ask “do you remember what we said about the quote?”: Jarvis searches your past conversations. You can also search in the history (☰).",
     "Jamais autorisé": "Never allowed",
     "Sites, applis ou dossiers que Jarvis ne touchera jamais, même avec « Toujours autoriser ». Un par ligne ou séparés par des virgules (ex. : banque.fr, Spotify, un chemin de dossier).": "Sites, apps or folders Jarvis will never touch, even with “Always allow”. One per line or separated by commas (e.g. bank.com, Spotify, a folder path).",
     "Tu as souvent confirmé :": "You often confirmed:",
@@ -1142,6 +1160,13 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
   };
   // sentences with a variable part
   const RULES = [
+    // bounded memory and search in past conversations (memory.js, history-search.js, #216, #218)
+    [/^Mémoire remplie à (\d+) % \((\d+) sur (\d+) caractères\)$/, "Memory $1% full ($2 of $3 characters)"],
+    [/^Pas retenu, mémoire pleine : (.+)$/, "Not remembered, memory full: $1"],
+    [/^Pas retenu, ressemble à une consigne : (.+)$/, "Not remembered, looks like an instruction: $1"],
+    [/^Pas retenu, adresse web suspecte : (.+)$/, "Not remembered, suspicious web address: $1"],
+    [/^Pas retenu, caractères invisibles : (.+)$/, "Not remembered, invisible characters: $1"],
+    [/^Lu : conversations passées « (.+) »$/, "Read: past conversations “$1”"],
     [/^Refusé : « (.+) » est dans ta liste « Jamais » \(Réglages > Contrôle de l'ordinateur\)\.$/, "Refused: “$1” is in your “Never” list (Settings > Computer control)."],
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     [/^(\d+) outil\(s\)$/, "$1 tool(s)"],
