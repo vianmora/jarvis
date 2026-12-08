@@ -212,8 +212,14 @@ function segmentsFrom(data, duration) {
 }
 
 // Whisper invents these on silence or music.
-const HALLUCINATIONS = /^(\[.*\]|\(.*\)|♪+|sous-titr|merci d'avoir regardé|thanks for watching|subtitles by|amara\.org)/i;
-const isHallucination = (t) => HALLUCINATIONS.test(t.trim());
+const HALLUCINATIONS = /^(\[.*\]|\(.*\)|\*.*\*$|♪+|sous-titr|merci d'avoir regardé|merci d'avoir suivi|n'oubliez pas de (vous )?abonner|abonnez-vous|thanks for watching|thank you for watching|please subscribe|like and subscribe|subtitles by|amara\.org|untertitel)/i;
+// A short phrase said again and again ("merci. merci. merci.") is a loop on silence or noise, not speech (#225).
+const REPEATED = /^(.{1,40}?)(?:[\s.,;:!?…-]+\1){2,}[\s.,;:!?…-]*$/i;
+const isHallucination = (t) => {
+  t = t.trim();
+  // no letter or digit at all (dots, dashes, music signs): nothing was said
+  return HALLUCINATIONS.test(t) || REPEATED.test(t) || !/[\p{L}\p{N}]/u.test(t);
+};
 
 const words = (t) => String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 2);
 // The mic hears the speakers too: drop a "Moi" segment that repeats what the PC track says at the same time.

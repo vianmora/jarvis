@@ -303,7 +303,9 @@
     log.append(card);
     log.scrollTop = log.scrollHeight;
 
-    const finish = () => { ok.remove(); no.remove(); if (window.pendingToolConfirm === confirm) window.pendingToolConfirm = null; };
+    // A card left alone for 5 minutes expires (#224).
+    const expiry = setTimeout(() => { if (!ok.isConnected) return; finish(); card.classList.add("cancelled"); status.textContent = window.tr ? window.tr("Proposition expirée : redemande à Jarvis.") : "Proposition expirée : redemande à Jarvis."; }, 5 * 60000);
+    const finish = () => { clearTimeout(expiry); ok.remove(); no.remove(); if (window.pendingToolConfirm === confirm) window.pendingToolConfirm = null; };
     const confirm = async () => {
       ok.disabled = no.disabled = true;
       status.textContent = "En cours…";

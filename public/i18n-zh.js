@@ -1,6 +1,15 @@
 // 中文（简体） (zh) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.zh = {
   strings: {
+    "Jamais autorisé": "永不允许",
+    "Sites, applis ou dossiers que Jarvis ne touchera jamais, même avec « Toujours autoriser ». Un par ligne ou séparés par des virgules (ex. : banque.fr, Spotify, un chemin de dossier).": "Jarvis 永远不会碰的网站、应用或文件夹，即使勾选了“始终允许”。每行一个，或用逗号分隔（例如：bank.com、Spotify、某个文件夹路径）。",
+    "Tu as souvent confirmé :": "你经常确认：",
+    "Toujours autoriser": "始终允许",
+    "Pas maintenant": "暂不",
+    "Proposition expirée : redemande à Jarvis.": "提议已过期：请再向 Jarvis 提一次。",
+    "Cette proposition a expiré (plus de 5 minutes) : redemande à Jarvis.": "此提议已过期（超过 5 分钟）：请再向 Jarvis 提一次。",
+    "Réglages > Contrôle de l'ordinateur > « Jamais autorisé » : les sites, applis et dossiers que Jarvis ne touchera jamais, même si tu as coché « Toujours autoriser ».": "设置 > 电脑控制 > “永不允许”：Jarvis 永远不会碰的网站、应用和文件夹，即使你勾选了“始终允许”。",
+    "En mode mains libres, dis seulement « stop » (ou « c'est tout ») pour fermer l'écoute sans rien envoyer à Jarvis.": "在免提模式下，只说“停”（或“就这样”）即可关闭聆听，不会向 Jarvis 发送任何内容。",
     "Passées": "已结束",
     "Dans Réunions, les rendez-vous à venir sont en haut et tes réunions passées juste en dessous, séparés par un titre.": "在“会议”中，即将开始的日程在上方，已结束的会议紧随其下，中间有标题分隔。",
     // AI providers' capabilities, free tier and prices (ai-catalog.js, chain-ui.js, #204)
@@ -1322,6 +1331,7 @@ I18N_PACKS.zh = {
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
+    "^Refusé : « (.+) » est dans ta liste « Jamais » \\(Réglages > Contrôle de l'ordinateur\\)\\.$": "已拒绝：“$1”在你的“永不允许”列表中（设置 > 电脑控制）。",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "^(\\d+) outil\\(s\\)$": "$1 个工具",
     "^✓ (\\d+) outil\\(s\\) trouvé\\(s\\) sur (.+)\\.$": "✓ 在 $2 上找到 $1 个工具。",

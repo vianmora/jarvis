@@ -220,7 +220,10 @@ let speakingNow = false, endSpeech = null;
 function isSpeaking() { return speakingNow || speechSynthesis.speaking; }
 // Chrome's online voices sometimes ignore cancel(), so cut any utterance that starts after a stop.
 let hushed = false;
+// The assistant message being read out loud: cutting the voice marks it as interrupted, and the model is told (#225).
+let speakingMsg = null;
 function stopSpeaking() {
+  if (speakingMsg && isSpeaking()) { speakingMsg.interrupted = true; persist(); }
   hushed = true;
   const hush = () => { try { speechSynthesis.pause(); speechSynthesis.cancel(); } catch (_) {} };
   hush();
@@ -272,8 +275,35 @@ function speak(text, force = false) {
 
 async function say(text, record = true, via) {
   if (record) pushMsg("assistant", text, via);
+  const msg = record ? session.messages[session.messages.length - 1] : null;
   if (speakOn) setMode("speaking", "Jarvis parle… (clique sur la sphère pour l'interrompre)");
-  await speak(text);
+  speakingMsg = msg;
+  try { await speak(text); } finally { if (speakingMsg === msg) speakingMsg = null; }
+}
+// What the model sees of the history: a message cut off by the user says so.
+const historyForModel = () => session.messages.map(({ role, text, interrupted }) => ({ role, text: interrupted && role === "assistant" ? text + " [réponse orale interrompue par l'utilisateur avant la fin]" : text }));
+
+// Hands-free: saying only "stop" (or an equivalent, whole utterance) closes the listening without sending anything.
+// Exact match on purpose: "stop the container" must go through as a normal request.
+const STOP_PHRASES = {
+  fr: ["stop", "stoppe", "arrete", "arrete toi", "c est tout", "ca suffit", "ca suffit merci"],
+  en: ["stop", "stop listening", "that s all", "that is all", "enough", "that will be all"],
+  es: ["para", "basta", "detente", "eso es todo", "ya esta"],
+  pt: ["pare", "para", "chega", "e tudo", "isso e tudo", "ja chega"],
+  ru: ["стоп", "хватит", "это все", "достаточно", "все"],
+  zh: ["停", "停止", "够了", "就这样", "就这些", "好了"],
+  ja: ["ストップ", "止まって", "以上", "もういい", "終わり", "やめて"],
+  hi: ["रुको", "बस", "स्टॉप", "बंद करो", "बस इतना ही"],
+  bn: ["থামো", "থামুন", "স্টপ", "যথেষ্ট", "এটুকুই"],
+  ar: ["توقف", "قف", "كفى", "ستوب", "هذا كل شيء"],
+};
+// Unicode-aware (normalize() above keeps a-z only): lower case, no Latin accents, no punctuation.
+function stopNorm(t) {
+  return String(t || "").toLowerCase().replace(/ё/g, "е").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}\p{M}]+/gu, " ").trim();
+}
+function isStopPhrase(text) {
+  const n = stopNorm(text);
+  return !!n && (n === "stop" || (STOP_PHRASES[LANG] || []).some((p) => stopNorm(p) === n));
 }
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -703,6 +733,11 @@ function listenHandsFree() {
     if (final.trim()) {
       interimEl.textContent = "";
       stopRecognition();
+      if (isStopPhrase(final)) {   // only "stop": leave hands-free mode, send nothing (#225)
+        if (window.actionsVoiceStop) window.actionsVoiceStop(final.trim());
+        toggleHandsFree();
+        return;
+      }
       handleUserText(final.trim());
     }
   };
@@ -870,7 +905,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false } = {
         signal: thinking.signal,
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ history: session.messages.map(({ role, text }) => ({ role, text })), fromShortcut: withScreen && fromShortcut }),
+        body: JSON.stringify({ history: historyForModel(), fromShortcut: withScreen && fromShortcut }),
       });
       reply = await res.json();
     } catch (_) {

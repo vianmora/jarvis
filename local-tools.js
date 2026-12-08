@@ -96,6 +96,18 @@ function cleanAlways(list) {
   }
   return out.slice(0, 100);
 }
+// "Never" list (#224): sites, apps or folders Jarvis must never touch, even when "always allowed". Max 50 entries.
+function cleanNever(list) {
+  const out = [];
+  for (const v of Array.isArray(list) ? list : String(list || "").split(/[\n,;]+/)) {
+    let e = clip(v, 400).replace(/^["']|["']$/g, "");
+    if (!e || /[\0<>|"*?]/.test(e)) continue;
+    if (!path.isAbsolute(e)) e = e.toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/^\*\./, "");
+    if (e && !out.some((x) => samePath(x, e))) out.push(e);
+  }
+  return out.slice(0, 50);
+}
+function cleanKeys(list) { return (Array.isArray(list) ? list : []).filter((k) => /^[a-z]+:[a-z]+:.{1,400}$/.test(String(k))).map(String).slice(-100); }
 function read() {
   let s = {};
   try { s = JSON.parse(fs.readFileSync(SETTINGS, "utf8")) || {}; } catch (_) {}
@@ -110,6 +122,8 @@ function read() {
     downloadDomains: cleanDomains(s.downloadDomains),
     browserDomains: cleanDomains(s.browserDomains),
     always: cleanAlways(s.always),
+    never: cleanNever(s.never),
+    dismissed: cleanKeys(s.dismissed),
   };
 }
 function write(s) { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(SETTINGS, JSON.stringify(s, null, 2), "utf8"); }
@@ -124,13 +138,18 @@ function save(patch) {
   if (ENGINES.includes(patch.engine)) s.engine = patch.engine;
   if ("downloadDomains" in patch) s.downloadDomains = cleanDomains(patch.downloadDomains);
   if ("browserDomains" in patch) s.browserDomains = cleanDomains(patch.browserDomains);
+  if ("never" in patch) s.never = cleanNever(patch.never);
+  // Only a key currently suggested from the journal can be added or dismissed this way.
+  const sug = (k) => suggestions(s).find((x) => x.key === k);
+  if (typeof patch.alwaysAdd === "string" && sug(patch.alwaysAdd)) { const x = sug(patch.alwaysAdd); if (!isAlways(x.key, s)) s.always.push({ key: x.key, label: clip(x.label, 200), at: new Date().toISOString() }); }
+  if (typeof patch.dismissSuggestion === "string" && sug(patch.dismissSuggestion)) s.dismissed = cleanKeys([...s.dismissed, patch.dismissSuggestion]);
   write(s);
   if (wasOn && !s.enabled) stop("réglages");
   return publicState();
 }
 function publicState() {
   const s = read();
-  return { ...s, platform: process.platform, windows: IS_WIN, downloadsDir: downloadsDir(), engines: ENGINES, keys: KEYS, hasBrave: !!readKeys().BRAVE_API_KEY, hotkey: IS_WIN ? "Ctrl + Alt + Échap" : "" };
+  return { ...s, suggestions: suggestions(s), platform: process.platform, windows: IS_WIN, downloadsDir: downloadsDir(), engines: ENGINES, keys: KEYS, hasBrave: !!readKeys().BRAVE_API_KEY, hotkey: IS_WIN ? "Ctrl + Alt + Échap" : "" };
 }
 
 // ---- "always allow" ----
@@ -150,19 +169,48 @@ function revokeAlways(key) {
 }
 
 // ---- journal (actions.log) ----
-function log(tool, target, result, by) {
+function log(tool, target, result, by, key, keyLabel) {
   try {
     fs.mkdirSync(DATA_DIR, { recursive: true });
     if (fs.existsSync(LOG) && fs.statSync(LOG).size > 1_000_000) fs.renameSync(LOG, LOG + ".1");
     const c = (x, n) => String(x == null ? "" : x).replace(/[\r\n\t|]+/g, " ").slice(0, n);
-    fs.appendFileSync(LOG, `${new Date().toISOString()} | ${c(tool, 40)} | ${c(target, 300)} | ${c(result, 300)} | ${c(by, 20)}\n`, "utf8");
+    fs.appendFileSync(LOG, `${new Date().toISOString()} | ${c(tool, 40)} | ${c(target, 300)} | ${c(result, 300)} | ${c(by, 20)}${key ? ` | ${c(key, 400)} | ${c(keyLabel, 200)}` : ""}\n`, "utf8");
   } catch (_) {}
 }
 function readLog(n = 200) {
   try { return fs.readFileSync(LOG, "utf8").split("\n").filter(Boolean).slice(-n).reverse(); } catch (_) { return []; }
 }
+// "Always allow" suggestions (#224): a kind of action confirmed by hand SUGGEST_MIN times in the journal.
+// Actions proposed after untrusted content are logged with "(contenu web)" in the last column, so they never count.
+const SUGGEST_MIN = 5;
+function suggestions(s) {
+  const counts = new Map();
+  let lines = [];
+  try { lines = fs.readFileSync(LOG, "utf8").split("\n"); } catch (_) {}
+  for (const line of lines) {
+    const f = line.split(" | ");
+    if (f.length < 7 || !/^ok/.test(f[3]) || (f[4] !== "clic" && f[4] !== "voix")) continue;
+    const key = f[5];
+    if (!/^[a-z]+:[a-z]+:.{1,400}$/.test(key)) continue;
+    const c = counts.get(key) || { key, label: f[6].trim() || key, count: 0 };
+    c.count++;
+    counts.set(key, c);
+  }
+  return [...counts.values()].filter((c) => c.count >= SUGGEST_MIN && !isAlways(c.key, s) && !s.dismissed.includes(c.key) && !neverKey(c.key, s)).sort((a, b) => b.count - a.count).slice(0, 5);
+}
 // URLs are logged without their query string, which can hold personal data.
 const logUrl = (u) => { try { const x = new URL(u); return x.origin + x.pathname; } catch (_) { return clip(u, 200); } };
+
+// ---- "never" list ----
+const hostIn = (host, d) => host === d || host.endsWith("." + d);
+function neverKey(key, s) {
+  const [, what, ...rest] = String(key || "").split(":");
+  const v = rest.join(":");
+  return s.never.some((e) => path.isAbsolute(e) ? what === "folder" && isInside(v, e) : what === "site" ? hostIn(v, e) : what === "app" && norm(v) === norm(e));
+}
+function neverTarget(p, s) { return !!p.target && path.isAbsolute(p.target) && s.never.some((e) => path.isAbsolute(e) && isInside(p.target, e)); }
+const neverApp = (app, s) => s.never.some((e) => !path.isAbsolute(e) && (norm(app.name) === norm(e) || norm(procName(app.exe)) === norm(e)));
+const NEVER = (what) => "Refusé : « " + clip(what, 80) + " » est dans ta liste « Jamais » (Réglages > Contrôle de l'ordinateur).";
 
 // ---- validation ----
 function norm(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9.+]+/g, " ").trim(); }
@@ -460,6 +508,13 @@ const procName = (exe) => path.basename(String(exe), path.extname(String(exe))).
 // Validates a proposed action against the current settings. Returns { summary, key, sensitive, exec } or { error }.
 // key: the "always allow" key (null when that kind of action can never be always allowed).
 function plan(tool, args, s = read(), depth = 0) {
+  const p = planRaw(tool, args, s, depth);
+  if (p.error) return p;
+  // The "never" list beats "always allow": the action is refused before any card or auto-run.
+  if ((p.key && neverKey(p.key, s)) || neverTarget(p, s)) return { error: NEVER(p.target || p.key) };
+  return p;
+}
+function planRaw(tool, args, s, depth) {
   tool = String(tool || "").toLowerCase();
   args = args && typeof args === "object" && !Array.isArray(args) ? args : {};
   const t = TOOLS[tool];
@@ -477,6 +532,7 @@ function plan(tool, args, s = read(), depth = 0) {
       return { summary: "Ouvrir le site " + c.url, target: logUrl(c.url), key: "open:site:" + c.host, keyLabel: "Ouvrir le site " + c.host, exec: () => openWith(c.url, "url") };
     }
     const app = findApp(target, s);
+    if (app && neverApp(app, s)) return { error: NEVER(app.name) };
     if (app) return { summary: "Ouvrir l'appli « " + app.name + " »", target: app.name, key: "open:app:" + norm(app.name), keyLabel: "Ouvrir l'appli " + app.name,
       exec: () => IS_WIN ? callLauncher("act-open", { path: app.exe }) : openWith(app.exe, "app") };
     const p = resolvePath(target, s.folders);
@@ -524,6 +580,7 @@ function plan(tool, args, s = read(), depth = 0) {
   if (tool === "pc-clavier") {
     if (!IS_WIN) return { error: NOT_YET };
     const app = findApp(str("app", "appli", "application"), s);
+    if (app && neverApp(app, s)) return { error: NEVER(app.name) };
     if (!app) return { error: "Indique une appli autorisée (Réglages > Contrôle de l'ordinateur) : Jarvis n'agit que dans celles-là." };
     const op = norm(str("action", "op")).replace(/ /g, "");
     if (!INPUT_OPS.includes(op)) return { error: "Action de clavier inconnue." };
@@ -582,6 +639,7 @@ function plan(tool, args, s = read(), depth = 0) {
 
 // ---- proposals, confirmation, execution ----
 const pending = new Map(); // id -> { tool, args, untrusted, source, at }
+const PENDING_TTL = 5 * 60000; // a confirmation card expires after 5 min (#224)
 let stoppedAt = 0, recent = [], seqCancel = null;
 // One token per running action: the emergency stop clears the set, so an action that ends after it
 // cannot leave the page's banner on, nor turn it off while a newer action runs (#188).
@@ -593,11 +651,11 @@ function propose(tool, args, { untrusted = false, source = "" } = {}) {
   const p = plan(tool, args, s);
   const t = TOOLS[tool] || {};
   const card = { tool, name: t.name || tool, local: true, args, untrusted, source: clip(source, 200) };
-  if (p.error) return { ...card, error: p.error };
+  if (p.error) { if (/« Jamais »/.test(p.error)) log(tool, "", "refusé (liste jamais)", "plan"); return { ...card, error: p.error }; }
   const id = Math.random().toString(36).slice(2) + Date.now().toString(36);
-  for (const [k, v] of pending) if (Date.now() - v.at > 15 * 60000) pending.delete(k);
+  for (const [k, v] of pending) if (Date.now() - v.at > PENDING_TTL) pending.delete(k);
   pending.set(id, { tool, args, untrusted, source: card.source, at: Date.now() });
-  return { ...card, id, summary: p.summary, sensitive: !!p.sensitive || untrusted, alwaysKey: untrusted ? null : p.key || null, alwaysLabel: p.keyLabel || "", always: !untrusted && isAlways(p.key, s) };
+  return { ...card, id, expiresIn: PENDING_TTL, summary: p.summary, sensitive: !!p.sensitive || untrusted, alwaysKey: untrusted ? null : p.key || null, alwaysLabel: p.keyLabel || "", always: !untrusted && isAlways(p.key, s) };
 }
 function busy(label) { const t = {}; running.add(t); toPage({ busy: true, label: clip(label, 200) }); return t; }
 function idle(t) { if (running.delete(t) && !running.size) toPage({ busy: false }); }
@@ -611,7 +669,7 @@ async function execPlan(tool, p, by) {
   try { r = await p.exec(); } catch (e) { r = { error: "L'action a échoué." }; }
   finally { idle(token); }
   if (stoppedAt > started) r = { error: "Action arrêtée (arrêt d'urgence)." };
-  log(tool, p.target, r.error ? "échec : " + r.error : "ok" + (r.message ? " : " + r.message : ""), by);
+  log(tool, p.target, r.error ? "échec : " + r.error : "ok" + (r.message ? " : " + r.message : ""), by, p.key, p.keyLabel);
   return r;
 }
 // Called by POST /api/tools/run for a local tool. by: "clic" | "voix".
@@ -619,6 +677,7 @@ async function confirm(id, { by = "clic", always = false } = {}) {
   const pr = pending.get(String(id || ""));
   if (!pr) return { error: "Cette proposition a expiré ou a été annulée : redemande à Jarvis." };
   pending.delete(String(id));
+  if (Date.now() - pr.at > PENDING_TTL) { log(pr.tool, "", "expiré", by); return { error: "Cette proposition a expiré (plus de 5 minutes) : redemande à Jarvis." }; }
   const s = read();
   const p = plan(pr.tool, pr.args, s);
   if (p.error) { log(pr.tool, "", "refusé : " + p.error, by); return { error: p.error }; }
@@ -732,5 +791,5 @@ module.exports = {
   init, read, save, publicState, readLog, isLocal, isRead, propose, confirm, cancel, autoRun, stop, runReads, readsContext, readSource, promptSection, launcherResult,
   addAlways, revokeAlways, isAlways, plan, TOOLS, KEYS,
   // exported for test/actions.js
-  _test: { checkUrl, isPrivateIp, isInside, resolvePath, safeFileName, hostAllowed, cleanFolders, cleanApps, downloadsDir, guardedLookup, downloadFile, docExt },
+  _test: { checkUrl, isPrivateIp, isInside, resolvePath, safeFileName, hostAllowed, cleanFolders, cleanApps, cleanNever, neverKey, suggestions, PENDING_TTL, downloadsDir, guardedLookup, downloadFile, docExt },
 };

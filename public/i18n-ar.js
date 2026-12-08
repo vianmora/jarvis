@@ -1,6 +1,15 @@
 // العربية (ar) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ar = {
   strings: {
+    "Jamais autorisé": "غير مسموح أبداً",
+    "Sites, applis ou dossiers que Jarvis ne touchera jamais, même avec « Toujours autoriser ». Un par ligne ou séparés par des virgules (ex. : banque.fr, Spotify, un chemin de dossier).": "المواقع أو التطبيقات أو المجلدات التي لن يلمسها Jarvis أبداً، حتى مع «السماح دائماً». واحد في كل سطر أو مفصولة بفواصل (مثلاً: bank.com وSpotify ومسار مجلد).",
+    "Tu as souvent confirmé :": "أكّدتَ كثيراً:",
+    "Toujours autoriser": "السماح دائماً",
+    "Pas maintenant": "ليس الآن",
+    "Proposition expirée : redemande à Jarvis.": "انتهت صلاحية الاقتراح: اطلب من Jarvis مجدداً.",
+    "Cette proposition a expiré (plus de 5 minutes) : redemande à Jarvis.": "انتهت صلاحية هذا الاقتراح (أكثر من 5 دقائق): اطلب من Jarvis مجدداً.",
+    "Réglages > Contrôle de l'ordinateur > « Jamais autorisé » : les sites, applis et dossiers que Jarvis ne touchera jamais, même si tu as coché « Toujours autoriser ».": "الإعدادات > التحكم في الكمبيوتر > «غير مسموح أبداً»: المواقع والتطبيقات والمجلدات التي لن يلمسها Jarvis أبداً، حتى لو فعّلتَ «السماح دائماً».",
+    "En mode mains libres, dis seulement « stop » (ou « c'est tout ») pour fermer l'écoute sans rien envoyer à Jarvis.": "في وضع اليدين الحرّتين، قل فقط «توقف» (أو «هذا كل شيء») لإنهاء الاستماع دون إرسال أي شيء إلى Jarvis.",
     "Passées": "السابقة",
     "Dans Réunions, les rendez-vous à venir sont en haut et tes réunions passées juste en dessous, séparés par un titre.": "في الاجتماعات، المواعيد القادمة في الأعلى واجتماعاتك السابقة تحتها مباشرة، يفصل بينهما عنوان.",
     // AI providers' capabilities, free tier and prices (ai-catalog.js, chain-ui.js, #204)
@@ -1322,6 +1331,7 @@ I18N_PACKS.ar = {
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
+    "^Refusé : « (.+) » est dans ta liste « Jamais » \\(Réglages > Contrôle de l'ordinateur\\)\\.$": "مرفوض: «$1» موجود في قائمتك «أبداً» (الإعدادات > التحكم في الكمبيوتر).",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "^(\\d+) outil\\(s\\)$": "$1 أداة",
     "^✓ (\\d+) outil\\(s\\) trouvé\\(s\\) sur (.+)\\.$": "✓ عُثر على $1 أداة في $2.",

@@ -1,6 +1,15 @@
 // Русский (ru) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ru = {
   strings: {
+    "Jamais autorisé": "Никогда не разрешено",
+    "Sites, applis ou dossiers que Jarvis ne touchera jamais, même avec « Toujours autoriser ». Un par ligne ou séparés par des virgules (ex. : banque.fr, Spotify, un chemin de dossier).": "Сайты, приложения или папки, которых Jarvis никогда не коснётся, даже при «Всегда разрешать». По одному в строке или через запятую (напр.: bank.ru, Spotify, путь к папке).",
+    "Tu as souvent confirmé :": "Ты часто подтверждал:",
+    "Toujours autoriser": "Всегда разрешать",
+    "Pas maintenant": "Не сейчас",
+    "Proposition expirée : redemande à Jarvis.": "Предложение устарело: попроси Jarvis ещё раз.",
+    "Cette proposition a expiré (plus de 5 minutes) : redemande à Jarvis.": "Это предложение устарело (прошло больше 5 минут): попроси Jarvis ещё раз.",
+    "Réglages > Contrôle de l'ordinateur > « Jamais autorisé » : les sites, applis et dossiers que Jarvis ne touchera jamais, même si tu as coché « Toujours autoriser ».": "Настройки > Управление компьютером > «Никогда не разрешено»: сайты, приложения и папки, которых Jarvis никогда не коснётся, даже если ты отметил «Всегда разрешать».",
+    "En mode mains libres, dis seulement « stop » (ou « c'est tout ») pour fermer l'écoute sans rien envoyer à Jarvis.": "В режиме «без рук» скажи просто «стоп» (или «это всё»), чтобы закрыть прослушивание, ничего не отправляя Jarvis.",
     "Passées": "Прошедшие",
     "Dans Réunions, les rendez-vous à venir sont en haut et tes réunions passées juste en dessous, séparés par un titre.": "Во вкладке «Встречи» предстоящие события вверху, а прошедшие встречи сразу под ними, под отдельным заголовком.",
     // AI providers' capabilities, free tier and prices (ai-catalog.js, chain-ui.js, #204)
@@ -1322,6 +1331,7 @@ I18N_PACKS.ru = {
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
+    "^Refusé : « (.+) » est dans ta liste « Jamais » \\(Réglages > Contrôle de l'ordinateur\\)\\.$": "Отказано: «$1» есть в твоём списке «Никогда» (Настройки > Управление компьютером).",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "^(\\d+) outil\\(s\\)$": "инструментов: $1",
     "^✓ (\\d+) outil\\(s\\) trouvé\\(s\\) sur (.+)\\.$": "✓ Найдено инструментов на $2: $1.",

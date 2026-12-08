@@ -26,6 +26,15 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
 
 (function () {
   const EN = {
+    "Jamais autorisé": "Never allowed",
+    "Sites, applis ou dossiers que Jarvis ne touchera jamais, même avec « Toujours autoriser ». Un par ligne ou séparés par des virgules (ex. : banque.fr, Spotify, un chemin de dossier).": "Sites, apps or folders Jarvis will never touch, even with “Always allow”. One per line or separated by commas (e.g. bank.com, Spotify, a folder path).",
+    "Tu as souvent confirmé :": "You often confirmed:",
+    "Toujours autoriser": "Always allow",
+    "Pas maintenant": "Not now",
+    "Proposition expirée : redemande à Jarvis.": "Proposal expired: ask Jarvis again.",
+    "Cette proposition a expiré (plus de 5 minutes) : redemande à Jarvis.": "This proposal expired (more than 5 minutes): ask Jarvis again.",
+    "Réglages > Contrôle de l'ordinateur > « Jamais autorisé » : les sites, applis et dossiers que Jarvis ne touchera jamais, même si tu as coché « Toujours autoriser ».": "Settings > Computer control > “Never allowed”: the sites, apps and folders Jarvis will never touch, even if you ticked “Always allow”.",
+    "En mode mains libres, dis seulement « stop » (ou « c'est tout ») pour fermer l'écoute sans rien envoyer à Jarvis.": "In hands-free mode, say just “stop” (or “that's all”) to close the listening without sending anything to Jarvis.",
     "Passées": "Past",
     "Dans Réunions, les rendez-vous à venir sont en haut et tes réunions passées juste en dessous, séparés par un titre.": "In Meetings, upcoming appointments are at the top and your past meetings just below, separated by a heading.",
     // AI providers' capabilities, free tier and prices (ai-catalog.js, chain-ui.js, #204)
@@ -1133,6 +1142,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
   };
   // sentences with a variable part
   const RULES = [
+    [/^Refusé : « (.+) » est dans ta liste « Jamais » \(Réglages > Contrôle de l'ordinateur\)\.$/, "Refused: “$1” is in your “Never” list (Settings > Computer control)."],
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     [/^(\d+) outil\(s\)$/, "$1 tool(s)"],
     [/^✓ (\d+) outil\(s\) trouvé\(s\) sur (.+)\.$/, "✓ $1 tool(s) found on $2."],

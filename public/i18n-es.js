@@ -1,6 +1,15 @@
 // Español (es) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.es = {
   strings: {
+    "Jamais autorisé": "Nunca autorizado",
+    "Sites, applis ou dossiers que Jarvis ne touchera jamais, même avec « Toujours autoriser ». Un par ligne ou séparés par des virgules (ex. : banque.fr, Spotify, un chemin de dossier).": "Sitios, aplicaciones o carpetas que Jarvis nunca tocará, ni siquiera con «Autorizar siempre». Uno por línea o separados por comas (p. ej.: banco.es, Spotify, una ruta de carpeta).",
+    "Tu as souvent confirmé :": "Has confirmado a menudo:",
+    "Toujours autoriser": "Autorizar siempre",
+    "Pas maintenant": "Ahora no",
+    "Proposition expirée : redemande à Jarvis.": "Propuesta caducada: vuelve a pedírselo a Jarvis.",
+    "Cette proposition a expiré (plus de 5 minutes) : redemande à Jarvis.": "Esta propuesta ha caducado (más de 5 minutos): vuelve a pedírselo a Jarvis.",
+    "Réglages > Contrôle de l'ordinateur > « Jamais autorisé » : les sites, applis et dossiers que Jarvis ne touchera jamais, même si tu as coché « Toujours autoriser ».": "Ajustes > Control del ordenador > «Nunca autorizado»: los sitios, aplicaciones y carpetas que Jarvis nunca tocará, aunque hayas marcado «Autorizar siempre».",
+    "En mode mains libres, dis seulement « stop » (ou « c'est tout ») pour fermer l'écoute sans rien envoyer à Jarvis.": "En modo manos libres, di solo «stop» (o «eso es todo») para cerrar la escucha sin enviar nada a Jarvis.",
     "Passées": "Pasadas",
     "Dans Réunions, les rendez-vous à venir sont en haut et tes réunions passées juste en dessous, séparés par un titre.": "En Reuniones, las citas próximas están arriba y tus reuniones pasadas justo debajo, separadas por un título.",
     // AI providers' capabilities, free tier and prices (ai-catalog.js, chain-ui.js, #204)
@@ -1322,6 +1331,7 @@ I18N_PACKS.es = {
   },
   // keyed by the source of the French pattern in i18n.js RULES
   rules: {
+    "^Refusé : « (.+) » est dans ta liste « Jamais » \\(Réglages > Contrôle de l'ordinateur\\)\\.$": "Rechazado: «$1» está en tu lista «Nunca» (Ajustes > Control del ordenador).",
     // MCP servers, plugins (mcp-ui.js, mcp.js, mcp-client.js, mcp-import.js)
     "^(\\d+) outil\\(s\\)$": "$1 herramienta(s)",
     "^✓ (\\d+) outil\\(s\\) trouvé\\(s\\) sur (.+)\\.$": "✓ $1 herramienta(s) encontrada(s) en $2.",
