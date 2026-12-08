@@ -217,7 +217,7 @@ let notesCache = [];
 let recState = { active: false };
 window.isMeetingRecording = () => !!(recState.active && (recState.recording || recState.stopping));
 
-// Three views (#152): "perso" (Notes tab, personal notes), "dialog", "notes" (Réunion tab, meetings).
+// Three views (#152, order #192): "notes" (Réunions tab, meetings, the default), "dialog", "perso" (Notes tab, personal notes).
 function showView(v) {
   const view = v === "notes" || v === "perso" ? v : "dialog";
   const notes = view === "notes";
@@ -906,9 +906,9 @@ $("note-ask").addEventListener("submit", async (e) => {
       else localStorage.removeItem("jarvis.openNote");
     } catch (_) {}
   }
-  // Notes (personal notes) opens first at launch, unless a meeting is being recorded (#152).
-  if (recId) showView("notes");
-  else if (document.documentElement.dataset.view === "perso") showView("perso");   // unless the user already switched
+  // Réunions (meetings) opens first at launch (#192), unless the user already switched tab meanwhile;
+  // a meeting being recorded always brings it back.
+  if (recId || document.documentElement.dataset.view === "notes") showView("notes");
 })();
 
 
