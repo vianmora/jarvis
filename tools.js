@@ -124,7 +124,8 @@ function setBrevo({ key, senderEmail, senderName }) {
 
 // The user's own tools, then the local tools that act on the computer (local-tools.js, off by default).
 // ...and the tools of the user's MCP servers (mcp.js), with the results of the calls they confirmed.
-function promptSection() { return userToolsSection() + local.promptSection() + mcp.promptSection(); }
+// o.results: false leaves out the recent MCP results, which server.js puts at the end of the prompt (#199).
+function promptSection(o = {}) { return userToolsSection() + local.promptSection() + mcp.promptSection(o); }
 function userToolsSection() {
   const d = read(), keys = readKeys(), s = setup(keys);
   const usable = d.tools.filter((t) => !missing(t, keys, s));

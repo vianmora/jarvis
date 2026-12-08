@@ -118,7 +118,10 @@ async function chat(id, settings, key, model, system, history, { maxTokens = 819
       const body = {
         model,
         max_tokens: Math.min(maxTokens, 16000),
-        system,
+        // [stable, variable]: the stable start is cached (#199); below the model's minimum size Claude just doesn't cache
+        system: Array.isArray(system)
+          ? system.filter(Boolean).map((text, i) => (i === 0 ? { type: "text", text, cache_control: { type: "ephemeral" } } : { type: "text", text }))
+          : system,
         messages: history.map((m) => ({
           role: m.role === "assistant" ? "assistant" : "user",
           content: m.image ? [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: m.image } }, { type: "text", text: m.text }] : m.text,
@@ -135,7 +138,9 @@ async function chat(id, settings, key, model, system, history, { maxTokens = 819
       if (res.status !== 200) return { status: res.status, error: friendly(res.status, data.error && data.error.message, p.name), headers: rateHeaders(res), body: data };
       if (data.stop_reason === "refusal") return { status: 200, error: "Claude a refusé de répondre à cette demande." };
       const text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
-      return { status: 200, text, headers: rateHeaders(res) };
+      const u = data.usage || {};
+      const cached = u.cache_read_input_tokens || 0;
+      return { status: 200, text, headers: rateHeaders(res), usage: { prompt: (u.input_tokens || 0) + cached + (u.cache_creation_input_tokens || 0), cached } };
     }
     res = await fetch(`${base}/chat/completions`, {
       method: "POST",
@@ -143,7 +148,7 @@ async function chat(id, settings, key, model, system, history, { maxTokens = 819
       signal: AbortSignal.timeout(timeout),
       body: JSON.stringify({
         model,
-        messages: [{ role: "system", content: system }, ...history.map((m) => ({
+        messages: [{ role: "system", content: Array.isArray(system) ? system.join("") : system }, ...history.map((m) => ({
           role: m.role === "assistant" ? "assistant" : "user",
           content: m.image ? [{ type: "text", text: m.text }, { type: "image_url", image_url: { url: "data:image/jpeg;base64," + m.image } }] : m.text,
         }))],
@@ -154,7 +159,8 @@ async function chat(id, settings, key, model, system, history, { maxTokens = 819
     if (res.status !== 200) return { status: res.status, error: friendly(res.status, data.error && (data.error.message || data.error), p.name), headers: rateHeaders(res), body: data };
     const c = data.choices && data.choices[0] && data.choices[0].message;
     const text = String((c && c.content) || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
-    return { status: 200, text, headers: rateHeaders(res) };
+    const u = data.usage || {};
+    return { status: 200, text, headers: rateHeaders(res), usage: { prompt: u.prompt_tokens || 0, cached: (u.prompt_tokens_details && u.prompt_tokens_details.cached_tokens) || 0 } };
   } catch (e) {
     return { status: 0, timedOut: e.name === "TimeoutError", error: friendly(0, e.name === "TimeoutError" ? "(délai dépassé)" : e.message, p.name) };
   }

@@ -593,7 +593,7 @@
     let pr = null, prLoading = false;
     const PROMPTS = [
       { key: "dictation", title: "Consigne de nettoyage de la dictée", hint: "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement." },
-      { key: "dialog", title: "Consigne de Jarvis (Dialogue)", hint: "Sa personnalité et sa façon de répondre. Garde {{date}} et {{longueur}} : Jarvis y met la date et la longueur choisie. Ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement." },
+      { key: "dialog", title: "Consigne de Jarvis (Dialogue)", hint: "Sa personnalité et sa façon de répondre. Garde {{longueur}} : Jarvis y met la longueur choisie. La date et l'heure, ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement." },
     ];
     async function loadPrompts() {
       prLoading = true;

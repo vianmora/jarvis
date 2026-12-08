@@ -1298,6 +1298,7 @@ I18N_PACKS.zh = {
     "^Le serveur MCP répond une erreur (\\d+)\\.$": "MCP 服务器返回错误 $1。",
     "^Fichier illisible : (.+)$": "无法读取的文件：$1",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
+    "^Lu : réunion « (.+) »$": "已读取：会议“$1”",
     "^Lu : (.+)$": "已读取：$1",
     "^Ouvrir le site (.+)$": "打开网站 $1",
     "^Ouvrir l'appli « (.+) »$": "打开应用“$1”",
@@ -1478,7 +1479,7 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Consigne de nettoyage de la dictée": "听写文本清理指令",
   "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement.": "用于修正在其他应用中听写的文本（口头禅、标点、自我更正），并且绝不执行你口述的内容。你的个人资料会自动添加。",
   "Consigne de Jarvis (Dialogue)": "Jarvis 指令（对话）",
-  "Sa personnalité et sa façon de répondre. Garde {{date}} et {{longueur}} : Jarvis y met la date et la longueur choisie. Ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement.": "他的性格和回答方式。请保留 {{date}} 和 {{longueur}}：Jarvis 会在此填入日期和所选的回答长度。你的个人资料、偏好、记忆、日程和操作（提醒、笔记等）会自动添加。",
+  "Sa personnalité et sa façon de répondre. Garde {{longueur}} : Jarvis y met la longueur choisie. La date et l'heure, ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement.": "他的性格和回答方式。请保留 {{longueur}}：Jarvis 会在此填入所选的回答长度。日期和时间、你的个人资料、偏好、记忆、日程和操作（提醒、笔记等）会自动添加。",
   "Nettoyer le texte dicté dans les autres applis avec l'IA (un peu plus lent, le texte brut est écrit si l'IA ne répond pas)": "用 AI 清理在其他应用中听写的文本（稍慢；如果 AI 没有响应，则输入原始文本）",
   "Revenir au texte par défaut": "恢复默认文本",
   "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original.": "设置 > 人工智能，最底部：可修改听写清理指令和 Jarvis 的指令；“恢复默认文本”会还原为原始内容。",
@@ -1517,5 +1518,6 @@ Object.assign(I18N_PACKS.zh.strings, {
   "L'onglet Réunions s'ouvre au lancement : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "“会议”标签页在启动时打开：Jarvis 会实时转写会议，生成摘要并提取待办任务。",
   "L'onglet Réunions (le premier en haut, ouvert au lancement) sert à prendre des notes de réunion.": "“会议”标签页（顶部第一个，启动时打开）用来做会议记录。",
   "L'onglet Notes garde tes notes perso : dis « nouvelle note perso » à Jarvis, il ouvre une note et t'écoute.": "“笔记”标签页保存你的个人笔记：对 Jarvis 说“新建个人笔记”，它会打开一条笔记并开始听写。",
+  "Demande « qu'est-ce qu'on s'était dit avec Paul ? » : Jarvis retrouve la bonne note de réunion et te répond.": "问一句“我们和 Paul 说了什么？”：Jarvis 会找到对应的会议笔记并回答你。",
   "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement.": "在“会议”中，今天的日程有“开始”按钮：点击即可打开笔记并开始录音。",
 });

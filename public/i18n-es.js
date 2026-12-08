@@ -1298,6 +1298,7 @@ I18N_PACKS.es = {
     "^Le serveur MCP répond une erreur (\\d+)\\.$": "El servidor MCP responde con el error $1.",
     "^Fichier illisible : (.+)$": "Archivo ilegible: $1",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
+    "^Lu : réunion « (.+) »$": "Leída: reunión «$1»",
     "^Lu : (.+)$": "Leído: $1",
     "^Ouvrir le site (.+)$": "Abrir el sitio $1",
     "^Ouvrir l'appli « (.+) »$": "Abrir la app «$1»",
@@ -1478,7 +1479,7 @@ Object.assign(I18N_PACKS.es.strings, {
   "Consigne de nettoyage de la dictée": "Instrucciones de limpieza del dictado",
   "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement.": "Sirve para corregir el texto dictado en otra aplicación (muletillas, puntuación, autocorrecciones) sin obedecer nunca lo que dictas. Tu perfil se añade automáticamente.",
   "Consigne de Jarvis (Dialogue)": "Instrucciones de Jarvis (Diálogo)",
-  "Sa personnalité et sa façon de répondre. Garde {{date}} et {{longueur}} : Jarvis y met la date et la longueur choisie. Ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement.": "Su personalidad y su forma de responder. Conserva {{date}} y {{longueur}}: Jarvis pone ahí la fecha y la longitud elegida. Tu perfil, tus preferencias, tu memoria, tu agenda y las acciones (recordatorios, notas…) se añaden automáticamente.",
+  "Sa personnalité et sa façon de répondre. Garde {{longueur}} : Jarvis y met la longueur choisie. La date et l'heure, ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement.": "Su personalidad y su forma de responder. Conserva {{longueur}}: Jarvis pone ahí la longitud elegida. La fecha y la hora, tu perfil, tus preferencias, tu memoria, tu agenda y las acciones (recordatorios, notas…) se añaden automáticamente.",
   "Nettoyer le texte dicté dans les autres applis avec l'IA (un peu plus lent, le texte brut est écrit si l'IA ne répond pas)": "Limpiar con la IA el texto dictado en otras aplicaciones (algo más lento; si la IA no responde se escribe el texto sin procesar)",
   "Revenir au texte par défaut": "Volver al texto predeterminado",
   "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original.": "Ajustes > Inteligencia artificial, al final: edita las instrucciones de limpieza del dictado y las de Jarvis; «Volver al texto predeterminado» restaura el original.",
@@ -1517,5 +1518,6 @@ Object.assign(I18N_PACKS.es.strings, {
   "L'onglet Réunions s'ouvre au lancement : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "La pestaña Reuniones se abre al iniciar: Jarvis transcribe tu reunión en directo, escribe un resumen y extrae las tareas pendientes.",
   "L'onglet Réunions (le premier en haut, ouvert au lancement) sert à prendre des notes de réunion.": "La pestaña Reuniones (la primera arriba, abierta al iniciar) sirve para tomar notas de reuniones.",
   "L'onglet Notes garde tes notes perso : dis « nouvelle note perso » à Jarvis, il ouvre une note et t'écoute.": "La pestaña Notas guarda tus notas personales: dile «nueva nota personal» a Jarvis, abre una nota y te escucha.",
+  "Demande « qu'est-ce qu'on s'était dit avec Paul ? » : Jarvis retrouve la bonne note de réunion et te répond.": "Pregunta «¿qué habíamos dicho con Paul?»: Jarvis encuentra la nota de reunión correcta y te responde.",
   "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement.": "En Reunión, tus citas de hoy tienen un botón «Iniciar»: abre la nota y empieza a grabar.",
 });
