@@ -513,6 +513,7 @@
         <button type="button" data-sec="focus"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Mode focus</span></button>
         <button type="button" data-sec="ia"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg><span>Intelligence artificielle</span></button>
         <button type="button" data-sec="agenda"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span>Agenda</span></button>
+        <button type="button" data-sec="planif"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 14 18 12.6 18 8a6 6 0 0 0-12 0c0 4.6-1.4 6-2.7 7.3"/></svg><span>Rappels et notifications</span></button>
         <button type="button" data-sec="connecteurs"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span>Connecteurs et outils</span></button>
         <button type="button" data-sec="syntheses"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13H8"/><path d="M16 17H8"/><path d="M16 13h-2"/></svg><span>Modèles de synthèse</span></button>
         <button type="button" data-sec="general"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Général</span></button>
@@ -628,6 +629,35 @@
       <p id="agenda-msg" class="warn"></p>
       <button type="button" id="agenda-remove" class="link-btn danger-link" hidden>Retirer l'agenda</button>
 
+      </section>
+      <section class="set-sec" data-sec="planif" hidden>
+      <h3>Rappels et tâches planifiées</h3>
+      <p class="muted">Ils sonnent même fenêtre fermée, tant que Jarvis tourne sur ton ordinateur. Une consigne est faite par Jarvis seul, à l'heure dite (« chaque matin à 8 h, résume mon agenda ») : il n'agit jamais sur l'ordinateur sans toi, ce qu'il propose attend ta confirmation.</p>
+      <ul id="plan-list" class="tools-list" aria-label="Tâches planifiées"></ul>
+      <div class="sub-block">
+        <div class="row field-row">
+          <select id="plan-kind"><option value="rappel">Rappel</option><option value="consigne">Consigne</option></select>
+          <input id="plan-when" type="text" maxlength="120" placeholder="Quand : demain à 9:00, tous les lundis à 9:00…" />
+        </div>
+        <div class="row field-row"><input id="plan-text" type="text" maxlength="1000" placeholder="Ce qu'il faut te rappeler" /></div>
+        <div class="row"><span id="plan-msg" class="warn"></span><button type="button" id="plan-add" class="pill-btn primary">Ajouter</button></div>
+      </div>
+
+      <h3>Boîte de réception</h3>
+      <p class="muted">Les résultats des consignes et les rappels arrivés pendant que la fenêtre était fermée.</p>
+      <ul id="plan-inbox" class="tools-list" aria-label="Boîte de réception"></ul>
+      <div class="row"><button type="button" id="plan-inbox-read" class="link-btn">Tout marquer comme lu</button><button type="button" id="plan-inbox-clear" class="link-btn danger-link">Vider</button></div>
+
+      <h3>Sur ton téléphone (ntfy)</h3>
+      <p class="muted">Installe l'appli gratuite ntfy (Android, iPhone), abonne-toi au même topic, et Jarvis t'y envoie ses rappels et les résultats de ses consignes. Sur ntfy.sh, quiconque connaît le topic lit les messages : garde-le long et secret, ou utilise ton propre serveur.</p>
+      <p class="small"><a href="https://ntfy.sh" target="_blank" rel="noopener">Site de ntfy ↗</a></p>
+      <p id="ntfy-state" class="muted small"></p>
+      <div class="field"><span class="field-label">Serveur</span><div class="row"><input id="ntfy-server" type="text" data-noi18n spellcheck="false" autocomplete="off" placeholder="https://ntfy.sh" /></div></div>
+      <div class="field"><span class="field-label">Topic <span class="muted small">(gardé dans MES_CLES.txt)</span></span><div class="row"><input id="ntfy-topic" type="password" spellcheck="false" autocomplete="off" placeholder="jarvis-…" /><button type="button" id="ntfy-gen" class="pill-btn">Générer</button></div></div>
+      <div class="field"><span class="field-label">Jeton d'accès <span class="muted small">(facultatif, pour un topic protégé)</span></span><div class="row"><input id="ntfy-token" type="password" autocomplete="off" placeholder="tk_…" /></div></div>
+      <label class="check-row"><input type="checkbox" id="ntfy-reminders" /> <span>Envoyer les rappels</span></label>
+      <label class="check-row"><input type="checkbox" id="ntfy-tasks" /> <span>Envoyer les résultats des consignes et les alertes</span></label>
+      <div class="row"><span id="ntfy-msg" class="ok-msg"></span><button type="button" id="ntfy-remove" class="link-btn danger-link" hidden>Retirer</button><button type="button" id="ntfy-test" class="pill-btn" hidden>Envoyer un test</button><button type="button" id="ntfy-save" class="pill-btn primary">Enregistrer</button></div>
       </section>
       <section class="set-sec" data-sec="connecteurs" hidden>
       <h3>Connecteurs et outils</h3>
@@ -796,6 +826,7 @@
   <script src="/templates-ui.js"></script>
   <script src="/shortcuts-ui.js"></script>
   <script src="/tools-ui.js"></script>
+  <script src="/schedule-ui.js"></script>
   <script src="/actions.js"></script>
   <script src="/mail-ui.js"></script>
   <script src="/mcp-ui.js"></script>

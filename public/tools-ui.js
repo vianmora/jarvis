@@ -384,8 +384,24 @@
       chip.append(label, x);
       box.append(chip);
     }
-    box.hidden = !items.length;
+    // reminders kept by the server (#217, schedule-ui.js): they ring even with the window closed
+    const planned = window.scheduledChips ? window.scheduledChips() : [];
+    for (const r of planned) {
+      const chip = document.createElement("div");
+      chip.className = "timer-chip reminder";
+      const label = document.createElement("span");
+      label.textContent = "Rappel " + hhmm(r.at) + " · " + r.text;
+      label.title = label.textContent;
+      const x = document.createElement("button");
+      x.type = "button"; x.className = "timer-x"; x.textContent = "×"; x.title = "Annuler"; x.setAttribute("aria-label", "Annuler");
+      x.addEventListener("click", () => window.cancelScheduled && window.cancelScheduled(r.id));
+      chip.append(label, x);
+      box.append(chip);
+    }
+    box.hidden = !items.length && !planned.length;
   }
+  window.renderTimers = render;
+  window.jarvisAnnounce = announce;
 
   function tick() {
     const now = Date.now();
@@ -412,7 +428,13 @@
   window.handleJarvisAction = async (a) => {
     if (!a || !a.type) return;
     const now = Date.now();
-    if (a.type === "reminder") { items.push({ id: uid(), type: "reminder", at: now + a.minutes * 60000, text: a.text }); memo("Rappel prévu à " + hhmm(now + a.minutes * 60000) + " : " + a.text + " (fenêtre de Jarvis ouverte)"); }
+    if (a.type === "reminder") {
+      // kept by the server (#217); only if it cannot be reached, the page keeps it (window open)
+      const r = window.planSchedule ? await window.planSchedule({ kind: "rappel", when: { inMinutes: a.minutes }, text: a.text }) : { error: "x" };
+      if (r.error) { items.push({ id: uid(), type: "reminder", at: now + a.minutes * 60000, text: a.text }); memo("Rappel prévu à " + hhmm(now + a.minutes * 60000) + " : " + a.text + " (fenêtre de Jarvis ouverte)"); }
+      else memo("Rappel prévu à " + hhmm(now + a.minutes * 60000) + " : " + a.text);
+    }
+    else if (a.type === "schedule") { if (window.proposeSchedule) window.proposeSchedule(a); }
     else if (a.type === "timer") { items.push({ id: uid(), type: "timer", at: now + a.minutes * 60000, label: a.label }); memo("Minuteur lancé : " + a.label + ", " + a.minutes + " min"); }
     else if (a.type === "pomodoro") { items.push({ id: uid(), type: "pomodoro", at: now + a.work * 60000, phase: "work", cycle: 1, cycles: a.cycles, work: a.work, rest: a.rest }); memo("Pomodoro lancé : " + a.cycles + " × " + a.work + " min de travail, " + a.rest + " min de pause"); }
     else if (a.type === "note") {

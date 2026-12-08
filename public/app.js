@@ -1010,6 +1010,9 @@ function connectHotkeys() {
       case "pc-actions":
         if (window.onActionsState) window.onActionsState(msg.state);
         break;
+      case "schedule":
+        if (window.onScheduleEvent) window.onScheduleEvent(msg);
+        break;
       case "meeting":
         if (window.onMeetingState) window.onMeetingState(msg.state);
         break;
