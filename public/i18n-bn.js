@@ -1298,6 +1298,7 @@ I18N_PACKS.bn = {
     "^Le serveur MCP répond une erreur (\\d+)\\.$": "MCP সার্ভার ত্রুটি $1 দিচ্ছে।",
     "^Fichier illisible : (.+)$": "পড়া যায় না এমন ফাইল: $1",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
+    "^Lu : réunion « (.+) »$": "পড়া হয়েছে: মিটিং “$1”",
     "^Lu : (.+)$": "পড়া হয়েছে: $1",
     "^Ouvrir le site (.+)$": "ওয়েবসাইট $1 খোলা",
     "^Ouvrir l'appli « (.+) »$": "অ্যাপ «$1» খোলা",
@@ -1478,7 +1479,7 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Consigne de nettoyage de la dictée": "ডিক্টেশন পরিষ্কার করার নির্দেশনা",
   "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement.": "অন্য অ্যাপে বলে লেখা টেক্সট ঠিক করতে ব্যবহৃত হয় (অপ্রয়োজনীয় শব্দ, যতিচিহ্ন, নিজের সংশোধন), আপনি যা বলেন তা কখনও পালন না করে। আপনার প্রোফাইল নিজে থেকেই যোগ হয়।",
   "Consigne de Jarvis (Dialogue)": "Jarvis-এর নির্দেশনা (সংলাপ)",
-  "Sa personnalité et sa façon de répondre. Garde {{date}} et {{longueur}} : Jarvis y met la date et la longueur choisie. Ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement.": "তার ব্যক্তিত্ব ও উত্তর দেওয়ার ধরন। {{date}} ও {{longueur}} রেখে দিন: Jarvis সেখানে তারিখ ও নির্বাচিত দৈর্ঘ্য বসায়। আপনার প্রোফাইল, পছন্দ, স্মৃতি, এজেন্ডা ও কাজ (রিমাইন্ডার, নোট…) নিজে থেকেই যোগ হয়।",
+  "Sa personnalité et sa façon de répondre. Garde {{longueur}} : Jarvis y met la longueur choisie. La date et l'heure, ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement.": "তার ব্যক্তিত্ব ও উত্তর দেওয়ার ধরন। {{longueur}} রেখে দিন: Jarvis সেখানে নির্বাচিত দৈর্ঘ্য বসায়। তারিখ ও সময়, আপনার প্রোফাইল, পছন্দ, স্মৃতি, এজেন্ডা ও কাজ (রিমাইন্ডার, নোট…) নিজে থেকেই যোগ হয়।",
   "Nettoyer le texte dicté dans les autres applis avec l'IA (un peu plus lent, le texte brut est écrit si l'IA ne répond pas)": "অন্য অ্যাপে বলে লেখা টেক্সট AI দিয়ে পরিষ্কার করুন (একটু ধীর; AI সাড়া না দিলে মূল টেক্সটই লেখা হয়)",
   "Revenir au texte par défaut": "ডিফল্ট টেক্সটে ফিরে যান",
   "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original.": "সেটিংস > কৃত্রিম বুদ্ধিমত্তা, একদম নিচে: ডিক্টেশন পরিষ্কার করার নির্দেশনা ও Jarvis-এর নির্দেশনা বদলান; «ডিফল্ট টেক্সটে ফিরে যান» মূলটি ফিরিয়ে দেয়।",
@@ -1517,5 +1518,6 @@ Object.assign(I18N_PACKS.bn.strings, {
   "L'onglet Réunions s'ouvre au lancement : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "মিটিং ট্যাব চালু হলেই খোলে: Jarvis আপনার মিটিং সরাসরি ট্রান্সক্রাইব করে, সারাংশ লেখে এবং করণীয় কাজগুলো বের করে।",
   "L'onglet Réunions (le premier en haut, ouvert au lancement) sert à prendre des notes de réunion.": "মিটিং ট্যাব (উপরে প্রথমটি, চালু হলেই খোলা) মিটিংয়ের নোট নেওয়ার জন্য।",
   "L'onglet Notes garde tes notes perso : dis « nouvelle note perso » à Jarvis, il ouvre une note et t'écoute.": "নোট ট্যাবে আপনার ব্যক্তিগত নোট থাকে: Jarvis-কে বলুন “নতুন ব্যক্তিগত নোট”, সে একটি নোট খুলে শুনতে শুরু করে।",
+  "Demande « qu'est-ce qu'on s'était dit avec Paul ? » : Jarvis retrouve la bonne note de réunion et te répond.": "জিজ্ঞেস করুন “Paul-এর সাথে আমরা কী বলেছিলাম?”: Jarvis সঠিক মিটিং নোট খুঁজে উত্তর দেয়।",
   "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement.": "মিটিংয়ে আজকের অ্যাপয়েন্টমেন্টে “শুরু করুন” বোতাম আছে: এটি নোট খুলে রেকর্ডিং শুরু করে।",
 });
