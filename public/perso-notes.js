@@ -25,7 +25,6 @@
     </div>
     <div id="perso-view" class="perso-view" hidden>
       <div class="perso-bar">
-        <button type="button" id="perso-back" class="icon-btn" title="Toutes les notes" aria-label="Toutes les notes"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button>
         <span id="perso-saved" class="note-saved"></span>
         <button type="button" id="perso-mic" class="bar-circle perso-mic" title="Dicter dans la note" aria-label="Dicter dans la note" aria-pressed="false">${ic(MIC)}</button>
         <button type="button" id="perso-del" class="note-icon danger" title="Supprimer la note" aria-label="Supprimer la note">${ic('<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>')}</button>
