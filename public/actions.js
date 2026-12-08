@@ -48,7 +48,9 @@
     ["input", "Clavier et clics dans les applis autorisées", true],
     ["sequence", "Séquences d'actions validées en une fois", false],
     ["browser", "Navigateur piloté (profil Chrome séparé)", false],
+    ["files", "Gérer les fichiers : lister, chercher, renommer, ranger", false],
   ];
+  const KNOWN = { downloads: "Téléchargements", desktop: "Bureau", pictures: "Images", screenshots: "Captures d'écran", documents: "Documents" };
   let state = null;
   let sec = null;
 
@@ -144,6 +146,8 @@
       frow.append(pick);
     }
     sec.append(frow, fmsg);
+
+    if (state.families.files) filesBlock();
 
     // allowed apps
     if (state.families.open || state.families.input) {
@@ -243,6 +247,69 @@
     sec.append(pre);
   }
 
+  // Folders of the file tools: the known ones of this system offered unticked, plus any other one.
+  function filesBlock() {
+    sec.append(el("h3", "", "Dossiers où Jarvis gère les fichiers"));
+    sec.append(el("p", "muted small", "Jarvis peut y lister, chercher, lire un petit fichier texte, renommer et déplacer. Il ne supprime jamais rien (« à supprimer » va dans un dossier « _A trier ») et n'écrase jamais un fichier. Les fichiers cachés, les dossiers du système et ses propres données restent hors de portée."));
+    const chosen = state.fileFolders || [];
+    const same = (a, b) => (state.windows || state.platform === "darwin" ? a.toLowerCase() === b.toLowerCase() : a === b);
+    const setList = async (list) => {
+      const r = await api("PUT", "/api/actions", { fileFolders: list });
+      if (r.families) { state = r; render(); }
+      const m = sec && sec.querySelector(".pc-files-msg");
+      if (m) m.textContent = r.error || "";
+    };
+    const box = el("div", "pc-fams");
+    for (const k of state.fileSuggest || []) {
+      const row = el("label", "check-row");
+      const c = el("input"); c.type = "checkbox"; c.checked = chosen.some((f) => same(f, k.path));
+      c.addEventListener("change", () => setList(c.checked ? [...chosen, k.path] : chosen.filter((f) => !same(f, k.path))));
+      const p = el("span", "muted small", " · " + k.path); p.dataset.noi18n = "";
+      row.append(c, el("span", "", KNOWN[k.id] || k.id), p);
+      box.append(row);
+    }
+    sec.append(box);
+    const others = chosen.filter((f) => !(state.fileSuggest || []).some((k) => same(f, k.path)));
+    if (others.length) {
+      const ul = el("ul", "pc-list");
+      for (const f of others) {
+        const li = el("li"); const t = el("span", "", f); t.dataset.noi18n = "";
+        const x = el("button", "link-btn", "Retirer"); x.type = "button";
+        x.addEventListener("click", () => setList(chosen.filter((y) => y !== f)));
+        li.append(t, x); ul.append(li);
+      }
+      sec.append(ul);
+    }
+    const row = el("div", "row");
+    const inp = el("input"); inp.type = "text"; inp.placeholder = state.windows ? "C:\\Users\\…\\Documents\\Factures" : "/home/…/Documents/Factures"; inp.style.flex = "1"; inp.dataset.noi18n = "";
+    const add = el("button", "pill-btn", "Ajouter"); add.type = "button";
+    add.addEventListener("click", () => { const v = inp.value.trim(); if (v) setList([...chosen, v]); });
+    row.append(inp, add);
+    if (state.windows) {
+      const pick = el("button", "pill-btn", "Parcourir…"); pick.type = "button";
+      pick.addEventListener("click", async () => { const r = await api("POST", "/api/actions/pick-folder", { kind: "files" }); if (r.dir) setList([...chosen, r.dir]); });
+      row.append(pick);
+    }
+    sec.append(row, el("p", "warn small pc-files-msg"));
+    if (state.filesUndo) {
+      const u = el("div", "row");
+      const b = el("button", "pill-btn", "Annuler le dernier rangement"); b.type = "button";
+      const m = el("span", "muted small");
+      b.addEventListener("click", async () => { b.disabled = true; const r = await undoFiles(); m.textContent = T(r.error || r.message || "C'est fait."); if (!r.error) load(); else b.disabled = false; });
+      u.append(b, m);
+      sec.append(u);
+    }
+  }
+  const undoFiles = () => api("POST", "/api/actions/files-undo", {});
+  // "Annuler ce rangement" under a file plan that ran: one click puts everything back.
+  function undoLink(card) {
+    const b = el("button", "link-btn", "Annuler ce rangement"); b.type = "button";
+    const m = el("span", "tool-status");
+    b.addEventListener("click", async () => { b.disabled = true; const r = await undoFiles(); b.remove(); setStatus(m, r.error ? "✗" : "↩", r.error || r.message || "C'est fait."); });
+    const row = el("div", "tool-actions"); row.append(m, b);
+    card.append(row);
+  }
+
   // ---- confirmation cards ----
   // The mark and each sentence in their own element: the server's French sentences are translated as they appear.
   function warnLine(source) {
@@ -255,7 +322,10 @@
     box.textContent = "";
     box.append(el("span", "", mark + " "));
     if (prefix) box.append(el("span", "", prefix), el("span", "", " · "));
-    box.append(el("span", "", msg));
+    // "Étape 3 : <reason>": the step and the reason are translated apart
+    const m = String(msg || "").match(/^(Étape \d+) : ([\s\S]+)$/);
+    if (m) box.append(el("span", "", m[1]), el("span", "", " : "), el("span", "", m[2]));
+    else box.append(el("span", "", msg));
   }
   const baseProposal = window.showToolProposal;
   window.showToolProposal = (p) => {
@@ -291,6 +361,7 @@
       card.classList.add(p.autoResult.error ? "failed" : "done");
       if (p.autoResult.error) setStatus(status, "✗", p.autoResult.error);
       else setStatus(status, "✓", p.autoResult.message || "C'est fait.", "Toujours autorisé");
+      if (p.autoResult.undo) undoLink(card);
       return;
     }
     let alwaysBox = null;
@@ -315,6 +386,7 @@
       finish();
       card.classList.add(r.error ? "failed" : "done");
       setStatus(status, r.error ? "✗" : "✓", r.error || r.message || "C'est fait.");
+      if (r.undo) undoLink(card);
     };
     // Voice: "oui" is enough for simple actions; sensitive ones (keyboard, browser forms, after a web page) need "je confirme".
     const voice = async (text) => {

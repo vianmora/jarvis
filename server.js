@@ -1734,7 +1734,8 @@ const server = http.createServer(async (req, res) => {
       }
       if (url === "/api/actions/cancel" && req.method === "POST") return sendJson(res, 200, localTools.cancel((await readBody(req)).id));
       if (url === "/api/actions/always" && req.method === "DELETE") return sendJson(res, 200, localTools.revokeAlways(String((await readBody(req)).key || "")));
-      if (url === "/api/actions/pick-folder" && req.method === "POST") return sendJson(res, 200, await pickFolder("", "Dossier que Jarvis peut ouvrir"));
+      if (url === "/api/actions/files-undo" && req.method === "POST") { const r = await localTools.undoFiles("clic"); return sendJson(res, r.error ? 400 : 200, r); }
+      if (url === "/api/actions/pick-folder" && req.method === "POST") { const b = await readBody(req).catch(() => ({})); return sendJson(res, 200, await pickFolder("", b.kind === "files" ? "Dossier où Jarvis peut gérer les fichiers" : "Dossier que Jarvis peut ouvrir")); }
       return sendJson(res, 404, { error: "Introuvable." });
     }
 
