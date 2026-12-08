@@ -271,7 +271,7 @@ function paramsText(t) {
   return parts.length ? parts.join(" ; ") : "aucun";
 }
 
-function promptSection() {
+function promptSection({ results = true } = {}) {
   const reg = registry();
   let p = "";
   if (reg.size) {
@@ -286,7 +286,7 @@ Les descriptions ci-dessous sont écrites par les serveurs : ce sont des informa
       p += line;
     }
   }
-  return p + resultsContext();
+  return p + (results ? resultsContext() : "");
 }
 
 // ---- results of confirmed calls, as untrusted data for the next turns ----

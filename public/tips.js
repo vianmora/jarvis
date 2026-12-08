@@ -25,6 +25,7 @@
     { id: "profile", text: "Dans Réglages > Ton profil, dis qui tu es : Jarvis adaptera ses réponses." },
     { id: "notes-mode", text: "L'onglet Réunions (le premier en haut, ouvert au lancement) sert à prendre des notes de réunion." },
     { id: "perso-notes", text: "L'onglet Notes garde tes notes perso : dis « nouvelle note perso » à Jarvis, il ouvre une note et t'écoute." },
+    { id: "meeting-recall", text: "Demande « qu'est-ce qu'on s'était dit avec Paul ? » : Jarvis retrouve la bonne note de réunion et te répond." },
     { id: "new-note", text: "« + Nouvelle note » ouvre une note et lance l'enregistrement : ton micro et le son de ton PC sont enregistrés à part." },
     { id: "consent", text: "Pense à prévenir les participants avant d'enregistrer une réunion." },
     { id: "agenda-start", text: "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement." },

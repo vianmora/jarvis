@@ -1298,6 +1298,7 @@ I18N_PACKS.ja = {
     "^Le serveur MCP répond une erreur (\\d+)\\.$": "MCP サーバーがエラー $1 を返しました。",
     "^Fichier illisible : (.+)$": "読み取れないファイル：$1",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
+    "^Lu : réunion « (.+) »$": "読み取り：会議「$1」",
     "^Lu : (.+)$": "読み取り：$1",
     "^Ouvrir le site (.+)$": "サイト $1 を開く",
     "^Ouvrir l'appli « (.+) »$": "アプリ「$1」を開く",
@@ -1478,7 +1479,7 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Consigne de nettoyage de la dictée": "音声入力のクリーンアップ指示",
   "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement.": "他のアプリで音声入力したテキスト（口癖、句読点、言い直し）を整えるためのものです。話した内容に従うことはありません。プロフィールは自動で追加されます。",
   "Consigne de Jarvis (Dialogue)": "Jarvis への指示（会話）",
-  "Sa personnalité et sa façon de répondre. Garde {{date}} et {{longueur}} : Jarvis y met la date et la longueur choisie. Ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement.": "性格と答え方です。{{date}} と {{longueur}} は残してください。Jarvis が日付と選んだ長さを入れます。プロフィール、好み、記憶、予定、アクション（リマインダー、メモなど）は自動で追加されます。",
+  "Sa personnalité et sa façon de répondre. Garde {{longueur}} : Jarvis y met la longueur choisie. La date et l'heure, ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement.": "性格と答え方です。{{longueur}} は残してください。Jarvis が選んだ長さを入れます。日付と時刻、プロフィール、好み、記憶、予定、アクション（リマインダー、メモなど）は自動で追加されます。",
   "Nettoyer le texte dicté dans les autres applis avec l'IA (un peu plus lent, le texte brut est écrit si l'IA ne répond pas)": "他のアプリに音声入力したテキストを AI で整える（少し遅くなります。AI が応答しない場合は元のテキストが入力されます）",
   "Revenir au texte par défaut": "初期のテキストに戻す",
   "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original.": "設定 > 人工知能の一番下で、音声入力のクリーンアップ指示と Jarvis の指示を編集できます。「初期のテキストに戻す」で元に戻ります。",
@@ -1517,5 +1518,6 @@ Object.assign(I18N_PACKS.ja.strings, {
   "L'onglet Réunions s'ouvre au lancement : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "「会議」タブは起動時に開きます。Jarvis が会議をリアルタイムで文字起こしし、要約を書き、やるべきタスクを抜き出します。",
   "L'onglet Réunions (le premier en haut, ouvert au lancement) sert à prendre des notes de réunion.": "「会議」タブ（上部の最初のタブ、起動時に開く）は会議のメモ用です。",
   "L'onglet Notes garde tes notes perso : dis « nouvelle note perso » à Jarvis, il ouvre une note et t'écoute.": "「ノート」タブには個人メモが保存されます。Jarvis に「新しい個人メモ」と言うと、ノートを開いて聞き取りを始めます。",
+  "Demande « qu'est-ce qu'on s'était dit avec Paul ? » : Jarvis retrouve la bonne note de réunion et te répond.": "「Paul と何を話したっけ？」と聞いてみて。Jarvis が該当する会議メモを見つけて答えます。",
   "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement.": "「会議」では、今日の予定に「開始」ボタンがあり、ノートを開いて録音を始めます。",
 });

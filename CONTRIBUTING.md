@@ -24,8 +24,9 @@ flowchart LR
    It runs `node server.js`, opens the page in a Chrome window with its own profile, and watches the keyboard.
    When you hold Ctrl + Windows, it tells the server, which tells the page.
 2. **The page** ([public/](public/)) listens with Chrome's built-in speech recognition, shows the answer, and reads it aloud with Chrome's voices.
-3. **The server** ([server.js](server.js)) builds the prompt (your profile, memories, calendar, recent notes),
-   calls the AI, and saves the conversation. It only accepts requests from its own page on `127.0.0.1`.
+3. **The server** ([server.js](server.js)) builds the prompt (your profile, memories, calendar; meeting notes only when the question is about them),
+   calls the AI, and saves the conversation.
+   The system prompt starts with the parts that rarely change (dialog prompt, actions, tools, profile, memories) and ends with the calendar, the date and time and recent MCP results, so providers can cache its start; Claude gets that start as a `cache_control` block, and each answer logs the tokens sent and cached. It only accepts requests from its own page on `127.0.0.1`.
 4. **Meetings**: `Jarvis.exe` records the mic and the PC sound (WASAPI loopback) in WAV chunks of 15 to 30 seconds, cut at pauses or when the voice moves from one track to the other (5 to 10 seconds in live mode, `transcriptionMode: "live"` in `reglages.json`, toggled by the transcript panel's "En direct" button through `POST /api/meeting/transcription-mode`);
    on macOS and Linux, [recorder.js](recorder.js) records the same tracks in 60-second chunks with `parec` / `pw-record` or [installer/macos/jarvis-audio.swift](installer/macos/jarvis-audio.swift) (ScreenCaptureKit).
    [transcribe.js](transcribe.js) queues each chunk, hands it to [stt.js](stt.js), adds the text to the note, and deletes the audio.
@@ -38,6 +39,7 @@ flowchart LR
 | [server.js](server.js) | HTTP server and API, AI calls, sessions, settings, memory |
 | [agenda.js](agenda.js) | Reads Google Calendar through its secret iCal link (time zones and recurrences included) |
 | [meetings.js](meetings.js), [transcribe.js](transcribe.js), [summary.js](summary.js) | Meeting notes, live transcription, summaries and their templates |
+| [meeting-context.js](meeting-context.js) | Meeting notes in the Dialogue: whether a question is about meetings (keywords in the app's languages, an attendee, title words minus stopwords), the memo sent then (short id, title, date, attendees, one line of summary, no AI call), the `[[LIRE_REUNION: id]]` tag the model writes to get a note, read in the same turn like the web reads, and the framed note (`<<<NOTE_REUNION>>>`, memory tags ignored after it). A question that clearly cites one meeting gets its note directly |
 | [stt.js](stt.js) | Speech-to-text engines for meetings and dictation: Gemini, any OpenAI-compatible `/audio/transcriptions` API, or whisper.cpp run locally |
 | [dictionary-store.js](dictionary-store.js) | Dictionary (`dictionnaire.json`): words that [stt.js](stt.js) adds to every transcription prompt, and the text snippets |
 | [providers.js](providers.js) | Other AI providers: Groq, OpenAI, Claude, Mistral, OpenRouter, Ollama, any OpenAI-compatible service |

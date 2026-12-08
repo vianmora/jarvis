@@ -1298,6 +1298,7 @@ I18N_PACKS.ar = {
     "^Le serveur MCP répond une erreur (\\d+)\\.$": "يردّ خادم MCP بالخطأ $1.",
     "^Fichier illisible : (.+)$": "ملف غير مقروء: $1",
     // computer control (actions.js, local-tools.js, browser-pilot.js)
+    "^Lu : réunion « (.+) »$": "قُرئ: الاجتماع «$1»",
     "^Lu : (.+)$": "قُرئ: $1",
     "^Ouvrir le site (.+)$": "فتح الموقع $1",
     "^Ouvrir l'appli « (.+) »$": "فتح التطبيق «$1»",
@@ -1478,7 +1479,7 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Consigne de nettoyage de la dictée": "تعليمات تنقية الإملاء الصوتي",
   "Sert à corriger le texte dicté dans une autre appli (tics de langage, ponctuation, auto-corrections) sans jamais obéir à ce que tu dictes. Ton profil est ajouté automatiquement.": "تُستخدم لتصحيح النص الذي تُمليه في تطبيق آخر (الحشو اللفظي وعلامات الترقيم والتصحيح الذاتي) دون أن تُنفَّذ أبدًا ما تقوله. يُضاف ملفك الشخصي تلقائيًا.",
   "Consigne de Jarvis (Dialogue)": "تعليمات Jarvis (الحوار)",
-  "Sa personnalité et sa façon de répondre. Garde {{date}} et {{longueur}} : Jarvis y met la date et la longueur choisie. Ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement.": "شخصيته وطريقة إجابته. أبقِ {{date}} و{{longueur}}: يضع Jarvis فيهما التاريخ والطول المختار. تُضاف تلقائيًا ملفك الشخصي وتفضيلاتك وذاكرتك وأجندتك والإجراءات (التذكيرات والملاحظات…).",
+  "Sa personnalité et sa façon de répondre. Garde {{longueur}} : Jarvis y met la longueur choisie. La date et l'heure, ton profil, tes préférences, ta mémoire, ton agenda et les actions (rappels, notes…) sont ajoutés automatiquement.": "شخصيته وطريقة إجابته. أبقِ {{longueur}}: يضع Jarvis فيه الطول المختار. يُضاف تلقائيًا التاريخ والوقت وملفك الشخصي وتفضيلاتك وذاكرتك وأجندتك والإجراءات (التذكيرات والملاحظات…).",
   "Nettoyer le texte dicté dans les autres applis avec l'IA (un peu plus lent, le texte brut est écrit si l'IA ne répond pas)": "تنقية النص الذي تُمليه في التطبيقات الأخرى بالذكاء الاصطناعي (أبطأ قليلًا؛ يُكتب النص الخام إذا لم يستجب الذكاء الاصطناعي)",
   "Revenir au texte par défaut": "العودة إلى النص الافتراضي",
   "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original.": "الإعدادات > الذكاء الاصطناعي، في الأسفل: عدّل تعليمات تنقية الإملاء الصوتي وتعليمات Jarvis؛ «العودة إلى النص الافتراضي» تعيد الأصل.",
@@ -1517,5 +1518,6 @@ Object.assign(I18N_PACKS.ar.strings, {
   "L'onglet Réunions s'ouvre au lancement : Jarvis transcrit ta réunion en direct, en écrit un résumé et en tire les tâches à faire.": "يُفتح تبويب «الاجتماعات» عند التشغيل: يفرّغ Jarvis اجتماعك مباشرةً، ويكتب ملخصًا ويستخرج المهام المطلوبة.",
   "L'onglet Réunions (le premier en haut, ouvert au lancement) sert à prendre des notes de réunion.": "تبويب «الاجتماعات» (الأول في الأعلى، مفتوح عند التشغيل) مخصص لتدوين ملاحظات الاجتماعات.",
   "L'onglet Notes garde tes notes perso : dis « nouvelle note perso » à Jarvis, il ouvre une note et t'écoute.": "تبويب «الملاحظات» يحفظ ملاحظاتك الشخصية: قل لـ Jarvis «ملاحظة شخصية جديدة»، فيفتح ملاحظة ويبدأ الاستماع.",
+  "Demande « qu'est-ce qu'on s'était dit avec Paul ? » : Jarvis retrouve la bonne note de réunion et te répond.": "اسأل «ماذا قلنا مع Paul؟»: يجد Jarvis ملاحظة الاجتماع المناسبة ويجيبك.",
   "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement.": "في «الاجتماع»، لمواعيد اليوم زر «ابدأ»: يفتح الملاحظة ويبدأ التسجيل.",
 });

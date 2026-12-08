@@ -27,6 +27,7 @@ const { createStats } = require("./stats");
 const { createFeedback } = require("./feedback");
 const localTools = require("./local-tools");
 const openUrl = require("./open-url");
+const meetingCtx = require("./meeting-context");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
@@ -265,26 +266,13 @@ function applyMemoryTags(raw) {
   return { text, memorized, forgotten, proposals, actions };
 }
 
-function buildSystemPrompt() {
+// The system prompt in two parts (#199): a start that stays the same from one question to the next, which providers
+// can cache (dialog prompt, actions, tools, profile, memories), then what changes (calendar, date and time, MCP results).
+function systemParts() {
   const st = readSettings();
   const { profile, preferences, length } = st;
   const memories = readMemories();
-  const now = new Date().toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short", timeZone: "Europe/Paris" });
-  let p = prompts.dialogText(st.prompts, { date: now, length: LENGTHS[length] });
-
-  const ext = profileSource.promptText(st);
-  if (ext) p += `\n\nPROFIL DE L'UTILISATEUR (${st.profileSource === "file" ? "lu dans son fichier" : "lu à son adresse web"}) :\n${ext}`;
-  if (profile.trim()) p += `\n\nPROFIL DE L'UTILISATEUR (écrit par lui-même) :\n${profile.trim()}`;
-  if (preferences.trim()) p += `\n\nSES PRÉFÉRENCES POUR TES RÉPONSES (à respecter) :\n${preferences.trim()}`;
-  if (memories.length) {
-    p += `\n\nCE QUE TU AS RETENU DE VOS CONVERSATIONS :\n` + memories.map((m) => "- " + m.text).join("\n");
-  }
-  const rdv = agenda.summaryForPrompt();
-  if (rdv) {
-    p += `\n\nSON AGENDA (7 prochains jours, heure de Paris), pour répondre à ses questions sur ses rendez-vous.
-N'invente aucun rendez-vous ; si l'information n'y est pas, dis-le :\n${rdv}`;
-  }
-  p += tools.promptSection();
+  let p = prompts.dialogText(st.prompts, { length: LENGTHS[length] });
   p += `\n\nPETITES ACTIONS (balises à mettre tout à la fin de ta réponse, jamais lues à voix haute ; dis juste en une phrase ce que tu as fait) :
 - Rappel (« rappelle-moi dans 20 minutes de … ») : [[RAPPEL: minutes | ce qu'il faut rappeler]]. Convertis l'heure demandée en minutes à partir de maintenant.
 - Minuteur (« minuteur 10 minutes pour les pâtes ») : [[MINUTEUR: minutes | libellé court]].
@@ -294,56 +282,41 @@ N'invente aucun rendez-vous ; si l'information n'y est pas, dis-le :\n${rdv}`;
 - Tâches Notion depuis une réunion (« crée les tâches de ma réunion avec … ») : [[TACHES: titre ou participant de la réunion]] (vide = la dernière réunion). Jarvis affiche la liste des tâches à confirmer : rien n'est créé avant la confirmation.
 Ces actions ne marchent que tant que la fenêtre de Jarvis est ouverte ; dis-le si on te demande un rappel lointain.
 CALCULS ET CONVERSIONS : calcule avec soin, étape par étape dans ta tête, et donne le résultat exact (arrondi raisonnable) dans une phrase facile à dire, avec l'unité en toutes lettres.`;
+  p += tools.promptSection({ results: false });
+  const ext = profileSource.promptText(st);
+  if (ext) p += `\n\nPROFIL DE L'UTILISATEUR (${st.profileSource === "file" ? "lu dans son fichier" : "lu à son adresse web"}) :\n${ext}`;
+  if (profile.trim()) p += `\n\nPROFIL DE L'UTILISATEUR (écrit par lui-même) :\n${profile.trim()}`;
+  if (preferences.trim()) p += `\n\nSES PRÉFÉRENCES POUR TES RÉPONSES (à respecter) :\n${preferences.trim()}`;
+  if (memories.length) {
+    p += `\n\nCE QUE TU AS RETENU DE VOS CONVERSATIONS :\n` + memories.map((m) => "- " + m.text).join("\n");
+  }
   p += `\n\nSers-toi de tout cela pour personnaliser tes réponses, naturellement, sans le réciter.`;
   p += langLine();
-  return p;
+
+  let v = "";
+  const rdv = agenda.summaryForPrompt();
+  if (rdv) {
+    v += `\n\nSON AGENDA (7 prochains jours, heure de Paris), pour répondre à ses questions sur ses rendez-vous.
+N'invente aucun rendez-vous ; si l'information n'y est pas, dis-le :\n${rdv}`;
+  }
+  const now = new Date().toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short", timeZone: "Europe/Paris" });
+  v += "\n\n" + prompts.dateLine(now);
+  v += mcp.resultsContext();
+  return [p, v];
 }
+const buildSystemPrompt = () => systemParts().join("");
 
-
-function notesContext(question) {
+// Meetings in the Dialogue (#198, #200): nothing unless the question is about them; then the memo,
+// plus the full note when the question clearly cites one. Logged without any content.
+function meetingContext(question) {
   let all;
-  try { all = meetings.list(); } catch (_) { return ""; }
-  if (!all.length) return "";
-  const when = (iso) => new Date(iso).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Paris" });
-  const who = (n) => (n.attendees || []).map((a) => a.name || a.email).filter(Boolean);
-  const q = norm(question || "");
-  const qw = new Set(q.split(" ").filter((w) => w.length > 3));
-  let best = null, bestScore = 0;
-  for (const n of all.slice(0, 60)) {
-    const hay = norm([n.title, ...who(n)].join(" ")).split(" ").filter((w) => w.length > 3);
-    const score = new Set(hay.filter((w) => qw.has(w))).size;
-    if (score > bestScore) { best = n; bestScore = score; }
-  }
-  if (!best && /\b(derniere|precedente) (reunion|note|visio|rencontre|seance)\b|\bma reunion\b|\bla reunion\b/.test(q)) best = all[0];
-
-  let p = `\n\nSES NOTES DE RÉUNION (dans Jarvis, les plus récentes d'abord). Sers-t'en quand il en parle ou quand c'est utile ; n'invente rien :`;
-  let budget = 25000;
-  for (const n of all.slice(0, 30)) {
-    const m = meetings.read(n.id) || {};
-    const notes = String(m.notes || "").replace(/\s+/g, " ").trim();
-    const summary = String(m.summary || "").replace(/◆\s?/g, "").replace(/\s+/g, " ").trim();
-    const people = who(n);
-    const line = `\n- « ${n.title || "Sans titre"} » — ${when(n.eventStart || n.createdAt)}` +
-      (people.length ? ` — avec ${people.join(", ")}` : "") +
-      (summary ? ` — synthèse : ${summary.slice(0, 1200)}` : "") +
-      (notes ? ` — notes : ${notes.slice(0, summary ? 400 : 900)}` : "") +
-      (!summary && !notes && (m.transcript || []).length ? " — (transcription disponible)" : "");
-    if (budget - line.length < 0) break;
-    budget -= line.length;
-    p += line;
-  }
-  if (best) {
-    const m = meetings.read(best.id) || {};
-    p += `\n\nNOTE COMPLÈTE de « ${best.title || "Sans titre"} » (${when(best.eventStart || best.createdAt)}) :`;
-    if (m.summary) p += `\nSynthèse :\n${String(m.summary).replace(/◆\s?/g, "").slice(0, 8000)}`;
-    p += `\nNotes :\n${String(m.notes || "(aucune)").slice(0, 15000)}`;
-    if ((m.transcript || []).length) {
-      p += `\nTranscription (« Moi » = l'utilisateur) :\n` + m.transcript
-        .map((t) => `[${new Date(t.at).toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris" })}] ${t.speaker} : ${t.text}`)
-        .join("\n").slice(-40000);
-    }
-  }
-  return p;
+  try { all = meetings.list(); } catch (_) { return { extra: "", read: [] }; }
+  const d = meetingCtx.detect(question, all);
+  if (!d.about) return { extra: "", read: [] };
+  let extra = meetingCtx.memo(all, (id) => meetings.read(id));
+  if (d.pick) extra += meetingCtx.notesContext([meetingCtx.noteBlock(d.pick, meetings.read(d.pick.id))], { asked: false });
+  console.log(`[Jarvis] Contexte réunions ajouté (${d.reason}) : mémo de ${Math.min(all.length, meetingCtx.MEMO_MAX)} réunion(s)${d.pick ? ", note complète jointe" : ""}`);
+  return { extra, read: d.pick ? [d.pick.id] : [] };
 }
 
 function readKeys() {
@@ -482,7 +455,7 @@ async function providerItem(item, keys, system, history, deadline, opts = {}) {
   const model = item.model || (await autoModels(item.provider, settings, key))[0];
   if (!model) return { status: 404, error: `Je ne trouve aucun modèle chez ${p.name}. Choisis-en un dans les réglages (Intelligence artificielle).` };
   const r = await providers.chat(item.provider, settings, key, model, system, history, { ...opts, timeout: Math.min(120000, deadline - Date.now()) });
-  if (!r.error) return { ok: true, raw: r.text || "", model, headers: r.headers };
+  if (!r.error) return { ok: true, raw: r.text || "", model, headers: r.headers, usage: r.usage };
   console.error("[Jarvis]", p.name, model, r.status, r.error);
   return r;
 }
@@ -526,7 +499,8 @@ async function geminiItem(item, keys, history, extra, deadline, o = {}) {
     return { status, timedOut, body: data, error: friendlyError(status, data) };
   }
   const raw = (data.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("").trim();
-  return { ok: true, raw, model };
+  const u = data.usageMetadata || {};
+  return { ok: true, raw, model, usage: { prompt: u.promptTokenCount || 0, cached: u.cachedContentTokenCount || 0 } };
 }
 
 const ALL_PAUSED = "Toutes tes IA sont en pause pour le moment (limite atteinte ou service surchargé). Réessaie un peu plus tard, ou ajoute une IA dans les réglages (Intelligence artificielle).";
@@ -541,7 +515,8 @@ async function completeChat(history, { extra = "", system = null, budget = CHAIN
   const deadline = Date.now() + budget;
   const list = images ? assistant.imageChain(st.chains.chat) : st.chains.chat;
   if (images && st.chains.chat.length && !list.length) return { error: assistant.NO_IMAGE_MODEL };
-  const sys = system || buildSystemPrompt() + extra;
+  // [stable, variable]: providers that cache explicitly (Claude) mark the stable start (#199)
+  const sys = system || (([stable, variable]) => [stable, variable + extra])(systemParts());
   const geminiOpts = system ? { system, maxTokens, temperature: 0.3 } : {};
   const r = await chain.run(list, (item) =>
     item.provider === "gemini"
@@ -550,6 +525,8 @@ async function completeChat(history, { extra = "", system = null, budget = CHAIN
   { states, keyPrint: (item) => chain.fingerprint(chain.keyFor("chat", item, keys)), deadline });
   if (!r.ok) return { error: r.empty ? NO_CHAT_MODEL : r.paused ? ALL_PAUSED : r.error || "Je n'ai pas pu joindre l'IA. Réessaie dans un instant." };
   if (r.item !== list[0]) console.log(`[Jarvis] Réponse de secours : ${providers.label(r.item.provider, r.item, r.model)}`);
+  // to measure what the stable start of the prompt saves (#199)
+  if (r.usage && r.usage.prompt) console.log(`[Jarvis] Tokens ${r.model} : ${r.usage.prompt} envoyés, dont ${r.usage.cached} en cache`);
   return { raw: r.raw, via: providers.label(r.item.provider, r.item, r.model) };
 }
 
@@ -570,24 +547,44 @@ async function cleanDictation(text) {
   return out && out.length <= t.length * 3 + 200 ? out : t;
 }
 
-async function askGemini(history, extra = "", images = false) {
+// meetingsRead: ids of the meeting notes already in extra (#200), not read again.
+async function askGemini(history, extra = "", images = false, meetingsRead = []) {
   let r = await completeChat(history, { extra, images });
   if (r.error) return { error: r.error };
-  let { text, memorized, forgotten, proposals, actions } = applyMemoryTags(r.raw);
+  let asked = meetingCtx.parseReadTags(r.raw);
+  let { text, memorized, forgotten, proposals, actions } = applyMemoryTags(asked.text);
   // Local reading tools (web search, page, screen…) run now and their result goes back to the model as untrusted data.
   // Whatever it proposes after that is flagged: it is always confirmed again and never "always allowed".
   const reads = [];
   let trusted = proposals.filter((p) => !p.local || !localTools.isRead(p.tool, p.args)), untrusted = [];
   let pendingReads = proposals.filter((p) => p.local && localTools.isRead(p.tool, p.args));
-  for (let round = 0; round < 2 && pendingReads.length; round++) {
-    const done = await localTools.runReads(pendingReads.slice(0, 3));
-    reads.push(...done.reads);
-    extra += localTools.readsContext(done.reads);
+  const readIds = new Set(meetingsRead);
+  const pendingMeetings = () => {
+    if (!asked.ids.length) return [];
+    let all = [];
+    try { all = meetings.list(); } catch (_) {}
+    return asked.ids.map((tag) => meetingCtx.resolve(tag, all)).filter((m) => m && !readIds.has(m.id) && readIds.add(m.id));
+  };
+  let toRead = pendingMeetings();
+  for (let round = 0; round < 2 && (pendingReads.length || toRead.length); round++) {
+    if (pendingReads.length) {
+      const done = await localTools.runReads(pendingReads.slice(0, 3));
+      reads.push(...done.reads);
+      extra += localTools.readsContext(done.reads);
+    }
+    if (toRead.length) {
+      // meeting notes asked by the model ([[LIRE_REUNION: id]]), read in the same turn
+      extra += meetingCtx.notesContext(toRead.map((m) => meetingCtx.noteBlock(m, meetings.read(m.id), { share: toRead.length })));
+      for (const m of toRead) reads.push({ tool: "reunion", label: `réunion « ${m.title || "Sans titre"} »` });
+      console.log(`[Jarvis] Notes de réunion lues à la demande : ${toRead.length}`);
+    }
     const r2 = await completeChat(history, { extra, images });
     if (r2.error) { text = text || r2.error; break; }
     r = r2;
-    // a page must not be able to write Jarvis's memory
-    const t2 = applyMemoryTags(r2.raw.replace(/\[\[\s*(MEMOIRE|OUBLIER)\s*:[\s\S]*?\]\]/gi, ""));
+    asked = meetingCtx.parseReadTags(r2.raw);
+    toRead = pendingMeetings();
+    // a page or a transcript must not be able to write Jarvis's memory
+    const t2 = applyMemoryTags(asked.text.replace(/\[\[\s*(MEMOIRE|OUBLIER)\s*:[\s\S]*?\]\]/gi, ""));
     text = t2.text; actions = actions.concat(t2.actions);
     pendingReads = t2.proposals.filter((p) => p.local && localTools.isRead(p.tool, p.args));
     untrusted = untrusted.concat(t2.proposals.filter((p) => !(p.local && localTools.isRead(p.tool, p.args))));
@@ -1265,7 +1262,8 @@ const server = http.createServer(async (req, res) => {
       if (!Array.isArray(history) || history.length === 0)
         return sendJson(res, 400, { error: "Message vide." });
       const lastUser = [...history].reverse().find((m) => m && m.role === "user");
-      const answer = await askGemini(history.slice(-40), notesContext(lastUser && lastUser.text));
+      const mc = meetingContext(lastUser && lastUser.text);
+      const answer = await askGemini(history.slice(-40), mc.extra, false, mc.read);
       if (!answer.error) stats.addDialogue();
       return sendJson(res, 200, answer);
     }
