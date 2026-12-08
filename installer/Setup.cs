@@ -12,11 +12,11 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Jarvis Setup")]
 [assembly: AssemblyProduct("Jarvis")]
-[assembly: AssemblyVersion("1.32.1.0")]
+[assembly: AssemblyVersion("1.33.0.0")]
 
 static class JarvisSetup
 {
-    public const string Version = "1.32.1";
+    public const string Version = "1.33.0";
     static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     public static readonly string Dest = Path.Combine(Local, "Programs", "Jarvis");
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Jarvis";
@@ -31,7 +31,13 @@ static class JarvisSetup
         { "agenda.js", "agenda.js" },
         { "meetings.js", "meetings.js" },
         { "meeting-context.js", "meeting-context.js" },
+        { "memory.js", "memory.js" },
+        { "history-search.js", "history-search.js" },
+        { "history-summary.js", "history-summary.js" },
+        { "skills-store.js", "skills-store.js" },
+        { "learning.js", "learning.js" },
         { "transcribe.js", "transcribe.js" },
+        { "stt-live.js", "stt-live.js" },
         { "updater.js", "updater.js" },
         { "recorder.js", "recorder.js" },
         { "stt.js", "stt.js" },
@@ -51,6 +57,10 @@ static class JarvisSetup
         { "mcp.js", "mcp.js" },
         { "mcp-client.js", "mcp-client.js" },
         { "mcp-import.js", "mcp-import.js" },
+        { "scheduler.js", "scheduler.js" },
+        { "planner.js", "planner.js" },
+        { "agents.js", "agents.js" },
+        { "notify.js", "notify.js" },
         { "actions.js", @"public\actions.js" },
         { "jarvis.ico", "jarvis.ico" },
         { "index.html", @"public\index.html" },
@@ -62,9 +72,12 @@ static class JarvisSetup
         { "focus-ui.js", @"public\focus-ui.js" },
         { "templates-ui.js", @"public\templates-ui.js" },
         { "tools-ui.js", @"public\tools-ui.js" },
+        { "schedule-ui.js", @"public\schedule-ui.js" },
+        { "agents-ui.js", @"public\agents-ui.js" },
         { "mail-ui.js", @"public\mail-ui.js" },
         { "connectors.js", @"public\connectors.js" },
         { "mcp-ui.js", @"public\mcp-ui.js" },
+        { "learning-ui.js", @"public\learning-ui.js" },
         { "welcome.js", @"public\welcome.js" },
         { "tutorial.js", @"public\tutorial.js" },
         { "stats-ui.js", @"public\stats-ui.js" },
@@ -91,6 +104,8 @@ static class JarvisSetup
         { "chain-ui.js", @"public\chain-ui.js" },
         { "shortcuts.js", "shortcuts.js" },
         { "assistant.js", "assistant.js" },
+        { "attachments.js", "attachments.js" },
+        { "attach-ui.js", @"public\attach-ui.js" },
         { "shortcuts-ui.js", @"public\shortcuts-ui.js" },
         { "platform.js", @"public\platform.js" },
         { "open-url.js", "open-url.js" },

@@ -11,6 +11,10 @@ let notifyPage = () => {};
 let onChunk = () => {};
 let onEnded = () => {};
 let liveMode = () => false;
+// True live stream (#159): whether it can run now (Gemini chosen for meetings, key, WebSocket), and its switch.
+let streamReady = () => false;
+let onStream = () => {};
+let onPcm = () => {};
 
 let current = null;
 
@@ -23,6 +27,9 @@ function init(dataDir, hooks = {}) {
   if (hooks.onChunk) onChunk = hooks.onChunk;
   if (hooks.onEnded) onEnded = hooks.onEnded;
   if (hooks.liveMode) liveMode = hooks.liveMode;
+  if (hooks.streamReady) streamReady = hooks.streamReady;
+  if (hooks.onStream) onStream = hooks.onStream;
+  if (hooks.onPcm) onPcm = hooks.onPcm;
   setInterval(() => {
     if (current && current.recording && Date.now() - current.lastBeat > 6000) {
       current.error = "L'enregistrement s'est interrompu (Jarvis.exe ne répond plus).";
@@ -104,12 +111,14 @@ function newId() {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}-${Math.random().toString(36).slice(2, 6)}`;
 }
 
-// live: the recorder cuts short chunks (a few seconds) instead of 15 to 30 s; liveFallback says why it went back.
+// live: "En direct" is on for this recording. stream: the audio goes to a live transcription stream as well
+// (normal chunks still written and transcribed); live without stream: the recorder cuts short chunks (5 to 10 s).
+// liveFallback says why it went back to chunks ("slow", "error", "stream").
 function publicState() {
-  const mode = { liveMode: !!liveMode(), recorderReady: recorderClients.size > 0 };
+  const mode = { liveMode: !!liveMode(), streamReady: !!streamReady(), recorderReady: recorderClients.size > 0 };
   if (!current) return { active: false, ...mode };
-  const { id, title, startedAt, recording, stopping, mic, sys, elapsed, error, micError, sysError, live, liveFallback } = current;
-  return { active: true, id, title, startedAt, recording, stopping, mic, sys, elapsed, error, micError, sysError, live: !!live, liveFallback: liveFallback || "", ...mode };
+  const { id, title, startedAt, recording, stopping, mic, sys, elapsed, error, micError, sysError, live, stream, liveFallback } = current;
+  return { active: true, id, title, startedAt, recording, stopping, mic, sys, elapsed, error, micError, sysError, live: !!live, stream: !!stream, liveFallback: liveFallback || "", ...mode };
 }
 const push = () => notifyPage(publicState());
 
@@ -158,8 +167,12 @@ function start(body = {}) {
   const audioDir = path.join(dirOf(m.id), "audio", "r" + rec);
   fs.mkdirSync(audioDir, { recursive: true });
   const live = !!liveMode();
-  current = { id: m.id, rec, title: m.title, startedAt: now, recording: true, stopping: false, mic: 0, sys: 0, elapsed: 0, error: "", lastBeat: Date.now(), live, liveFallback: "" };
-  sendRecorder({ cmd: "start", id: m.id, dir: audioDir, live });
+  const stream = live && !!streamReady();
+  current = { id: m.id, rec, title: m.title, startedAt: now, recording: true, stopping: false, mic: 0, sys: 0, elapsed: 0, error: "", lastBeat: Date.now(), live, stream, liveFallback: "" };
+  // With a stream, chunks keep their normal length: the stream shows the text, the chunks make the transcript.
+  // An older Jarvis.exe ignores "stream" and sends no audio: the stream then gives up and calls streamFailed.
+  sendRecorder({ cmd: "start", id: m.id, dir: audioDir, live: live && !stream, stream });
+  if (stream) try { onStream(m.id, rec, true); } catch (_) {}
   push();
   return { ok: true, meeting: publicState(), id: m.id };
 }
@@ -172,17 +185,49 @@ function stop() {
   return { ok: true };
 }
 
-// Switches the current recording between short and normal chunks. reason ("slow", "error") = Jarvis fell back by itself.
-// A recorder that ignores the "chunking" command (older Jarvis.exe) keeps its chunk length: nothing breaks.
+// Switches "En direct" on or off for the current recording: a stream when one can run, short chunks otherwise.
+// reason ("slow", "error", "stream") = Jarvis fell back by itself.
+// A recorder that ignores the "chunking" or "stream" command (older Jarvis.exe) keeps its chunk length: nothing breaks.
 function setLive(on, reason = "") {
   if (!current || !current.recording || current.stopping || !!current.live === !!on) return false;
+  const stream = !!on && !!streamReady();
+  if (current.stream && !stream) {
+    sendRecorder({ cmd: "stream", id: current.id, on: false });
+    try { onStream(current.id, current.rec, false); } catch (_) {}
+  }
   current.live = !!on;
+  current.stream = stream;
   current.liveFallback = on ? "" : reason;
-  sendRecorder({ cmd: "chunking", id: current.id, live: !!on });
+  sendRecorder({ cmd: "chunking", id: current.id, live: !!on && !stream });
+  if (stream) {
+    sendRecorder({ cmd: "stream", id: current.id, on: true });
+    try { onStream(current.id, current.rec, true); } catch (_) {}
+  }
   push();
   return true;
 }
-const isLive = (id) => !!(current && current.id === id && current.recording && current.live);
+// Short chunks only: the backlog and failure checks of transcribe.js apply to them, never to a stream.
+const isLive = (id) => !!(current && current.id === id && current.recording && current.live && !current.stream);
+
+// The stream gave up (refused key, quota, no audio from an older recorder, too many failed connections):
+// back to normal chunks, which were being written all along, so no audio is lost.
+function streamFailed(id, reason = "stream") {
+  if (!current || current.id !== id || !current.stream) return false;
+  current.stream = false;
+  current.live = false;
+  current.liveFallback = reason;
+  sendRecorder({ cmd: "stream", id, on: false });
+  push();
+  return true;
+}
+
+// Raw audio from the recorder (Jarvis.exe or recorder.js) for the stream: 16 kHz mono 16-bit, both tracks.
+// at = position of the first sample since the start of this recording, in samples.
+function pcm(id, at, mic, sys) {
+  if (!current || current.id !== id || !current.recording || !current.stream) return false;
+  try { onPcm(id, current.rec, +at || 0, mic, sys); } catch (_) {}
+  return true;
+}
 
 function finish() {
   if (!current) return;
@@ -197,6 +242,7 @@ function finish() {
   }
   current.recording = false;
   current.stopping = false;
+  if (current.stream) { current.stream = false; try { onStream(current.id, current.rec, false); } catch (_) {} }
   push();
   try { onEnded(current.id); } catch (_) {}
   const done = current;
@@ -311,6 +357,6 @@ function addRecorderClient(res) { recorderClients.add(res); push(); }
 function removeRecorderClient(res) { recorderClients.delete(res); push(); }
 
 module.exports = {
-  init, folderInfo, setFolder, create, start, stop, status, chunk, list, get, save, remove, removeSegment, missingChunks, read, write, dirOf, publicState, setLive, isLive,
+  init, folderInfo, setFolder, create, start, stop, status, chunk, list, get, save, remove, removeSegment, missingChunks, read, write, dirOf, publicState, setLive, isLive, streamFailed, pcm,
   addRecorderClient, removeRecorderClient, sendRecorder, ID_RE,
 };

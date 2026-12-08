@@ -6,6 +6,7 @@ const { languageName } = require("./languages");
 const chain = require("./chain");
 const { rateHeaders } = require("./providers");
 const dictionary = require("./dictionary-store");
+const liveStt = require("./stt-live");
 
 const GEMINI_API = chain.GEMINI_BASE;
 const TRANSCRIPTION_ENGINES = ["gemini", "openai", "local"];
@@ -212,8 +213,14 @@ function segmentsFrom(data, duration) {
 }
 
 // Whisper invents these on silence or music.
-const HALLUCINATIONS = /^(\[.*\]|\(.*\)|♪+|sous-titr|merci d'avoir regardé|thanks for watching|subtitles by|amara\.org)/i;
-const isHallucination = (t) => HALLUCINATIONS.test(t.trim());
+const HALLUCINATIONS = /^(\[.*\]|\(.*\)|\*.*\*$|♪+|sous-titr|merci d'avoir regardé|merci d'avoir suivi|n'oubliez pas de (vous )?abonner|abonnez-vous|thanks for watching|thank you for watching|please subscribe|like and subscribe|subtitles by|amara\.org|untertitel)/i;
+// A short phrase said again and again ("merci. merci. merci.") is a loop on silence or noise, not speech (#225).
+const REPEATED = /^(.{1,40}?)(?:[\s.,;:!?…-]+\1){2,}[\s.,;:!?…-]*$/i;
+const isHallucination = (t) => {
+  t = t.trim();
+  // no letter or digit at all (dots, dashes, music signs): nothing was said
+  return HALLUCINATIONS.test(t) || REPEATED.test(t) || !/[\p{L}\p{N}]/u.test(t);
+};
 
 const words = (t) => String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 2);
 // The mic hears the speakers too: drop a "Moi" segment that repeats what the PC track says at the same time.
@@ -366,6 +373,18 @@ function usable(usage, item, settings, keys) {
 }
 function isReady(kind, settings = cfg.getSettings(), keys = cfg.getKeys()) {
   return listOf(kind, settings).some((i) => usable(kind, i, settings, keys));
+}
+
+// True live transcription (#159) goes to Gemini's Live API only. Offered when Gemini heads the meeting list and has
+// a key, so meeting audio never goes to a service the user did not put first for meetings.
+function liveReady(settings = cfg.getSettings(), keys = cfg.getKeys()) {
+  const head = listOf("transcription", settings)[0];
+  return liveStt.available() && Boolean(keys.GEMINI_API_KEY) && !!head && head.provider === "gemini";
+}
+// handlers: onText, onInterim, onState, onEnd (see stt-live.js). The dictionary words bias the recognition.
+function openLive(handlers = {}) {
+  const settings = cfg.getSettings();
+  return liveStt.createStream({ apiKey: cfg.getKeys().GEMINI_API_KEY, language: settings.language || "fr", words: dictionary.read().words, ...handlers });
 }
 
 // Local engine: whisper.cpp's whisper-server, downloaded on first use and run on 127.0.0.1 only.
@@ -576,7 +595,7 @@ const local = (() => {
 })();
 
 module.exports = {
-  configure, transcribeChunk, transcribeClip, isReady, usable, currentEngine, transcriptionHost, local,
+  configure, transcribeChunk, transcribeClip, isReady, usable, currentEngine, transcriptionHost, local, liveReady, openLive,
   TRANSCRIPTION_ENGINES, DICTATION_ENGINES,
   LOCAL_MODELS, MSG,
   _test: { geminiPrompt, segmentsFrom, dropEcho, isHallucination, thinkingStep, clipTimeout },

@@ -191,7 +191,7 @@
   const isQuota = (s) => !!s && s.state === "paused" && QUOTA.has(s.reason) && s.until > Date.now();
 
   function mount(root, { welcome = false, onChange } = {}) {
-    let ai = null, tab = "dictation", adding = null, menuOpen = false, dragging = false;
+    let ai = null, tab = "dictation", adding = null, menuOpen = false, dragging = false, trMode = "chunks";
     let saving = Promise.resolve();
     const box = el("div", { className: "ai-flow" + (welcome ? " ai-welcome" : "") });
     const live = el("p", { className: "sr-only", "aria-live": "polite" });
@@ -203,6 +203,8 @@
       const r = await api("GET", "/api/ai");
       if (r.error || !r.providers) { box.textContent = ""; box.append(el("p", { className: "warn", textContent: r.error || NO_SERVER })); return; }
       ai = normalize(r);
+      const cur = await api("GET", "/api/meeting/current");
+      if (!cur.error) trMode = cur.liveMode ? "live" : "chunks";
       render();
       if (onChange) onChange({ ready: chatReady() });
     }
@@ -571,10 +573,30 @@
       }
       foot.append(el("span", { className: "ai-saved ok-msg", dataset: { use } }));
       panel.append(foot, el("p", { className: "muted small ai-why", textContent: WHY[use] }));
+      if (use === "transcription" && !welcome && list[0] && list[0].provider === "gemini" && list[0].ready) panel.append(renderTrMode());
       const paidBy = [...new Set(ai.compatible[use].filter((c) => c.paid).map((c) => c.provider))];
       if (paidBy.length) panel.append(renderPaidNote(paidBy));
       return panel;
     }
+    // "Par morceaux" / "En direct" (#159): only when Gemini heads the meeting list, the one service with a live stream here.
+    function renderTrMode() {
+      const wrap = el("div", { className: "ai-trmode" });
+      wrap.append(el("p", { className: "small", textContent: "Pendant la réunion, afficher le texte :" }));
+      const seg = el("div", { className: "seg", role: "radiogroup", "aria-label": "Affichage de la transcription" });
+      for (const [v, label] of [["chunks", "Par morceaux"], ["live", "En direct"]]) {
+        const input = el("input", { type: "radio", name: "ai-trmode", value: v, checked: trMode === v, dataset: { focus: "trmode-" + v } });
+        input.addEventListener("change", async () => {
+          const r = await api("POST", "/api/meeting/transcription-mode", { mode: v });
+          if (r.error) return say(r.error);
+          trMode = r.mode === "live" ? "live" : "chunks";
+          flash("transcription");
+        });
+        seg.append(el("label", {}, input, el("span", { textContent: label })));
+      }
+      wrap.append(seg, el("p", { className: "muted small", textContent: "En direct : le texte apparaît pendant que les gens parlent (Gemini Live, inclus dans l'offre gratuite de ta clé). Les morceaux restent enregistrés et transcrits : ils remplacent ce texte au fil de la réunion. Si le direct coupe, Jarvis revient aux morceaux." }));
+      return wrap;
+    }
+
     // Models a free key cannot use are greyed (#145); a paying user asks for one check per service, never a probe of every model.
     function renderPaidNote(ids) {
       const note = el("p", { className: "muted small ai-paid-note" }, el("span", { textContent: "Les modèles marqués « Payant » ne sont pas inclus dans l'offre gratuite de ta clé." }), " ");

@@ -4,6 +4,8 @@ Note pour le mainteneur (issue #191). Les références `fichier:ligne` renvoient
 Elle ne change aucun code : la partie 1 décrit l'existant, la partie 2 propose des pistes, sans les coder.
 
 > **Fait dans #198-#200** : P1 (notes de réunion seulement si la question en parle, avec mots vides), P2 (date, agenda et résultats MCP en fin de consigne ; `{{date}}` des consignes personnalisées retiré ; `cache_control` pour Claude ; tokens envoyés et en cache dans le journal) et P3 pour les réunions (mémo d'une ligne par réunion + balise `[[LIRE_REUNION: id]]`, lue dans le même tour ; injection directe quand une seule réunion est clairement citée). Code : `meeting-context.js`, `systemParts()` et `askGemini()` dans `server.js`. Les notes perso à la demande (`[[LIRE_NOTEPERSO]]`) restent à faire. La partie 1 décrit l'état **avant** ces changements.
+>
+> **Fait dans #216, #218, #220** : mémoire bornée à un budget de caractères (3 000 par défaut), avec son taux de remplissage dans la consigne, fusion demandée au modèle quand elle est pleine, filtre anti-injection et souvenirs archivés plutôt qu'effacés (`memory.js`) ; recherche dans les conversations passées avec `[[CHERCHER_CONVERSATIONS: mots]]`, lue dans le même tour (`history-search.js`) ; résumé du début des conversations de plus de 40 messages, mis en cache dans la session et refait par tranche de 20, au lieu de la troncature (`history-summary.js`).
 
 Une précision sur les chiffres. Un « token » est le morceau de texte que l'IA compte (pour la facture et les quotas).
 En français, on compte environ **1 token pour 4 caractères**. C'est une estimation : chaque fournisseur découpe à sa façon.

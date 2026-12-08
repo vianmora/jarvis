@@ -151,7 +151,7 @@ function extract(raw) {
   // after an MCP result (untrusted data) everything proposed is flagged, and the model cannot write Jarvis's memory
   const afterMcp = mcp.hasResults(), source = afterMcp ? mcp.resultsSource() : "";
   let text = String(raw || "");
-  if (afterMcp) text = text.replace(/\[\[\s*(MEMOIRE|OUBLIER)\s*:[\s\S]*?\]\]/gi, "");
+  if (afterMcp) text = text.replace(/\[\[\s*(MEMOIRE|OUBLIER|SAVOIR[_ -]?FAIRE)\s*:[\s\S]*?\]\]/gi, "");
   text = text.replace(/\[\[\s*OUTIL\s*:\s*([a-z0-9-]+)\s*\|?\s*([\s\S]*?)\]\]/gi, (_, id, json) => {
     const t = d.tools.find((x) => x.id === id.toLowerCase());
     const isLocal = !t && local.isLocal(id);

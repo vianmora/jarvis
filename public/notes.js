@@ -664,13 +664,14 @@ const transcriptBlocked = () => !!openNote && (blockedIds.has(openNote.id) || !!
   };
 }
 
-// "En direct": short chunks (5 to 10 s) instead of 15 to 30 s. Saved for the next recordings, applied at once to the current one.
+// "En direct": a live stream when Gemini heads the meeting list (#159), short chunks (5 to 10 s) otherwise.
+// Saved for the next recordings, applied at once to the current one.
 const liveBtn = document.createElement("button");
 liveBtn.type = "button";
 liveBtn.id = "tr-live";
 liveBtn.className = "tr-live";
 liveBtn.textContent = "En direct";
-liveBtn.title = "Transcription en direct : le texte apparaît quelques secondes après avoir été dit. Elle demande plus d'appels à l'IA ; si elle ne suit pas, Jarvis revient aux morceaux de 15 à 30 secondes.";
+liveBtn.title = "Transcription en direct : le texte apparaît pendant que les gens parlent, puis la transcription par morceaux le remplace. Si le direct ne suit pas, Jarvis revient aux morceaux de 15 à 30 secondes.";
 $("tr-copy").before(liveBtn);
 function renderLiveToggle() {
   const on = !!recState.liveMode;
@@ -687,6 +688,45 @@ liveBtn.addEventListener("click", async () => {
   renderLiveToggle();
   renderTranscriptStatus();
 });
+
+// Live text (#159): what the stream heard and the chunks have not transcribed yet, shown under the transcript.
+// Never saved: the chunks' transcript replaces it as it comes.
+let liveText = null;   // { id, text: [..], interim, streaming }
+function renderLive() {
+  const box = $("transcript");
+  let row = $("transcript-live");
+  const lv = liveText && openNote && liveText.id === openNote.id ? liveText : null;
+  const has = lv && (lv.text.length || lv.interim);
+  if (!has) { if (row) row.remove(); box.hidden = !box.children.length; return; }
+  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  if (!row) {
+    row = document.createElement("div");
+    row.id = "transcript-live";
+    row.className = "tseg live";
+    const bubble = document.createElement("div");
+    bubble.className = "tseg-bubble";
+    const head = document.createElement("span");
+    head.className = "tseg-head";
+    const b = document.createElement("b");
+    b.textContent = "En direct";
+    head.append(b);
+    const text = document.createElement("span");
+    text.className = "tseg-text";
+    bubble.append(head, text);
+    row.append(bubble);
+  }
+  if (row !== box.lastElementChild) box.append(row);
+  const text = row.querySelector(".tseg-text");
+  text.textContent = lv.text.join(" ");
+  if (lv.interim) {
+    const i = document.createElement("i");
+    i.className = "tseg-interim";
+    i.textContent = (lv.text.length ? " " : "") + lv.interim;
+    text.append(i);
+  }
+  box.hidden = false;
+  if (nearBottom && !trQuery) box.scrollTop = box.scrollHeight;
+}
 
 let trQuery = "", trIndex = 0;
 const fold = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -742,6 +782,7 @@ function renderTranscript(jump) {
     row.appendChild(bubble);
     box.appendChild(row);
   }
+  renderLive();
   box.hidden = !box.children.length;
   const hits = box.querySelectorAll("mark");
   updateSearchCount(hits.length);
@@ -839,7 +880,9 @@ function renderTranscriptStatus() {
   if (banner) t = "";
   else if (transcriptError) t = transcriptError;
   else if (p) t = `Transcription en cours… (${p} extrait${p > 1 ? "s" : ""} en attente)`;
+  else if (rec && recState.live && recState.stream) t = "En direct : le texte apparaît pendant que les gens parlent, puis la transcription le remplace.";
   else if (rec && recState.live) t = "En direct : le texte apparaît quelques secondes après avoir été dit.";
+  else if (rec && recState.liveFallback === "stream") t = "Le direct s'est coupé : Jarvis continue par morceaux de 15 à 30 secondes, sans perte d'audio.";
   else if (rec && recState.liveFallback) t = "Le direct ne suivait plus : Jarvis est revenu aux morceaux de 15 à 30 secondes.";
   else if (rec) t = "Le texte apparaît 15 à 30 secondes après avoir été dit.";
   else if (!(openNote.transcript || []).length && openNote.chunks) t = "Aucune parole transcrite.";
@@ -858,6 +901,13 @@ window.onTranscript = (msg) => {
     if (msg.summary !== undefined) openNote.summary = msg.summary;
     if (msg.summaryTemplate) openNote.summaryTemplate = msg.summaryTemplate;
     renderSummary();
+    return;
+  }
+  if (msg.live) liveText = { id: msg.id, ...msg.live };
+  // Live text only: update the live bubble, not the whole transcript.
+  if (msg.live && !Array.isArray(msg.segments) && !("pending" in msg) && !("error" in msg)) {
+    renderLive();
+    if (recState.active && recState.recording && recState.id === openNote.id && liveText.text.length) openPanel();
     return;
   }
   if (Array.isArray(msg.segments)) openNote.transcript = msg.segments;
@@ -906,6 +956,7 @@ $("note-ask").addEventListener("submit", async (e) => {
 (async () => {
   let st = { active: false };
   try { st = await (await fetch("/api/meeting/current")).json(); } catch (_) {}
+  if (st.liveText && st.id) liveText = { id: st.id, ...st.liveText };
   window.onMeetingState(st);
   const recId = st.active && (st.recording || st.stopping) ? st.id : null;
   const wantNotes = localStorage.getItem("jarvis.view") === "notes";

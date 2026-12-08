@@ -100,6 +100,40 @@ const { checkUrl, isPrivateIp, isInside, resolvePath, safeFileName, hostAllowed,
   assert.ok(!L.isAlways("open:app:bloc notes"));
   assert.ok(!L.propose("pc-ouvrir", { cible: "Bloc-notes" }).always);
 
+  // "never" list (#224): beats "always allow", for apps, sites and folders
+  L.addAlways("open:app:bloc notes", "Ouvrir l'appli Bloc-notes");
+  L.save({ never: ["Bloc-notes", "https://Evil.example/x", path.join(docs, "sub"), "bad|entry"] });
+  assert.deepStrictEqual(L.read().never, ["bloc-notes", "evil.example", path.join(docs, "sub")]);
+  const nv = L.propose("pc-ouvrir", { cible: "Bloc-notes" });
+  assert.ok(nv.error && /Jamais/.test(nv.error) && !nv.id && !nv.always, "never wins over always");
+  fs.writeFileSync(path.join(docs, "sub", "a.pdf"), "%PDF-1.4");
+  assert.ok(/Jamais/.test(L.plan("pc-ouvrir", { cible: path.join(docs, "sub", "a.pdf") }).error), "folder in the never list");
+  assert.ok(!L.plan("pc-ouvrir", { cible: path.join(docs, "notice.pdf") }).error, "other files stay allowed");
+  assert.ok(/Jamais/.test(L.plan("pc-ouvrir", { cible: "https://www.evil.example/a" }).error), "subdomains of a never site");
+  assert.ok(!L.plan("pc-ouvrir", { cible: "https://notevil.example/a" }).error, "a different domain is not matched");
+  L.save({ never: [] });
+  L.revokeAlways("open:app:bloc notes");
+
+  // suggestions from actions.log: 5 manual confirmations of the same kind; never after web content, never twice
+  const logf = path.join(tmp, "actions.log");
+  const line = (key, by) => `2026-01-01T00:00:00.000Z | pc-ouvrir | Spotify | ok | ${by} | ${key} | Ouvrir l'appli Spotify\n`;
+  fs.appendFileSync(logf, line("open:app:spotify", "clic").repeat(4));
+  assert.deepStrictEqual(L.publicState().suggestions, []);
+  fs.appendFileSync(logf, line("open:app:spotify", "voix") + line("open:app:spotify", "toujours").repeat(3) + line("open:site:web.example", "clic (contenu web)").repeat(6));
+  assert.deepStrictEqual(L.publicState().suggestions.map((x) => [x.key, x.count]), [["open:app:spotify", 5]]);
+  L.save({ alwaysAdd: "open:site:nope.example" });
+  assert.ok(!L.isAlways("open:site:nope.example"), "only suggested keys can be added");
+  L.save({ dismissSuggestion: "open:app:spotify" });
+  assert.deepStrictEqual(L.publicState().suggestions, []);
+  L.save({ alwaysAdd: "open:app:spotify" });
+  assert.ok(!L.isAlways("open:app:spotify"), "a dismissed suggestion is gone");
+
+  // a card expires after 5 minutes
+  const old = L.propose("pc-ouvrir", { cible: "Bloc-notes" });
+  const realNow = Date.now;
+  Date.now = () => realNow() + L._test.PENDING_TTL + 1000;
+  try { assert.ok(/expiré/.test((await L.confirm(old.id)).error)); } finally { Date.now = realNow; }
+
   // confirmation needs a proposal the server issued
   assert.ok((await L.confirm("made-up-id")).error);
 

@@ -15,7 +15,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-dialog-"));
   const data = path.join(tmp, "data");
   fs.mkdirSync(data);
   fs.writeFileSync(path.join(data, "MES_CLES.txt"), "GEMINI_API_KEY=fake-gemini-key-000000000\n");
-  fs.writeFileSync(path.join(data, "reglages.json"), JSON.stringify({ provider: "gemini", model: "auto", prompts: { dialog: "Tu es Jarvis, mon assistant.\nNous sommes le {{date}} (heure de Paris).\nLONGUEUR : {{longueur}}" } }));
+  fs.writeFileSync(path.join(data, "reglages.json"), JSON.stringify({ provider: "gemini", model: "auto", learnAsk: false, prompts: { dialog: "Tu es Jarvis, mon assistant.\nNous sommes le {{date}} (heure de Paris).\nLONGUEUR : {{longueur}}" } }));
   fs.writeFileSync(path.join(data, "memoire.json"), JSON.stringify([{ text: "Il s'appelle Alex.", at: "2026-12-01T00:00:00Z" }]));
   const port = 47900 + Math.floor(Math.random() * 80);
   const srv = spawn(process.execPath, ["-r", path.join(__dirname, "fixtures", "fetch-mock-dialog.js"), path.join(__dirname, "..", "server.js")],

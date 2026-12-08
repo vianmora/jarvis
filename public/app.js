@@ -220,7 +220,10 @@ let speakingNow = false, endSpeech = null;
 function isSpeaking() { return speakingNow || speechSynthesis.speaking; }
 // Chrome's online voices sometimes ignore cancel(), so cut any utterance that starts after a stop.
 let hushed = false;
+// The assistant message being read out loud: cutting the voice marks it as interrupted, and the model is told (#225).
+let speakingMsg = null;
 function stopSpeaking() {
+  if (speakingMsg && isSpeaking()) { speakingMsg.interrupted = true; persist(); }
   hushed = true;
   const hush = () => { try { speechSynthesis.pause(); speechSynthesis.cancel(); } catch (_) {} };
   hush();
@@ -272,8 +275,35 @@ function speak(text, force = false) {
 
 async function say(text, record = true, via) {
   if (record) pushMsg("assistant", text, via);
+  const msg = record ? session.messages[session.messages.length - 1] : null;
   if (speakOn) setMode("speaking", "Jarvis parle… (clique sur la sphère pour l'interrompre)");
-  await speak(text);
+  speakingMsg = msg;
+  try { await speak(text); } finally { if (speakingMsg === msg) speakingMsg = null; }
+}
+// What the model sees of the history: a message cut off by the user says so.
+const historyForModel = () => session.messages.map(({ role, text, interrupted }) => ({ role, text: interrupted && role === "assistant" ? text + " [réponse orale interrompue par l'utilisateur avant la fin]" : text }));
+
+// Hands-free: saying only "stop" (or an equivalent, whole utterance) closes the listening without sending anything.
+// Exact match on purpose: "stop the container" must go through as a normal request.
+const STOP_PHRASES = {
+  fr: ["stop", "stoppe", "arrete", "arrete toi", "c est tout", "ca suffit", "ca suffit merci"],
+  en: ["stop", "stop listening", "that s all", "that is all", "enough", "that will be all"],
+  es: ["para", "basta", "detente", "eso es todo", "ya esta"],
+  pt: ["pare", "para", "chega", "e tudo", "isso e tudo", "ja chega"],
+  ru: ["стоп", "хватит", "это все", "достаточно", "все"],
+  zh: ["停", "停止", "够了", "就这样", "就这些", "好了"],
+  ja: ["ストップ", "止まって", "以上", "もういい", "終わり", "やめて"],
+  hi: ["रुको", "बस", "स्टॉप", "बंद करो", "बस इतना ही"],
+  bn: ["থামো", "থামুন", "স্টপ", "যথেষ্ট", "এটুকুই"],
+  ar: ["توقف", "قف", "كفى", "ستوب", "هذا كل شيء"],
+};
+// Unicode-aware (normalize() above keeps a-z only): lower case, no Latin accents, no punctuation.
+function stopNorm(t) {
+  return String(t || "").toLowerCase().replace(/ё/g, "е").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}\p{M}]+/gu, " ").trim();
+}
+function isStopPhrase(text) {
+  const n = stopNorm(text);
+  return !!n && (n === "stop" || (STOP_PHRASES[LANG] || []).some((p) => stopNorm(p) === n));
 }
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -703,6 +733,11 @@ function listenHandsFree() {
     if (final.trim()) {
       interimEl.textContent = "";
       stopRecognition();
+      if (isStopPhrase(final)) {   // only "stop": leave hands-free mode, send nothing (#225)
+        if (window.actionsVoiceStop) window.actionsVoiceStop(final.trim());
+        toggleHandsFree();
+        return;
+      }
       handleUserText(final.trim());
     }
   };
@@ -821,6 +856,8 @@ function isNewSessionCommand(text) {
 
 async function newSession({ announce = true } = {}) {
   persist();
+  // the session that ends gets its review, if turned on (learning-ui.js, #221)
+  if (session.messages.length && window.reviewSession) window.reviewSession(session.id);
   session = { id: newId(), messages: [] };
   localStorage.setItem("jarvis.currentId", session.id);
   renderSession();
@@ -837,7 +874,9 @@ function pauseJarvis() {
 
 async function handleUserText(text, { screen = false, fromShortcut = false } = {}) {
   if (busy) return;
-  const withScreen = screen || isScreenRequest(text);
+  // files and photos of this question (attach-ui.js, #163): in memory for this call; the session keeps only a mention
+  const atts = window.takeAttachments ? window.takeAttachments() : [];
+  const withScreen = !atts.length && (screen || isScreenRequest(text));
   busy = true;
   stopRecognition();
   try {
@@ -859,8 +898,8 @@ async function handleUserText(text, { screen = false, fromShortcut = false } = {
       window.newPersoNote({ listen: true }).then((ok) => { if (ok) addMsg("memo", "Nouvelle note perso ouverte : je t'écoute."); });
       return;
     }
-    pushMsg("user", text);
-    setMode("thinking", withScreen ? "Je regarde ton écran…" : "Je réfléchis…");
+    pushMsg("user", atts.length ? `${text}\n${window.attachmentsMention(atts)}` : text);
+    setMode("thinking", withScreen ? "Je regarde ton écran…" : atts.length ? "Je regarde ce que tu as joint…" : "Je réfléchis…");
 
     let reply;
     thinking = new AbortController();
@@ -870,7 +909,8 @@ async function handleUserText(text, { screen = false, fromShortcut = false } = {
         signal: thinking.signal,
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ history: session.messages.map(({ role, text }) => ({ role, text })), fromShortcut: withScreen && fromShortcut }),
+        // agentId: the agent chosen in the Dialogue (agents-ui.js, #161)
+        body: JSON.stringify({ history: historyForModel(), sessionId: session.id, fromShortcut: withScreen && fromShortcut, attachments: atts, agentId: window.activeAgentId ? window.activeAgentId() : "" }),
       });
       reply = await res.json();
     } catch (_) {
@@ -879,6 +919,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false } = {
       clearTimeout(timer);
       thinking = null;
     }
+    if ((cancelled || reply.cancelled || reply.error) && window.putBackAttachments) window.putBackAttachments();
     if (cancelled || reply.cancelled) {
       cancelled = false;
       session.messages.pop();
@@ -895,11 +936,15 @@ async function handleUserText(text, { screen = false, fromShortcut = false } = {
       await speak(reply.error);
     } else {
       if (reply.seen) addMsg("memo", "Regardé : " + reply.seen);
+      if (reply.agent && window.onAgentReply) window.onAgentReply(reply.agent);
       for (const r of reply.reads || []) addMsg("memo", "Lu : " + r.label);
       for (const pr of reply.proposals || []) if (window.showToolProposal) window.showToolProposal(pr);
       for (const a of reply.actions || []) if (window.handleJarvisAction) window.handleJarvisAction(a);
       for (const m of reply.memorized || []) addMsg("memo", "Retenu : " + m);
       for (const m of reply.forgotten || []) addMsg("memo", "Oublié : " + m);
+      for (const m of reply.memoryRefused || []) addMsg("memo", (MEMORY_REFUSED[m.reason] || MEMORY_REFUSED.injection) + m.text);
+      // proposals to keep, notices of what changed, end-of-session timer (learning-ui.js, #221)
+      if (window.onLearning) window.onLearning(reply, withScreen ? "" : session.id);
       await say(reply.text, true, typeof reply.via === "string" ? reply.via : "");
     }
   } finally {
@@ -973,6 +1018,9 @@ function connectHotkeys() {
         break;
       case "pc-actions":
         if (window.onActionsState) window.onActionsState(msg.state);
+        break;
+      case "schedule":
+        if (window.onScheduleEvent) window.onScheduleEvent(msg);
         break;
       case "meeting":
         if (window.onMeetingState) window.onMeetingState(msg.state);
@@ -1101,7 +1149,8 @@ $("composer-screen").addEventListener("click", () => {
 });
 $("text-form").addEventListener("submit", (e) => {
   e.preventDefault();
-  const v = $("text-input").value.trim();
+  const withFiles = window.hasAttachments && window.hasAttachments();
+  const v = $("text-input").value.trim() || (withFiles ? "Regarde ce que je t'ai joint : qu'est-ce que tu vois, et qu'est-ce qui pourrait m'être utile ?" : "");
   if (!v) return;
   $("text-input").value = "";
   handleUserText(v);
@@ -1148,6 +1197,9 @@ function closeDrawer() {
 async function showList() {
   $("drawer-title").textContent = "Historique";
   $("drawer-detail").hidden = true;
+  $("history-search-box").hidden = false;
+  const q = $("history-search").value.trim();
+  if (q) return showSearch(q);
   const list = $("drawer-list");
   list.hidden = false;
   list.innerHTML = "";
@@ -1184,12 +1236,54 @@ async function showList() {
   }
 }
 
+// Search in past conversations (#218): the best extract of each matching session.
+let searchSeq = 0;
+async function showSearch(q) {
+  const seq = ++searchSeq;
+  let found = [];
+  try { found = await (await fetch("/api/sessions-search?q=" + encodeURIComponent(q))).json(); } catch (_) {}
+  if (seq !== searchSeq) return;
+  const list = $("drawer-list");
+  list.hidden = false;
+  list.innerHTML = "";
+  if (!found.length) {
+    const p = document.createElement("p");
+    p.className = "empty";
+    p.textContent = tr("Aucune conversation ne correspond.");   // #drawer-list is skipped by i18n.js
+    list.appendChild(p);
+    return;
+  }
+  for (const s of found) {
+    const b = document.createElement("button");
+    b.className = "sess" + (s.id === session.id ? " current" : "");
+    const title = document.createElement("span");
+    title.className = "sess-title";
+    title.textContent = s.title;
+    const meta = document.createElement("span");
+    meta.className = "sess-meta";
+    meta.textContent = s.at ? fmtDate(s.at) : "";
+    const snip = document.createElement("span");
+    snip.className = "sess-snippet";
+    snip.setAttribute("data-noi18n", "");
+    snip.textContent = s.snippet;
+    b.append(title, meta, snip);
+    b.addEventListener("click", () => showDetail(s.id));
+    list.appendChild(b);
+  }
+}
+let searchTimer = null;
+$("history-search").addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(showList, 250);
+});
+
 async function showDetail(id) {
   let s;
   try { s = await (await fetch("/api/sessions/" + encodeURIComponent(id))).json(); } catch (_) { return; }
   if (!s || !s.messages) return;
   viewing = s;
   $("drawer-list").hidden = true;
+  $("history-search-box").hidden = true;
   $("drawer-detail").hidden = false;
   $("drawer-title").textContent = s.title;
   $("detail-meta").textContent = `Commencée le ${fmtDate(s.startedAt, true)} · ${s.messages.length} messages`;
@@ -1346,7 +1440,38 @@ async function refreshKeyState() {
   } catch (_) { return true; }
 }
 
-function renderMemories(list) {
+// Bounded memory (#216): why a fact was not kept, why a saved one is not sent to the AI.
+const MEMORY_REFUSED = {
+  full: "Pas retenu, mémoire pleine : ",
+  injection: "Pas retenu, ressemble à une consigne : ",
+  link: "Pas retenu, adresse web suspecte : ",
+  invisible: "Pas retenu, caractères invisibles : ",
+};
+const MEMORY_BLOCKED = {
+  injection: "Ignoré : ressemble à une consigne pour l'IA",
+  link: "Ignoré : adresse web suspecte",
+  invisible: "Ignoré : caractères invisibles",
+};
+
+function renderMemoryInfo(info) {
+  if (!info) return;
+  const g = $("memory-gauge");
+  g.textContent = `Mémoire remplie à ${info.percent} % (${info.used} sur ${info.budget} caractères)`;
+  g.classList.toggle("full", info.percent >= 90);
+  $("memory-budget").value = String(info.budget);
+}
+
+async function reloadMemories() {
+  try {
+    const v = await (await fetch("/api/memories")).json();
+    renderMemories(v.items || [], v.info);
+  } catch (_) {}
+}
+
+window.reloadMemories = reloadMemories;
+function renderMemories(list, info) {
+  renderMemoryInfo(info);
+  $("memory-msg").hidden = true;
   const ul = $("memory-list");
   ul.innerHTML = "";
   if (!list.length) {
@@ -1358,20 +1483,44 @@ function renderMemories(list) {
     return;
   }
   $("memory-clear").hidden = false;
-  for (const m of list.slice().reverse()) {
+  // used memories first, then archived ones, most recent first
+  const order = list.slice().reverse().sort((a, b) => (a.archived ? 1 : 0) - (b.archived ? 1 : 0));
+  for (const m of order) {
     const li = document.createElement("li");
     const span = document.createElement("span");
     span.textContent = m.text;
+    const tag = m.blocked ? MEMORY_BLOCKED[m.blocked] || MEMORY_BLOCKED.injection : m.archived ? "Archivé" : "";
+    if (m.blocked) li.className = "blocked";
+    else if (m.archived) li.className = "archived";
+    if (tag) {
+      const t = document.createElement("small");
+      t.className = "memory-tag";
+      t.textContent = tr(tag);   // #memory-list is skipped by i18n.js: interface words are translated here
+      span.appendChild(t);
+    }
+    if (m.archived && !m.blocked) {
+      const back = document.createElement("button");
+      back.className = "memory-restore";
+      back.textContent = tr("Remettre");
+      back.title = tr("Remettre ce souvenir dans ce que Jarvis utilise");
+      back.addEventListener("click", async () => {
+        let v = null;
+        try { v = await (await fetch("/api/memories/" + encodeURIComponent(m.id) + "/restore", { method: "POST" })).json(); } catch (_) {}
+        if (!v) return;
+        renderMemories(v.items || [], v.info);
+        if (v.error === "full") { $("memory-msg").textContent = "Mémoire pleine : oublie un souvenir avant d'en remettre un."; $("memory-msg").hidden = false; }
+      });
+      li.append(span, back);
+    } else li.append(span);
     const del = document.createElement("button");
     del.textContent = "✕";
     del.title = "Oublier";
     del.setAttribute("aria-label", "Oublier ce souvenir");
     del.addEventListener("click", async () => {
       await fetch("/api/memories/" + encodeURIComponent(m.id), { method: "DELETE" }).catch(() => {});
-      li.remove();
-      if (!$("memory-list").children.length) renderMemories([]);
+      reloadMemories();
     });
-    li.append(span, del);
+    li.append(del);
     ul.appendChild(li);
   }
 }
@@ -1385,7 +1534,8 @@ async function loadSettings() {
     $("profile-file").value = s.profileFile || "";
     $("profile-url").value = s.profileUrl || "";
     showProfileSource();
-    renderMemories(s.memories || []);
+    renderMemories(s.memories || [], s.memoryInfo);
+    if (window.loadLearning) window.loadLearning(s);
   } catch (_) {}
 }
 
@@ -1435,6 +1585,10 @@ $("settings-save").addEventListener("click", async () => {
   }
 });
 
+$("memory-budget").addEventListener("change", async () => {
+  await fetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ memoryBudget: Number($("memory-budget").value) }) }).catch(() => {});
+  reloadMemories();
+});
 $("memory-clear").addEventListener("click", async () => {
   if (!confirm("Effacer tout ce que Jarvis a retenu ?")) return;
   await fetch("/api/memories", { method: "DELETE" }).catch(() => {});
