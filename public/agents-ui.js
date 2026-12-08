@@ -205,6 +205,13 @@
     for (const sub of document.querySelectorAll("#agents-form .ag-sub")) sub.hidden = !trigBox(sub.dataset.for).checked;
   }
   let avatarPick = null, voicePick = null;
+  // short or common names are hard to call by voice (#247): said while typing, never refused
+  function nameHint() {
+    const h = $("ag-name-hint"), t = window.WakeWords && $("ag-name").value.trim() ? window.WakeWords.issueText($("ag-name").value) : "";
+    h.textContent = T(t);
+    h.hidden = !t;
+  }
+  $("ag-name").addEventListener("input", nameHint);
   function showForm(a) {
     editing = a || {};
     $("agents-list-view").hidden = true;
@@ -213,6 +220,7 @@
     $("ag-msg").textContent = "";
     $("ag-icon").value = (a && a.icon) || "";
     $("ag-name").value = (a && a.name) || "";
+    nameHint();
     $("ag-persona").value = (a && a.persona) || "";
     if (window.Identity) {
       avatarPick = window.Identity.avatarPicker((a && a.avatar) || "", a || {});

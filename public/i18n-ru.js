@@ -1,6 +1,12 @@
 // Русский (ru) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ru = {
   strings: {
+    // agents called by their name in hands-free (wake-words.js, #247)
+    "Agent appelé": "Вызван агент",
+    "Moins de 3 lettres : il ne pourra pas être appelé par son nom en mains libres.": "Меньше 3 букв: агента нельзя будет позвать по имени в режиме «без рук».",
+    "Mot courant : en mains libres, il ne répond que si son nom est précédé de « dis » ou « ok », pour éviter les faux déclenchements.": "Обычное слово: в режиме «без рук» агент откликается, только если перед именем сказать «эй» или «ок», чтобы избежать ложных срабатываний.",
+    "Chaque agent répond aussi à son nom, en début de phrase, ici comme en mode mains libres : « Nora, résume la réunion », « Timo, 25 minutes sur le rapport », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté. Un nom changé dans sa fiche est reconnu aussitôt.": "Каждый агент также откликается на своё имя в начале фразы — здесь и в режиме «без рук»: «Нора, подведи итоги встречи», «Тимо, 25 минут на отчёт», «Эй, Notes, купить хлеб» или имя добавленного тобой агента. Имя, изменённое в карточке, распознаётся сразу.",
+    "En mains libres, chaque agent répond à son nom : « Nora, résume la réunion », « Timo, 25 minutes », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté.": "В режиме «без рук» каждый агент откликается на своё имя: «Нора, подведи итоги встречи», «Тимо, 25 минут», «Эй, Notes, купить хлеб» или имя добавленного тобой агента.",
     // agent identities and examples (identity.js, home.js, agents.js)
     "Choisis un agent pour commencer.": "Выберите агента, чтобы начать.",
     "Personnaliser l'agent": "Настроить агента",

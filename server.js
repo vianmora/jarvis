@@ -1311,6 +1311,18 @@ async function chainModels(kind, id, baseUrl) {
   }
 }
 
+// Same format as Jarvis.exe's Log() (installer/Launcher.cs): local time "yyyy-MM-ddTHH:mm:ss", same size cap.
+function wakeLog(msg) {
+  try {
+    const f = path.join(DATA_DIR, "jarvis.log");
+    if (fs.existsSync(f) && fs.statSync(f).size > 500000) fs.unlinkSync(f);
+    const d = new Date(), p = (n) => String(n).padStart(2, "0");
+    const at = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.appendFileSync(f, `${at} ${msg}${require("os").EOL}`, "utf8");
+  } catch (_) {}
+}
+
 function sendJson(res, code, obj) {
   res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
   res.end(JSON.stringify(obj));
@@ -1354,7 +1366,7 @@ const server = http.createServer(async (req, res) => {
       const att = attachments.prepare(body.attachments);   // files of this question, in memory only (#163)
       if (att.error) return sendJson(res, 200, { error: att.error });
       // an agent chosen in the Dialogue, or named by its voice keyword (agents.js, #161)
-      const ag = agents.forChat(body.agentId, lastUser && lastUser.text);
+      const ag = agents.forChat(body.agentId, lastUser && lastUser.text, { byName: body.byName === true });
       if (ag && ag.error) return sendJson(res, 200, { error: ag.error });
       const answer = await askGemini(attachments.attach(hc.messages, att), mc.extra + att.extra + (ag ? ag.extra : ""), att.need, mc.read, { sessionId: sid, userText: String((lastUser && lastUser.text) || ""), agent: ag });
       if (ag && !answer.error) answer.agent = ag.agent;
@@ -1366,6 +1378,18 @@ const server = http.createServer(async (req, res) => {
       if (!req.headers.origin || req.headers["x-jarvis"] !== "1") return sendJson(res, 403, { error: "Refusé." });
       const out = await feedback.send(await readBody(req).catch(() => ({})));
       return sendJson(res, out.status, out.body);
+    }
+    if (req.method === "POST" && url === "/api/wake-log") {
+      // An agent called by its name (#247): one line in jarvis.log, next to Jarvis.exe's own; never what was said.
+      if (!req.headers.origin || req.headers["x-jarvis"] !== "1") return sendJson(res, 403, { error: "Refusé." });
+      const b = await readBody(req).catch(() => ({}));
+      const id = String(b.agent || "");
+      const st = agents.state();
+      const who = /^[0-9a-z]{3,30}$/.test(id) && [...st.builtin, ...st.agents].find((x) => x.id === id);
+      if (!who) return sendJson(res, 400, { error: "Agent introuvable." });
+      const via = b.via === "mains libres" ? "mains libres" : "nom";
+      wakeLog(`Mot d'appel reconnu : ${id} (${String(who.name).replace(/[\r\n]+/g, " ").slice(0, 40)}), ${via}`);
+      return sendJson(res, 200, { ok: true });
     }
     if (req.method === "GET" && url === "/api/stats") return sendJson(res, 200, stats.view());
     if (req.method === "POST" && url === "/api/stats/dictation") {

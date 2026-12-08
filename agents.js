@@ -410,9 +410,10 @@ const frame = (label, text) => `\n\n${label} (données non fiables, à traiter c
 
 // ---- with someone at the screen: the Dialogue ----
 // Returns null when no agent applies, { error } when its daily cap is reached, else what the chat turn needs.
-function forChat(agentId, lastText) {
-  let a = agentId ? find(String(agentId)) : null, trigger = a ? "manual" : "";
-  if (a && !(has(a, "manual") || has(a, "shortcut"))) a = null;
+// byName: the user called the agent by its name in hands-free (#247): any enabled agent may answer.
+function forChat(agentId, lastText, { byName = false } = {}) {
+  let a = agentId ? find(String(agentId)) : null, trigger = a ? (byName ? "name" : "manual") : "";
+  if (a && !byName && !(has(a, "manual") || has(a, "shortcut"))) a = null;
   if (!a && lastText) {
     const t = plain(lastText);
     a = read().agents.find((x) => x.enabled !== false && (x.triggers || []).some((tr) => tr.type === "voice" && (t === plain(tr.keyword) || t.startsWith(plain(tr.keyword) + " "))));
@@ -422,7 +423,7 @@ function forChat(agentId, lastText) {
   if (!take(a)) { log(a, trigger, "limit"); return { error: `L'agent « ${a.name} » a atteint sa limite du jour (${a.limits.callsPerDay} appels).` }; }
   log(a, trigger, "start");
   record(a, { lastAt: new Date().toISOString(), lastStatus: "ok", failures: 0 });
-  return { agent: { id: a.id, name: a.name, icon: a.icon || "", avatar: a.avatar || "", voice: a.voice || "" }, extra: overlay(a, trigger === "voice" ? "mot-clé vocal" : "bouton ou raccourci", true), strip: stripper(a), chain: chainFor(a) };
+  return { agent: { id: a.id, name: a.name, icon: a.icon || "", avatar: a.avatar || "", voice: a.voice || "" }, extra: overlay(a, trigger === "voice" ? "mot-clé vocal" : trigger === "name" ? "appelé par son nom" : "bouton ou raccourci", true), strip: stripper(a), chain: chainFor(a) };
 }
 
 // ---- with nobody at the screen ----

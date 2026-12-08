@@ -143,6 +143,11 @@ const base = { name: "Compta", persona: "Tu es mon assistant comptable. Tu répo
 
   // nobody at the screen: silence, failures, one alert
   const b = agents.create({ ...base, name: "Veille", triggers: [{ type: "meeting.end" }, { type: "meeting.start" }], limits: { callsPerDay: 50 } }).agent;
+  // called by its name in hands-free (#247): any enabled agent answers, whatever its triggers
+  assert.strictEqual(agents.forChat(b.id, "Fais le point"), null, "no button: not chosen by agentId alone");
+  const named = agents.forChat(b.id, "Fais le point", { byName: true });
+  assert.strictEqual(named.agent.id, b.id);
+  assert.ok(/appelé par son nom/.test(named.extra));
   answer = { raw: "[[SILENCE]]", via: "Test" };
   const before = planner.state().inbox.length;
   await agents.runUnattended(findAgent(b.id), "schedule");
