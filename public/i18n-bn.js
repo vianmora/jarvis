@@ -1,6 +1,26 @@
 // বাংলা (bn) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.bn = {
   strings: {
+    // files and photos attached to a question (#163)
+    "Joindre un fichier (image, PDF ou texte)": "ফাইল যুক্ত করুন (ছবি, PDF বা টেক্সট)",
+    "Prendre une photo avec la caméra": "ক্যামেরা দিয়ে ছবি তুলুন",
+    "Prendre la photo": "ছবি তুলুন",
+    "Joindre la photo": "ছবিটি যুক্ত করুন",
+    "Rien n'est enregistré : la photo n'est envoyée à l'IA qu'avec ta question.": "কিছুই সংরক্ষণ হয় না: ছবি শুধু আপনার প্রশ্নের সঙ্গে AI-এর কাছে যায়।",
+    "Dépose ton fichier pour le joindre à ta question": "আপনার ফাইলটি প্রশ্নের সঙ্গে যুক্ত করতে এখানে ছাড়ুন",
+    "Retirer la pièce jointe": "সংযুক্তি সরান",
+    "Autorise la caméra dans la demande du navigateur, puis réessaie.": "ব্রাউজারের বার্তায় ক্যামেরার অনুমতি দিন, তারপর আবার চেষ্টা করুন।",
+    "Aucune caméra n'a été trouvée sur cet ordinateur.": "এই কম্পিউটারে কোনো ক্যামেরা পাওয়া যায়নি।",
+    "La caméra ne démarre pas pour le moment.": "ক্যামেরা এখন চালু হচ্ছে না।",
+    "Les fichiers joints sont trop lourds (4 Mo au plus en tout).": "যুক্ত করা ফাইলগুলো খুব বড় (মোট সর্বোচ্চ 4 MB)।",
+    "Ce type de fichier n'est pas lu (images, PDF et fichiers texte seulement).": "এই ধরনের ফাইল পড়া হয় না (শুধু ছবি, PDF ও টেক্সট ফাইল)।",
+    "Joins 4 fichiers au plus à la fois.": "একবারে সর্বোচ্চ 4টি ফাইল যুক্ত করুন।",
+    "Ce fichier n'a pas pu être lu.": "এই ফাইলটি পড়া যায়নি।",
+    "Aucune IA de ta liste « Conversation et synthèses » ne sait lire les PDF : ajoute Gemini, Claude ou OpenAI dans les réglages (Intelligence artificielle), ou joins le texte du document.": "আপনার «কথোপকথন ও সারাংশ» তালিকার কোনো AI PDF পড়তে পারে না: সেটিংসে (কৃত্রিম বুদ্ধিমত্তা) Gemini, Claude বা OpenAI যোগ করুন, অথবা নথির টেক্সট যুক্ত করুন।",
+    "Les pièces jointes sont illisibles.": "সংযুক্তিগুলো পড়া যাচ্ছে না।",
+    "Caméra": "ক্যামেরা",
+    "Je regarde ce que tu as joint…": "আপনি যা যুক্ত করেছেন তা দেখছি…",
+    "Dans le Dialogue, le trombone joint un fichier (image, PDF, texte) à ta question, et l'appareil photo prend une photo : glisse aussi un fichier dans la fenêtre.": "সংলাপে পেপারক্লিপ আপনার প্রশ্নে ফাইল (ছবি, PDF, টেক্সট) যুক্ত করে এবং ক্যামেরা বোতাম ছবি তোলে: ফাইল উইন্ডোতে টেনে এনেও ছাড়তে পারেন।",
     // bounded memory and search in past conversations (memory.js, history-search.js, #216, #218)
     "Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, il fusionne des souvenirs proches. Les souvenirs archivés restent ici mais ne sont plus envoyés à l'IA.": "দ্রুত থাকার জন্য তার মেমরির আকার নির্দিষ্ট: ভরে গেলে সে কাছাকাছি স্মৃতিগুলো একসাথে মিলিয়ে দেয়। আর্কাইভ করা স্মৃতি এখানে থাকে, তবে আর AI-কে পাঠানো হয় না।",
     "Taille de la mémoire": "মেমরির আকার",

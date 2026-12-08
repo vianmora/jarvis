@@ -1543,3 +1543,18 @@ html[data-view="perso"] #history-btn { display: none; }
 #feedback-status.error { color: var(--danger); }
 /* what only one system does (data-os set by platform.js, #177) */
 html:not([data-os="win"]) .win-only, html:not([data-os="mac"]) .mac-only, html:not([data-os="linux"]) .linux-only { display: none; }
+/* files and photos attached to a question (#163) */
+.attach-chips { display: flex; flex-wrap: wrap; gap: var(--espace-6); margin: 0 0 var(--espace-6); }
+.attach-chips[hidden] { display: none; }
+.attach-chip { display: inline-flex; align-items: center; gap: var(--espace-6); max-width: 100%; padding: var(--espace-2) var(--espace-6) var(--espace-2) var(--espace-4); border: 1px solid var(--line); border-radius: var(--arrondi-pilule); background: var(--fond-surface); font-size: 0.82rem; color: var(--ink); }
+.attach-chip img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+.attach-name { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attach-chip button { border: none; background: none; color: var(--muted); cursor: pointer; font-size: 1.05rem; line-height: 1; padding: 0 var(--espace-2); }
+.attach-chip button:hover { color: var(--danger); }
+.attach-err { font-size: 0.82rem; color: var(--danger); }
+.attach-drop { position: fixed; inset: var(--espace-16); z-index: 30; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--accent); border-radius: 18px; background: var(--fond-voile-modale); color: var(--deep); font-size: 1.05rem; pointer-events: none; }
+.attach-drop[hidden] { display: none; }
+.attach-stage { position: relative; margin: var(--espace-8) 0; border-radius: 12px; overflow: hidden; background: var(--ink); aspect-ratio: 4 / 3; }
+.attach-stage video, .attach-stage img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.attach-stage [hidden] { display: none; }
+.attach-foot { gap: var(--espace-6); flex-wrap: wrap; }

@@ -15,6 +15,7 @@
     { id: "pause-button", text: "Le bouton pause de la barre de texte arrête Jarvis quand il parle ou réfléchit." },
     { id: "wake-word", text: "Dans Réglages > Voix, coche « Appeler Jarvis par son nom » pour lui parler sans rien toucher : « Jarvis, … »." },
     { id: "floating-sphere", text: "Quand tu fermes la fenêtre, une petite sphère reste en bas à droite : clique dessus pour rouvrir Jarvis, glisse-la pour la déplacer." },
+    { id: "attach-files", text: "Dans le Dialogue, le trombone joint un fichier (image, PDF, texte) à ta question, et l'appareil photo prend une photo : glisse aussi un fichier dans la fenêtre." },
     { id: "screen-look", text: "Demande « qu'est-ce que tu vois ? » : Jarvis regarde la dernière fenêtre que tu utilisais et te répond." },
     { id: "assistant-shortcut", text: "Maintiens Alt + Windows et pose ta question : Jarvis regarde la fenêtre où tu es et te répond. Change tes raccourcis dans Réglages > Voix." },
     { id: "reminder", text: "Dis « Rappelle-moi dans 20 minutes d'appeler Paul » : Jarvis te le dit à voix haute à l'heure dite." },

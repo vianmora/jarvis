@@ -125,6 +125,8 @@ $res = @(
   "/resource:$root\public\chain-ui.js,chain-ui.js",
   "/resource:$root\shortcuts.js,shortcuts.js",
   "/resource:$root\assistant.js,assistant.js",
+  "/resource:$root\attachments.js,attachments.js",
+  "/resource:$root\public\attach-ui.js,attach-ui.js",
   "/resource:$root\public\shortcuts-ui.js,shortcuts-ui.js",
   "/resource:$root\public\platform.js,platform.js",
   "/resource:$root\open-url.js,open-url.js",

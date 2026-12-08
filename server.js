@@ -23,6 +23,7 @@ const focus = require("./focus");
 const notesPerso = require("./notes-perso");
 const shortcuts = require("./shortcuts");
 const assistant = require("./assistant");
+const attachments = require("./attachments");
 const { createStats } = require("./stats");
 const { createFeedback } = require("./feedback");
 const localTools = require("./local-tools");
@@ -345,7 +346,7 @@ async function callGemini(apiKey, model, history, extra = "", timeout = 40000, w
     systemInstruction: { parts: [{ text: o.system || buildSystemPrompt() + extra }] },
     contents: history.map((m) => ({
       role: m.role === "assistant" ? "model" : "user",
-      parts: m.image ? [{ inlineData: { mimeType: "image/jpeg", data: m.image } }, { text: m.text }] : [{ text: m.text }],
+      parts: [...attachments.filesOf(m).map((f) => ({ inlineData: { mimeType: f.mime, data: f.data } })), { text: m.text }],
     })),
     // Thinking tokens count against the output limit, so keep it generous.
     generationConfig: { temperature: o.temperature ?? 0.8, maxOutputTokens: o.maxTokens || 8192, ...(thinking ? { thinkingConfig: { thinkingLevel: "low" } } : {}) },
@@ -476,8 +477,8 @@ async function completeChat(history, { extra = "", system = null, budget = CHAIN
   const st = readSettings();
   const keys = readKeys();
   const deadline = Date.now() + budget;
-  const list = images ? assistant.imageChain(st.chains.chat) : st.chains.chat;
-  if (images && st.chains.chat.length && !list.length) return { error: assistant.NO_IMAGE_MODEL };
+  const list = images ? attachments.chainFor(st.chains.chat, images) : st.chains.chat;
+  if (images && st.chains.chat.length && !list.length) return { error: images === "pdf" ? attachments.NO_PDF_MODEL : assistant.NO_IMAGE_MODEL };
   // [stable, variable]: providers that cache explicitly (Claude) mark the stable start (#199)
   const sys = system || (([stable, variable]) => [stable, variable + extra])(systemParts());
   const geminiOpts = system ? { system, maxTokens, temperature: 0.3 } : {};
@@ -1267,7 +1268,8 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true });
     }
     if (req.method === "POST" && url === "/api/chat") {
-      const { history, sessionId } = await readBody(req);
+      const body = await readBody(req);
+      const { history, sessionId } = body;
       if (!Array.isArray(history) || history.length === 0)
         return sendJson(res, 400, { error: "Message vide." });
       const sid = ID_RE.test(String(sessionId || "")) ? String(sessionId) : "";
@@ -1276,7 +1278,9 @@ const server = http.createServer(async (req, res) => {
       const hc = await longHistory(history, sid);
       const mi = memory.info();
       if (mi.count) console.log(`[Jarvis] Contexte : mémoire de ${mi.count} souvenir(s), pleine à ${mi.percent} % (${mi.used}/${mi.budget} caractères)`);
-      const answer = await askGemini(hc.messages, mc.extra, false, mc.read, { sessionId: sid });
+      const att = attachments.prepare(body.attachments);   // files of this question, in memory only (#163)
+      if (att.error) return sendJson(res, 200, { error: att.error });
+      const answer = await askGemini(attachments.attach(hc.messages, att), mc.extra + att.extra, att.need, mc.read, { sessionId: sid });
       if (!answer.error) stats.addDialogue();
       return sendJson(res, 200, answer);
     }

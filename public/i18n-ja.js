@@ -1,6 +1,26 @@
 // 日本語 (ja) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ja = {
   strings: {
+    // files and photos attached to a question (#163)
+    "Joindre un fichier (image, PDF ou texte)": "ファイルを添付（画像、PDF、テキスト）",
+    "Prendre une photo avec la caméra": "カメラで写真を撮る",
+    "Prendre la photo": "写真を撮る",
+    "Joindre la photo": "写真を添付",
+    "Rien n'est enregistré : la photo n'est envoyée à l'IA qu'avec ta question.": "何も保存されません。写真は質問と一緒にAIへ送られるだけです。",
+    "Dépose ton fichier pour le joindre à ta question": "ファイルをドロップして質問に添付",
+    "Retirer la pièce jointe": "添付を削除",
+    "Autorise la caméra dans la demande du navigateur, puis réessaie.": "ブラウザの確認画面でカメラを許可してから、もう一度お試しください。",
+    "Aucune caméra n'a été trouvée sur cet ordinateur.": "このパソコンにカメラが見つかりません。",
+    "La caméra ne démarre pas pour le moment.": "今はカメラを起動できません。",
+    "Les fichiers joints sont trop lourds (4 Mo au plus en tout).": "添付ファイルが大きすぎます（合計4MBまで）。",
+    "Ce type de fichier n'est pas lu (images, PDF et fichiers texte seulement).": "この種類のファイルは読み取れません（画像、PDF、テキストファイルのみ）。",
+    "Joins 4 fichiers au plus à la fois.": "一度に添付できるのは4ファイルまでです。",
+    "Ce fichier n'a pas pu être lu.": "このファイルを読み取れませんでした。",
+    "Aucune IA de ta liste « Conversation et synthèses » ne sait lire les PDF : ajoute Gemini, Claude ou OpenAI dans les réglages (Intelligence artificielle), ou joins le texte du document.": "「会話と要約」のリストに、PDFを読めるAIがありません。設定（人工知能）でGemini、Claude、OpenAIのいずれかを追加するか、文書のテキストを貼り付けてください。",
+    "Les pièces jointes sont illisibles.": "添付ファイルを読み取れません。",
+    "Caméra": "カメラ",
+    "Je regarde ce que tu as joint…": "添付されたものを見ています…",
+    "Dans le Dialogue, le trombone joint un fichier (image, PDF, texte) à ta question, et l'appareil photo prend une photo : glisse aussi un fichier dans la fenêtre.": "ダイアログでは、クリップで質問にファイル（画像、PDF、テキスト）を添付でき、カメラボタンで写真を撮れます。ファイルをウィンドウにドラッグすることもできます。",
     // bounded memory and search in past conversations (memory.js, history-search.js, #216, #218)
     "Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, il fusionne des souvenirs proches. Les souvenirs archivés restent ici mais ne sont plus envoyés à l'IA.": "記憶の容量は速さを保つために固定です。いっぱいになると、似た記憶をまとめます。アーカイブした記憶はここに残りますが、AI には送られません。",
     "Taille de la mémoire": "記憶の容量",

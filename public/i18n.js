@@ -26,6 +26,26 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
 
 (function () {
   const EN = {
+    // files and photos attached to a question (#163)
+    "Joindre un fichier (image, PDF ou texte)": "Attach a file (image, PDF or text)",
+    "Prendre une photo avec la caméra": "Take a photo with the camera",
+    "Prendre la photo": "Take the photo",
+    "Joindre la photo": "Attach the photo",
+    "Rien n'est enregistré : la photo n'est envoyée à l'IA qu'avec ta question.": "Nothing is saved: the photo goes to the AI only with your question.",
+    "Dépose ton fichier pour le joindre à ta question": "Drop your file to attach it to your question",
+    "Retirer la pièce jointe": "Remove the attachment",
+    "Autorise la caméra dans la demande du navigateur, puis réessaie.": "Allow the camera in the browser's prompt, then try again.",
+    "Aucune caméra n'a été trouvée sur cet ordinateur.": "No camera was found on this computer.",
+    "La caméra ne démarre pas pour le moment.": "The camera can't start right now.",
+    "Les fichiers joints sont trop lourds (4 Mo au plus en tout).": "The attached files are too large (4 MB at most in total).",
+    "Ce type de fichier n'est pas lu (images, PDF et fichiers texte seulement).": "This type of file can't be read (images, PDF and text files only).",
+    "Joins 4 fichiers au plus à la fois.": "Attach 4 files at most at a time.",
+    "Ce fichier n'a pas pu être lu.": "This file could not be read.",
+    "Aucune IA de ta liste « Conversation et synthèses » ne sait lire les PDF : ajoute Gemini, Claude ou OpenAI dans les réglages (Intelligence artificielle), ou joins le texte du document.": "None of the AIs in your “Conversation and summaries” list can read PDFs: add Gemini, Claude or OpenAI in the settings (Artificial intelligence), or paste the document's text.",
+    "Les pièces jointes sont illisibles.": "The attachments are unreadable.",
+    "Caméra": "Camera",
+    "Je regarde ce que tu as joint…": "I'm looking at what you attached…",
+    "Dans le Dialogue, le trombone joint un fichier (image, PDF, texte) à ta question, et l'appareil photo prend une photo : glisse aussi un fichier dans la fenêtre.": "In the Dialogue, the paperclip attaches a file (image, PDF, text) to your question and the camera button takes a photo: you can also drag a file into the window.",
     // bounded memory and search in past conversations (memory.js, history-search.js, #216, #218)
     "Sa mémoire a une taille fixe pour rester rapide : quand elle est pleine, il fusionne des souvenirs proches. Les souvenirs archivés restent ici mais ne sont plus envoyés à l'IA.": "Its memory has a fixed size to stay fast: when it is full, it merges similar memories. Archived memories stay here but are no longer sent to the AI.",
     "Taille de la mémoire": "Memory size",
