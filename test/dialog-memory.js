@@ -15,7 +15,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-dmem-"));
   const data = path.join(tmp, "data");
   fs.mkdirSync(data);
   fs.writeFileSync(path.join(data, "MES_CLES.txt"), "GEMINI_API_KEY=fake-gemini-key-000000000\n");
-  fs.writeFileSync(path.join(data, "reglages.json"), JSON.stringify({ provider: "gemini", model: "auto" }));
+  fs.writeFileSync(path.join(data, "reglages.json"), JSON.stringify({ provider: "gemini", model: "auto", learnAsk: false }));
   // a memory from before #216: 10 memories of 490 characters, over the 3000 budget
   const old = Array.from({ length: 10 }, (_, i) => ({ id: "old" + i, text: `Souvenir ${i} ` + "x".repeat(479), at: `2026-11-${10 + i}T00:00:00Z` }));
   fs.writeFileSync(path.join(data, "memoire.json"), JSON.stringify(old));

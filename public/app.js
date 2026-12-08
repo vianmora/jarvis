@@ -856,6 +856,8 @@ function isNewSessionCommand(text) {
 
 async function newSession({ announce = true } = {}) {
   persist();
+  // the session that ends gets its review, if turned on (learning-ui.js, #221)
+  if (session.messages.length && window.reviewSession) window.reviewSession(session.id);
   session = { id: newId(), messages: [] };
   localStorage.setItem("jarvis.currentId", session.id);
   renderSession();
@@ -939,6 +941,8 @@ async function handleUserText(text, { screen = false, fromShortcut = false } = {
       for (const m of reply.memorized || []) addMsg("memo", "Retenu : " + m);
       for (const m of reply.forgotten || []) addMsg("memo", "Oublié : " + m);
       for (const m of reply.memoryRefused || []) addMsg("memo", (MEMORY_REFUSED[m.reason] || MEMORY_REFUSED.injection) + m.text);
+      // proposals to keep, notices of what changed, end-of-session timer (learning-ui.js, #221)
+      if (window.onLearning) window.onLearning(reply, withScreen ? "" : session.id);
       await say(reply.text, true, typeof reply.via === "string" ? reply.via : "");
     }
   } finally {
@@ -1462,6 +1466,7 @@ async function reloadMemories() {
   } catch (_) {}
 }
 
+window.reloadMemories = reloadMemories;
 function renderMemories(list, info) {
   renderMemoryInfo(info);
   $("memory-msg").hidden = true;
@@ -1528,6 +1533,7 @@ async function loadSettings() {
     $("profile-url").value = s.profileUrl || "";
     showProfileSource();
     renderMemories(s.memories || [], s.memoryInfo);
+    if (window.loadLearning) window.loadLearning(s);
   } catch (_) {}
 }
 

@@ -565,6 +565,26 @@
       <ul id="memory-list" class="memory-list"></ul>
       <button type="button" id="memory-clear" class="link-btn danger-link">Tout effacer</button>
 
+      <label class="check-row"><input type="checkbox" id="learn-ask" checked /> <span>Demander avant d'enregistrer l'apprentissage</span></label>
+      <p class="muted small">Coché, Jarvis te propose ce qu'il veut retenir (souvenirs, corrections, savoir-faire) et attend ton accord. Décoché, il l'enregistre seul, toujours filtré, et une notification te permet d'annuler.</p>
+      <label class="check-row"><input type="checkbox" id="learn-review" /> <span>Revue de fin de conversation</span></label>
+      <p class="muted small">À la fin d'une conversation (nouvelle session ou 30 minutes sans échange), Jarvis la relit et te propose ce qui mérite d'être retenu. Un appel à l'IA de plus par conversation.</p>
+
+      <h3>Savoir-faire</h3>
+      <p class="muted">Des procédures que Jarvis suit quand tu les demandes (« fais ma note de frais »…). Dis-lui « retiens comment on fait », ou écris-les ici.</p>
+      <ul id="skill-list" class="memory-list skill-list"></ul>
+      <div id="skill-form" class="skill-form" hidden>
+        <input type="text" id="skill-name" maxlength="60" placeholder="Nom (ex. Note de frais)" />
+        <input type="text" id="skill-desc" maxlength="120" placeholder="En une ligne : quand s'en servir" />
+        <textarea id="skill-body" rows="6" placeholder="Les étapes, une par ligne. Tu peux aussi coller un fichier SKILL.md."></textarea>
+        <div class="row save-row">
+          <span id="skill-msg" class="small"></span>
+          <button type="button" id="skill-cancel" class="link-btn">Annuler</button>
+          <button type="button" id="skill-save" class="pill-btn primary">Enregistrer</button>
+        </div>
+      </div>
+      <button type="button" id="skill-add" class="pill-btn">Ajouter un savoir-faire</button>
+
       </section>
       <section class="set-sec" data-sec="voix" hidden>
       <h3>Voix de Jarvis</h3>
@@ -829,6 +849,7 @@
   <script src="/tools-ui.js"></script>
   <script src="/schedule-ui.js"></script>
   <script src="/actions.js"></script>
+  <script src="/learning-ui.js"></script>
   <script src="/mail-ui.js"></script>
   <script src="/mcp-ui.js"></script>
   <script src="/connectors.js"></script>
