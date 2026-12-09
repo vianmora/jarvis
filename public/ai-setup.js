@@ -10,7 +10,7 @@
     mistral: { name: "Mistral AI (Mistral)", short: "Mistral", logo: "mistral", sub: "IA française", zone: "europe", who: "Mistral AI" },
     groq: { name: "Groq", short: "Groq", logo: "groq", sub: "IA gratuite et très rapide", zone: "groq", who: "Groq" },
     openrouter: { name: "OpenRouter", short: "OpenRouter", logo: "openrouter", sub: "Comparez et utilisez différents modèles", zone: "openrouter", who: "OpenRouter" },
-    ollama: { name: "Ollama (connecter en local)", short: "Ollama", logo: "ollama", sub: "Votre IA qui tourne directement sur votre ordinateur", zone: "local" },
+    ollama: { name: "IA locale", short: "Ollama", logo: "ollama", sub: "Ollama, LM Studio, llama.cpp, Jan… sur votre ordinateur", zone: "local" },
     custom: { name: "Autre service compatible OpenAI", short: "", logo: "other", sub: "Connectez votre fournisseur via son API (Scaleway, Infomaniak, etc.)", zone: "other" },
   };
   // Not in the menu: Chrome's speech recognition (dictation) and whisper.cpp run by Jarvis on this PC.
@@ -20,6 +20,22 @@
   };
   // Menu-only entry (#145): installs whisper.cpp on this PC; once installed it shows as BUILTIN.local.
   const WHISPER = { name: "Whisper (installer en local)", logo: "pc", sub: "Transcrire la voix sur cet ordinateur sans internet" };
+  // Local inference servers behind the single "IA locale" entry (#279); same list as LOCAL_INFERERS in providers.js.
+  // "ollama" is the provider id they are all saved under; an entry with an address is told apart by its port.
+  const LOCAL_INFERERS = [
+    { id: "ollama", name: "Ollama", url: "http://127.0.0.1:11434/v1", port: 11434, link: "https://ollama.com/download", hint: "" },
+    { id: "lmstudio", name: "LM Studio", url: "http://localhost:1234/v1", port: 1234, link: "https://lmstudio.ai", hint: "Dans LM Studio, charge un modèle puis démarre le serveur local (onglet Développeur)." },
+    { id: "llamacpp", name: "llama.cpp", url: "http://localhost:8080/v1", port: 8080, link: "https://github.com/ggml-org/llama.cpp", hint: "Lance « llama-server -m ton-modele.gguf » : il écoute sur le port 8080." },
+    { id: "jan", name: "Jan", url: "http://localhost:1337/v1", port: 1337, link: "https://jan.ai", hint: "Dans Jan, active le serveur d'API local (Réglages > Serveur local)." },
+    { id: "strata", name: "Strata", url: "", port: 0, link: "", hint: "Indique l'adresse du serveur compatible OpenAI de Strata." },
+    { id: "other", name: "Autre (URL compatible OpenAI)", url: "", port: 0, link: "", hint: "Entre l'adresse d'un serveur compatible OpenAI de ton PC ou de ton réseau (souvent terminée par /v1)." },
+  ];
+  function localInfererOf(url) {
+    if (!url) return LOCAL_INFERERS[0];
+    let port = 0;
+    try { port = Number(new URL(url).port); } catch (_) {}
+    return LOCAL_INFERERS.find((i) => port && i.port === port) || LOCAL_INFERERS[LOCAL_INFERERS.length - 1];
+  }
   const metaOf = (id) => AIS[id] || BUILTIN[id] || { name: id, short: id, logo: "other", zone: "other" };
   const logoUrl = (id) => "/logos/" + metaOf(id).logo + ".svg";
 
@@ -154,5 +170,5 @@
     return { zone: worst, label: BADGES[worst] || BADGES.other };
   }
 
-  window.AiSetup = { AIS, WHISPER, metaOf, logoUrl, placeOf, recap, renderRecap, noteBadge, zoneOfHost };
+  window.AiSetup = { LOCAL_INFERERS, localInfererOf, AIS, WHISPER, metaOf, logoUrl, placeOf, recap, renderRecap, noteBadge, zoneOfHost };
 })();

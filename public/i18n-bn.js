@@ -2021,3 +2021,24 @@ Object.assign(I18N_PACKS.bn.strings, {
   "Demande « qu'est-ce qu'on s'était dit avec Paul ? » : Jarvis retrouve la bonne note de réunion et te répond.": "জিজ্ঞেস করুন “Paul-এর সাথে আমরা কী বলেছিলাম?”: Jarvis সঠিক মিটিং নোট খুঁজে উত্তর দেয়।",
   "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement.": "মিটিংয়ে আজকের অ্যাপয়েন্টমেন্টে “শুরু করুন” বোতাম আছে: এটি নোট খুলে রেকর্ডিং শুরু করে।",
 });
+
+// local AI: one menu entry for Ollama, LM Studio, llama.cpp, Jan... (#279)
+Object.assign(I18N_PACKS.bn.strings, {
+    "IA locale": "লোকাল এআই",
+    "Ollama, LM Studio, llama.cpp, Jan… sur votre ordinateur": "Ollama, LM Studio, llama.cpp, Jan… আপনার কম্পিউটারে",
+    "Logiciel d'IA locale": "লোকাল এআই সফটওয়্যার",
+    "Autre (URL compatible OpenAI)": "অন্যান্য (OpenAI-সামঞ্জস্যপূর্ণ URL)",
+    "Adresse du serveur local, par exemple http://localhost:1234/v1": "লোকাল সার্ভারের ঠিকানা, যেমন http://localhost:1234/v1",
+    "Jarvis se connecte au serveur local de ce logiciel. Il n'a pas besoin de clé.": "Jarvis এই সফটওয়্যারের লোকাল সার্ভারে সংযুক্ত হয়। কোনো কী লাগে না।",
+    "Dans LM Studio, charge un modèle puis démarre le serveur local (onglet Développeur).": "LM Studio-তে একটি মডেল লোড করে লোকাল সার্ভার চালু করুন (Developer ট্যাব)।",
+    "Lance « llama-server -m ton-modele.gguf » : il écoute sur le port 8080.": "«llama-server -m আপনার-মডেল.gguf» চালান: এটি পোর্ট 8080-এ শোনে।",
+    "Dans Jan, active le serveur d'API local (Réglages > Serveur local).": "Jan-এ লোকাল API সার্ভার চালু করুন (সেটিংস > লোকাল সার্ভার)।",
+    "Indique l'adresse du serveur compatible OpenAI de Strata.": "Strata-র OpenAI-সামঞ্জস্যপূর্ণ সার্ভারের ঠিকানা দিন।",
+    "Entre l'adresse d'un serveur compatible OpenAI de ton PC ou de ton réseau (souvent terminée par /v1).": "আপনার পিসি বা নেটওয়ার্কের একটি OpenAI-সামঞ্জস্যপূর্ণ সার্ভারের ঠিকানা দিন (প্রায়ই /v1-এ শেষ হয়)।",
+    "Adresse de l'IA locale": "লোকাল এআই-এর ঠিকানা",
+    "✓ Prêt. Tes conversations restent sur ton réseau.": "✓ প্রস্তুত। আপনার কথোপকথন আপনার নেটওয়ার্কেই থাকে।",
+    "Serveur local": "লোকাল সার্ভার",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+    "^Impossible de joindre (.+)\\. Vérifie qu'il est lancé et que son serveur local est démarré\\.$": "$1-এ পৌঁছানো যাচ্ছে না। এটি চালু আছে এবং এর লোকাল সার্ভার শুরু হয়েছে কি না দেখুন।",
+});

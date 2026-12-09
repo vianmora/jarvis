@@ -1538,9 +1538,26 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Nettoyer le texte dicté dans les autres applis avec l'IA (un peu plus lent, le texte brut est écrit si l'IA ne répond pas)": "Clean up text dictated into other apps with AI (a bit slower; the raw text is typed if the AI does not answer)",
     "Revenir au texte par défaut": "Back to the default text",
     "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original.": "Settings > Artificial intelligence, at the very bottom: edit the dictation clean-up instructions and Jarvis's own; \"Back to the default text\" restores the original.",
+    // local AI: one menu entry for Ollama, LM Studio, llama.cpp, Jan... (#279)
+    "IA locale": "Local AI",
+    "Ollama, LM Studio, llama.cpp, Jan… sur votre ordinateur": "Ollama, LM Studio, llama.cpp, Jan… on your computer",
+    "Logiciel d'IA locale": "Local AI software",
+    "Autre (URL compatible OpenAI)": "Other (OpenAI-compatible URL)",
+    "Adresse du serveur local, par exemple http://localhost:1234/v1": "Local server address, for example http://localhost:1234/v1",
+    "Jarvis se connecte au serveur local de ce logiciel. Il n'a pas besoin de clé.": "Jarvis connects to this software's local server. It needs no key.",
+    "Dans LM Studio, charge un modèle puis démarre le serveur local (onglet Développeur).": "In LM Studio, load a model then start the local server (Developer tab).",
+    "Lance « llama-server -m ton-modele.gguf » : il écoute sur le port 8080.": "Run “llama-server -m your-model.gguf”: it listens on port 8080.",
+    "Dans Jan, active le serveur d'API local (Réglages > Serveur local).": "In Jan, turn on the local API server (Settings > Local Server).",
+    "Indique l'adresse du serveur compatible OpenAI de Strata.": "Enter the address of Strata's OpenAI-compatible server.",
+    "Entre l'adresse d'un serveur compatible OpenAI de ton PC ou de ton réseau (souvent terminée par /v1).": "Enter the address of an OpenAI-compatible server on your PC or network (often ending in /v1).",
+    "Adresse de l'IA locale": "Local AI address",
+    "✓ Prêt. Tes conversations restent sur ton réseau.": "✓ Ready. Your conversations stay on your network.",
+    "Serveur local": "Local server",
   };
   // sentences with a variable part
   const RULES = [
+    // local inferers (providers.js)
+    [/^Impossible de joindre (.+)\. Vérifie qu'il est lancé et que son serveur local est démarré\.$/, "Can't reach $1. Check that it is running and that its local server is started."],
     // file tools (local-files.js, actions.js)
     [/^Ranger dans (.+) \((\d+) opérations?\) :$/, "Tidy up in $1 ($2 operation(s)):"],
     [/^Annuler le rangement dans (.+) \((\d+) opérations?\) :$/, "Undo the tidy-up in $1 ($2 operation(s)):"],
