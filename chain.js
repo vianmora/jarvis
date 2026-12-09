@@ -170,6 +170,13 @@ function withoutProvider(lists, provider) {
   for (const usage of USAGES) out[usage] = (lists[usage] || []).filter((i) => i.provider !== provider);
   return out;
 }
+// Takes one address of "custom" / "ollama" out of the lists (an Ollama item without address is the default one).
+function withoutInstance(lists, provider, baseUrl, defaultUrl = "") {
+  const at = (i) => i.baseUrl || defaultUrl;
+  const out = {};
+  for (const usage of USAGES) out[usage] = (lists[usage] || []).filter((i) => !(i.provider === provider && at(i) === baseUrl));
+  return out;
+}
 // Puts the item first; used by the older settings forms, which pick one engine or model.
 function withHead(list, item) {
   return [item, ...list.filter((x) => !sameItem(x, item))].slice(0, MAX_ITEMS);
@@ -191,13 +198,20 @@ function engineOf(item) {
   return { engine: "openai", baseUrl: baseOf(item), model: item.model };
 }
 
+// Name of the key of one "Autre service compatible OpenAI" in MES_CLES.txt, from its address.
+const customKeyName = (url) => "CUSTOM_API_KEY_" + crypto.createHash("sha256").update(String(url || "").replace(/\/+$/, "")).digest("hex").slice(0, 10).toUpperCase();
+
 // Keys: the provider's own key; for audio, also the key saved by the old engines form for the same address.
 function keyFor(usage, item, keys, settings = {}) {
   if (item.provider === "chrome" || item.provider === "local") return "";
   const p = PROVIDERS[item.provider];
   const legacy = usage === "chat" ? "" : keys[usage === "dictation" ? "DICTATION_API_KEY" : "TRANSCRIPTION_API_KEY"] || "";
   const legacyUrl = cleanUrl(((settings.legacyUrls || {})[usage]) || "");
-  if (item.provider === "custom") return (legacy && (!legacyUrl || legacyUrl === item.baseUrl) ? legacy : "") || keys[p.keyName] || "";
+  // each custom service has its own key (#284); the single older key only serves the address saved with it
+  if (item.provider === "custom") {
+    const only = settings.providerUrls && settings.providerUrls.custom;
+    return (legacy && (!legacyUrl || legacyUrl === item.baseUrl) ? legacy : "") || keys[customKeyName(item.baseUrl)] || (!only || only === item.baseUrl ? keys[p.keyName] : "") || "";
+  }
   return (p && keys[p.keyName]) || (legacy && legacyUrl && legacyUrl === baseOf(item) ? legacy : "");
 }
 // A short fingerprint of the key, so a model blocked for a refused key comes back once the key changes.
@@ -456,7 +470,7 @@ async function run(items, attempt, { states = null, keyPrint = () => "", deadlin
 module.exports = {
   USAGES, CHAT_DEFAULTS, STT_DEFAULTS, ENGINES, MAX_ITEMS, GEMINI_BASE,
   compatible, normalizeItem, normalizeList, listsOf, migrate, legacyChat, legacyTranscription, legacyDictation,
-  withItems, withoutProvider, withHead, toOldChain, fromOldEntries, engineOf, namedProvider,
+  withItems, withoutProvider, withoutInstance, customKeyName, withHead, toOldChain, fromOldEntries, engineOf, namedProvider,
   baseOf, hostOf, isLocal, labelOf, nameOf, itemKey, sameItem, keyFor, fingerprint,
   parseReset, exhausted, nextPacificMidnight, classify, noAccess, paidOnly, createStates, statesFor, run, SWITCH,
 };
