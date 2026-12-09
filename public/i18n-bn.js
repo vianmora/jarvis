@@ -2067,5 +2067,8 @@ Object.assign(I18N_PACKS.bn.strings, {
     "Jetons par minute": "প্রতি মিনিটে টোকেন",
     "Enregistrer le plafond": "সীমা সংরক্ষণ করুন",
     "Revenir à la valeur par défaut": "ডিফল্ট মানে ফিরুন",
-    "Ton plafond remplace la valeur par défaut, pour chaque modèle de ce fournisseur. Laisse un champ vide pour ne pas le limiter.": "আপনার সীমা এই প্রদানকারীর প্রতিটি মডেলের জন্য ডিফল্ট সীমার জায়গা নেয়। সীমা না চাইলে ঘরটি খালি রাখুন।",
+    "Choisis un modèle pour lui fixer son propre plafond ; sinon, la valeur de la carte remplace la valeur par défaut de chacun. Laisse un champ vide pour ne pas le limiter.": "কোনো মডেলকে তার নিজস্ব সীমা দিতে সেটি বেছে নিন; না হলে কার্ডের মান প্রতিটি মডেলের ডিফল্ট সীমার জায়গা নেয়। সীমা না চাইলে ঘর খালি রাখুন।",
+    "Ton plafond remplace la valeur par défaut. Laisse un champ vide pour ne pas le limiter.": "আপনার সীমা ডিফল্ট সীমার জায়গা নেয়। সীমা না চাইলে ঘর খালি রাখুন।",
+    "Plafond pour": "এর জন্য সীমা",
+    "Tous les modèles (valeur de la carte)": "সব মডেল (কার্ডের মান)",
 });

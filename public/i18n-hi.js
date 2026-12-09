@@ -2067,5 +2067,8 @@ Object.assign(I18N_PACKS.hi.strings, {
     "Jetons par minute": "प्रति मिनट टोकन",
     "Enregistrer le plafond": "सीमा सहेजें",
     "Revenir à la valeur par défaut": "डिफ़ॉल्ट मान पर लौटें",
-    "Ton plafond remplace la valeur par défaut, pour chaque modèle de ce fournisseur. Laisse un champ vide pour ne pas le limiter.": "आपकी सीमा इस प्रदाता के हर मॉडल के लिए डिफ़ॉल्ट सीमा की जगह लेती है। सीमा न लगाने के लिए फ़ील्ड खाली छोड़ें।",
+    "Choisis un modèle pour lui fixer son propre plafond ; sinon, la valeur de la carte remplace la valeur par défaut de chacun. Laisse un champ vide pour ne pas le limiter.": "किसी मॉडल को उसकी अपनी सीमा देने के लिए उसे चुनें; अन्यथा कार्ड का मान हर मॉडल की डिफ़ॉल्ट सीमा की जगह लेता है। सीमा न लगाने के लिए फ़ील्ड खाली छोड़ें।",
+    "Ton plafond remplace la valeur par défaut. Laisse un champ vide pour ne pas le limiter.": "आपकी सीमा डिफ़ॉल्ट सीमा की जगह लेती है। सीमा न लगाने के लिए फ़ील्ड खाली छोड़ें।",
+    "Plafond pour": "इसके लिए सीमा",
+    "Tous les modèles (valeur de la carte)": "सभी मॉडल (कार्ड का मान)",
 });

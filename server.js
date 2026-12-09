@@ -1216,7 +1216,7 @@ async function aiState() {
   const instancesOf = (id) => (id === "ollama" ? ollamaUrls : st.endpoints.custom).map((baseUrl) => {
     const hasKey = Boolean(chain.keyFor("chat", { provider: id, model: "", baseUrl: id === "ollama" && baseUrl === OLLAMA_BASE ? "" : baseUrl }, keys, st) || (id === "ollama" && keys.OLLAMA_API_KEY));
     const itemUrl = id === "ollama" && baseUrl === OLLAMA_BASE ? "" : baseUrl;
-    return { baseUrl, host: chain.hostOf({ provider: id, model: "", baseUrl }), hasKey, usage: usageCount.today(id, itemUrl), limits: st.aiLimits[usageLib.limitKey(id, itemUrl)] || null, detected: id === "ollama" && !!ollamaUp.get(baseUrl), keyState: refused(id, baseUrl) ? "refused" : hasKey ? "ok" : "none" };
+    return { baseUrl, host: chain.hostOf({ provider: id, model: "", baseUrl }), hasKey, usage: usageCount.today(id, itemUrl), limits: st.aiLimits[usageLib.limitKey(id, itemUrl)] || null, modelLimits: usageLib.modelLimits(st.aiLimits, id, itemUrl), detected: id === "ollama" && !!ollamaUp.get(baseUrl), keyState: refused(id, baseUrl) ? "refused" : hasKey ? "ok" : "none" };
   });
 
   const list = [];
@@ -1226,7 +1226,7 @@ async function aiState() {
     const detected = id === "ollama" && instances.some((x) => x.detected);
     const configured = instances ? instances.length > 0 : hasKey;
     list.push({
-      ...(instances ? { instances } : { usage: usageCount.today(id, ""), limits: st.aiLimits[usageLib.limitKey(id, "")] || null }),
+      ...(instances ? { instances } : { usage: usageCount.today(id, ""), limits: st.aiLimits[usageLib.limitKey(id, "")] || null, modelLimits: usageLib.modelLimits(st.aiLimits, id, "") }),
       id, name: p.name, short: p.short || "", keyHelp: p.keyHelp || "", keyOptional: !!p.keyOptional, needsUrl: !!p.needsUrl, free: !!p.free,
       defaultUrl: p.base || "", baseUrl: urlOf(id), host: chain.hostOf({ provider: id, model: "", baseUrl: urlOf(id) }),
       local: id === "ollama", hasKey, detected, configured,
@@ -1396,14 +1396,15 @@ async function removeProvider(id, baseUrl = "") {
   return { ok: true, ...(await aiState()) };
 }
 
-// The user's "plafond" of one card (#294): no number left = the default limit applies again.
+// The user's "plafond" of one card (#294), or of one of its models when `model` is given (#298): no number left = the default applies again.
 async function saveLimits(body) {
   const id = String((body && body.provider) || "");
   if (!providers.PROVIDERS[id]) return { error: "Fournisseur inconnu." };
   const url = id === "ollama" && cleanUrl(body.baseUrl) === providers.PROVIDERS.ollama.base ? "" : cleanUrl(body.baseUrl);
   const aiLimits = { ...readSettings().aiLimits };
   const limits = usageLib.cleanLimits(body);
-  if (limits) aiLimits[usageLib.limitKey(id, url)] = limits; else delete aiLimits[usageLib.limitKey(id, url)];
+  const key = usageLib.limitKey(id, url, typeof body.model === "string" ? body.model.trim() : "");
+  if (limits) aiLimits[key] = limits; else delete aiLimits[key];
   saveSettings({ aiLimits });
   return { ok: true, ...(await aiState()) };
 }
