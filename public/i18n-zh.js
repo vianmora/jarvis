@@ -121,6 +121,7 @@ I18N_PACKS.zh = {
     "Partir d'un exemple": "从示例开始",
     "Des agents pensés pour ton ordinateur : ta fenêtre, ton presse-papiers, tes dossiers, tes réunions et tes notes. Tout reste modifiable avant d'enregistrer.": "为你的电脑设计的助手：你的窗口、剪贴板、文件夹、会议和笔记。保存前都可以修改。",
     "Page blanche": "空白页",
+    "Partir d'une page blanche": "从空白页开始",
     "Image invalide ou trop lourde.": "图片无效或太大。",
     "Personnalité trop longue (1000 caractères au plus).": "个性描述太长（最多 1000 个字符）。",
     "Le découpage d'une tâche en étapes, le minuteur et le bilan du mode focus.": "把任务拆成步骤、计时器和专注模式的总结。",
