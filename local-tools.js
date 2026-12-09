@@ -19,6 +19,7 @@ let browser = null;
 
 const IS_WIN = process.platform === "win32";
 const NOT_YET = "Pas encore disponible sur ce système : cette action ne marche que sur Windows pour l'instant.";
+const WINDOW_OFF = "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Contrôle de l'ordinateur.";
 const OFF = "Le contrôle de l'ordinateur est désactivé : active-le dans Réglages > Contrôle de l'ordinateur.";
 const FAMILIES = ["open", "web", "download", "print", "screen", "input", "sequence", "browser", "files"];
 const FAMILY_DEFAULTS = { open: true, web: true, download: true, print: true, screen: false, input: false, sequence: false, browser: false, files: false };
@@ -531,6 +532,7 @@ function planRaw(tool, args, s, depth) {
   const t = TOOLS[tool];
   if (!t) return { error: "Action inconnue." };
   if (!s.enabled) return { error: OFF };
+  if (t.assistant && !s.families[t.family]) return { error: WINDOW_OFF };
   if (!s.families[t.family]) return { error: "Ce type d'action (« " + t.name + " ») est désactivé dans Réglages > Contrôle de l'ordinateur." };
   const str = (...ks) => { for (const k of ks) if (typeof args[k] === "string" && args[k].trim()) return args[k].trim(); return ""; };
   if (t.assistant) return planWindow(args, depth);   // the Assistant's window (#251), see the end of this file

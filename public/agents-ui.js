@@ -111,9 +111,15 @@
       const t = el("span", "ex-text");
       t.append(el("b", "", x.name), el("span", "muted small", x.about));
       b.append(t);
-      b.addEventListener("click", () => showForm({ name: x.name, icon: x.icon, avatar: x.avatar, persona: x.persona, triggers: x.triggers, capabilities: { tools: x.tools || [] },
-        delivery: ["page"], limits: { callsPerDay: 20 }, model: null }));
-      grid.append(b);
+      const fromExample = (name) => showForm({ name, icon: x.icon, avatar: x.avatar, persona: x.persona, triggers: x.triggers, capabilities: { tools: x.tools || [] },
+        delivery: ["page"], limits: { callsPerDay: 20 }, model: null });
+      b.addEventListener("click", () => fromExample(x.name));
+      // Remix: same prefilled form, but the name is already distinct so it can't clash with the example's agent
+      const remix = btn("btn-ghost small", T("Remix"));
+      remix.addEventListener("click", () => fromExample(x.name + " " + T("(remix)")));
+      const item = el("div", "ex-item");
+      item.append(b, remix);
+      grid.append(item);
     }
   }
   $("agents-blank").addEventListener("click", () => showForm(null));

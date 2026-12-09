@@ -1,6 +1,10 @@
 // हिन्दी (hi) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.hi = {
   strings: {
+    "Remix": "रीमिक्स",
+    "(remix)": "(रीमिक्स)",
+    "Ouvrir les réglages": "सेटिंग खोलें",
+    "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Contrôle de l'ordinateur.": "किसी विंडो में लिखने के लिए सेटिंग > कंप्यूटर नियंत्रण में «अनुमत ऐप्स में कीबोर्ड और क्लिक» चालू करें।",
     // tags of the conversations and left rail (#250, #252: app.js, index.html, tips.js)
     "Navigation": "नेविगेशन",
     "Filtrer par tag": "टैग से छाँटें",
