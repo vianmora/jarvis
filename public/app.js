@@ -1278,17 +1278,19 @@ async function showList() {
   $("drawer-title").textContent = "Historique";
   $("drawer-detail").hidden = true;
   $("history-search-box").hidden = false;
+  renderTagFilter();   // hidden in a conversation's detail
   const q = $("history-search").value.trim();
   if (q) return showSearch(q);
+  const all = await loadSessions();
+  if ($("history-search").value.trim() || !$("drawer-detail").hidden) return;   // typed or opened meanwhile
   const list = $("drawer-list");
   list.hidden = false;
   list.innerHTML = "";
-  let sessions = [];
-  try { sessions = await (await fetch("/api/sessions")).json(); } catch (_) {}
+  const sessions = all.filter((s) => matchesTags(s.id));
   if (!sessions.length) {
     const p = document.createElement("p");
     p.className = "empty";
-    p.textContent = "Aucune session pour l'instant. Parlez à Jarvis, vos conversations apparaîtront ici.";
+    p.textContent = all.length ? tr("Aucune conversation avec ces tags.") : tr("Aucune session pour l'instant. Parlez à Jarvis, vos conversations apparaîtront ici.");
     list.appendChild(p);
     return;
   }
@@ -1302,18 +1304,160 @@ async function showList() {
       list.appendChild(h);
       lastDay = day;
     }
-    const b = document.createElement("button");
-    b.className = "sess" + (s.id === session.id ? " current" : "");
-    const title = document.createElement("span");
-    title.className = "sess-title";
-    title.textContent = s.title;
-    const meta = document.createElement("span");
-    meta.className = "sess-meta";
-    meta.textContent = `${fmtDate(s.updatedAt)} · ${s.count} message${s.count > 1 ? "s" : ""}` + (s.id === session.id ? " · en cours" : "");
-    b.append(title, meta);
-    b.addEventListener("click", () => showDetail(s.id));
-    list.appendChild(b);
+    list.appendChild(sessRow(s, `${fmtDate(s.updatedAt)} · ${s.count} message${s.count > 1 ? "s" : ""}` + (s.id === session.id ? " · en cours" : "")));
   }
+}
+
+// Tags (#250): chosen per conversation and kept in its file; the chips above the list filter it, and the search too.
+let sessionTags = new Map(), sessionAgents = new Map();
+const tagFilter = new Set();   // lower-cased tags; a conversation must carry all of them
+const tagKey = (t) => t.toLocaleLowerCase();
+function allTags() {
+  const m = new Map();
+  for (const ts of sessionTags.values()) for (const t of ts) if (!m.has(tagKey(t))) m.set(tagKey(t), t);
+  return [...m.values()].sort((a, b) => a.localeCompare(b, LOCALE));
+}
+const matchesTags = (id) => { const ts = (sessionTags.get(id) || []).map(tagKey); return [...tagFilter].every((k) => ts.includes(k)); };
+async function loadSessions() {
+  let sessions = [];
+  try { sessions = await (await fetch("/api/sessions")).json(); } catch (_) {}
+  if (!Array.isArray(sessions)) sessions = [];
+  sessionTags = new Map(sessions.map((s) => [s.id, s.tags || []]));
+  sessionAgents = new Map(sessions.map((s) => [s.id, s.agents || []]));
+  renderTagFilter();
+  return sessions;
+}
+function renderTagFilter() {
+  const tags = allTags(), box = $("history-tags"), dl = $("tag-suggest");
+  for (const k of [...tagFilter]) if (!tags.some((t) => tagKey(t) === k)) tagFilter.delete(k);   // a tag removed everywhere
+  box.innerHTML = "";
+  box.hidden = !tags.length;
+  dl.innerHTML = "";
+  for (const t of tags) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "tag-chip tag-filter";
+    b.dataset.noi18n = "";
+    b.textContent = t;
+    b.setAttribute("aria-pressed", String(tagFilter.has(tagKey(t))));
+    b.addEventListener("click", () => { const k = tagKey(t); if (!tagFilter.delete(k)) tagFilter.add(k); showList(); });
+    box.appendChild(b);
+    const o = document.createElement("option");
+    o.value = t;
+    dl.appendChild(o);
+  }
+}
+async function saveTags(id, tags) {
+  let r = null;
+  try { r = await (await fetch("/api/sessions/" + encodeURIComponent(id) + "/tags", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tags }) })).json(); } catch (_) {}
+  if (r && Array.isArray(r.tags)) { sessionTags.set(id, r.tags); renderTagFilter(); }
+}
+// The chips of one conversation: × removes a tag, the field adds one (suggestions: the tags already used),
+// and the added agents that answered are offered with a "+".
+function tagEditor(id, onChange) {
+  const wrap = document.createElement("div");
+  wrap.className = "sess-tags editing";
+  const changed = async (tags) => { await saveTags(id, tags); draw(); if (onChange) onChange(); const i = wrap.querySelector(".tag-input"); if (i) i.focus(); };
+  function draw() {
+    wrap.innerHTML = "";
+    const tags = sessionTags.get(id) || [];
+    for (const t of tags) {
+      const c = document.createElement("span");
+      c.className = "tag-chip";
+      const n = document.createElement("span");
+      n.dataset.noi18n = "";
+      n.textContent = t;
+      const x = document.createElement("button");
+      x.type = "button";
+      x.className = "tag-x";
+      x.textContent = "×";
+      x.title = tr("Retirer ce tag");
+      x.setAttribute("aria-label", tr("Retirer ce tag") + " : " + t);
+      x.addEventListener("click", (e) => { e.stopPropagation(); changed(tags.filter((y) => y !== t)); });
+      c.append(n, x);
+      wrap.appendChild(c);
+    }
+    for (const a of sessionAgents.get(id) || []) {
+      const it = window.Identity ? window.Identity.get(a) : null;
+      if (!it || it.id !== a || tags.some((t) => tagKey(t) === tagKey(it.name))) continue;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tag-chip tag-proposed";
+      b.title = tr("Tag proposé : l'agent qui a répondu");
+      const n = document.createElement("span");
+      n.dataset.noi18n = "";
+      n.textContent = "+ " + it.name;
+      b.appendChild(n);
+      b.addEventListener("click", (e) => { e.stopPropagation(); changed([...tags, it.name]); });
+      wrap.appendChild(b);
+    }
+    if (tags.length >= 8) return;
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "tag-input";
+    input.maxLength = 30;
+    input.setAttribute("list", "tag-suggest");
+    input.placeholder = tr("Ajouter un tag…");
+    input.setAttribute("aria-label", tr("Ajouter un tag"));
+    input.addEventListener("click", (e) => e.stopPropagation());
+    input.addEventListener("keydown", (e) => {
+      e.stopPropagation();   // Escape would close the drawer
+      if (e.key === "Escape") input.blur();
+      if (e.key === "Enter" && input.value.trim()) { e.preventDefault(); changed([...tags, input.value.trim()]); }
+    });
+    wrap.appendChild(input);
+  }
+  draw();
+  return wrap;
+}
+// One conversation of the list: the button opens it; its tags under it, and a small tag button edits them in place.
+function sessRow(s, metaText, snippet) {
+  const row = document.createElement("div");
+  row.className = "sess-row";
+  const b = document.createElement("button");
+  b.className = "sess" + (s.id === session.id ? " current" : "");
+  const title = document.createElement("span");
+  title.className = "sess-title";
+  title.textContent = s.title;
+  const meta = document.createElement("span");
+  meta.className = "sess-meta";
+  meta.textContent = metaText;
+  b.append(title, meta);
+  if (snippet) {
+    const snip = document.createElement("span");
+    snip.className = "sess-snippet";
+    snip.setAttribute("data-noi18n", "");
+    snip.textContent = snippet;
+    b.append(snip);
+  }
+  const chips = document.createElement("span");
+  chips.className = "sess-tags";
+  const drawChips = () => {
+    chips.innerHTML = "";
+    for (const t of sessionTags.get(s.id) || []) { const c = document.createElement("span"); c.className = "tag-chip small"; c.textContent = t; chips.appendChild(c); }
+    chips.hidden = !chips.childElementCount;
+  };
+  drawChips();
+  b.append(chips);
+  b.addEventListener("click", () => showDetail(s.id));
+  const edit = document.createElement("button");
+  edit.type = "button";
+  edit.className = "sess-tag-btn";
+  edit.textContent = "#";
+  edit.title = tr("Ajouter un tag");
+  edit.setAttribute("aria-label", tr("Ajouter un tag"));
+  edit.setAttribute("aria-expanded", "false");
+  edit.addEventListener("click", () => {
+    const open = row.querySelector(".sess-tags.editing");
+    edit.setAttribute("aria-expanded", String(!open));
+    if (open) { open.remove(); drawChips(); return; }
+    const ed = tagEditor(s.id, drawChips);
+    row.appendChild(ed);
+    const i = ed.querySelector(".tag-input");
+    if (i) i.focus();
+  });
+  row.append(b, edit);
+  return row;
 }
 
 // Search in past conversations (#218): the best extract of each matching session.
@@ -1322,10 +1466,12 @@ async function showSearch(q) {
   const seq = ++searchSeq;
   let found = [];
   try { found = await (await fetch("/api/sessions-search?q=" + encodeURIComponent(q))).json(); } catch (_) {}
+  if (!sessionTags.size) await loadSessions();   // the tags of the results, for the filter
   if (seq !== searchSeq) return;
   const list = $("drawer-list");
   list.hidden = false;
   list.innerHTML = "";
+  found = (Array.isArray(found) ? found : []).filter((s) => matchesTags(s.id));
   if (!found.length) {
     const p = document.createElement("p");
     p.className = "empty";
@@ -1333,23 +1479,7 @@ async function showSearch(q) {
     list.appendChild(p);
     return;
   }
-  for (const s of found) {
-    const b = document.createElement("button");
-    b.className = "sess" + (s.id === session.id ? " current" : "");
-    const title = document.createElement("span");
-    title.className = "sess-title";
-    title.textContent = s.title;
-    const meta = document.createElement("span");
-    meta.className = "sess-meta";
-    meta.textContent = s.at ? fmtDate(s.at) : "";
-    const snip = document.createElement("span");
-    snip.className = "sess-snippet";
-    snip.setAttribute("data-noi18n", "");
-    snip.textContent = s.snippet;
-    b.append(title, meta, snip);
-    b.addEventListener("click", () => showDetail(s.id));
-    list.appendChild(b);
-  }
+  for (const s of found) list.appendChild(sessRow(s, s.at ? fmtDate(s.at) : "", s.snippet));
 }
 let searchTimer = null;
 $("history-search").addEventListener("input", () => {
@@ -1364,9 +1494,12 @@ async function showDetail(id) {
   viewing = s;
   $("drawer-list").hidden = true;
   $("history-search-box").hidden = true;
+  $("history-tags").hidden = true;
   $("drawer-detail").hidden = false;
   $("drawer-title").textContent = s.title;
   $("detail-meta").textContent = `Commencée le ${fmtDate(s.startedAt, true)} · ${s.messages.length} messages`;
+  if (!sessionTags.has(s.id)) sessionTags.set(s.id, s.tags || []);
+  $("detail-tags").replaceChildren(tagEditor(s.id));
   const box = $("detail-log");
   box.innerHTML = "";
   for (const m of s.messages) addMsg(m.role, m.text, box, m.via, m.agent);
@@ -2072,22 +2205,24 @@ function showUpdateCard(u) {
 // Penpot (Navigation / Barre du haut): the chip sits before the round buttons. When the round buttons leave no room for it,
 // it moves to the left, beside ☰, and when even that is too tight it shrinks to its dot (the label stays for screen readers).
 function placeUpdateChip() {
-  const bar = document.querySelector(".topbar"), chip = $("update-chip");
+  const bar = document.querySelector(".topbar"), chip = $("update-chip"), actions = bar.querySelector(".top-actions");
+  // measured from its place among the bar's actions; it may have been moved to the rail last time
+  if (chip.parentNode !== actions) actions.insertBefore(chip, $("agenda-btn"));
   bar.classList.remove("chip-left", "chip-dot");
   chip.style.left = chip.style.top = "";
   if (chip.hidden) return;
   const cs = getComputedStyle(bar);
   const col = (bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2 * parseFloat(cs.columnGap) - bar.querySelector(".brand").offsetWidth) / 2;
-  if (bar.querySelector(".top-actions").offsetWidth <= col) return;
-  const start = [$("note-back"), $("perso-back"), $("history-btn"), $("home-btn")].find((b) => b.offsetWidth > 0);
-  const gap = 12, rtl = getComputedStyle(bar).direction === "rtl";
-  const put = () => {
-    chip.style.left = (rtl ? start.offsetLeft - gap - chip.offsetWidth : start.offsetLeft + start.offsetWidth + gap) + "px";
-    chip.style.top = (start.offsetTop + (start.offsetHeight - chip.offsetHeight) / 2) + "px";
-  };
+  if (actions.offsetWidth <= col) return;
+  // the first column is free since the home and list buttons moved to the left rail (#252): the chip goes there,
+  // just after the rail's home button, as a dot if its label does not fit; with no room at all, under the rail's buttons
+  const home = $("home-btn").getBoundingClientRect(), b = bar.getBoundingClientRect();
+  const gap = 12, rtl = getComputedStyle(bar).direction === "rtl", room = col - home.width - gap;
   bar.classList.add("chip-left");
-  if (start.offsetWidth + gap + chip.offsetWidth > col) bar.classList.add("chip-dot");
-  put();
+  if (chip.offsetWidth > room) bar.classList.add("chip-dot");
+  if (chip.offsetWidth > room) { bar.classList.remove("chip-left", "chip-dot"); document.querySelector(".side-rail").appendChild(chip); return; }
+  chip.style.left = (rtl ? home.left - b.left - gap - chip.offsetWidth : home.right - b.left + gap) + "px";
+  chip.style.top = (home.top - b.top + (home.height - chip.offsetHeight) / 2) + "px";
 }
 new ResizeObserver(placeUpdateChip).observe(document.querySelector(".topbar"));
 new ResizeObserver(placeUpdateChip).observe(document.querySelector(".topbar .brand"));

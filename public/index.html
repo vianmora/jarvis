@@ -13,18 +13,6 @@
   <div class="grid-bg" aria-hidden="true"></div>
 
   <header class="topbar">
-    <button type="button" id="home-btn" class="icon-btn" title="Accueil" aria-label="Accueil">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-    </button>
-    <button type="button" id="note-back" class="icon-btn" title="Toutes les notes" aria-label="Toutes les notes">
-      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
-    </button>
-    <button type="button" id="perso-back" class="icon-btn" title="Toutes les notes" aria-label="Toutes les notes">
-      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
-    </button>
-    <button id="history-btn" class="icon-btn" title="Historique des sessions" aria-label="Historique des sessions">
-      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
-    </button>
     <div class="brand">
       <div class="view-switch" role="tablist" aria-label="Mode de Jarvis">
         <button type="button" id="view-notes" role="tab" class="on"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span>Réunions</span><span class="rec-dot" title="Enregistrement en cours"></span></button>
@@ -48,6 +36,21 @@
   </header>
 
   <div class="workarea">
+  <!-- left rail (#252): home, then the tab's own list (history of the Dialogue, all notes, meetings); out of the tab bar -->
+  <nav class="side-rail" aria-label="Navigation">
+    <button type="button" id="home-btn" class="icon-btn" title="Accueil" aria-label="Accueil">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+    </button>
+    <button type="button" id="note-back" class="icon-btn" title="Toutes les notes" aria-label="Toutes les notes">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+    </button>
+    <button type="button" id="perso-back" class="icon-btn" title="Toutes les notes" aria-label="Toutes les notes">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+    </button>
+    <button id="history-btn" class="icon-btn" title="Historique des sessions" aria-label="Historique des sessions">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+    </button>
+  </nav>
   <div class="workmain">
   <div id="tr-health" class="tr-health" role="alert" hidden>
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
@@ -365,10 +368,14 @@
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
       <input id="history-search" type="search" placeholder="Chercher dans les conversations…" aria-label="Chercher dans les conversations" autocomplete="off" />
     </label>
+    <!-- tags of the conversations (#250): one click filters the list and the search -->
+    <div id="history-tags" class="history-tags" role="group" aria-label="Filtrer par tag" hidden></div>
+    <datalist id="tag-suggest"></datalist>
     <div id="drawer-list" class="drawer-list"></div>
     <div id="drawer-detail" class="drawer-detail" hidden>
       <button id="detail-back" class="link-btn">← Toutes les sessions</button>
       <div id="detail-meta" class="detail-meta"></div>
+      <div id="detail-tags"></div>
       <div id="detail-log" class="detail-log"></div>
       <div class="detail-actions">
         <button id="detail-resume" class="pill-btn primary">Reprendre cette session</button>

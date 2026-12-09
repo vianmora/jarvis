@@ -1,6 +1,15 @@
 // 日本語 (ja) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ja = {
   strings: {
+    // tags of the conversations and left rail (#250, #252: app.js, index.html, tips.js)
+    "Navigation": "ナビゲーション",
+    "Filtrer par tag": "タグで絞り込む",
+    "Ajouter un tag": "タグを追加",
+    "Ajouter un tag…": "タグを追加…",
+    "Retirer ce tag": "このタグを外す",
+    "Tag proposé : l'agent qui a répondu": "おすすめのタグ：回答したエージェント",
+    "Aucune conversation avec ces tags.": "これらのタグが付いた会話はありません。",
+    "Dans l'historique (☰), le bouton # met des tags à une conversation ; un clic sur un tag en haut de la liste ne garde que celles qui le portent.": "履歴（☰）では、# ボタンで会話にタグを付けられます。リスト上部のタグをクリックすると、そのタグの会話だけが残ります。",
     // file tools (local-files.js, actions.js, agents.js examples, tips.js)
     "Gérer les fichiers : lister, chercher, renommer, ranger": "ファイルの管理：一覧、検索、名前の変更、整理",
     "Téléchargements": "ダウンロード",

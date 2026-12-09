@@ -1,6 +1,15 @@
 // বাংলা (bn) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.bn = {
   strings: {
+    // tags of the conversations and left rail (#250, #252: app.js, index.html, tips.js)
+    "Navigation": "নেভিগেশন",
+    "Filtrer par tag": "ট্যাগ দিয়ে ছাঁকুন",
+    "Ajouter un tag": "ট্যাগ যোগ করুন",
+    "Ajouter un tag…": "ট্যাগ যোগ করুন…",
+    "Retirer ce tag": "এই ট্যাগ সরান",
+    "Tag proposé : l'agent qui a répondu": "প্রস্তাবিত ট্যাগ: যে এজেন্ট উত্তর দিয়েছে",
+    "Aucune conversation avec ces tags.": "এই ট্যাগগুলোর কোনো কথোপকথন নেই।",
+    "Dans l'historique (☰), le bouton # met des tags à une conversation ; un clic sur un tag en haut de la liste ne garde que celles qui le portent.": "ইতিহাসে (☰), # বোতাম দিয়ে কথোপকথনে ট্যাগ দিন; তালিকার উপরে কোনো ট্যাগে ক্লিক করলে শুধু সেগুলোই থাকে।",
     // file tools (local-files.js, actions.js, agents.js examples, tips.js)
     "Gérer les fichiers : lister, chercher, renommer, ranger": "ফাইল সামলানো: তালিকা, খোঁজা, নাম বদলানো, গোছানো",
     "Téléchargements": "ডাউনলোড",

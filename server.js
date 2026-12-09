@@ -669,10 +669,38 @@ function listSessions() {
     if (!f.endsWith(".json")) continue;
     try {
       const s = JSON.parse(fs.readFileSync(path.join(SESSIONS_DIR, f), "utf8"));
-      out.push({ id: s.id, title: s.title, startedAt: s.startedAt, updatedAt: s.updatedAt, count: s.messages.length });
+      // tags: chosen by the user (#250); agents: the added agents that answered, offered as tags
+      const agents = [...new Set(s.messages.map((m) => m.agent).filter((a) => typeof a === "string" && a && a !== "dialogue"))];
+      out.push({ id: s.id, title: s.title, startedAt: s.startedAt, updatedAt: s.updatedAt, count: s.messages.length, tags: cleanTags(s.tags), agents });
     } catch (_) {}
   }
   return out.sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
+}
+
+// Tags of a conversation (#250): short labels, without duplicates (case ignored), at most 8.
+function cleanTags(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [], seen = new Set();
+  for (const t of list) {
+    if (typeof t !== "string") continue;
+    const tag = t.replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 30);
+    const key = tag.toLocaleLowerCase();
+    if (!tag || seen.has(key)) continue;
+    seen.add(key);
+    out.push(tag);
+    if (out.length >= 8) break;
+  }
+  return out;
+}
+
+// Only the tags change: the date stays, so tagging does not move the conversation up the list.
+function writeTags(id, tags) {
+  const s = readSession(id);
+  if (!s) return null;
+  s.tags = cleanTags(tags);
+  if (!s.tags.length) delete s.tags;
+  fs.writeFileSync(sessionFile(id), JSON.stringify(s, null, 2), "utf8");
+  return s.tags || [];
 }
 
 function readSession(id) {
@@ -697,6 +725,8 @@ function writeSession(id, messages) {
   const old = readSession(id);
   const now = new Date().toISOString();
   const s = { id, startedAt: old ? old.startedAt : now, updatedAt: now, title: makeTitle(clean), messages: clean, ...historySummary.keep(old, clean) };
+  const tags = cleanTags(old && old.tags);   // the page never sends them with the messages (#250)
+  if (tags.length) s.tags = tags;
   fs.writeFileSync(sessionFile(id), JSON.stringify(s, null, 2), "utf8");
   return true;
 }
@@ -1984,6 +2014,16 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
     if (req.method === "GET" && url === "/api/sessions-search") {
       const q = new URL(req.url, "http://x").searchParams.get("q") || "";
       return sendJson(res, 200, historySearch.search(SESSIONS_DIR, q.slice(0, 200), { limit: 30 }));
+    }
+    {
+      const t = url.match(/^\/api\/sessions\/([^/]+)\/tags$/);
+      if (t && req.method === "PUT") {
+        const id = decodeURIComponent(t[1]);
+        if (!ID_RE.test(id)) return sendJson(res, 400, { error: "Session invalide." });
+        const { tags } = await readBody(req);
+        const saved = writeTags(id, tags);
+        return saved ? sendJson(res, 200, { tags: saved }) : sendJson(res, 404, { error: "Session introuvable." });
+      }
     }
     const m = url.match(/^\/api\/sessions\/([^/]+)$/);
     if (m) {

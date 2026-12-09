@@ -390,8 +390,31 @@ code { background: #f3eefe; padding: 1px 5px; border-radius: 5px; }
 .memory-list li.blocked .memory-tag { color: var(--danger); }
 .memory-list li button.memory-restore { font-size: 0.8rem; color: var(--accent); }
 /* search in past conversations (#218) */
-.history-search { flex: none; margin-bottom: var(--espace-8); }
+/* .tr-search (later in the file) has flex: 1: in the drawer column it would swell into a big circle */
+.drawer .history-search { flex: none; margin-bottom: var(--espace-8); }
 .history-search[hidden] { display: none; }
+/* Tags of the conversations (#250): the filter chips above the list, the chips of a conversation, the field to add one */
+.history-tags { display: flex; flex-wrap: wrap; gap: var(--espace-6); margin-bottom: var(--espace-8); }
+.history-tags[hidden] { display: none; }
+.tag-chip { display: inline-flex; align-items: center; gap: var(--espace-2); max-width: 100%; padding: var(--espace-2) var(--espace-8); border: 1px solid var(--line); border-radius: var(--arrondi-pilule); background: var(--lav-2); color: var(--deep); font-size: 0.78rem; line-height: 1.4; overflow-wrap: anywhere; }
+.tag-chip.small { padding: 0 var(--espace-6); font-size: 0.72rem; }
+button.tag-chip { font: inherit; font-size: 0.78rem; cursor: pointer; }
+.tag-filter[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--texte-sur-accent); }
+.tag-filter:hover, .tag-proposed:hover, .tag-filter:focus-visible, .tag-proposed:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--couleur-violet-500-voile); outline: none; }
+.tag-proposed { background: transparent; border-style: dashed; color: var(--muted); }
+.tag-x { border: none; background: none; color: inherit; cursor: pointer; padding: 0 var(--espace-2); font-size: 0.9rem; line-height: 1; opacity: .7; }
+.tag-x:hover, .tag-x:focus-visible { opacity: 1; }
+.sess-tags { display: flex; flex-wrap: wrap; gap: var(--espace-4); margin-top: var(--espace-6); }
+.sess-tags[hidden] { display: none; }
+.sess-tags.editing { margin: calc(-1 * var(--espace-2)) 0 var(--espace-8); padding: 0 var(--espace-4); align-items: center; }
+#detail-tags .sess-tags.editing { margin: 0 0 var(--espace-8); padding: 0; }
+.tag-input { flex: 1 1 120px; min-width: 0; border: 1px dashed var(--line); border-radius: var(--arrondi-pilule); background: var(--fond-surface); padding: var(--espace-2) var(--espace-8); font: inherit; font-size: 0.78rem; color: var(--ink); }
+.tag-input:focus { outline: none; border-style: solid; border-color: var(--accent); box-shadow: 0 0 0 3px var(--couleur-violet-500-voile); }
+.sess-row { position: relative; }
+.sess-row .sess { padding-inline-end: 38px; }
+.sess-tag-btn { position: absolute; top: var(--espace-6); inset-inline-end: var(--espace-6); width: 28px; height: 28px; border: 1px solid transparent; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; font-size: 0.9rem; opacity: .6; }
+.sess-row:hover .sess-tag-btn, .sess-tag-btn:focus-visible, .sess-tag-btn[aria-expanded="true"] { opacity: 1; border-color: var(--line); background: var(--fond-surface); }
+.sess-tag-btn:hover { border-color: var(--accent); color: var(--deep); }
 .sess-snippet { display: block; font-size: 0.8rem; color: var(--texte-attenue); margin-top: var(--espace-4); white-space: pre-line; overflow-wrap: anywhere; }
 .danger-link { color: var(--danger); font-size: 0.85rem; }
 .small { font-size: 0.8rem; margin-top: var(--espace-16); }
@@ -645,14 +668,23 @@ kbd { border-color: var(--line); color: var(--texte-accent); }
 .topbar > :first-child { justify-self: start; }
 .topbar .brand { justify-self: center; min-width: 0; }
 .topbar .top-actions { justify-self: end; flex-wrap: nowrap; }
-#home-btn, #note-back, #perso-back, #history-btn { grid-column: 1; grid-row: 1; }
-/* Home button first, the three-bar button right after it (#236) */
-#note-back, #perso-back, #history-btn { margin-inline-start: 54px; }
+/* The tab bar keeps its three columns; the first one stays free for the update chip (#252). */
+.topbar .brand { grid-column: 2; }
+.topbar .top-actions { grid-column: 3; }
+/* Left rail (#252): home on top, the tab's own list under it, out of the tab bar. Fixed at the top of the window,
+   level with the tabs; the work area keeps room for it. inset-inline-start puts it on the right in Arabic. */
+.side-rail { position: fixed; top: 18px; inset-inline-start: 28px; z-index: 3; display: flex; flex-direction: column; gap: var(--espace-8); }
+.workarea { padding-inline-start: 50px; }
+.side-rail .icon-btn { flex: 0 0 auto; }
+/* No room left in the bar (narrow window): the update chip becomes a dot under the rail's buttons */
+.side-rail .update-chip { align-self: center; margin: 0; padding: var(--espace-icone); }
+.side-rail .update-chip-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 html[data-view="home"] #home-btn { border-color: var(--accent); color: var(--deep); }
 @media (max-width: 640px) {
   .topbar { padding: 14px 14px var(--espace-8); gap: var(--espace-6); }
   .icon-btn { width: 40px; height: 40px; }
-  #note-back, #perso-back, #history-btn { margin-inline-start: 48px; }
+  .side-rail { top: 14px; inset-inline-start: 14px; gap: var(--espace-6); }
+  .workarea { padding-inline-start: 44px; }
   .top-actions { gap: var(--espace-6); }
   .view-switch button { padding: var(--espace-8) 14px; gap: 7px; font-size: 0.92rem; }
 }

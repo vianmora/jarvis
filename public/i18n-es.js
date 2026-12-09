@@ -1,6 +1,15 @@
 // Español (es) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.es = {
   strings: {
+    // tags of the conversations and left rail (#250, #252: app.js, index.html, tips.js)
+    "Navigation": "Navegación",
+    "Filtrer par tag": "Filtrar por etiqueta",
+    "Ajouter un tag": "Añadir una etiqueta",
+    "Ajouter un tag…": "Añadir una etiqueta…",
+    "Retirer ce tag": "Quitar esta etiqueta",
+    "Tag proposé : l'agent qui a répondu": "Etiqueta sugerida: el agente que respondió",
+    "Aucune conversation avec ces tags.": "Ninguna conversación tiene estas etiquetas.",
+    "Dans l'historique (☰), le bouton # met des tags à une conversation ; un clic sur un tag en haut de la liste ne garde que celles qui le portent.": "En el historial (☰), el botón # pone etiquetas a una conversación; un clic en una etiqueta arriba de la lista deja solo las que la llevan.",
     // file tools (local-files.js, actions.js, agents.js examples, tips.js)
     "Gérer les fichiers : lister, chercher, renommer, ranger": "Gestionar archivos: listar, buscar, renombrar, ordenar",
     "Téléchargements": "Descargas",
