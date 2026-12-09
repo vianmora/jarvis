@@ -40,7 +40,7 @@ const agents = require("./agents");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
-const VERSION = "1.37.1";
+const VERSION = "1.38.0";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -731,6 +731,18 @@ function writeSession(id, messages) {
   if (tags.length) s.tags = tags;
   fs.writeFileSync(sessionFile(id), JSON.stringify(s, null, 2), "utf8");
   return true;
+}
+
+// The Assistant's exchanges (#251) also go into the Dialogue history, answered by "assistant": the list shows its
+// name as a badge. Only the question and the answer are kept, never the window's text or captures.
+function logAssistantTurn(id, question, answer, via) {
+  if (typeof id !== "string" || !ID_RE.test(id) || !question || !answer) return;
+  try {
+    const old = readSession(id);
+    const at = new Date().toISOString();
+    const messages = [...((old && old.messages) || []), { role: "user", text: question, at }, { role: "assistant", text: answer, at, via, agent: "assistant" }];
+    writeSession(id, messages);
+  } catch (e) { console.error("[Jarvis] Assistant : historique non enregistré", e.message); }
 }
 
 const eventClients = new Set();
@@ -1479,6 +1491,7 @@ const server = http.createServer(async (req, res) => {
         if (r.error) { wakeLog(`Assistant : échec de la réponse (${Date.now() - t0} ms)`); return sendJson(res, 200, { error: r.error }); }
         const out = windowContext.parseDraft(r.raw);
         wakeLog(`Assistant : réponse en ${Date.now() - t0} ms, ${r.via}${out.draft ? `, brouillon de ${out.draft.length} caractères` : ""}`);
+        logAssistantTurn(b.session, h[h.length - 1].text, [out.text, out.draft].filter(Boolean).join("\n\n"), r.via);
         return sendJson(res, 200, { ...out, via: r.via });
       }
       if (url === "/api/assistant/type") {

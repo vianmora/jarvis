@@ -7,10 +7,15 @@
   const H = { "Content-Type": "application/json", "X-Jarvis": "1" };
   const post = (url, body) => fetch(url, { method: "POST", headers: H, body: JSON.stringify(body || {}) }).then((r) => r.json()).catch(() => ({ error: "Jarvis ne répond pas : relance-le depuis le menu Démarrer." }));
   const log = $("asst-log");
-  let history = [], at = 0, busy = false, state = { ready: false }, pendingCard = null;
+  let history = [], session = newSession(), at = 0, busy = false, state = { ready: false }, pendingCard = null;
 
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function scroll() { log.scrollTop = log.scrollHeight; }
+  // one Dialogue history entry per conversation with the Assistant (a new capture or "forget" starts another)
+  function newSession() {
+    const d = new Date(), p = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}-${Math.random().toString(36).slice(2, 6)}`;
+  }
   function say(role, text) {
     const d = el("div", "msg " + role, text);
     if (role === "assistant") d.dataset.noi18n = "";
@@ -63,7 +68,7 @@
     try { s = await (await fetch("/api/assistant/state", { headers: { "X-Jarvis": "1" } })).json(); } catch (_) { return; }
     // a new capture starts a new conversation
     if (s.ready && s.at !== at) {
-      if (at) { log.innerHTML = ""; history = []; hideCard(); note(T("Nouvelle fenêtre capturée.")); }
+      if (at) { log.innerHTML = ""; history = []; session = newSession(); hideCard(); note(T("Nouvelle fenêtre capturée.")); }
       at = s.at;
     }
     showState(s);
@@ -138,7 +143,7 @@
     say("user", text);
     history.push({ role: "user", text });
     const wait = note(T("Je regarde ta fenêtre…"));
-    const r = await post("/api/assistant/chat", { history });
+    const r = await post("/api/assistant/chat", { history, session });
     wait.remove();
     busy = false;
     if (r.error) { history.pop(); return say("error", T(r.error)); }
@@ -186,7 +191,7 @@
 
   $("asst-forget").addEventListener("click", async () => {
     await post("/api/assistant/forget");
-    log.innerHTML = ""; history = []; at = 0; hideCard();
+    log.innerHTML = ""; history = []; session = newSession(); at = 0; hideCard();
     refresh();
   });
   $("asst-thumb").addEventListener("click", () => {
