@@ -1,6 +1,10 @@
 // 日本語 (ja) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ja = {
   strings: {
+    "Remix": "リミックス",
+    "(remix)": "(リミックス)",
+    "Ouvrir les réglages": "設定を開く",
+    "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Contrôle de l'ordinateur.": "ウィンドウに書き込むには、設定 > コンピューター操作で「許可したアプリでのキーボードとクリック」をオンにしてください。",
     // tags of the conversations and left rail (#250, #252: app.js, index.html, tips.js)
     "Navigation": "ナビゲーション",
     "Filtrer par tag": "タグで絞り込む",

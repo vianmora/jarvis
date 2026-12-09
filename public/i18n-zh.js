@@ -1,6 +1,10 @@
 // 中文（简体） (zh) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.zh = {
   strings: {
+    "Remix": "改编",
+    "(remix)": "（改编）",
+    "Ouvrir les réglages": "打开设置",
+    "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Contrôle de l'ordinateur.": "要在窗口中输入，请在 设置 > 电脑控制 中勾选“在允许的应用中使用键盘和点击”。",
     // tags of the conversations and left rail (#250, #252: app.js, index.html, tips.js)
     "Navigation": "导航",
     "Filtrer par tag": "按标签筛选",

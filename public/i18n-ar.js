@@ -1,6 +1,10 @@
 // العربية (ar) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ar = {
   strings: {
+    "Remix": "ريمكس",
+    "(remix)": "(ريمكس)",
+    "Ouvrir les réglages": "فتح الإعدادات",
+    "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Contrôle de l'ordinateur.": "للكتابة في نافذة، فعّل «لوحة المفاتيح والنقرات في التطبيقات المسموح بها» في الإعدادات > التحكم في الكمبيوتر.",
     // tags of the conversations and left rail (#250, #252: app.js, index.html, tips.js)
     "Navigation": "التنقل",
     "Filtrer par tag": "تصفية حسب الوسم",
