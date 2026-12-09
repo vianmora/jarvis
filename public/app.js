@@ -1021,6 +1021,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
     } else {
       if (reply.seen) addMsg("memo", "Regardé : " + reply.seen);
       if (reply.agent && window.onAgentReply) window.onAgentReply(reply.agent);
+      if (reply.casquette) addMsg("memo", "Casquette : " + reply.casquette.name);
       for (const r of reply.reads || []) addMsg("memo", "Lu : " + r.label);
       for (const pr of reply.proposals || []) if (window.showToolProposal) window.showToolProposal(pr);
       for (const a of reply.actions || []) if (window.handleJarvisAction) window.handleJarvisAction(a);
@@ -1029,7 +1030,15 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
       for (const m of reply.memoryRefused || []) addMsg("memo", (MEMORY_REFUSED[m.reason] || MEMORY_REFUSED.injection) + m.text);
       // proposals to keep, notices of what changed, end-of-session timer (learning-ui.js, #221)
       if (window.onLearning) window.onLearning(reply, withScreen ? "" : session.id);
-      await say(reply.text, true, typeof reply.via === "string" ? reply.via : "", reply.agent && reply.agent.id);
+      const spoken = say(reply.text, true, typeof reply.via === "string" ? reply.via : "", reply.agent && reply.agent.id);
+      // clarifying question (#302): the answer clicked or typed is the next message, sent once Jarvis is free
+      if (reply.ask && window.AskCard) {
+        const sendAnswer = (t, n = 0) => (busy && n < 300 ? setTimeout(() => sendAnswer(t, n + 1), 200) : handleUserText(t));
+        const card = window.AskCard.build(reply.ask, (t) => sendAnswer(t));
+        logEl.appendChild(card);
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+      await spoken;
     }
   } finally {
     busy = false;

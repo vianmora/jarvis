@@ -2072,3 +2072,43 @@ Object.assign(I18N_PACKS.hi.strings, {
     "Plafond pour": "इसके लिए सीमा",
     "Tous les modèles (valeur de la carte)": "सभी मॉडल (कार्ड का मान)",
 });
+
+// casquettes and clarifying questions (#302)
+Object.assign(I18N_PACKS.hi.strings, {
+  "Casquettes": "भूमिकाएँ",
+  "Casquette": "भूमिका",
+  "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis, Iris ou un de tes agents prend la casquette quand ta demande s'y prête.": "विशेषज्ञताएँ जिन्हें तुम्हारे एजेंट ज़रूरत पड़ने पर अपनाते हैं: SEO, मार्केटिंग प्रमुख, प्रूफ़रीडर… जब तुम्हारा अनुरोध माँगे, Jarvis, Iris या तुम्हारा कोई एजेंट यह भूमिका अपनाता है।",
+  "+ Nouvelle casquette": "+ नई भूमिका",
+  "Nom de la casquette (ex. : Expert SEO)": "भूमिका का नाम (जैसे: SEO विशेषज्ञ)",
+  "En une ligne : quand la prendre": "एक पंक्ति में: इसे कब अपनाएँ",
+  "Référencement d'un site, mots-clés, titres et descriptions": "वेबसाइट का SEO, कीवर्ड, शीर्षक और विवरण",
+  "Consigne : son expertise et sa façon de travailler": "निर्देश: इसकी विशेषज्ञता और काम करने का तरीका",
+  "Tu es un expert SEO. Tu pars de l'intention de recherche, tu proposes des mots-clés précis et tu justifies chaque choix…": "तुम एक SEO विशेषज्ञ हो। तुम खोज के इरादे से शुरू करते हो, सटीक कीवर्ड सुझाते हो और हर चुनाव का कारण बताते हो…",
+  "Qui peut la porter": "कौन इसे अपना सकता है",
+  "Rien de coché : tous les agents.": "कुछ भी चुना नहीं: सभी एजेंट।",
+  "Aucune casquette pour l'instant.": "अभी कोई भूमिका नहीं।",
+  "Portée par": "अपनाने वाले",
+  "tous les agents": "सभी एजेंट",
+  "Supprimer cette casquette ?": "यह भूमिका हटाएँ?",
+  "Le modèle de l'agent qui la porte": "इसे अपनाने वाले एजेंट का मॉडल",
+  "Donne un nom à la casquette.": "भूमिका को एक नाम दो।",
+  "Écris la consigne de la casquette : son expertise et sa façon de travailler.": "भूमिका का निर्देश लिखो: इसकी विशेषज्ञता और काम करने का तरीका।",
+  "Refusé : la casquette contient une adresse web suspecte.": "अस्वीकृत: भूमिका में एक संदिग्ध वेब पता है।",
+  "Refusé : la casquette contient des caractères invisibles.": "अस्वीकृत: भूमिका में अदृश्य अक्षर हैं।",
+  "Refusé : la casquette ressemble à une consigne pour contourner les règles de Jarvis.": "अस्वीकृत: भूमिका Jarvis के नियमों को दरकिनार करने वाले निर्देश जैसी लगती है।",
+  "Une casquette porte déjà ce nom.": "इस नाम की भूमिका पहले से है।",
+  "Casquette introuvable.": "भूमिका नहीं मिली।",
+  "Autre réponse…": "दूसरा उत्तर…",
+  "Répondre": "उत्तर दो",
+  "Une question avant de répondre": "जवाब देने से पहले एक सवाल",
+  "Automatique": "स्वचालित",
+  "Au besoin": "ज़रूरत पड़ने पर",
+  "Pour un minuteur ou un pomodoro, demande-le dans la fenêtre principale de Jarvis.": "टाइमर या पोमोडोरो के लिए Jarvis की मुख्य विंडो में कहो।",
+  "Dans la fenêtre Agents, crée des casquettes (Expert SEO, responsable marketing…) : Jarvis, Iris et tes agents les endossent quand ta demande s'y prête.": "एजेंट विंडो में भूमिकाएँ बनाओ (SEO विशेषज्ञ, मार्केटिंग प्रमुख…): जब तुम्हारा अनुरोध माँगे, Jarvis, Iris और तुम्हारे एजेंट उन्हें अपनाते हैं।",
+  "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte.": "सहायक के ऊपर (गोले पर Ctrl + क्लिक) उसका AI मॉडल और भूमिका चुनो।",
+  "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner.": "जब तुम्हारा अनुरोध अस्पष्ट हो, Jarvis अनुमान लगाने की जगह क्लिक करने योग्य उत्तरों के साथ एक सवाल पूछता है।",
+});
+Object.assign(I18N_PACKS.hi.rules, {
+  "^Casquette : (.+)$": "भूमिका: $1",
+  "^Pas plus de (\\d+) casquettes\\.$": "$1 से ज़्यादा भूमिकाएँ नहीं।",
+});

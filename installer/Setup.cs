@@ -12,11 +12,11 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Jarvis Setup")]
 [assembly: AssemblyProduct("Jarvis")]
-[assembly: AssemblyVersion("1.42.0.0")]
+[assembly: AssemblyVersion("1.43.0.0")]
 
 static class JarvisSetup
 {
-    public const string Version = "1.42.0";
+    public const string Version = "1.43.0";
     static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     public static readonly string Dest = Path.Combine(Local, "Programs", "Jarvis");
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Jarvis";
@@ -62,6 +62,8 @@ static class JarvisSetup
         { "scheduler.js", "scheduler.js" },
         { "planner.js", "planner.js" },
         { "agents.js", "agents.js" },
+        { "casquettes.js", "casquettes.js" },
+        { "clarify.js", "clarify.js" },
         { "notify.js", "notify.js" },
         { "actions.js", @"public\actions.js" },
         { "jarvis.ico", "jarvis.ico" },
@@ -79,6 +81,8 @@ static class JarvisSetup
         { "tools-ui.js", @"public\tools-ui.js" },
         { "schedule-ui.js", @"public\schedule-ui.js" },
         { "agents-ui.js", @"public\agents-ui.js" },
+        { "ask-card.js", @"public\ask-card.js" },
+        { "casquettes-ui.js", @"public\casquettes-ui.js" },
         { "mail-ui.js", @"public\mail-ui.js" },
         { "connectors.js", @"public\connectors.js" },
         { "mcp-ui.js", @"public\mcp-ui.js" },

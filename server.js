@@ -37,10 +37,12 @@ const planner = require("./planner");
 const skills = require("./skills-store");
 const learning = require("./learning");
 const agents = require("./agents");
+const casquettes = require("./casquettes");
+const clarify = require("./clarify");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
-const VERSION = "1.42.0";
+const VERSION = "1.43.0";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -64,6 +66,7 @@ const SETTINGS_FILE = path.join(DATA_DIR, "reglages.json");
 const MEMORY_FILE = path.join(DATA_DIR, "memoire.json");
 memory.init({ file: MEMORY_FILE, budget: () => readRawSettings().memoryBudget });
 skills.init({ dataDir: DATA_DIR });
+casquettes.init({ dataDir: DATA_DIR });
 learning.init({
   dataDir: DATA_DIR, memoryFile: MEMORY_FILE,
   settings: () => { const st = readSettings(); return { ask: st.learnAsk, review: st.learnReview }; },
@@ -219,6 +222,7 @@ function saveSettings(patch) {
   };
   for (const k of LEGACY_FIELDS) if (k in raw) clean[k] = raw[k];
   if (raw.agentIdentities) clean.agentIdentities = raw.agentIdentities;   // written only by agents.js (#242)
+  if (raw.assistantModel) clean.assistantModel = raw.assistantModel;      // written only by the Assistant's routes (#302)
   fs.writeFileSync(SETTINGS_FILE, JSON.stringify(clean, null, 2), "utf8");
   return readSettings();
 }
@@ -279,6 +283,7 @@ function systemParts() {
 - Tâches Notion depuis une réunion (« crée les tâches de ma réunion avec … ») : [[TACHES: titre ou participant de la réunion]] (vide = la dernière réunion). Jarvis affiche la liste des tâches à confirmer : rien n'est créé avant la confirmation.
 Les rappels et les tâches planifiées marchent même fenêtre fermée, tant que Jarvis tourne sur l'ordinateur (et arrivent aussi sur le téléphone si ntfy est réglé) ; le minuteur et le pomodoro seulement fenêtre ouverte.
 CALCULS ET CONVERSIONS : calcule avec soin, étape par étape dans ta tête, et donne le résultat exact (arrondi raisonnable) dans une phrase facile à dire, avec l'unité en toutes lettres.`;
+  p += clarify.PROMPT;
   p += tools.promptSection({ results: false });
   p += historySearch.promptSection();
   p += learning.promptSection(st.learnAsk);
@@ -553,8 +558,19 @@ async function cleanDictation(text) {
 // sessionId: the conversation in progress, left out of the search in past conversations (#218).
 // agent: { strip(raw), chain } of an agent run from the Dialogue (agents.js, #161).
 // userText: the user's own words (no attached file, no meeting notes), for corrections and "retiens…" (#221).
-async function askGemini(history, extra = "", images = false, meetingsRead = [], { sessionId = "", userText: said, agent = null } = {}) {
-  const chainOpt = agent && agent.chain ? { chain: agent.chain } : {};
+// agentId: who answers, for the casquettes it may wear (#302); casquette: one chosen by the user for the whole turn.
+// chain: a model list chosen by the caller (the Assistant's model). untrusted: the turn carries outside data from the start
+// (the Assistant's window): no memory written, every action confirmed again; source names that data on the cards.
+async function askGemini(history, extra = "", images = false, meetingsRead = [], { sessionId = "", userText: said, agent = null, agentId = "dialogue", casquette = "", chain: pinned = null, untrusted: outside = false, source: outsideSource = "" } = {}) {
+  let chainOpt = agent && agent.chain ? { chain: agent.chain } : pinned ? { chain: pinned } : {};
+  const chatList = () => readSettings().chains.chat;
+  let worn = casquette ? casquettes.resolve(casquette, agentId) : null;
+  if (worn) {
+    extra += casquettes.overlay(worn, { chosen: true });
+    const c = casquettes.chainFor(worn, chatList());
+    if (c) chainOpt = { chain: c };
+    console.log("[Jarvis] Contexte : casquette choisie par l'utilisateur");
+  } else extra += casquettes.promptSection(agentId);
   const lastUser = [...history].reverse().find((m) => m && m.role === "user");
   const userText = typeof said === "string" ? said : lastUser ? String(lastUser.text || "") : "";
   // the user corrects Jarvis: offer to keep the correction (#221); at the variable end of the prompt
@@ -567,15 +583,18 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
   // [[LIRE_REUNION]], [[CHERCHER_CONVERSATIONS]], [[LIRE_SAVOIRFAIRE]] and [[DECRIRE_OUTIL]] are read in the same turn
   const parseAsks = (raw) => {
     const a = meetingCtx.parseReadTags(agent ? agent.strip(raw) : raw); const h = historySearch.parseTags(a.text);
-    const k = skills.parseReadTags(h.text); const d = mcp.parseDescribeTags(k.text);
-    return { text: d.text, ids: a.ids, queries: h.queries, skills: k.names, tools: d.ids };
+    const k = skills.parseReadTags(h.text); const d = mcp.parseDescribeTags(k.text); const c = casquettes.parseTags(d.text);
+    return { text: c.text, ids: a.ids, queries: h.queries, skills: k.names, tools: d.ids, casquette: c.name };
   };
+  // a page or a transcript must not be able to write Jarvis's memory nor its savoir-faire
+  const noLearning = (t) => t.replace(/\[\[\s*(MEMOIRE|OUBLIER|SAVOIR[_ -]?FAIRE)\s*:[\s\S]*?\]\]/gi, "");
   let asked = parseAsks(r.raw);
-  let { text, memorized, forgotten, refused, proposals, actions, learn, learned } = applyMemoryTags(asked.text, userText);
+  let { text, memorized, forgotten, refused, proposals, actions, learn, learned } = applyMemoryTags(outside ? noLearning(asked.text) : asked.text, userText);
   // Local reading tools (web search, page, screen…) run now and their result goes back to the model as untrusted data.
   // Whatever it proposes after that is flagged: it is always confirmed again and never "always allowed".
   const reads = [];
   let trusted = proposals.filter((p) => !p.local || !localTools.isRead(p.tool, p.args)), untrusted = [];
+  if (outside) { untrusted = trusted; trusted = []; }
   let pendingReads = proposals.filter((p) => p.local && localTools.isRead(p.tool, p.args));
   const readIds = new Set(meetingsRead);
   const pendingMeetings = () => {
@@ -592,9 +611,19 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
   const seen = new Set();
   const fresh = (list, kind) => list.filter((x) => { const k = kind + ":" + String(x).toLowerCase(); return !seen.has(k) && seen.add(k); });
   let toSkills = fresh(asked.skills, "s"), toDescribe = fresh(asked.tools, "t");
-  let tainted = false;
-  for (let round = 0; round < 3 && (pendingReads.length || toRead.length || toSearch.length || toSkills.length || toDescribe.length); round++) {
+  // a casquette asked by the model, worn once per turn
+  const pendingCasquette = () => (!worn && asked.casquette ? casquettes.resolve(asked.casquette, agentId) : null);
+  let toWear = pendingCasquette();
+  let tainted = outside;
+  for (let round = 0; round < 3 && (pendingReads.length || toRead.length || toSearch.length || toSkills.length || toDescribe.length || toWear); round++) {
     if (pendingReads.length || toRead.length || toSearch.length) tainted = true;
+    if (toWear) {
+      worn = toWear;
+      extra += casquettes.overlay(worn);
+      const c = casquettes.chainFor(worn, chatList());
+      if (c) chainOpt = { chain: c };
+      console.log(`[Jarvis] Contexte : casquette prise à la demande${c ? ", avec son modèle" : ""}`);
+    }
     if (toSkills.length) {
       const found = [], missing = [];
       for (const n of toSkills) { const k = skills.resolve(n); if (k && !k.blocked) found.push(k); else missing.push(n); }
@@ -631,8 +660,8 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
     toRead = pendingMeetings();
     toSearch = pendingSearches();
     toSkills = fresh(asked.skills, "s"); toDescribe = fresh(asked.tools, "t");
-    // a page or a transcript must not be able to write Jarvis's memory nor its savoir-faire
-    const t2 = applyMemoryTags(tainted ? asked.text.replace(/\[\[\s*(MEMOIRE|OUBLIER|SAVOIR[_ -]?FAIRE)\s*:[\s\S]*?\]\]/gi, "") : asked.text, userText);
+    toWear = pendingCasquette();
+    const t2 = applyMemoryTags(tainted ? noLearning(asked.text) : asked.text, userText);
     text = t2.text; actions = actions.concat(t2.actions);
     memorized = memorized.concat(t2.memorized); forgotten = forgotten.concat(t2.forgotten); refused = refused.concat(t2.refused);
     learn = learn.concat(t2.learn); learned = learned.concat(t2.learned);
@@ -640,7 +669,7 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
     const next = t2.proposals.filter((p) => !(p.local && localTools.isRead(p.tool, p.args)));
     if (tainted) untrusted = untrusted.concat(next); else trusted = trusted.concat(next);
   }
-  const source = localTools.readSource(reads);
+  const source = [outsideSource, localTools.readSource(reads)].filter(Boolean).join(", ").slice(0, 200);
   proposals = [];
   for (const [list, flagged] of [[trusted, false], [untrusted, true]]) {
     for (const p of list) {
@@ -653,10 +682,13 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
     }
   }
   if (memorized.length) console.log("[Jarvis] Retenu :", memorized.join(" | "));
+  const q = clarify.parse(text);
+  if (q.ask) console.log(`[Jarvis] Question de clarification posée (${q.ask.options.length} choix)`);
   return {
-    text: text || (proposals.length || actions.length ? "C'est noté." : "Je n'ai pas de réponse à ça, désolé."),
+    text: q.text || (proposals.length || actions.length ? "C'est noté." : "Je n'ai pas de réponse à ça, désolé."),
     memorized, forgotten, memoryRefused: refused, proposals, actions, learn, learned,
     reads: reads.map((x) => ({ label: x.label, error: x.error || "" })),
+    ask: q.ask, casquette: worn ? casquettes.badge(worn) : null,
     via: r.via,
   };
 }
@@ -759,6 +791,27 @@ function writeSession(id, messages) {
 
 // The Assistant's exchanges (#251) also go into the Dialogue history, answered by "assistant": the list shows its
 // name as a badge. Only the question and the answer are kept, never the window's text or captures.
+// The Assistant's own model (#302): first in its list, the usual chat list after it, so a paused model is not a dead end.
+function assistantModelItem() {
+  const m = readRawSettings().assistantModel;
+  if (!m || typeof m !== "object") return null;
+  return readSettings().chains.chat.find((i) => i.provider === m.provider && (i.model || "") === (m.model || "")) || null;
+}
+function assistantChain() {
+  const item = assistantModelItem();
+  if (!item) return null;
+  const list = readSettings().chains.chat;
+  return [item, ...list.filter((i) => i !== item)];
+}
+function assistantOptions() {
+  const item = assistantModelItem();
+  return {
+    models: readSettings().chains.chat.map((i) => ({ provider: i.provider, model: i.model || "", label: providers.label(i.provider, i, i.model) })),
+    model: item ? { provider: item.provider, model: item.model || "" } : null,
+    casquettes: casquettes.forAgent("assistant").map(casquettes.badge),
+  };
+}
+
 function logAssistantTurn(id, question, answer, via) {
   if (typeof id !== "string" || !ID_RE.test(id) || !question || !answer) return;
   try {
@@ -1502,7 +1555,7 @@ const server = http.createServer(async (req, res) => {
       // an agent chosen in the Dialogue, or named by its voice keyword (agents.js, #161)
       const ag = agents.forChat(body.agentId, lastUser && lastUser.text, { byName: body.byName === true });
       if (ag && ag.error) return sendJson(res, 200, { error: ag.error });
-      const answer = await askGemini(attachments.attach(hc.messages, att), mc.extra + att.extra + (ag ? ag.extra : ""), att.need, mc.read, { sessionId: sid, userText: String((lastUser && lastUser.text) || ""), agent: ag });
+      const answer = await askGemini(attachments.attach(hc.messages, att), mc.extra + att.extra + (ag ? ag.extra : ""), att.need, mc.read, { sessionId: sid, userText: String((lastUser && lastUser.text) || ""), agent: ag, agentId: ag ? ag.agent.id : "dialogue" });
       if (ag && !answer.error) answer.agent = ag.agent;
       if (!answer.error) stats.addDialogue();
       return sendJson(res, 200, answer);
@@ -1548,6 +1601,10 @@ const server = http.createServer(async (req, res) => {
         if (req.headers["x-jarvis"] !== "1") return sendJson(res, 403, { error: "Refusé." });
         return sendJson(res, 200, { ...assistantWin.state(), windows: process.platform === "win32" });
       }
+      if (req.method === "GET" && url === "/api/assistant/options") {
+        if (req.headers["x-jarvis"] !== "1") return sendJson(res, 403, { error: "Refusé." });
+        return sendJson(res, 200, assistantOptions());
+      }
       if (!fromPage || req.method !== "POST") return sendJson(res, 403, { error: "Refusé." });
       const b = await readBody(req).catch(() => ({}));
       if (url === "/api/assistant/open") {
@@ -1575,12 +1632,28 @@ const server = http.createServer(async (req, res) => {
         const extra = ctx ? windowContext.prompt(ctx, agents.identityPrompt("assistant", { name: "always" }))
           : "\n\nAucune fenêtre n'est capturée pour l'instant : réponds avec ce que l'utilisateur écrit, et rappelle-lui qu'un Ctrl + clic sur la petite sphère te montre sa fenêtre." + agents.identityPrompt("assistant", { name: "always" });
         const t0 = Date.now();
-        const r = await completeChat(h, { extra, images: !!(ctx && (ctx.image || ctx.frames.length)) });
+        // the same loop as the Dialogue (#302): reads, savoir-faire, casquettes, tools to confirm, clarifying question;
+        // the window is outside data, so nothing it says writes the memory and every action is confirmed again
+        const r = await askGemini(h, extra, !!(ctx && (ctx.image || ctx.frames.length)), [], {
+          userText: h[h.length - 1].text, agentId: "assistant", casquette: typeof b.casquette === "string" ? b.casquette.slice(0, 40) : "",
+          chain: assistantChain(), untrusted: !!ctx, source: ctx ? `fenêtre « ${String(ctx.title || ctx.app || "").slice(0, 80)} »` : "",
+        });
         if (r.error) { wakeLog(`Assistant : échec de la réponse (${Date.now() - t0} ms)`); return sendJson(res, 200, { error: r.error }); }
-        const out = windowContext.parseDraft(r.raw);
-        wakeLog(`Assistant : réponse en ${Date.now() - t0} ms, ${r.via}${out.draft ? `, brouillon de ${out.draft.length} caractères` : ""}`);
+        const out = windowContext.parseDraft(r.text);
+        // reminders and quick notes only: timers and the rest live in Jarvis's main window
+        const actions = (r.actions || []).filter((a) => a.type === "reminder" || a.type === "note");
+        wakeLog(`Assistant : réponse en ${Date.now() - t0} ms, ${r.via}${out.draft ? `, brouillon de ${out.draft.length} caractères` : ""}${r.casquette ? ", casquette" : ""}${r.ask ? ", question" : ""}${r.proposals.length ? `, ${r.proposals.length} action(s) proposée(s)` : ""}`);
         logAssistantTurn(b.session, h[h.length - 1].text, [out.text, out.draft].filter(Boolean).join("\n\n"), r.via);
-        return sendJson(res, 200, { ...out, via: r.via });
+        return sendJson(res, 200, { ...out, via: r.via, ask: r.ask, casquette: r.casquette, proposals: r.proposals, actions, reads: r.reads, otherActions: (r.actions || []).length > actions.length });
+      }
+      if (url === "/api/assistant/model") {
+        const m = b.model && typeof b.model === "object" && /^[a-z]{2,20}$/.test(String(b.model.provider || ""))
+          ? { provider: String(b.model.provider), model: String(b.model.model || "").slice(0, 120) } : null;
+        const raw = readRawSettings();
+        if (m) raw.assistantModel = m; else delete raw.assistantModel;
+        fs.mkdirSync(DATA_DIR, { recursive: true });
+        fs.writeFileSync(SETTINGS_FILE, JSON.stringify(raw, null, 2), "utf8");
+        return sendJson(res, 200, assistantOptions());
       }
       if (url === "/api/assistant/type") {
         // goes through computer control (local-tools.js): a card the user confirms, then Jarvis.exe types (Actions.cs)
@@ -1944,6 +2017,12 @@ const server = http.createServer(async (req, res) => {
     if (url.startsWith("/api/agents")) {
       const fromPage = req.headers["x-jarvis"] === "1" && (req.headers.origin ? ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) : req.method === "GET");
       return agents.route(req, res, url, { readBody, sendJson, fromPage });
+    }
+    // Casquettes (casquettes.js, #302): Jarvis's own page only
+    if (url.startsWith("/api/casquettes")) {
+      const fromPage = req.headers["x-jarvis"] === "1" && (req.headers.origin ? ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) : req.method === "GET");
+      if (!fromPage) return sendJson(res, 403, { error: "Refusé." });
+      return casquettes.route(req, res, url, { readBody, sendJson });
     }
     // Reminders, scheduled tasks and notifications (planner.js): Jarvis's own page only, except the bubbles Jarvis.exe reads
     if (url.startsWith("/api/schedule") || url.startsWith("/api/notify")) {

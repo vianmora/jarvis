@@ -2072,3 +2072,43 @@ Object.assign(I18N_PACKS.pt.strings, {
     "Plafond pour": "Limite para",
     "Tous les modèles (valeur de la carte)": "Todos os modelos (valor do cartão)",
 });
+
+// casquettes and clarifying questions (#302)
+Object.assign(I18N_PACKS.pt.strings, {
+  "Casquettes": "Chapéus",
+  "Casquette": "Chapéu",
+  "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis, Iris ou un de tes agents prend la casquette quand ta demande s'y prête.": "Especialidades que seus agentes vestem quando precisam: SEO, gerente de marketing, revisor… Jarvis, Iris ou um dos seus agentes coloca o chapéu quando seu pedido pede.",
+  "+ Nouvelle casquette": "+ Novo chapéu",
+  "Nom de la casquette (ex. : Expert SEO)": "Nome do chapéu (ex.: Especialista em SEO)",
+  "En une ligne : quand la prendre": "Em uma linha: quando usá-lo",
+  "Référencement d'un site, mots-clés, titres et descriptions": "SEO de um site, palavras-chave, títulos e descrições",
+  "Consigne : son expertise et sa façon de travailler": "Instrução: sua especialidade e seu jeito de trabalhar",
+  "Tu es un expert SEO. Tu pars de l'intention de recherche, tu proposes des mots-clés précis et tu justifies chaque choix…": "Você é um especialista em SEO. Parte da intenção de busca, propõe palavras-chave precisas e justifica cada escolha…",
+  "Qui peut la porter": "Quem pode usá-lo",
+  "Rien de coché : tous les agents.": "Nada marcado: todos os agentes.",
+  "Aucune casquette pour l'instant.": "Nenhum chapéu por enquanto.",
+  "Portée par": "Usado por",
+  "tous les agents": "todos os agentes",
+  "Supprimer cette casquette ?": "Excluir este chapéu?",
+  "Le modèle de l'agent qui la porte": "O modelo do agente que o usa",
+  "Donne un nom à la casquette.": "Dê um nome ao chapéu.",
+  "Écris la consigne de la casquette : son expertise et sa façon de travailler.": "Escreva a instrução do chapéu: sua especialidade e seu jeito de trabalhar.",
+  "Refusé : la casquette contient une adresse web suspecte.": "Recusado: o chapéu contém um endereço web suspeito.",
+  "Refusé : la casquette contient des caractères invisibles.": "Recusado: o chapéu contém caracteres invisíveis.",
+  "Refusé : la casquette ressemble à une consigne pour contourner les règles de Jarvis.": "Recusado: o chapéu parece uma instrução para contornar as regras do Jarvis.",
+  "Une casquette porte déjà ce nom.": "Já existe um chapéu com este nome.",
+  "Casquette introuvable.": "Chapéu não encontrado.",
+  "Autre réponse…": "Outra resposta…",
+  "Répondre": "Responder",
+  "Une question avant de répondre": "Uma pergunta antes de responder",
+  "Automatique": "Automático",
+  "Au besoin": "Quando precisar",
+  "Pour un minuteur ou un pomodoro, demande-le dans la fenêtre principale de Jarvis.": "Para um timer ou um pomodoro, peça na janela principal do Jarvis.",
+  "Dans la fenêtre Agents, crée des casquettes (Expert SEO, responsable marketing…) : Jarvis, Iris et tes agents les endossent quand ta demande s'y prête.": "Na janela Agentes, crie chapéus (Especialista em SEO, gerente de marketing…): Jarvis, Iris e seus agentes os usam quando seu pedido pede.",
+  "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte.": "No topo do Assistente (Ctrl + clique na esfera), escolha o modelo de IA e o chapéu que ele usa.",
+  "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner.": "Quando seu pedido é ambíguo, o Jarvis faz uma pergunta com respostas para clicar, em vez de adivinhar.",
+});
+Object.assign(I18N_PACKS.pt.rules, {
+  "^Casquette : (.+)$": "Chapéu: $1",
+  "^Pas plus de (\\d+) casquettes\\.$": "No máximo $1 chapéus.",
+});
