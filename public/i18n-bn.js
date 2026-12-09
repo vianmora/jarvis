@@ -2072,3 +2072,43 @@ Object.assign(I18N_PACKS.bn.strings, {
     "Plafond pour": "এর জন্য সীমা",
     "Tous les modèles (valeur de la carte)": "সব মডেল (কার্ডের মান)",
 });
+
+// casquettes and clarifying questions (#302)
+Object.assign(I18N_PACKS.bn.strings, {
+  "Casquettes": "ভূমিকা",
+  "Casquette": "ভূমিকা",
+  "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis, Iris ou un de tes agents prend la casquette quand ta demande s'y prête.": "দক্ষতা যা তোমার এজেন্টরা দরকার হলে গ্রহণ করে: SEO, মার্কেটিং প্রধান, প্রুফরিডার… তোমার অনুরোধে দরকার হলে Jarvis, Iris বা তোমার কোনো এজেন্ট এই ভূমিকা নেয়।",
+  "+ Nouvelle casquette": "+ নতুন ভূমিকা",
+  "Nom de la casquette (ex. : Expert SEO)": "ভূমিকার নাম (যেমন: SEO বিশেষজ্ঞ)",
+  "En une ligne : quand la prendre": "এক লাইনে: কখন নেবে",
+  "Référencement d'un site, mots-clés, titres et descriptions": "ওয়েবসাইটের SEO, কীওয়ার্ড, শিরোনাম ও বিবরণ",
+  "Consigne : son expertise et sa façon de travailler": "নির্দেশনা: এর দক্ষতা ও কাজের ধরন",
+  "Tu es un expert SEO. Tu pars de l'intention de recherche, tu proposes des mots-clés précis et tu justifies chaque choix…": "তুমি একজন SEO বিশেষজ্ঞ। তুমি খোঁজের উদ্দেশ্য থেকে শুরু করো, সুনির্দিষ্ট কীওয়ার্ড প্রস্তাব করো এবং প্রতিটি পছন্দের কারণ বলো…",
+  "Qui peut la porter": "কে এটি নিতে পারে",
+  "Rien de coché : tous les agents.": "কিছুই বাছা নেই: সব এজেন্ট।",
+  "Aucune casquette pour l'instant.": "এখনও কোনো ভূমিকা নেই।",
+  "Portée par": "নেয়",
+  "tous les agents": "সব এজেন্ট",
+  "Supprimer cette casquette ?": "এই ভূমিকা মুছবে?",
+  "Le modèle de l'agent qui la porte": "যে এজেন্ট এটি নেয় তার মডেল",
+  "Donne un nom à la casquette.": "ভূমিকাটির একটি নাম দাও।",
+  "Écris la consigne de la casquette : son expertise et sa façon de travailler.": "ভূমিকার নির্দেশনা লেখো: এর দক্ষতা ও কাজের ধরন।",
+  "Refusé : la casquette contient une adresse web suspecte.": "প্রত্যাখ্যাত: ভূমিকায় একটি সন্দেহজনক ওয়েব ঠিকানা আছে।",
+  "Refusé : la casquette contient des caractères invisibles.": "প্রত্যাখ্যাত: ভূমিকায় অদৃশ্য অক্ষর আছে।",
+  "Refusé : la casquette ressemble à une consigne pour contourner les règles de Jarvis.": "প্রত্যাখ্যাত: ভূমিকাটি Jarvis-এর নিয়ম এড়ানোর নির্দেশের মতো দেখাচ্ছে।",
+  "Une casquette porte déjà ce nom.": "এই নামে একটি ভূমিকা আগে থেকেই আছে।",
+  "Casquette introuvable.": "ভূমিকা পাওয়া যায়নি।",
+  "Autre réponse…": "অন্য উত্তর…",
+  "Répondre": "উত্তর দাও",
+  "Une question avant de répondre": "উত্তর দেওয়ার আগে একটি প্রশ্ন",
+  "Automatique": "স্বয়ংক্রিয়",
+  "Au besoin": "দরকার হলে",
+  "Pour un minuteur ou un pomodoro, demande-le dans la fenêtre principale de Jarvis.": "টাইমার বা পোমোডোরোর জন্য Jarvis-এর মূল উইন্ডোতে বলো।",
+  "Dans la fenêtre Agents, crée des casquettes (Expert SEO, responsable marketing…) : Jarvis, Iris et tes agents les endossent quand ta demande s'y prête.": "এজেন্ট উইন্ডোতে ভূমিকা তৈরি করো (SEO বিশেষজ্ঞ, মার্কেটিং প্রধান…): তোমার অনুরোধে দরকার হলে Jarvis, Iris ও তোমার এজেন্টরা সেগুলো নেয়।",
+  "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte.": "সহকারীর উপরে (গোলকে Ctrl + ক্লিক) এর AI মডেল ও ভূমিকা বেছে নাও।",
+  "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner.": "তোমার অনুরোধ অস্পষ্ট হলে Jarvis অনুমান না করে ক্লিক করার মতো উত্তরসহ একটি প্রশ্ন করে।",
+});
+Object.assign(I18N_PACKS.bn.rules, {
+  "^Casquette : (.+)$": "ভূমিকা: $1",
+  "^Pas plus de (\\d+) casquettes\\.$": "$1টির বেশি ভূমিকা নয়।",
+});

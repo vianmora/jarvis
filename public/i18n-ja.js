@@ -2072,3 +2072,43 @@ Object.assign(I18N_PACKS.ja.strings, {
     "Plafond pour": "上限の対象",
     "Tous les modèles (valeur de la carte)": "すべてのモデル（カードの値）",
 });
+
+// casquettes and clarifying questions (#302)
+Object.assign(I18N_PACKS.ja.strings, {
+  "Casquettes": "ロール",
+  "Casquette": "ロール",
+  "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis, Iris ou un de tes agents prend la casquette quand ta demande s'y prête.": "エージェントが必要に応じてかぶる専門性：SEO、マーケティング責任者、校正者…… リクエストに合うとき、Jarvis、Iris、またはあなたのエージェントがその帽子をかぶります。",
+  "+ Nouvelle casquette": "+ 新しいロール",
+  "Nom de la casquette (ex. : Expert SEO)": "ロール名（例：SEO エキスパート）",
+  "En une ligne : quand la prendre": "一行で：いつ使うか",
+  "Référencement d'un site, mots-clés, titres et descriptions": "サイトの SEO、キーワード、タイトルと説明",
+  "Consigne : son expertise et sa façon de travailler": "指示：専門分野と仕事の進め方",
+  "Tu es un expert SEO. Tu pars de l'intention de recherche, tu proposes des mots-clés précis et tu justifies chaque choix…": "あなたは SEO の専門家です。検索意図から出発し、的確なキーワードを提案し、それぞれの選択の理由を説明します……",
+  "Qui peut la porter": "使えるエージェント",
+  "Rien de coché : tous les agents.": "チェックなし：すべてのエージェント。",
+  "Aucune casquette pour l'instant.": "ロールはまだありません。",
+  "Portée par": "使用：",
+  "tous les agents": "すべてのエージェント",
+  "Supprimer cette casquette ?": "このロールを削除しますか？",
+  "Le modèle de l'agent qui la porte": "使うエージェントのモデル",
+  "Donne un nom à la casquette.": "ロールに名前を付けてください。",
+  "Écris la consigne de la casquette : son expertise et sa façon de travailler.": "ロールの指示を書いてください：専門分野と仕事の進め方。",
+  "Refusé : la casquette contient une adresse web suspecte.": "拒否：ロールに不審なウェブアドレスが含まれています。",
+  "Refusé : la casquette contient des caractères invisibles.": "拒否：ロールに不可視文字が含まれています。",
+  "Refusé : la casquette ressemble à une consigne pour contourner les règles de Jarvis.": "拒否：ロールが Jarvis のルールを回避する指示のように見えます。",
+  "Une casquette porte déjà ce nom.": "同じ名前のロールがすでにあります。",
+  "Casquette introuvable.": "ロールが見つかりません。",
+  "Autre réponse…": "その他の回答…",
+  "Répondre": "回答する",
+  "Une question avant de répondre": "回答の前に質問です",
+  "Automatique": "自動",
+  "Au besoin": "必要に応じて",
+  "Pour un minuteur ou un pomodoro, demande-le dans la fenêtre principale de Jarvis.": "タイマーやポモドーロは Jarvis のメインウィンドウで頼んでください。",
+  "Dans la fenêtre Agents, crée des casquettes (Expert SEO, responsable marketing…) : Jarvis, Iris et tes agents les endossent quand ta demande s'y prête.": "「エージェント」ウィンドウでロール（SEO エキスパート、マーケティング責任者…）を作成しましょう。リクエストに合うとき、Jarvis、Iris、エージェントが使います。",
+  "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte.": "アシスタント（球を Ctrl + クリック）の上部で、AI モデルと使うロールを選べます。",
+  "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner.": "リクエストがあいまいなとき、Jarvis は推測せずに、クリックで答えられる質問をします。",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+  "^Casquette : (.+)$": "ロール：$1",
+  "^Pas plus de (\\d+) casquettes\\.$": "ロールは最大 $1 個です。",
+});

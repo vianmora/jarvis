@@ -2072,3 +2072,43 @@ Object.assign(I18N_PACKS.ar.strings, {
     "Plafond pour": "الحد لـ",
     "Tous les modèles (valeur de la carte)": "كل النماذج (قيمة البطاقة)",
 });
+
+// casquettes and clarifying questions (#302)
+Object.assign(I18N_PACKS.ar.strings, {
+  "Casquettes": "القبعات",
+  "Casquette": "قبعة",
+  "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis, Iris ou un de tes agents prend la casquette quand ta demande s'y prête.": "خبرات يرتديها وكلاؤك عند الحاجة: تحسين محركات البحث، مسؤول التسويق، مدقق لغوي… يرتدي Jarvis أو Iris أو أحد وكلائك القبعة عندما يتطلب طلبك ذلك.",
+  "+ Nouvelle casquette": "+ قبعة جديدة",
+  "Nom de la casquette (ex. : Expert SEO)": "اسم القبعة (مثلًا: خبير SEO)",
+  "En une ligne : quand la prendre": "في سطر واحد: متى ترتديها",
+  "Référencement d'un site, mots-clés, titres et descriptions": "تحسين موقع لمحركات البحث، الكلمات المفتاحية، العناوين والأوصاف",
+  "Consigne : son expertise et sa façon de travailler": "التعليمات: خبرتها وطريقة عملها",
+  "Tu es un expert SEO. Tu pars de l'intention de recherche, tu proposes des mots-clés précis et tu justifies chaque choix…": "أنت خبير في تحسين محركات البحث. تنطلق من نية البحث، وتقترح كلمات مفتاحية دقيقة، وتبرر كل اختيار…",
+  "Qui peut la porter": "من يمكنه ارتداؤها",
+  "Rien de coché : tous les agents.": "لا شيء محدد: كل الوكلاء.",
+  "Aucune casquette pour l'instant.": "لا توجد قبعات بعد.",
+  "Portée par": "يرتديها",
+  "tous les agents": "كل الوكلاء",
+  "Supprimer cette casquette ?": "حذف هذه القبعة؟",
+  "Le modèle de l'agent qui la porte": "نموذج الوكيل الذي يرتديها",
+  "Donne un nom à la casquette.": "أعطِ القبعة اسمًا.",
+  "Écris la consigne de la casquette : son expertise et sa façon de travailler.": "اكتب تعليمات القبعة: خبرتها وطريقة عملها.",
+  "Refusé : la casquette contient une adresse web suspecte.": "مرفوض: القبعة تحتوي على عنوان ويب مريب.",
+  "Refusé : la casquette contient des caractères invisibles.": "مرفوض: القبعة تحتوي على أحرف غير مرئية.",
+  "Refusé : la casquette ressemble à une consigne pour contourner les règles de Jarvis.": "مرفوض: تبدو القبعة كتعليمات للالتفاف على قواعد Jarvis.",
+  "Une casquette porte déjà ce nom.": "توجد قبعة بهذا الاسم بالفعل.",
+  "Casquette introuvable.": "القبعة غير موجودة.",
+  "Autre réponse…": "إجابة أخرى…",
+  "Répondre": "أجب",
+  "Une question avant de répondre": "سؤال قبل الإجابة",
+  "Automatique": "تلقائي",
+  "Au besoin": "عند الحاجة",
+  "Pour un minuteur ou un pomodoro, demande-le dans la fenêtre principale de Jarvis.": "للمؤقت أو البومودورو، اطلبه من نافذة Jarvis الرئيسية.",
+  "Dans la fenêtre Agents, crée des casquettes (Expert SEO, responsable marketing…) : Jarvis, Iris et tes agents les endossent quand ta demande s'y prête.": "في نافذة الوكلاء، أنشئ قبعات (خبير SEO، مسؤول التسويق…): يرتديها Jarvis وIris ووكلاؤك عندما يتطلب طلبك ذلك.",
+  "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte.": "في أعلى المساعد (Ctrl + نقرة على الكرة)، اختر نموذج الذكاء الاصطناعي والقبعة التي يرتديها.",
+  "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner.": "عندما يكون طلبك غامضًا، يطرح Jarvis سؤالًا مع إجابات للنقر بدلًا من التخمين.",
+});
+Object.assign(I18N_PACKS.ar.rules, {
+  "^Casquette : (.+)$": "القبعة: $1",
+  "^Pas plus de (\\d+) casquettes\\.$": "لا أكثر من $1 قبعة.",
+});

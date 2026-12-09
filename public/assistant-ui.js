@@ -135,6 +135,83 @@
   });
   $("asst-cancel").addEventListener("click", () => { const id = pendingCard; hideCard(); if (id) post("/api/actions/cancel", { id }); });
 
+  // ---- model and casquette (#302): the model is kept in reglages.json, the casquette for this window only ----
+  const H_GET = { headers: { "X-Jarvis": "1" } };
+  async function loadOptions() {
+    let o;
+    try { o = await (await fetch("/api/assistant/options", H_GET)).json(); } catch (_) { return; }
+    const ms = $("asst-model"), cs = $("asst-casq");
+    const keepCasq = cs.value;
+    ms.innerHTML = "";
+    ms.add(new Option(T("Automatique"), ""));
+    for (const m of o.models || []) ms.add(new Option(m.label, m.provider + "|" + m.model));
+    ms.value = o.model ? o.model.provider + "|" + o.model.model : "";
+    cs.innerHTML = "";
+    cs.add(new Option(T("Au besoin"), ""));
+    for (const c of o.casquettes || []) { const opt = new Option((c.icon ? c.icon + " " : "") + c.name, c.id); opt.dataset.noi18n = ""; cs.add(opt); }
+    cs.value = [...cs.options].some((x) => x.value === keepCasq) ? keepCasq : "";
+  }
+  $("asst-model").addEventListener("change", async (e) => {
+    const [provider, model] = e.target.value ? e.target.value.split("|") : ["", ""];
+    const r = await post("/api/assistant/model", { model: provider ? { provider, model } : null });
+    if (r.error) say("error", T(r.error));
+  });
+
+  // ---- what the answer brings: casquette worn, reads, tools to confirm, reminders and notes ----
+  function warnLine(source) {
+    const w = el("p", "pc-warn");
+    w.append(el("span", "", "⚠ "), el("span", "", "Proposé après la lecture d'un contenu non fiable : vérifie bien avant de confirmer."));
+    if (source) { const sp = el("span", "", " (" + source + ")"); sp.dataset.noi18n = ""; w.append(sp); }
+    return w;
+  }
+  function proposalCard(p) {
+    const card = el("div", "msg tool-card");
+    const status = el("span", "tool-status");
+    const actions = el("div", "tool-actions");
+    actions.append(status);
+    if (p.local) {
+      card.append(el("div", "tool-head", T("Jarvis veut agir sur l'ordinateur")));
+      if (p.summary) for (const line of String(p.summary).split(/\r?\n/)) card.append(el("div", "pc-summary", line));
+    } else {
+      card.append(el("div", "tool-head", T("Action proposée : " + (p.name || p.tool))));
+      const dl = el("dl");
+      for (const [k, v] of Object.entries(p.args || {})) { dl.append(el("dt", "", k)); const dd = el("dd", "", typeof v === "string" ? v : JSON.stringify(v)); dd.dataset.noi18n = ""; dl.append(dd); }
+      card.append(dl);
+    }
+    if (p.untrusted) card.append(warnLine(p.source));
+    card.append(actions);
+    log.append(card);
+    scroll();
+    if (p.error) { card.classList.add("failed"); status.textContent = "✗ " + T(p.error); return; }
+    if (p.autoResult) { card.classList.add(p.autoResult.error ? "failed" : "done"); status.textContent = (p.autoResult.error ? "✗ " : "✓ ") + T(p.autoResult.error || p.autoResult.message || "C'est fait."); return; }
+    const no = el("button", "link-btn", T("Annuler")); no.type = "button";
+    const ok = el("button", "pill-btn primary", T("Confirmer")); ok.type = "button";
+    actions.append(no, ok);
+    const finish = () => { clearTimeout(expiry); ok.remove(); no.remove(); };
+    const expiry = setTimeout(() => { if (!ok.isConnected) return; finish(); card.classList.add("cancelled"); status.textContent = T("Proposition expirée : redemande à Jarvis."); }, p.expiresIn || 300000);
+    ok.addEventListener("click", async () => {
+      ok.disabled = no.disabled = true;
+      status.textContent = T("En cours…");
+      const r = p.local ? await post("/api/actions/confirm", { id: p.id, by: "clic" }) : await post("/api/tools/run", { tool: p.tool, args: p.args });
+      finish();
+      card.classList.add(r.error ? "failed" : "done");
+      status.textContent = (r.error ? "✗ " : "✓ ") + T(r.error || r.message || "C'est fait.");
+      // an MCP tool returns data: the Assistant answers with it right away
+      if (p.kind === "mcp" && !r.error) ask(T("Réponds-moi avec le résultat de l'outil."));
+    });
+    no.addEventListener("click", () => { finish(); if (p.local) post("/api/actions/cancel", { id: p.id }); card.classList.add("cancelled"); status.textContent = T("Annulé."); });
+  }
+  async function runAction(a) {
+    if (a.type === "reminder") {
+      const r = await post("/api/schedule", { kind: "rappel", when: { inMinutes: a.minutes }, text: a.text, source: "dialogue" });
+      const at = new Date(Date.now() + a.minutes * 60000).toLocaleTimeString(window.LOCALE || "fr-FR", { hour: "2-digit", minute: "2-digit" });
+      note(r.error ? T(r.error) : T("Rappel prévu à " + at + " : " + a.text));
+    } else if (a.type === "note") {
+      const r = await post("/api/quicknote", { text: a.text });
+      note(T(r.error ? "Note non enregistrée : " + r.error : "Noté dans « " + r.title + " » : " + a.text));
+    }
+  }
+
   // ---- questions ----
   async function ask(text) {
     text = String(text || "").trim();
@@ -143,13 +220,20 @@
     say("user", text);
     history.push({ role: "user", text });
     const wait = note(T("Je regarde ta fenêtre…"));
-    const r = await post("/api/assistant/chat", { history, session });
+    const r = await post("/api/assistant/chat", { history, session, casquette: $("asst-casq").value });
     wait.remove();
     busy = false;
     if (r.error) { history.pop(); return say("error", T(r.error)); }
+    if (r.casquette) note(T("Casquette : " + r.casquette.name));
+    for (const x of r.reads || []) note(T("Lu : " + x.label));
     const shown = r.text || (r.draft ? "" : "…");
     if (shown) say("assistant", shown);
     if (r.draft) draftBox(r.draft);
+    for (const p of r.proposals || []) proposalCard(p);
+    for (const a of r.actions || []) runAction(a);
+    if (r.otherActions) note(T("Pour un minuteur ou un pomodoro, demande-le dans la fenêtre principale de Jarvis."));
+    // clarifying question (#302): the answer is the next question
+    if (r.ask && window.AskCard) { log.append(window.AskCard.build(r.ask, (t) => ask(t))); scroll(); }
     history.push({ role: "assistant", text: (r.text || "") + (r.draft ? "\n[[BROUILLON]]\n" + r.draft + "\n[[/BROUILLON]]" : "") });
   }
 
@@ -207,8 +291,9 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const z = document.querySelector(".asst-zoom"); if (z) z.remove(); else if (pendingCard) $("asst-cancel").click(); } });
 
   // Ctrl + click again brings this window back: read the new capture
-  window.addEventListener("focus", refresh);
+  window.addEventListener("focus", () => { refresh(); loadOptions(); });
   identity();
+  loadOptions();
   refresh();
   input.focus();
 })();

@@ -420,7 +420,27 @@
         <ul id="agents-list" class="tools-list" aria-label="Agents"></ul>
         <div class="row"><span id="agents-msg" class="warn"></span><button type="button" id="agents-new" class="pill-btn primary">+ Nouvel agent</button></div>
         <p class="muted small">Journal : agents.log, dans le dossier des données.</p>
+        <div id="casq-block" class="casq-block">
+          <h3>Casquettes</h3>
+          <p class="muted small">Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis, Iris ou un de tes agents prend la casquette quand ta demande s'y prête.</p>
+          <ul id="casq-list" class="tools-list" aria-label="Casquettes"></ul>
+          <div class="row"><span id="casq-msg" class="warn"></span><button type="button" id="casq-new" class="pill-btn">+ Nouvelle casquette</button></div>
+        </div>
       </div>
+      <form id="casq-form" hidden autocomplete="off">
+        <h3>Casquette</h3>
+        <div class="row field-row"><input id="cq-icon" type="text" maxlength="4" class="ag-icon" placeholder="🎩" aria-label="Icône" /><input id="cq-name" type="text" maxlength="40" placeholder="Nom de la casquette (ex. : Expert SEO)" aria-label="Nom" /></div>
+        <div class="field"><span class="field-label">En une ligne : quand la prendre</span>
+          <div class="row"><input id="cq-about" type="text" maxlength="120" placeholder="Référencement d'un site, mots-clés, titres et descriptions" /></div></div>
+        <div class="field"><span class="field-label">Consigne : son expertise et sa façon de travailler</span>
+          <textarea id="cq-consigne" rows="6" maxlength="4000" placeholder="Tu es un expert SEO. Tu pars de l'intention de recherche, tu proposes des mots-clés précis et tu justifies chaque choix…"></textarea></div>
+        <div class="field"><span class="field-label">Modèle</span><select id="cq-model"></select></div>
+        <div class="field"><span class="field-label">Qui peut la porter</span>
+          <p class="muted small">Rien de coché : tous les agents.</p>
+          <div id="cq-agents" class="casq-agents"></div></div>
+        <div class="row"><span id="cq-msg" class="warn"></span></div>
+        <div class="modal-foot"><button type="button" id="cq-cancel" class="btn-ghost">Retour</button><button type="submit" class="btn-primary">Enregistrer</button></div>
+      </form>
       <div id="agents-examples-view" hidden>
         <h3>Partir d'un exemple</h3>
         <p class="muted small">Des agents pensés pour ton ordinateur : ta fenêtre, ton presse-papiers, tes dossiers, tes réunions et tes notes. Tout reste modifiable avant d'enregistrer.</p>
@@ -919,6 +939,8 @@
   <script src="/tools-ui.js"></script>
   <script src="/schedule-ui.js"></script>
   <script src="/agents-ui.js"></script>
+  <script src="/ask-card.js"></script>
+  <script src="/casquettes-ui.js"></script>
   <script src="/actions.js"></script>
   <script src="/learning-ui.js"></script>
   <script src="/mail-ui.js"></script>

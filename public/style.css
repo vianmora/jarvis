@@ -1121,6 +1121,19 @@ body.focus-on .focus-dot { display: block; }
 .tool-card.done { border-color: rgba(30, 160, 90, 0.5); }
 .tool-card.failed { border-color: rgba(220, 60, 60, 0.5); }
 .tool-card.cancelled { opacity: 0.6; }
+/* clarifying question (ask-card.js, #302): the model's question, answers to click, a free answer */
+.msg.ask-card { align-self: stretch; max-width: 520px; background: var(--fond-surface); border: var(--trait-1) solid var(--accent); border-radius: var(--arrondi-16); padding: var(--espace-12); display: flex; flex-direction: column; gap: var(--espace-8); }
+.ask-head { font-size: var(--taille-12); color: var(--muted); font-weight: var(--graisse-semi-gras); }
+.ask-q { color: var(--ink); white-space: pre-wrap; }
+.ask-options { display: flex; flex-wrap: wrap; gap: var(--espace-6); }
+.ask-option { cursor: pointer; color: var(--ink); }
+.ask-option:hover:not(:disabled), .ask-option.chosen { border-color: var(--accent); color: var(--accent); }
+.ask-other { display: flex; gap: var(--espace-6); }
+.ask-other input { flex: 1; min-width: 0; font: inherit; font-size: var(--taille-13); padding: var(--espace-6) var(--espace-8); border: var(--trait-1) solid var(--line); border-radius: var(--arrondi-8); background: var(--fond-surface); color: var(--ink); }
+.ask-card.answered { opacity: 0.7; }
+/* casquettes (casquettes-ui.js, #302) */
+.casq-block { margin-top: var(--espace-16); padding-top: var(--espace-12); border-top: var(--trait-1) solid var(--line); }
+.casq-agents { display: flex; flex-wrap: wrap; gap: var(--espace-4) var(--espace-12); }
 /* what Jarvis learns (learning-ui.js, #219, #221): notices with Voir / Annuler, the savoir-faire form */
 #learn-notices { position: fixed; right: 18px; bottom: 18px; z-index: 9000; display: flex; flex-direction: column; gap: var(--espace-8); max-width: min(360px, 90vw); }
 .learn-notice { background: var(--fond-surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; box-shadow: var(--shadow); font-size: 0.88rem; }
@@ -1606,7 +1619,8 @@ html:not([data-os="win"]) .win-only, html:not([data-os="mac"]) .mac-only, html:n
 .agents-active[hidden] { display: none; }
 .agents-box { max-width: 620px; }
 .agents-box input[type="text"], .agents-box input[type="number"], .agents-box select { width: 100%; }
-.agents-box .ag-icon { width: 3.2em; flex: none; text-align: center; }
+.agents-box input.ag-icon { width: 3.2em; flex: none; text-align: center; }
+.agents-box .field-row input:not(.ag-icon) { flex: 1; min-width: 0; }
 .agents-box .ag-sub { margin: 0 0 var(--espace-6) 28px; }
 .agents-box .ag-sub[hidden] { display: none; }
 .agents-box .ag-persona { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
