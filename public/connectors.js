@@ -2,7 +2,7 @@
 // The MCP card and the list of MCP servers come from mcp-ui.js.
 // A list of the connected ones (click a row to open all its settings, pencil to rename), then the available ones as cards with a "Connecter" button.
 // Secrets are never sent back by the server: the page only knows whether one is saved.
-{
+(() => {
   const $ = (id) => document.getElementById(id);
   const t = (s) => (window.tr ? window.tr(s) : s);
   const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -441,4 +441,4 @@
   $("set-nav").addEventListener("click", (e) => { if (e.target.closest('[data-sec="connecteurs"]')) loadConnectors(); });
 
   window.loadConnectors = loadConnectors;
-}
+})();

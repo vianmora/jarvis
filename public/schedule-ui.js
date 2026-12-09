@@ -2,7 +2,7 @@
 // the events of planner.js (server) in the Dialogue, and the [[RAPPEL]] / [[PLANIFIER]] / [[CONSIGNE]] tags.
 // The server keeps and fires everything; this page only shows it. A consigne proposed in a chat is planned
 // only once the user clicks "Planifier"; the actions a task proposes become the usual confirmation cards.
-{
+(() => {
   const $ = (id) => document.getElementById(id);
   const T = (s) => (window.tr ? window.tr(s) : s);
   const memo = (t) => (typeof addMsg === "function" ? addMsg("memo", t) : null);
@@ -260,4 +260,4 @@
   }
 
   load();
-}
+})();

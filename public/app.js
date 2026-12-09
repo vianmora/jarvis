@@ -1162,12 +1162,12 @@ function connectHotkeys() {
   };
 }
 
-{
+(() => {
   const stage = document.querySelector(".stage");
   const update = () => stage.classList.toggle("has-conv", !!logEl.querySelector(".msg:not(.system)"));
   new MutationObserver(update).observe(logEl, { childList: true });
   update();
-}
+})();
 
 sphere.attachDrag($("orb-btn"));
 $("orb-btn").addEventListener("click", () => {

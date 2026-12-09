@@ -1,4 +1,4 @@
-{
+(() => {
   const $ = (id) => document.getElementById(id);
   let state = { active: false };
   let tick = null;
@@ -182,4 +182,4 @@
   load().then(() => {
     if (!state.active && state.endedAt && Date.now() - state.endedAt < 10 * 60000 && state.id !== dismissed) $("focus").hidden = false;
   });
-}
+})();

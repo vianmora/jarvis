@@ -457,7 +457,7 @@ window.addEventListener("resize", fitTitle);
 $("note-title").addEventListener("keydown", (e) => {
   if (e.key === "Enter") { e.preventDefault(); editor.focus(); }
 });
-{
+(() => {
   const btn = $("note-delete"), pop = $("del-pop");
   const close = () => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); };
   btn.addEventListener("click", (e) => {
@@ -481,7 +481,7 @@ $("note-title").addEventListener("keydown", (e) => {
     localStorage.removeItem("jarvis.openNote");
     showHome();
   });
-}
+})();
 
 window.appendToOpenNote = (text) => {
   if (!openNote) return false;
@@ -521,7 +521,7 @@ function insertIntoMeetingNote(text) {
   refreshPlaceholder();
   scheduleSave();
 }
-{
+(() => {
   const meetingNoteOpen = () => document.documentElement.dataset.view === "notes" && !!openNote && !$("note-view").hidden;
   const persoInsert = window.insertDictation, persoCan = window.canDictateIntoNote;
   window.insertDictation = (text) => (meetingNoteOpen() ? insertIntoMeetingNote(text) : persoInsert && persoInsert(text));
@@ -531,7 +531,7 @@ function insertIntoMeetingNote(text) {
     const view = window.canDictateIntoNote() ? "notes" : "dialog";
     fetch("/api/view", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ view }), signal: AbortSignal.timeout(5000) }).catch(() => {});
   };
-}
+})();
 
 let noteSaveTimer = null, dirty = false;
 function scheduleSave() {
@@ -657,14 +657,14 @@ let transcriptError = "";
 // Meetings listed by the orange banner (app.js): their reason and the count of waiting chunks are shown there only.
 let blockedIds = new Set();
 const transcriptBlocked = () => !!openNote && (blockedIds.has(openNote.id) || !!transcriptError);
-{
+(() => {
   const showHealth = window.onTranscriptionHealth;
   window.onTranscriptionHealth = (list) => {
     showHealth(list);
     blockedIds = new Set((Array.isArray(list) ? list : []).map((h) => h.id));
     if (openNote) renderTranscript(false);
   };
-}
+})();
 
 // "En direct": a live stream when Gemini heads the meeting list (#159), short chunks (5 to 10 s) otherwise.
 // Saved for the next recordings, applied at once to the current one.
@@ -1179,7 +1179,7 @@ async function copyNote(kind) {
   }
   setTimeout(() => { if ($("note-saved").textContent.startsWith("✓ Copié")) $("note-saved").textContent = ""; }, 2500);
 }
-{
+(() => {
   const btn = $("note-copy"), pop = $("copy-pop");
   const close = () => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); };
   btn.addEventListener("click", (e) => {
@@ -1198,10 +1198,10 @@ async function copyNote(kind) {
     copyNote(b.dataset.copy);
   });
   document.addEventListener("click", (e) => { if (!pop.hidden && !e.target.closest(".copy-menu")) close(); });
-}
+})();
 
 
-{
+(() => {
   const btn = $("note-notion"), pop = $("notion-pop"), msg = $("np-msg");
   let opts = null, notionId = "";   // Notion lists of the connector chosen in the menu
   const sameConnector = (n) => !!(n.exported && (!n.exported.connector || n.exported.connector === notionId));
@@ -1432,4 +1432,4 @@ async function copyNote(kind) {
   });
   pop.addEventListener("click", (e) => e.stopPropagation());
   document.addEventListener("click", (e) => { if (!pop.hidden && !e.target.closest(".notion-menu")) close(); });
-}
+})();
