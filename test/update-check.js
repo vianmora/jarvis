@@ -74,5 +74,27 @@ function make(fetchImpl, cache = {}) {
   await t.c.check(true);
   assert.strictEqual(calls, 1);
 
+  // startup check (maxAge 0) asks GitHub despite a fresh cache, but still respects the setting; a stale cache (> 6 h) is refreshed
+  calls = 0;
+  t = make(async () => { calls++; return ok(release("v1.20.0")); }, fresh);
+  r = await t.c.check(false, 0);
+  assert.strictEqual(calls, 1);
+  assert.strictEqual(r.latest.version, "1.20.0");
+  let enabled = false;
+  const off = createUpdateChecker({ fetch: async () => { calls++; return ok(release("v1.21.0")); }, readCache: () => fresh, writeCache() {}, isEnabled: () => enabled });
+  assert.strictEqual((await off.check(false, 0)).latest.version, "1.19.0");
+  assert.strictEqual(calls, 1);
+  enabled = true;
+  const stale = { checkedAt: new Date(Date.now() - 7 * 3600 * 1000).toISOString(), latest: { version: "1.19.0" } };
+  calls = 0;
+  t = make(async () => { calls++; return ok(release("v1.20.0")); }, stale);
+  assert.strictEqual((await t.c.check(false)).latest.version, "1.20.0");
+  assert.strictEqual(calls, 1);
+  // two overlapping checks share one request
+  calls = 0;
+  t = make(async () => { calls++; return ok(release("v1.20.0")); }, stale);
+  await Promise.all([t.c.check(false, 0), t.c.check(false)]);
+  assert.strictEqual(calls, 1);
+
   console.log("update-check: ok");
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -2346,7 +2346,9 @@ $("update-now").addEventListener("click", async () => {
   showUpdateInfo(u);
 });
 refreshUpdate(false);
-setInterval(() => refreshUpdate(false), 6 * 60 * 60 * 1000);
+// the server re-checks GitHub hourly (6 h cache); the page only reads its answer, so the chip appears without a reload
+setInterval(() => refreshUpdate(false), 30 * 60 * 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshUpdate(false); });
 
 // After an update the browser window may keep the old page: reload when the server reports a different version than at load.
 let loadedVersion = null;
