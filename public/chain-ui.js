@@ -58,6 +58,8 @@
     mistral: "https://console.mistral.ai/api-keys", groq: "https://console.groq.com/keys", openrouter: "https://openrouter.ai/keys",
   };
   const OLLAMA_URL = "http://127.0.0.1:11434/v1";
+  // "LM Studio" for an address on its port; the host name for an unknown one
+  const localName = (url) => { const i = AiSetup.localInfererOf(url); return i.port ? i.name : (() => { try { return new URL(url).hostname; } catch (_) { return i.name; } })(); };
   const TABS = { dictation: "Dictée", transcription: "Transcription de réunion", chat: "Conversation et synthèses" };
   const COMPATIBLE = { dictation: "Compatibles avec la dictée", transcription: "Compatibles avec la transcription de réunion", chat: "Compatibles avec la conversation et les synthèses" };
   const INTRO = {
@@ -281,7 +283,9 @@
     }
     function renderCard(p) {
       const meta = AiSetup.metaOf(p.id);
-      const name = p.id === "custom" && p.baseUrl ? el("strong", { textContent: AiSetup.placeOf({ provider: "custom", baseUrl: p.baseUrl }).name, dataset: { noi18n: "" } }) : el("strong", { textContent: meta.name });
+      const name = p.id === "custom" && p.baseUrl ? el("strong", { textContent: AiSetup.placeOf({ provider: "custom", baseUrl: p.baseUrl }).name, dataset: { noi18n: "" } })
+        : p.id === "ollama" && p.baseUrl ? el("strong", {}, el("span", { textContent: meta.name }), " · ", el("span", { textContent: localName(p.baseUrl), dataset: { noi18n: "" } }))
+        : el("strong", { textContent: meta.name });
       // most severe state of this provider's models (#262): a blocked key, then any other pause (overload...)
       const mine = Object.entries(ai.states).filter(([k]) => k.startsWith(p.id + ":")).map(([, s]) => s);
       const keyBlocked = mine.some((s) => s.state === "key");
@@ -330,7 +334,8 @@
     }
     // "Whisper (installer en local)" (#145): Settings only (the first-launch guide picks an AI that can chat), until installed.
     const whisperOffered = () => !welcome && !ai.local.installed && providerOf("local").installable !== false && !!AiSetup.WHISPER;
-    const menuIds = () => [...Object.keys(AiSetup.AIS).filter((id) => !providerOf(id).added), ...(whisperOffered() ? ["whisper"] : [])];
+    // "IA locale" stays in the menu once added: a second local inferer can be connected (#279)
+    const menuIds = () => [...Object.keys(AiSetup.AIS).filter((id) => id === "ollama" || !providerOf(id).added), ...(whisperOffered() ? ["whisper"] : [])];
     const menuMeta = (id) => (id === "whisper" ? AiSetup.WHISPER : AiSetup.AIS[id]);
     const menuLogo = (id) => (id === "whisper" ? logo("local") : logo(id));
 
@@ -362,9 +367,9 @@
       adding = id; menuOpen = false;
       say("", "muted");
       render();
-      const f = box.querySelector(".ai-add input");
+      const f = box.querySelector(".ai-add select, .ai-add input");
       if (f) f.focus();
-      if (id === "ollama") submitAdd();
+      // "IA locale" no longer connects at once: the user picks the inferer, then tests the connection
       if (id === "whisper") { const d = box.querySelector(".ai-local-model"); if (d) d.focus(); }
     }
 
@@ -378,10 +383,27 @@
       const info = catalog(id);
       if (info) form.append(el("p", { className: "muted small" }, el("b", { textContent: "Offre gratuite" }), " · ", el("span", { textContent: info.free })));
       if (id === "ollama") {
-        form.append(el("p", { className: "muted small", textContent: "Jarvis cherche Ollama sur ce PC. Il n'a pas besoin de clé." }),
-          el("div", { className: "row" }, el("input", { type: "text", name: "url", value: p.baseUrl || OLLAMA_URL, "aria-label": "Adresse d'Ollama" })));
-        const help = el("p", { className: "muted small" }, "Pas encore installé ? ", el("a", { href: "https://ollama.com/download", target: "_blank", rel: "noopener", textContent: "ollama.com/download" }));
-        form.append(help);
+        // one entry for every local inferer (#279): the picker fills the address, which stays editable
+        const start = AiSetup.localInfererOf(p.baseUrl);
+        const pick = el("select", { name: "inferer", "aria-label": "Logiciel d'IA locale" });
+        for (const i of AiSetup.LOCAL_INFERERS) pick.append(el("option", { value: i.id, textContent: i.name, selected: i.id === start.id }));
+        const urlInput = el("input", { type: "text", name: "url", value: p.baseUrl || OLLAMA_URL, placeholder: "Adresse du serveur local, par exemple http://localhost:1234/v1", "aria-label": "Adresse de l'IA locale", spellcheck: false });
+        const note = el("p", { className: "muted small" });
+        const help = el("p", { className: "muted small" });
+        const refresh = (i) => {
+          note.textContent = t(i.id === "ollama" ? "Jarvis cherche Ollama sur ce PC. Il n'a pas besoin de clé." : "Jarvis se connecte au serveur local de ce logiciel. Il n'a pas besoin de clé.");
+          help.replaceChildren();
+          if (i.hint) help.append(el("span", { textContent: i.hint }), " ");
+          if (i.link) help.append(i.id === "ollama" ? el("span", { textContent: "Pas encore installé ? " }) : "", el("a", { href: i.link, target: "_blank", rel: "noopener", textContent: i.link.replace(/^https:\/\//, ""), dataset: { noi18n: "" } }));
+        };
+        pick.addEventListener("change", () => {
+          const i = AiSetup.LOCAL_INFERERS.find((x) => x.id === pick.value);
+          urlInput.value = i.url;
+          refresh(i);
+          if (!i.url) urlInput.focus();
+        });
+        refresh(start);
+        form.append(el("div", { className: "row" }, pick), note, el("div", { className: "row" }, urlInput), help);
       } else {
         const url = p.keyHelp || KEY_URL[id];
         if (url) form.append(el("p", { className: "small" }, el("a", { href: url, target: "_blank", rel: "noopener", textContent: "Obtenir une clé" }), " ", el("span", { className: "muted", textContent: "Elle reste sur ton PC (fichier privé)." })));
@@ -411,7 +433,7 @@
       if (r.error || !r.providers) return say(r.error || NO_SERVER);
       ai = normalize(r);
       adding = null;
-      say(id === "ollama" ? "✓ Prêt. Tes conversations restent sur ton ordinateur." : key ? "✓ Clé vérifiée et enregistrée." : "✓ C'est réglé.", "ok-msg");
+      say(id === "ollama" ? (!baseUrl || /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:|\/|$)/i.test(baseUrl) ? "✓ Prêt. Tes conversations restent sur ton ordinateur." : "✓ Prêt. Tes conversations restent sur ton réseau.") : key ? "✓ Clé vérifiée et enregistrée." : "✓ C'est réglé.", "ok-msg");
       if (welcome && first) await fillFirst(id);
       render();
       changed();

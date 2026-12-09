@@ -12,6 +12,37 @@ const PROVIDERS = {
   custom: { name: "Autre service compatible OpenAI", short: "", keyName: "CUSTOM_API_KEY", kind: "openai", needsUrl: true, keyOptional: true },
 };
 
+// Local inference servers (#279). All speak the OpenAI API; they are stored under the "ollama" provider with their address,
+// so settings saved before this list existed keep working. The port tells which one an address is.
+const LOCAL_INFERERS = [
+  { id: "ollama", name: "Ollama", url: "http://127.0.0.1:11434/v1", port: 11434 },
+  { id: "lmstudio", name: "LM Studio", url: "http://localhost:1234/v1", port: 1234 },
+  { id: "llamacpp", name: "llama.cpp", url: "http://localhost:8080/v1", port: 8080 },
+  { id: "jan", name: "Jan", url: "http://localhost:1337/v1", port: 1337 },
+  { id: "strata", name: "Strata", url: "", port: 0 },
+  { id: "other", name: "Autre (URL compatible OpenAI)", url: "", port: 0 },
+];
+// "LM Studio" for http://192.168.1.5:1234/v1, "" when the port is not a known one.
+function localName(url) {
+  try {
+    const port = Number(new URL(url).port);
+    const found = port && LOCAL_INFERERS.find((i) => i.port === port);
+    return found ? found.name : "";
+  } catch (_) { return ""; }
+}
+function hostnameOf(url) { try { return new URL(url).hostname; } catch (_) { return ""; } }
+// These servers answer under /v1: "http://localhost:1234" is completed, any other path is kept.
+function normalizeLocalUrl(url) {
+  const u = String(url || "").trim().replace(/\/+$/, "");
+  try { return new URL(u).pathname === "/" ? u + "/v1" : u; } catch (_) { return u; }
+}
+// The name shown for a provider, with the inferer's own name when an "ollama" entry points elsewhere.
+function displayName(id, settings) {
+  const p = PROVIDERS[id];
+  if (id === "ollama") return (settings && settings.baseUrl && localName(settings.baseUrl)) || (settings && settings.baseUrl ? "Serveur local" : "Ollama");
+  return p.name;
+}
+
 // Models a free key cannot use (#145), shown greyed with a "Payant" tag until the key proves otherwise.
 // Checked in December 2026:
 // - Gemini: "Free Tier: Not available" on https://ai.google.dev/gemini-api/docs/pricing (Pro, image, Omni, Gemini 4 Carbon/Neon/Argon, Genie, Lyria).
@@ -70,10 +101,14 @@ async function listModels(id, settings, key, opts = {}) {
   if (!p || !base) return [];
   const res = await fetch(`${base}/models` + (p.kind === "anthropic" ? "?limit=100" : ""), {
     headers: headersFor(id, key), signal: AbortSignal.timeout(opts.timeout || 15000),
+  }).catch((err) => {
+    if (id !== "ollama") throw err;
+    // a local server that is not running: say which one, not "fetch failed"
+    throw new Error(friendly(0, err.name === "TimeoutError" ? "(délai dépassé)" : "Vérifie qu'il est lancé et que son serveur local est démarré.", displayName(id, settings)));
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    const e = new Error(friendly(res.status, data.error && (data.error.message || data.error), p.name));
+    const e = new Error(friendly(res.status, data.error && (data.error.message || data.error), displayName(id, settings)));
     e.status = res.status;
     throw e;
   }
@@ -93,6 +128,7 @@ async function listModels(id, settings, key, opts = {}) {
 function label(id, settings, model) {
   const p = PROVIDERS[id];
   let name = p ? p.short : id;
+  if (id === "ollama" && settings && settings.baseUrl) name = localName(settings.baseUrl) || hostnameOf(settings.baseUrl) || name;
   if (!name) { try { name = new URL(baseOf(id, settings)).hostname; } catch (_) { name = "?"; } }
   return model ? name + " · " + model : name;
 }
@@ -111,6 +147,7 @@ async function defaultModel(id, settings, key) {
 async function chat(id, settings, key, model, system, history, { maxTokens = 8192, timeout = 120000 } = {}) {
   const p = PROVIDERS[id];
   const base = baseOf(id, settings);
+  const shownName = displayName(id, settings);
   if (!base) return { status: 0, error: "Adresse du service manquante : complète-la dans les réglages." };
   if (!key && !p.keyOptional) return { status: 0, error: `Il me faut ta clé ${p.name} : ajoute-la dans les réglages (Intelligence artificielle).` };
   let res, data;
@@ -163,13 +200,13 @@ async function chat(id, settings, key, model, system, history, { maxTokens = 819
       }),
     });
     data = await res.json().catch(() => ({}));
-    if (res.status !== 200) return { status: res.status, error: friendly(res.status, data.error && (data.error.message || data.error), p.name), headers: rateHeaders(res), body: data };
+    if (res.status !== 200) return { status: res.status, error: friendly(res.status, data.error && (data.error.message || data.error), shownName), headers: rateHeaders(res), body: data };
     const c = data.choices && data.choices[0] && data.choices[0].message;
     const text = String((c && c.content) || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
     const u = data.usage || {};
     return { status: 200, text, headers: rateHeaders(res), usage: { prompt: u.prompt_tokens || 0, cached: (u.prompt_tokens_details && u.prompt_tokens_details.cached_tokens) || 0 } };
   } catch (e) {
-    return { status: 0, timedOut: e.name === "TimeoutError", error: friendly(0, e.name === "TimeoutError" ? "(délai dépassé)" : e.message, p.name) };
+    return { status: 0, timedOut: e.name === "TimeoutError", error: friendly(0, e.name === "TimeoutError" ? "(délai dépassé)" : e.message, shownName) };
   }
 }
 
@@ -191,4 +228,4 @@ async function openrouterKey(key) {
   } catch (_) { return null; }
 }
 
-module.exports = { PROVIDERS, PAID_ONLY, paidOnly, publicList, listModels, defaultModel, chat, baseOf, label, rateHeaders, openrouterKey };
+module.exports = { LOCAL_INFERERS, localName, hostnameOf, normalizeLocalUrl, displayName, PROVIDERS, PAID_ONLY, paidOnly, publicList, listModels, defaultModel, chat, baseOf, label, rateHeaders, openrouterKey };

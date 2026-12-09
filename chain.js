@@ -4,7 +4,7 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const { PROVIDERS, paidOnly } = require("./providers");
+const { PROVIDERS, paidOnly, localName } = require("./providers");
 
 const USAGES = ["dictation", "transcription", "chat"];
 const MODEL_RE = /^[a-z0-9][a-z0-9._:\/@-]{1,120}$/i;
@@ -61,7 +61,7 @@ function nameOf(id) {
 }
 // "Groq · whisper-large-v3-turbo", shown under answers and in the settings.
 function labelOf(item) {
-  const name = nameOf(item.provider) || hostOf(item) || item.provider;
+  const name = (item.provider === "ollama" && item.baseUrl && (localName(item.baseUrl) || hostOf(item))) || nameOf(item.provider) || hostOf(item) || item.provider;
   return item.model ? name + " · " + item.model : name;
 }
 

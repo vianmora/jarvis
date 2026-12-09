@@ -1280,7 +1280,8 @@ async function addProvider(body) {
   if (key && !KEY_RE.test(key)) return { error: "Cette clé ne ressemble pas à une clé d'API (copie-la en entier, sans espace)." };
   if (body.baseUrl && !cleanUrl(body.baseUrl)) return { error: "Cette adresse n'est pas valide." };
   const withUrl = id === "custom" || id === "ollama";
-  const baseUrl = withUrl ? cleanUrl(body.baseUrl) || st.providerUrls[id] || "" : "";
+  let baseUrl = withUrl ? cleanUrl(body.baseUrl) || st.providerUrls[id] || "" : "";
+  if (id === "ollama" && baseUrl) baseUrl = providers.normalizeLocalUrl(baseUrl);   // local inferers answer under /v1 (#279)
   if (id === "custom" && !baseUrl) return { error: "Indique l'adresse du service (elle commence par http:// ou https://, souvent terminée par /v1)." };
   const useKey = key || readKeys()[p.keyName] || "";
   if (!useKey && !p.keyOptional) return { error: `Colle ta clé ${p.name}.` };
@@ -1289,7 +1290,7 @@ async function addProvider(body) {
     if (err) return { error: err };
   } else {
     try { await providers.listModels(id, { baseUrl }, useKey, { timeout: 10000 }); }
-    catch (e) { return { error: e.message || `Impossible de joindre ${p.name}.` }; }
+    catch (e) { return { error: e.message || `Impossible de joindre ${providers.displayName(id, { baseUrl })}.` }; }
   }
   if (key) saveKey(key, p.keyName);
   states.clearProvider(id);
@@ -1609,7 +1610,8 @@ const server = http.createServer(async (req, res) => {
         const id = String(body.provider || "");
         const p = providers.PROVIDERS[id];
         if (!p) return sendJson(res, 400, { error: "Fournisseur inconnu." });
-        const baseUrl = String(body.baseUrl || "").trim().replace(/\/+$/, "");
+        let baseUrl = String(body.baseUrl || "").trim().replace(/\/+$/, "");
+        if (id === "ollama" && URL_RE.test(baseUrl)) baseUrl = providers.normalizeLocalUrl(baseUrl);
         if (p.needsUrl && !URL_RE.test(baseUrl)) return sendJson(res, 400, { error: "Indique l'adresse du service (elle commence par http:// ou https://, souvent terminée par /v1)." });
         if (baseUrl && !URL_RE.test(baseUrl)) return sendJson(res, 400, { error: "Cette adresse n'est pas valide." });
         const key = String(body.key || "").trim();

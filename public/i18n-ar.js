@@ -2021,3 +2021,24 @@ Object.assign(I18N_PACKS.ar.strings, {
   "Demande « qu'est-ce qu'on s'était dit avec Paul ? » : Jarvis retrouve la bonne note de réunion et te répond.": "اسأل «ماذا قلنا مع Paul؟»: يجد Jarvis ملاحظة الاجتماع المناسبة ويجيبك.",
   "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement.": "في «الاجتماع»، لمواعيد اليوم زر «ابدأ»: يفتح الملاحظة ويبدأ التسجيل.",
 });
+
+// local AI: one menu entry for Ollama, LM Studio, llama.cpp, Jan... (#279)
+Object.assign(I18N_PACKS.ar.strings, {
+    "IA locale": "ذكاء اصطناعي محلي",
+    "Ollama, LM Studio, llama.cpp, Jan… sur votre ordinateur": "Ollama وLM Studio وllama.cpp وJan… على حاسوبك",
+    "Logiciel d'IA locale": "برنامج الذكاء الاصطناعي المحلي",
+    "Autre (URL compatible OpenAI)": "آخر (عنوان متوافق مع OpenAI)",
+    "Adresse du serveur local, par exemple http://localhost:1234/v1": "عنوان الخادم المحلي، مثل http://localhost:1234/v1",
+    "Jarvis se connecte au serveur local de ce logiciel. Il n'a pas besoin de clé.": "يتصل Jarvis بالخادم المحلي لهذا البرنامج. لا يحتاج إلى مفتاح.",
+    "Dans LM Studio, charge un modèle puis démarre le serveur local (onglet Développeur).": "في LM Studio، حمّل نموذجًا ثم شغّل الخادم المحلي (تبويب Developer).",
+    "Lance « llama-server -m ton-modele.gguf » : il écoute sur le port 8080.": "شغّل «llama-server -m نموذجك.gguf»: يستمع على المنفذ 8080.",
+    "Dans Jan, active le serveur d'API local (Réglages > Serveur local).": "في Jan، فعّل خادم API المحلي (الإعدادات > الخادم المحلي).",
+    "Indique l'adresse du serveur compatible OpenAI de Strata.": "أدخل عنوان خادم Strata المتوافق مع OpenAI.",
+    "Entre l'adresse d'un serveur compatible OpenAI de ton PC ou de ton réseau (souvent terminée par /v1).": "أدخل عنوان خادم متوافق مع OpenAI على حاسوبك أو شبكتك (ينتهي غالبًا بـ /v1).",
+    "Adresse de l'IA locale": "عنوان الذكاء الاصطناعي المحلي",
+    "✓ Prêt. Tes conversations restent sur ton réseau.": "✓ جاهز. تبقى محادثاتك على شبكتك.",
+    "Serveur local": "خادم محلي",
+});
+Object.assign(I18N_PACKS.ar.rules, {
+    "^Impossible de joindre (.+)\\. Vérifie qu'il est lancé et que son serveur local est démarré\\.$": "تعذّر الاتصال بـ $1. تحقق من أنه يعمل وأن خادمه المحلي قد بدأ.",
+});
