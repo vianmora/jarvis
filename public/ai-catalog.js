@@ -15,6 +15,26 @@
 // - Mistral: https://docs.mistral.ai/inference/pricing (prices), https://docs.mistral.ai/deployment/ai-studio/tier
 //   (free mode: "no API usage", requests fail with 402), https://docs.mistral.ai/models (vision, reasoning, Voxtral).
 // - OpenRouter: https://openrouter.ai/docs/api/reference/limits (":free" models: 20 per minute, 50 per day, 1,000 with 10 credits bought).
+//
+// Default limits (#294), checked on 2026-12-09 (free tier, or the base paid tier when the service has no free tier); see LIMITS below.
+// A number that no page gives stays unknown (no bar) rather than guessed:
+// - Gemini: https://aistudio.google.com/docs/rate-limits gives numbers only for a few Live / preview models, none for the text models
+//   Jarvis uses (they are "viewed in Google AI Studio", per model and per account): unknown.
+// - Groq: https://console.groq.com/docs/rate-limits, table "base limits for the Developer plan" (same figures as the free plan before):
+//   gpt-oss-120b / gpt-oss-20b / qwen3.8-27b 30 requests/min, 1,000/day, 8,000 tokens/min, 200,000/day; whisper 20 requests/min, 2,000/day.
+// - OpenRouter: see above (:free models only; the other models depend on the credit and the upstream service: unknown).
+// - OpenAI: https://developers.openai.com/api/docs/guides/rate-limits, first paid tier ("Build"): gpt-6 / gpt-5.6 families
+//   (Astra, Sol, Terra) 5,000 requests/min and 1,000,000 tokens/min, Luna 5,000 and 2,000,000; no daily figure; older models not listed: unknown.
+// - Anthropic: https://platform.claude.com/docs/en/api/rate-limits, "Start" tier (the first one): requests/min only, 4,000 for the
+//   5.5 and Fable models, 1,000 for the others. Input and output tokens per minute are limited apart (ITPM / OTPM, cache reads not
+//   counted), which Jarvis's single token counter cannot tell: not used.
+// - Mistral: https://docs.mistral.ai/deployment/ai-studio/tier names tokens/min and requests/second but gives no number
+//   ("Admin Panel > API > Rate limits"): unknown.
+// - Scaleway (an "Autre service" address): scaleway.com/en/docs/generative-apis/reference-content/rate-limits answers 403 to our
+//   fetch and the copies found disagree (300 or 600 requests/min, 200K to 1M tokens/min depending on the model and on identity checks): unknown.
+// - Cerebras (not a provider of Jarvis, also an "Autre service"): https://inference-docs.cerebras.ai/support/rate-limits, free trial credits:
+//   gpt-oss-120b 5 requests/min, 1M tokens/day; qwen-3.8-27b 300 requests/min; not stored here as the address is the user's.
+// - Ollama, whisper.cpp, Chrome: on this computer, no limit.
 (function () {
   const UPDATED = "2026-12-08";
 
@@ -158,14 +178,40 @@
     return (p.approx ? "≈ " : "") + s;
   }
 
-  // Free-tier limits that are known as numbers (#286), per model: requests and tokens, per day and per minute.
-  // Only where the services' pages give them: Groq's "Free Plan Limits" table and OpenRouter's ":free" models (see the sources above).
-  // Gemini's are "viewed in Google AI Studio" and differ per model and account: no number, so no bar.
-  function limitsOf(entry) {
-    if (entry.paid || !isFree(entry)) return null;
-    const m = entry.model || "";
-    if (entry.provider === "groq") return /whisper/.test(m) ? { requestsDay: 2000, requestsMinute: 20 } : { requestsDay: 1000, tokensDay: 200000, requestsMinute: 30, tokensMinute: 8000 };
-    if (entry.provider === "openrouter") return { requestsDay: 50, requestsMinute: 20 };
+  // Default limits (#294) as numbers, per model, first match wins: [pattern, limits, freeOnly]. requestsDay / tokensDay / requestsMinute /
+  // tokensMinute; sources and dates above. freeOnly: a free-tier figure, dropped once the model is marked paid (the account's plan differs).
+  const LIMITS = {
+    groq: [
+      [/whisper/, { requestsDay: 2000, requestsMinute: 20 }, true],
+      [/^(openai\/gpt-oss-(120b|20b)|qwen\/qwen3\.8-27b)/, { requestsDay: 1000, tokensDay: 200000, requestsMinute: 30, tokensMinute: 8000 }, true],
+    ],
+    openrouter: [[/:free$/, { requestsDay: 50, requestsMinute: 20 }, true]],
+    openai: [
+      [/^gpt-(6(\.\d)?|5\.6)-luna/, { requestsMinute: 5000, tokensMinute: 2000000 }],
+      [/^gpt-(6(\.\d)?|5\.6)-(astra|sol|terra)/, { requestsMinute: 5000, tokensMinute: 1000000 }],
+    ],
+    anthropic: [
+      [/^claude-(fable|(opus|sonnet|haiku)-5-5)/, { requestsMinute: 4000 }],
+      [/^claude-/, { requestsMinute: 1000 }],
+    ],
+  };
+
+  // The limits of one model: the user's own plafond (`override`, from the card, any of the four numbers) replaces the default;
+  // none for what runs on this computer. Returns { ...numbers, source: "user" | "free" | "paid" } or null.
+  function limitsOf(entry, override) {
+    const p = entry.provider;
+    if (p === "chrome" || p === "local" || p === "ollama") return null;
+    if (override && ["requestsDay", "tokensDay", "requestsMinute", "tokensMinute"].some((k) => override[k] > 0)) {
+      const o = {};
+      for (const k of ["requestsDay", "tokensDay", "requestsMinute", "tokensMinute"]) if (override[k] > 0) o[k] = override[k];
+      return { ...o, source: "user" };
+    }
+    const m = String(entry.model || "");
+    for (const [re, lim, freeOnly] of has(LIMITS, p) ? LIMITS[p] : []) {
+      if (!re.test(m)) continue;
+      if (freeOnly && (entry.paid || !isFree(entry))) return null;
+      return { ...lim, source: freeOnly ? "free" : "paid" };
+    }
     return null;
   }
 

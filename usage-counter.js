@@ -6,6 +6,21 @@ const path = require("path");
 const num = (n) => (Number.isFinite(+n) && +n > 0 ? Math.round(+n) : 0);
 const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 
+// The user's own "plafond" of a provider card (#294), saved in reglages.json as aiLimits["provider|address"]; it replaces the default one.
+const LIMIT_FIELDS = ["requestsDay", "tokensDay", "requestsMinute", "tokensMinute"];
+const limitKey = (provider, baseUrl = "") => String(provider) + "|" + String(baseUrl || "");
+// Only whole positive numbers are kept; null when nothing is left (the default applies again).
+function cleanLimits(raw) {
+  const out = {};
+  if (raw && typeof raw === "object") for (const f of LIMIT_FIELDS) { const n = Math.round(+raw[f]); if (Number.isFinite(n) && n > 0 && n <= 1e12) out[f] = n; }
+  return Object.keys(out).length ? out : null;
+}
+function cleanAllLimits(raw) {
+  const out = {};
+  if (raw && typeof raw === "object" && !Array.isArray(raw)) for (const [k, v] of Object.entries(raw)) { const c = /^[a-z0-9_-]{1,40}\|/i.test(k) && cleanLimits(v); if (c) out[k] = c; }
+  return out;
+}
+
 function createUsage({ dataDir, now = Date.now }) {
   const file = path.join(dataDir, "consommation-ia.json");
   let data = null;
@@ -59,4 +74,4 @@ function createUsage({ dataDir, now = Date.now }) {
   return { record, today, clear };
 }
 
-module.exports = { createUsage };
+module.exports = { createUsage, cleanLimits, cleanAllLimits, limitKey, LIMIT_FIELDS };

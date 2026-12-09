@@ -7,7 +7,8 @@ const os = require("os");
 const path = require("path");
 const http = require("http");
 const { spawn } = require("child_process");
-const { createUsage } = require("./../usage-counter");
+const vm = require("vm");
+const { createUsage, cleanLimits } = require("./../usage-counter");
 
 // counters: per model, per day, reset at midnight UTC
 {
@@ -27,6 +28,32 @@ const { createUsage } = require("./../usage-counter");
   assert.strictEqual(u.today("groq").find((x) => x.model === "m1").minuteRequests, 0);
   t = Date.parse("2026-12-10T00:00:10Z");
   assert.strictEqual(u.today("groq").length, 0);
+}
+
+// default limits and the user's plafond over them (#294)
+{
+  const win = {};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "public", "ai-catalog.js"), "utf8"), { window: win });
+  const lim = (...a) => { const r = win.AiCatalog.limitsOf(...a); return r && { ...r }; }; // plain object (vm realm)
+  const pick = (l, ...k) => l && Object.fromEntries(k.map((x) => [x, l[x]]));
+  assert.deepStrictEqual(pick(lim({ provider: "groq", model: "openai/gpt-oss-120b" }), "requestsDay", "tokensDay", "source"), { requestsDay: 1000, tokensDay: 200000, source: "free" });
+  assert.strictEqual(lim({ provider: "groq", model: "openai/gpt-oss-120b", paid: true }), null, "free figure dropped on a paid model");
+  assert.deepStrictEqual(pick(lim({ provider: "openrouter", model: "x/y:free" }), "requestsDay", "requestsMinute"), { requestsDay: 50, requestsMinute: 20 });
+  assert.strictEqual(lim({ provider: "openrouter", model: "x/y" }), null);
+  assert.deepStrictEqual(pick(lim({ provider: "anthropic", model: "claude-sonnet-5-5" }), "requestsMinute", "source"), { requestsMinute: 4000, source: "paid" });
+  assert.strictEqual(lim({ provider: "anthropic", model: "claude-haiku-4-5" }).requestsMinute, 1000);
+  assert.strictEqual(lim({ provider: "openai", model: "gpt-6-luna" }).tokensMinute, 2000000);
+  assert.strictEqual(lim({ provider: "openai", model: "gpt-4o" }), null, "unknown stays unknown");
+  assert.strictEqual(lim({ provider: "gemini", model: "gemini-3.5-flash-lite" }), null, "Gemini: no number published");
+  assert.strictEqual(lim({ provider: "mistral", model: "mistral-small-4" }), null);
+  // the plafond replaces the default (even a paid one) and gives a bar to a provider that had none; never on this computer
+  assert.deepStrictEqual(lim({ provider: "groq", model: "openai/gpt-oss-120b" }, { requestsDay: 100 }), { requestsDay: 100, source: "user" });
+  assert.deepStrictEqual(lim({ provider: "gemini", model: "m" }, { tokensDay: 5000 }), { tokensDay: 5000, source: "user" });
+  assert.strictEqual(lim({ provider: "gemini", model: "m" }, {}), null);
+  assert.strictEqual(lim({ provider: "ollama", model: "m" }, { requestsDay: 10 }), null);
+  assert.strictEqual(lim({ provider: "local", model: "" }, { requestsDay: 10 }), null);
+  assert.deepStrictEqual(cleanLimits({ requestsDay: "250", tokensDay: "", requestsMinute: -3, tokensMinute: "abc" }), { requestsDay: 250 });
+  assert.strictEqual(cleanLimits({ requestsDay: "" }), null);
 }
 
 function fake(name, log) {
@@ -102,6 +129,20 @@ function fake(name, log) {
     const used = inst(x, "custom").find((i) => i.baseUrl === B.url).usage;
     assert.deepStrictEqual([used[0].model, used[0].requests, used[0].tokens], ["infomaniak-model-a", 1, 10]);
     assert.strictEqual(inst(x, "custom").find((i) => i.baseUrl === A.url).usage.length, 0);
+
+    // The plafond of a card is saved per provider and address, overrides the default, and can be removed (#294).
+    x = await call("PUT", "/api/ai/limits", { provider: "custom", baseUrl: B.url, requestsDay: "40", tokensDay: "", requestsMinute: 5 });
+    assert.strictEqual(x.status, 200, JSON.stringify(x.body));
+    assert.deepStrictEqual(inst(x, "custom").find((i) => i.baseUrl === B.url).limits, { requestsDay: 40, requestsMinute: 5 });
+    x = await call("PUT", "/api/ai/limits", { provider: "gemini", tokensDay: 100000 });
+    assert.deepStrictEqual(x.body.providers.find((p) => p.id === "gemini").limits, { tokensDay: 100000 });
+    assert.strictEqual(x.body.providers.find((p) => p.id === "groq").limits, null);
+    assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(data, "reglages.json"), "utf8")).aiLimits["custom|" + B.url], { requestsDay: 40, requestsMinute: 5 });
+    assert.strictEqual((await call("PUT", "/api/ai/limits", { provider: "nope", requestsDay: 1 })).status, 400);
+    x = await call("PUT", "/api/ai/limits", { provider: "gemini" });
+    assert.strictEqual(x.body.providers.find((p) => p.id === "gemini").limits, null, "empty = default again");
+    x = await call("PUT", "/api/ai/limits", { provider: "custom", baseUrl: B.url });
+    assert.strictEqual(inst(x, "custom").find((i) => i.baseUrl === B.url).limits, null);
 
     // Removing one service keeps the others, with their models and keys.
     x = await call("DELETE", "/api/ai/providers/custom?baseUrl=" + encodeURIComponent(A.url));
