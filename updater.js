@@ -3,7 +3,7 @@
 const RELEASES_API = "https://api.github.com/repos/vianmora/jarvis/releases/latest";
 const RELEASES_PAGE = "https://github.com/vianmora/jarvis/releases/";
 const ASSET_PREFIX = "https://github.com/vianmora/jarvis/releases/download/";
-const UPDATE_EVERY = 12 * 60 * 60 * 1000;
+const UPDATE_EVERY = 6 * 60 * 60 * 1000;   // a release published this morning must show up the same day
 const UA = { "User-Agent": "Jarvis-update-check" };
 
 const parseVersion = (v) => { const m = String(v || "").trim().match(/^v?(\d{1,5})\.(\d{1,5})\.(\d{1,5})$/); return m ? m.slice(1).map(Number) : null; };
@@ -59,11 +59,12 @@ function createUpdateChecker(deps) {
     return { version: m[1], name: "", notes: "", url: RELEASES_PAGE + "tag/v" + m[1], setupUrl: ASSET_PREFIX + "v" + m[1] + "/Jarvis-Setup.exe", publishedAt: "" };
   }
 
-  function check(force) {
+  // maxAgeMs: how old a cached answer may be (0 = always ask, still honouring the setting unless forced)
+  function check(force, maxAgeMs = UPDATE_EVERY) {
     if (!force && !isEnabled()) return Promise.resolve(readCache());
+    if (running) return running;   // a check is already on its way (startup vs page): share it
     const cache = readCache();
-    if (!force && cache.checkedAt && now() - Date.parse(cache.checkedAt) < UPDATE_EVERY) return Promise.resolve(cache);
-    if (running) return running;
+    if (!force && cache.checkedAt && now() - Date.parse(cache.checkedAt) < maxAgeMs) return Promise.resolve(cache);
     running = (async () => {
       try {
         let latest;
