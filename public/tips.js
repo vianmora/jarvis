@@ -16,6 +16,7 @@
     { id: "wake-word", text: "Dans Réglages > Voix, coche « Appeler Jarvis par son nom » pour lui parler sans rien toucher : « Jarvis, … »." },
     { id: "floating-sphere", text: "Quand tu fermes la fenêtre, une petite sphère reste en bas à droite : clique dessus pour rouvrir Jarvis, glisse-la pour la déplacer." },
     { id: "attach-files", text: "Dans le Dialogue, le trombone joint un fichier (image, PDF, texte) à ta question, et l'appareil photo prend une photo : glisse aussi un fichier dans la fenêtre." },
+    { id: "sphere-assistant", text: "Ctrl + clic sur la petite sphère : l'Assistant lit la fenêtre où tu es, défilement compris, et te rédige un brouillon à copier ou à écrire dedans, après ta confirmation." },
     { id: "screen-look", text: "Demande « qu'est-ce que tu vois ? » : Jarvis regarde la dernière fenêtre que tu utilisais et te répond." },
     { id: "assistant-shortcut", text: "Maintiens Alt + Windows et pose ta question : Jarvis regarde la fenêtre où tu es et te répond. Change tes raccourcis dans Réglages > Voix." },
     { id: "reminder", text: "Dis « Rappelle-moi dans 20 minutes d'appeler Paul » : Jarvis te le dit à voix haute à l'heure dite." },
@@ -90,7 +91,7 @@
     { id: "welcome-again", text: "Tu peux revoir le guide de démarrage à tout moment dans Réglages > Général." },
   ];
   // Jarvis.exe tips (keys from any window, dictation into other apps, the screen, the floating sphere) are Windows only (#177).
-  const WIN_ONLY = ["dictate-anywhere", "dictate-continuous", "assistant-shortcut", "screen-look", "floating-sphere"];
+  const WIN_ONLY = ["dictate-anywhere", "sphere-assistant", "dictate-continuous", "assistant-shortcut", "screen-look", "floating-sphere"];
   const TIPS = !window.JARVIS_OS || window.JARVIS_OS === "win" ? ALL_TIPS : ALL_TIPS.filter((t) => !WIN_ONLY.includes(t.id));
   const $ = (id) => document.getElementById(id);
   const box = $("tip-banner");

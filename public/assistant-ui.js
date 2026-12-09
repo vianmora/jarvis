@@ -1,0 +1,194 @@
+// The Assistant's window (#251): a small chat about the window captured by Ctrl + click on the sphere (Jarvis.exe,
+// installer/Assistant.cs). The capture lives on the server (window-context.js); this page asks questions, shows the
+// draft between [[BROUILLON]] tags, copies it, or has it typed in the window through computer control, once confirmed.
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const T = (s) => (window.tr ? window.tr(s) : s);
+  const H = { "Content-Type": "application/json", "X-Jarvis": "1" };
+  const post = (url, body) => fetch(url, { method: "POST", headers: H, body: JSON.stringify(body || {}) }).then((r) => r.json()).catch(() => ({ error: "Jarvis ne répond pas : relance-le depuis le menu Démarrer." }));
+  const log = $("asst-log");
+  let history = [], at = 0, busy = false, state = { ready: false }, pendingCard = null;
+
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function scroll() { log.scrollTop = log.scrollHeight; }
+  function say(role, text) {
+    const d = el("div", "msg " + role, text);
+    if (role === "assistant") d.dataset.noi18n = "";
+    log.append(d);
+    scroll();
+    return d;
+  }
+  function note(text) { const d = el("div", "msg system", text); log.append(d); scroll(); return d; }
+
+  // identity (#242): the Assistant's name and avatar, renamed or not
+  function identity() {
+    const I = window.Identity;
+    if (!I) return;
+    const it = I.get("assistant");
+    if (it.id !== "assistant") return;
+    $("asst-name").textContent = it.name;
+    const box = $("asst-avatar");
+    box.innerHTML = "";
+    box.append(I.avatarEl(it, 34));
+  }
+  if (window.Identity) window.Identity.onChange(identity);
+
+  function showState(s) {
+    state = s || { ready: false };
+    $("asst-shot").hidden = !!state.windows;
+    if (state.error) {
+      $("asst-title").textContent = "";
+      $("asst-meta").textContent = T(state.error);
+      $("asst-thumb").hidden = true;
+      return;
+    }
+    if (!state.ready) {
+      $("asst-title").textContent = "";
+      $("asst-meta").textContent = T(state.windows ? "Fais Ctrl + clic sur la petite sphère depuis la fenêtre à me montrer." : "Clique sur « Capturer l'écran », puis affiche la fenêtre à me montrer : la capture se fait 3 secondes plus tard.");
+      $("asst-thumb").hidden = true;
+      return;
+    }
+    $("asst-title").textContent = state.title || state.app || T("Fenêtre");
+    const bits = [];
+    if (state.textChars) bits.push(T("texte complet") + " : " + state.textChars.toLocaleString(window.LOCALE) + " " + T("caractères") + (state.truncated ? " (" + T("coupé") + ")" : ""));
+    if (state.frames) bits.push(state.frames + " " + T("écrans en défilant"));
+    if (!bits.length) bits.push(T("capture de la partie visible"));
+    $("asst-meta").textContent = bits.join(" · ");
+    const th = $("asst-thumb");
+    if (state.preview) { th.src = state.preview; th.hidden = false; } else th.hidden = true;
+  }
+
+  async function refresh() {
+    let s;
+    try { s = await (await fetch("/api/assistant/state", { headers: { "X-Jarvis": "1" } })).json(); } catch (_) { return; }
+    // a new capture starts a new conversation
+    if (s.ready && s.at !== at) {
+      if (at) { log.innerHTML = ""; history = []; hideCard(); note(T("Nouvelle fenêtre capturée.")); }
+      at = s.at;
+    }
+    showState(s);
+    if (s.question) ask(s.question);
+  }
+
+  // ---- the draft: copy it, or type it in the window after a confirmation card ----
+  function draftBox(text) {
+    const box = el("div", "asst-draft");
+    box.append(el("span", "asst-draft-label", T("Brouillon (modifiable)")));
+    const ta = el("textarea");
+    ta.value = text;
+    ta.rows = Math.min(14, Math.max(4, text.split("\n").length + 1));
+    const row = el("div", "row");
+    const copy = el("button", "btn-ghost", T("Copier"));
+    copy.type = "button";
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(ta.value); copy.textContent = T("Copié ✓"); setTimeout(() => { copy.textContent = T("Copier"); }, 1600); }
+      catch (_) { ta.select(); document.execCommand("copy"); }
+    });
+    row.append(copy);
+    if (state.windows && state.canType) {
+      const type = el("button", "btn-primary small", T("Écrire dans la fenêtre"));
+      type.type = "button";
+      type.addEventListener("click", () => proposeType(ta.value));
+      row.append(type);
+    }
+    box.append(ta, row);
+    log.append(box);
+    scroll();
+  }
+
+  async function proposeType(text) {
+    if (!text.trim()) return;
+    const card = await post("/api/assistant/type", { text });
+    if (card.error || !card.id) return say("error", T(card.error || "L'action a échoué."));
+    pendingCard = card.id;
+    $("asst-card-text").textContent = T("Écrire ce brouillon dans la fenêtre") + " « " + (state.title || state.app || "") + " » ?";
+    $("asst-card").hidden = false;
+    $("asst-confirm").focus();
+  }
+  function hideCard() { pendingCard = null; $("asst-card").hidden = true; }
+  $("asst-confirm").addEventListener("click", async () => {
+    const id = pendingCard;
+    hideCard();
+    if (!id) return;
+    const r = await post("/api/actions/confirm", { id, by: "clic" });
+    if (r.error) say("error", T(r.error)); else note(T(r.message || "C'est fait."));
+  });
+  $("asst-cancel").addEventListener("click", () => { const id = pendingCard; hideCard(); if (id) post("/api/actions/cancel", { id }); });
+
+  // ---- questions ----
+  async function ask(text) {
+    text = String(text || "").trim();
+    if (!text || busy) return;
+    busy = true;
+    say("user", text);
+    history.push({ role: "user", text });
+    const wait = note(T("Je regarde ta fenêtre…"));
+    const r = await post("/api/assistant/chat", { history });
+    wait.remove();
+    busy = false;
+    if (r.error) { history.pop(); return say("error", T(r.error)); }
+    const shown = r.text || (r.draft ? "" : "…");
+    if (shown) say("assistant", shown);
+    if (r.draft) draftBox(r.draft);
+    history.push({ role: "assistant", text: (r.text || "") + (r.draft ? "\n[[BROUILLON]]\n" + r.draft + "\n[[/BROUILLON]]" : "") });
+  }
+
+  const input = $("asst-input");
+  $("asst-form").addEventListener("submit", (e) => { e.preventDefault(); const t = input.value; input.value = ""; input.style.height = ""; ask(t); });
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("asst-form").requestSubmit(); } });
+  input.addEventListener("input", () => { input.style.height = ""; input.style.height = Math.min(140, input.scrollHeight) + "px"; });
+
+  // voice: one sentence with Chrome's recognition, sent as soon as it is final
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) $("asst-mic").hidden = true;
+  let rec = null;
+  $("asst-mic").addEventListener("click", () => {
+    if (rec) { rec.stop(); return; }
+    rec = new SR();
+    rec.lang = window.SPEECH_LOCALE || "fr-FR";
+    rec.interimResults = true;
+    $("asst-mic").classList.add("on");
+    rec.onresult = (e) => {
+      let t = "";
+      for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+      input.value = t;
+      if (e.results[e.results.length - 1].isFinal) { input.value = ""; ask(t); }
+    };
+    rec.onend = rec.onerror = () => { rec = null; $("asst-mic").classList.remove("on"); };
+    rec.start();
+  });
+
+  // macOS and Linux: the whole screen, 3 seconds after the click (time to bring the window to show in front)
+  $("asst-shot").addEventListener("click", async () => {
+    const b = $("asst-shot");
+    b.disabled = true;
+    for (let n = 3; n > 0; n--) { $("asst-meta").textContent = T("Capture dans") + " " + n + " s…"; await new Promise((ok) => setTimeout(ok, 1000)); }
+    const s = await post("/api/assistant/capture");
+    b.disabled = false;
+    if (s.error) return showState({ error: s.error, windows: false });
+    await refresh();
+  });
+
+  $("asst-forget").addEventListener("click", async () => {
+    await post("/api/assistant/forget");
+    log.innerHTML = ""; history = []; at = 0; hideCard();
+    refresh();
+  });
+  $("asst-thumb").addEventListener("click", () => {
+    if (!state.preview) return;
+    const z = el("div", "asst-zoom");
+    const img = el("img");
+    img.src = state.preview;
+    img.alt = "";
+    z.append(img);
+    z.addEventListener("click", () => z.remove());
+    document.body.append(z);
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const z = document.querySelector(".asst-zoom"); if (z) z.remove(); else if (pendingCard) $("asst-cancel").click(); } });
+
+  // Ctrl + click again brings this window back: read the new capture
+  window.addEventListener("focus", refresh);
+  identity();
+  refresh();
+  input.focus();
+})();

@@ -49,6 +49,9 @@ const BUILTIN = [
   { id: "focus", role: "Focus", name: "Timo", avatar: "g:cible", icon: "🎯", builtin: true, triggers: ["manual"], edit: "",
     fields: ["name", "avatar", "personality"],
     about: "Le découpage d'une tâche en étapes, le minuteur et le bilan du mode focus." },
+  { id: "assistant", role: "Assistant", name: "Iris", avatar: "g:orbe", icon: "🪟", builtin: true, triggers: ["manual"], edit: "",
+    fields: ["name", "avatar", "personality"],
+    about: "Ctrl + clic sur la petite sphère : une discussion sur la fenêtre où tu es (capture et texte complet), et un brouillon à copier ou à écrire dedans." },
 ];
 const builtinOf = (id) => BUILTIN.find((b) => b.id === id);
 
