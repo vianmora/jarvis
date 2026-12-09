@@ -12,11 +12,11 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Jarvis Setup")]
 [assembly: AssemblyProduct("Jarvis")]
-[assembly: AssemblyVersion("1.35.0.0")]
+[assembly: AssemblyVersion("1.36.0.0")]
 
 static class JarvisSetup
 {
-    public const string Version = "1.35.0";
+    public const string Version = "1.36.0";
     static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     public static readonly string Dest = Path.Combine(Local, "Programs", "Jarvis");
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Jarvis";
@@ -53,6 +53,7 @@ static class JarvisSetup
         { "prompts.js", "prompts.js" },
         { "dictionary-store.js", "dictionary-store.js" },
         { "local-tools.js", "local-tools.js" },
+        { "local-files.js", "local-files.js" },
         { "browser-pilot.js", "browser-pilot.js" },
         { "mcp.js", "mcp.js" },
         { "mcp-client.js", "mcp-client.js" },
@@ -71,6 +72,7 @@ static class JarvisSetup
         { "perso-notes.js", @"public\perso-notes.js" },
         { "home.js", @"public\home.js" },
         { "identity.js", @"public\identity.js" },
+        { "wake-words.js", @"public\wake-words.js" },
         { "focus-ui.js", @"public\focus-ui.js" },
         { "templates-ui.js", @"public\templates-ui.js" },
         { "tools-ui.js", @"public\tools-ui.js" },
@@ -106,6 +108,9 @@ static class JarvisSetup
         { "chain-ui.js", @"public\chain-ui.js" },
         { "shortcuts.js", "shortcuts.js" },
         { "assistant.js", "assistant.js" },
+        { "window-context.js", "window-context.js" },
+        { "assistant.html", @"public\assistant.html" },
+        { "assistant-ui.js", @"public\assistant-ui.js" },
         { "attachments.js", "attachments.js" },
         { "attach-ui.js", @"public\attach-ui.js" },
         { "shortcuts-ui.js", @"public\shortcuts-ui.js" },

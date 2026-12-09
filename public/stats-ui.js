@@ -1,5 +1,5 @@
 // Usage statistics in the side panel. The counters live in statistiques.json on this computer (stats.js) and are never sent anywhere.
-{
+(() => {
   const $ = (id) => document.getElementById(id);
   const panel = $("side-panel");
   const num = (n) => Number(n || 0).toLocaleString();
@@ -20,4 +20,4 @@
   }
 
   new MutationObserver(() => { if (!panel.hidden) load(); }).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
-}
+})();

@@ -1,5 +1,5 @@
 // "Un problème, une envie ?" form of the side panel (#180). The page only talks to the local server, which sends the e-mail.
-{
+(() => {
   const $ = (id) => document.getElementById(id);
   const form = $("feedback-form");
   const status = $("feedback-status");
@@ -38,4 +38,4 @@
     }
     btn.disabled = false;
   });
-}
+})();

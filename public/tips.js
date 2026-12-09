@@ -16,6 +16,7 @@
     { id: "wake-word", text: "Dans Réglages > Voix, coche « Appeler Jarvis par son nom » pour lui parler sans rien toucher : « Jarvis, … »." },
     { id: "floating-sphere", text: "Quand tu fermes la fenêtre, une petite sphère reste en bas à droite : clique dessus pour rouvrir Jarvis, glisse-la pour la déplacer." },
     { id: "attach-files", text: "Dans le Dialogue, le trombone joint un fichier (image, PDF, texte) à ta question, et l'appareil photo prend une photo : glisse aussi un fichier dans la fenêtre." },
+    { id: "sphere-assistant", text: "Ctrl + clic sur la petite sphère : l'Assistant lit la fenêtre où tu es, défilement compris, et te rédige un brouillon à copier ou à écrire dedans, après ta confirmation." },
     { id: "screen-look", text: "Demande « qu'est-ce que tu vois ? » : Jarvis regarde la dernière fenêtre que tu utilisais et te répond." },
     { id: "assistant-shortcut", text: "Maintiens Alt + Windows et pose ta question : Jarvis regarde la fenêtre où tu es et te répond. Change tes raccourcis dans Réglages > Voix." },
     { id: "reminder", text: "Dis « Rappelle-moi dans 20 minutes d'appeler Paul » : Jarvis te le dit à voix haute à l'heure dite." },
@@ -30,9 +31,11 @@
     { id: "skills", text: "Explique une tâche à Jarvis puis dis « retiens comment on fait » : il en fait un savoir-faire qu'il suivra la prochaine fois. Retrouve-les dans Réglages > Profil et mémoire." },
     { id: "learn-ask", text: "Quand Jarvis veut retenir quelque chose, il te le propose d'abord : « Garder » ou « Ignorer ». Décoche « Demander avant d'enregistrer l'apprentissage » pour qu'il le fasse seul." },
     { id: "profile", text: "Dans Réglages > Ton profil, dis qui tu es : Jarvis adaptera ses réponses." },
+    { id: "history-tags", text: "Dans l'historique (☰), le bouton # met des tags à une conversation ; un clic sur un tag en haut de la liste ne garde que celles qui le portent." },
     { id: "home-page", text: "Le bouton maison en haut à gauche ouvre l'accueil : tous les onglets en cartes, avec une phrase pour chacun." },
     { id: "agent-identity", text: "Sur l'accueil, le crayon d'une carte change le nom, l'image, la personnalité et la voix de l'agent." },
     { id: "agents-local-examples", text: "Sur l'accueil, « Ajouter un agent » part d'un exemple pensé pour ton ordinateur : explique ma fenêtre, presse-papiers, rangement des Téléchargements…" },
+    { id: "files-tidy", text: "Dans Réglages > Contrôle de l'ordinateur, coche « Gérer les fichiers » et tes dossiers, puis dis « range mes téléchargements » : Jarvis montre tout le plan avant de déplacer quoi que ce soit, et tu peux l'annuler." },
     { id: "notes-mode", text: "L'onglet Réunions (le premier en haut, ouvert au lancement) sert à prendre des notes de réunion." },
     { id: "meetings-split", text: "Dans Réunions, les rendez-vous à venir sont en haut et tes réunions passées juste en dessous, séparés par un titre." },
     { id: "perso-notes", text: "L'onglet Notes garde tes notes perso : dis « nouvelle note perso » à Jarvis, il ouvre une note et t'écoute." },
@@ -79,6 +82,7 @@
     { id: "connectors-many", text: "Réglages > Connecteurs et outils : branche plusieurs connecteurs E-mail, Notion, Slack ou Webhook, chacun avec son nom (« Notion · Asso A », « Slack · #direction »…). Le bouton « Envoyer vers » d'une note les propose tous." },
     { id: "computer-control", text: "Réglages > Contrôle de l'ordinateur : Jarvis peut ouvrir une appli, chercher sur le web, télécharger et imprimer un document, toujours après ta confirmation." },
     { id: "never-list", text: "Réglages > Contrôle de l'ordinateur > « Jamais autorisé » : les sites, applis et dossiers que Jarvis ne touchera jamais, même si tu as coché « Toujours autoriser »." },
+    { id: "agent-names", text: "En mains libres, chaque agent répond à son nom : « Nora, résume la réunion », « Timo, 25 minutes », « Dis Notes, acheter du pain », ou le nom d'un agent que tu as ajouté." },
     { id: "handsfree-stop", text: "En mode mains libres, dis seulement « stop » (ou « c'est tout ») pour fermer l'écoute sans rien envoyer à Jarvis." },
     { id: "mcp-plugins", text: "Réglages > Connecteurs et outils > Serveurs MCP : « Récupérer depuis… » reprend les plugins MCP de Claude, ChatGPT ou Vibe pour que Jarvis s'en serve aussi." },
     { id: "ai-prompts", text: "Réglages > Intelligence artificielle, tout en bas : modifie la consigne de nettoyage de la dictée et celle de Jarvis ; « Revenir au texte par défaut » remet l'original." },
@@ -88,7 +92,7 @@
     { id: "welcome-again", text: "Tu peux revoir le guide de démarrage à tout moment dans Réglages > Général." },
   ];
   // Jarvis.exe tips (keys from any window, dictation into other apps, the screen, the floating sphere) are Windows only (#177).
-  const WIN_ONLY = ["dictate-anywhere", "dictate-continuous", "assistant-shortcut", "screen-look", "floating-sphere"];
+  const WIN_ONLY = ["dictate-anywhere", "sphere-assistant", "dictate-continuous", "assistant-shortcut", "screen-look", "floating-sphere"];
   const TIPS = !window.JARVIS_OS || window.JARVIS_OS === "win" ? ALL_TIPS : ALL_TIPS.filter((t) => !WIN_ONLY.includes(t.id));
   const $ = (id) => document.getElementById(id);
   const box = $("tip-banner");

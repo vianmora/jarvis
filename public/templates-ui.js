@@ -1,4 +1,4 @@
-{
+(() => {
   const $ = (id) => document.getElementById(id);
   let openId = "";
 
@@ -74,4 +74,4 @@
     $("tpl-list").append(el);
     el.querySelector("input").select();
   });
-}
+})();

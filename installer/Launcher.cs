@@ -20,7 +20,7 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("Jarvis")]
 [assembly: System.Reflection.AssemblyProduct("Jarvis")]
-[assembly: System.Reflection.AssemblyVersion("1.35.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.36.0.0")]
 
 static class JarvisLauncher
 {
@@ -245,6 +245,9 @@ class TrayContext : ApplicationContext
         bubble.OpenRequested += () => { bubble.Hide(); OpenWindow(); };
         bubble.HideRequested += () => SetBubbleEnabled(false);
         bubble.QuitRequested += Quit;
+        // Ctrl + click: the Assistant on the window in front (#251, Assistant.cs); the sphere never takes the focus
+        bubble.AssistantRequested += () => AssistantWindow.Start(ScreenGrab.TargetFor(Win.GetForegroundWindow()));
+        AssistantWindow.Init(browser, OnUi, () => bubble.Visible ? new Point(bubble.Left, bubble.Top + bubble.Height / 2) : Point.Empty);
         var h = bubble.Handle;
         FocusMode.Init(bubble, OpenWindow);
 
@@ -415,7 +418,7 @@ class TrayContext : ApplicationContext
     {
         IntPtr jw = Win.FindShownJarvisWindow();
         bool want = !quitting && bubbleItem.Checked && (jw == IntPtr.Zero || Win.IsIconic(jw)) && !Win.ForegroundIsFullscreen(bubble.Handle);
-        bubble.Spinning = RecorderLink.Recorder.Active;
+        bubble.Spinning = RecorderLink.Recorder.Active || AssistantWindow.Busy;
         bubble.Dictating = HotkeyWatcher.ContinuousActive;
         if (hotkeys != null) hotkeys.Watchdog();
         // During continuous dictation the Jarvis window is open behind the active app: the bubble still shows the state.
@@ -442,7 +445,7 @@ class TrayContext : ApplicationContext
 
 class Bubble : Form
 {
-    public event Action OpenRequested, HideRequested, QuitRequested;
+    public event Action OpenRequested, HideRequested, QuitRequested, AssistantRequested;
     Bitmap background;
     float angle = 0.6f;
     bool spinning, dictating;
@@ -465,11 +468,12 @@ class Bubble : Form
 
         var menu = new ContextMenuStrip();
         menu.Items.Add(JarvisLauncher.L("Ouvrir Jarvis", "Open Jarvis"), null, (s, e) => { if (OpenRequested != null) OpenRequested(); });
+        menu.Items.Add(JarvisLauncher.L("Assistant sur la fenêtre (Ctrl + clic)", "Assistant on the window (Ctrl + click)"), null, (s, e) => { if (AssistantRequested != null) AssistantRequested(); });
         menu.Items.Add(JarvisLauncher.L("Masquer la petite sphère", "Hide the small sphere"), null, (s, e) => { if (HideRequested != null) HideRequested(); });
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(JarvisLauncher.L("Quitter Jarvis", "Quit Jarvis"), null, (s, e) => { if (QuitRequested != null) QuitRequested(); });
         ContextMenuStrip = menu;
-        tip.SetToolTip(this, JarvisLauncher.L("Jarvis — cliquez pour ouvrir, glissez pour déplacer", "Jarvis — click to open, drag to move"));
+        tip.SetToolTip(this, JarvisLauncher.L("Jarvis — cliquez pour ouvrir, Ctrl + clic pour l'Assistant, glissez pour déplacer", "Jarvis — click to open, Ctrl + click for the Assistant, drag to move"));
         spinTimer.Tick += (s, e) =>
         {
             if (!Visible) return;
@@ -531,7 +535,7 @@ class Bubble : Form
     {
         string txt = dictating ? JarvisLauncher.L("Dictée continue — appuyez sur Ctrl + Windows pour arrêter", "Continuous dictation — press Ctrl + Windows to stop")
             : spinning ? JarvisLauncher.L("Jarvis enregistre la réunion — cliquez pour ouvrir", "Jarvis is recording the meeting — click to open")
-            : JarvisLauncher.L("Jarvis — cliquez pour ouvrir, glissez pour déplacer", "Jarvis — click to open, drag to move");
+            : JarvisLauncher.L("Jarvis — cliquez pour ouvrir, Ctrl + clic pour l'Assistant, glissez pour déplacer", "Jarvis — click to open, Ctrl + click for the Assistant, drag to move");
         tip.SetToolTip(this, txt);
         if (spinning || dictating) spinTimer.Start();
         else { spinTimer.Stop(); angle = 0.6f; Redraw(); }
@@ -603,6 +607,7 @@ class Bubble : Form
             dragging = false;
             try { File.WriteAllText(posFile, Location.X + "," + Location.Y); } catch { }
         }
+        else if ((Control.ModifierKeys & Keys.Control) == Keys.Control) { if (AssistantRequested != null) AssistantRequested(); }
         else if (OpenRequested != null) OpenRequested();
     }
 
@@ -2136,6 +2141,7 @@ static class RecorderLink
                                 string sid = msg.ContainsKey("id") ? Convert.ToString(msg["id"]) : "";
                                 ThreadPool.QueueUserWorkItem(_ => ScreenGrab.Capture(sid));
                             }
+                            else if (cmd == "assistant") AssistantWindow.FromServer();   // home card or the Assistant's name (#251)
                             else if (cmd == "focus") FocusMode.Apply(msg.ContainsKey("state") ? msg["state"] as Dictionary<string, object> : null);
                             else if (cmd == "type")
                             {
@@ -2230,7 +2236,7 @@ static class ScreenGrab
         Send(d);
     }
 
-    static bool LooksBlank(Bitmap b)
+    public static bool LooksBlank(Bitmap b)
     {
         int dark = 0, n = 0;
         for (int x = b.Width / 8; x < b.Width; x += Math.Max(1, b.Width / 8))
@@ -2243,7 +2249,7 @@ static class ScreenGrab
         return n > 0 && dark == n;
     }
 
-    static byte[] Jpeg(Bitmap b, long quality)
+    public static byte[] Jpeg(Bitmap b, long quality)
     {
         var codec = ImageCodecInfo.GetImageEncoders().First(c => c.FormatID == ImageFormat.Jpeg.Guid);
         using (var ep = new EncoderParameters(1))
@@ -2298,7 +2304,7 @@ static class Dictation
         string c = Win.WindowClass(fg);
         if (c == "Progman" || c == "WorkerW") return IntPtr.Zero;
         uint pid = Win.WindowPid(fg);
-        if (pid == myPid) return IntPtr.Zero;
+        if (pid == myPid || AssistantWindow.IsAssistant(fg)) return IntPtr.Zero;
         IntPtr jw = Win.FindJarvisWindow();
         if (jw != IntPtr.Zero && (fg == jw || pid == Win.WindowPid(jw))) return IntPtr.Zero;
         return fg;

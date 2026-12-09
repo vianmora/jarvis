@@ -23,6 +23,7 @@ const focus = require("./focus");
 const notesPerso = require("./notes-perso");
 const shortcuts = require("./shortcuts");
 const assistant = require("./assistant");
+const windowContext = require("./window-context");
 const attachments = require("./attachments");
 const { createStats } = require("./stats");
 const { createFeedback } = require("./feedback");
@@ -39,7 +40,7 @@ const agents = require("./agents");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
-const VERSION = "1.35.0";
+const VERSION = "1.36.0";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -445,6 +446,7 @@ function windowsOnly(what) {
 
 const screenWaits = new Map();
 const assistantShots = assistant.createShotStore();
+const assistantWin = windowContext.createStore();   // the Assistant's window (#251)
 function captureScreen() {
   return new Promise((resolve) => {
     const unavailable = windowsOnly("screen");
@@ -669,10 +671,38 @@ function listSessions() {
     if (!f.endsWith(".json")) continue;
     try {
       const s = JSON.parse(fs.readFileSync(path.join(SESSIONS_DIR, f), "utf8"));
-      out.push({ id: s.id, title: s.title, startedAt: s.startedAt, updatedAt: s.updatedAt, count: s.messages.length });
+      // tags: chosen by the user (#250); agents: the added agents that answered, offered as tags
+      const agents = [...new Set(s.messages.map((m) => m.agent).filter((a) => typeof a === "string" && a && a !== "dialogue"))];
+      out.push({ id: s.id, title: s.title, startedAt: s.startedAt, updatedAt: s.updatedAt, count: s.messages.length, tags: cleanTags(s.tags), agents });
     } catch (_) {}
   }
   return out.sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
+}
+
+// Tags of a conversation (#250): short labels, without duplicates (case ignored), at most 8.
+function cleanTags(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [], seen = new Set();
+  for (const t of list) {
+    if (typeof t !== "string") continue;
+    const tag = t.replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 30);
+    const key = tag.toLocaleLowerCase();
+    if (!tag || seen.has(key)) continue;
+    seen.add(key);
+    out.push(tag);
+    if (out.length >= 8) break;
+  }
+  return out;
+}
+
+// Only the tags change: the date stays, so tagging does not move the conversation up the list.
+function writeTags(id, tags) {
+  const s = readSession(id);
+  if (!s) return null;
+  s.tags = cleanTags(tags);
+  if (!s.tags.length) delete s.tags;
+  fs.writeFileSync(sessionFile(id), JSON.stringify(s, null, 2), "utf8");
+  return s.tags || [];
 }
 
 function readSession(id) {
@@ -688,6 +718,8 @@ function writeSession(id, messages) {
       const out = { role: m.role, text: m.text.slice(0, 20000), at: m.at || null };
       // the provider and model that wrote an answer, e.g. "Groq · openai/gpt-oss-120b"
       if (m.role === "assistant" && typeof m.via === "string" && m.via) out.via = m.via.slice(0, 160);
+      // the agent that answered (#242): its avatar heads the bubble again when the session is reopened
+      if (m.role === "assistant" && typeof m.agent === "string" && /^[\w-]{1,40}$/.test(m.agent)) out.agent = m.agent;
       return out;
     });
   if (clean.length === 0) return true;
@@ -695,6 +727,8 @@ function writeSession(id, messages) {
   const old = readSession(id);
   const now = new Date().toISOString();
   const s = { id, startedAt: old ? old.startedAt : now, updatedAt: now, title: makeTitle(clean), messages: clean, ...historySummary.keep(old, clean) };
+  const tags = cleanTags(old && old.tags);   // the page never sends them with the messages (#250)
+  if (tags.length) s.tags = tags;
   fs.writeFileSync(sessionFile(id), JSON.stringify(s, null, 2), "utf8");
   return true;
 }
@@ -1311,6 +1345,18 @@ async function chainModels(kind, id, baseUrl) {
   }
 }
 
+// Same format as Jarvis.exe's Log() (installer/Launcher.cs): local time "yyyy-MM-ddTHH:mm:ss", same size cap.
+function wakeLog(msg) {
+  try {
+    const f = path.join(DATA_DIR, "jarvis.log");
+    if (fs.existsSync(f) && fs.statSync(f).size > 500000) fs.unlinkSync(f);
+    const d = new Date(), p = (n) => String(n).padStart(2, "0");
+    const at = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.appendFileSync(f, `${at} ${msg}${require("os").EOL}`, "utf8");
+  } catch (_) {}
+}
+
 function sendJson(res, code, obj) {
   res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
   res.end(JSON.stringify(obj));
@@ -1354,7 +1400,7 @@ const server = http.createServer(async (req, res) => {
       const att = attachments.prepare(body.attachments);   // files of this question, in memory only (#163)
       if (att.error) return sendJson(res, 200, { error: att.error });
       // an agent chosen in the Dialogue, or named by its voice keyword (agents.js, #161)
-      const ag = agents.forChat(body.agentId, lastUser && lastUser.text);
+      const ag = agents.forChat(body.agentId, lastUser && lastUser.text, { byName: body.byName === true });
       if (ag && ag.error) return sendJson(res, 200, { error: ag.error });
       const answer = await askGemini(attachments.attach(hc.messages, att), mc.extra + att.extra + (ag ? ag.extra : ""), att.need, mc.read, { sessionId: sid, userText: String((lastUser && lastUser.text) || ""), agent: ag });
       if (ag && !answer.error) answer.agent = ag.agent;
@@ -1367,11 +1413,81 @@ const server = http.createServer(async (req, res) => {
       const out = await feedback.send(await readBody(req).catch(() => ({})));
       return sendJson(res, out.status, out.body);
     }
+    if (req.method === "POST" && url === "/api/wake-log") {
+      // An agent called by its name (#247): one line in jarvis.log, next to Jarvis.exe's own; never what was said.
+      if (!req.headers.origin || req.headers["x-jarvis"] !== "1") return sendJson(res, 403, { error: "Refusé." });
+      const b = await readBody(req).catch(() => ({}));
+      const id = String(b.agent || "");
+      const st = agents.state();
+      const who = /^[0-9a-z]{3,30}$/.test(id) && [...st.builtin, ...st.agents].find((x) => x.id === id);
+      if (!who) return sendJson(res, 400, { error: "Agent introuvable." });
+      const via = b.via === "mains libres" ? "mains libres" : "nom";
+      wakeLog(`Mot d'appel reconnu : ${id} (${String(who.name).replace(/[\r\n]+/g, " ").slice(0, 40)}), ${via}`);
+      return sendJson(res, 200, { ok: true });
+    }
     if (req.method === "GET" && url === "/api/stats") return sendJson(res, 200, stats.view());
     if (req.method === "POST" && url === "/api/stats/dictation") {
       const b = await readBody(req);
       stats.addDictation(b.words, b.seconds);
       return sendJson(res, 200, { ok: true });
+    }
+    // ---- the Assistant (#251): Ctrl + click on the sphere, window-context.js ----
+    // Jarvis.exe posts the capture without an Origin; everything else comes from Jarvis's own page (exact Origin + header).
+    if (url.startsWith("/api/assistant/")) {
+      const fromPage = req.headers.origin && ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) && req.headers["x-jarvis"] === "1";
+      if (req.method === "POST" && url === "/api/assistant/context") {
+        if (req.headers.origin) return sendJson(res, 403, { error: "Refusé." });
+        let b = {};
+        try { b = JSON.parse((await readRaw(req, 16_000_000)).toString("utf8") || "{}"); } catch (_) {}
+        const r = windowContext.fromLauncher(b);
+        if (r.error) { assistantWin.fail(r.error); localTools.setWindowTarget(null); wakeLog("Assistant : capture refusée ou en échec"); }
+        else { assistantWin.put(r.ctx); localTools.setWindowTarget(r.ctx); wakeLog(windowContext.logLine(r.ctx)); }
+        return sendJson(res, 200, { ok: true });
+      }
+      if (req.method === "GET" && url === "/api/assistant/state") {
+        if (req.headers["x-jarvis"] !== "1") return sendJson(res, 403, { error: "Refusé." });
+        return sendJson(res, 200, { ...assistantWin.state(), windows: process.platform === "win32" });
+      }
+      if (!fromPage || req.method !== "POST") return sendJson(res, 403, { error: "Refusé." });
+      const b = await readBody(req).catch(() => ({}));
+      if (url === "/api/assistant/open") {
+        // From the home card or the Assistant's name (#247): Windows captures the window used before Jarvis and opens the chat.
+        if (typeof b.question === "string" && b.question.trim()) assistantWin.ask(b.question);
+        if (process.platform !== "win32") return sendJson(res, 200, { ok: true, popup: true });
+        if (!meetings.publicState().recorderReady) return sendJson(res, 200, { error: "Jarvis.exe (l'icône près de l'horloge) doit être lancé pour cette action. Relance Jarvis depuis le menu Démarrer." });
+        meetings.sendRecorder({ cmd: "assistant" });
+        wakeLog("Assistant : ouvert depuis la page");
+        return sendJson(res, 200, { ok: true });
+      }
+      if (url === "/api/assistant/capture") {
+        // macOS and Linux: the whole screen, after the delay the page shows
+        const shot = await windowContext.captureDesktop();
+        const r = shot.error ? shot : windowContext.fromLauncher(shot);
+        if (r.error) { assistantWin.fail(r.error); return sendJson(res, 200, { error: r.error }); }
+        assistantWin.put(r.ctx);
+        wakeLog(windowContext.logLine(r.ctx));
+        return sendJson(res, 200, assistantWin.state());
+      }
+      if (url === "/api/assistant/chat") {
+        const ctx = assistantWin.get();
+        const h = windowContext.turn(b.history, ctx);
+        if (!h) return sendJson(res, 400, { error: "Message vide." });
+        const extra = ctx ? windowContext.prompt(ctx, agents.identityPrompt("assistant", { name: "always" }))
+          : "\n\nAucune fenêtre n'est capturée pour l'instant : réponds avec ce que l'utilisateur écrit, et rappelle-lui qu'un Ctrl + clic sur la petite sphère te montre sa fenêtre." + agents.identityPrompt("assistant", { name: "always" });
+        const t0 = Date.now();
+        const r = await completeChat(h, { extra, images: !!(ctx && (ctx.image || ctx.frames.length)) });
+        if (r.error) { wakeLog(`Assistant : échec de la réponse (${Date.now() - t0} ms)`); return sendJson(res, 200, { error: r.error }); }
+        const out = windowContext.parseDraft(r.raw);
+        wakeLog(`Assistant : réponse en ${Date.now() - t0} ms, ${r.via}${out.draft ? `, brouillon de ${out.draft.length} caractères` : ""}`);
+        return sendJson(res, 200, { ...out, via: r.via });
+      }
+      if (url === "/api/assistant/type") {
+        // goes through computer control (local-tools.js): a card the user confirms, then Jarvis.exe types (Actions.cs)
+        const card = localTools.propose("pc-fenetre", { texte: typeof b.text === "string" ? b.text : "" });
+        return sendJson(res, 200, card);
+      }
+      if (url === "/api/assistant/forget") { assistantWin.clear(); localTools.setWindowTarget(null); wakeLog("Assistant : capture oubliée"); return sendJson(res, 200, { ok: true }); }
+      return sendJson(res, 404, { error: "Introuvable." });
     }
     if (req.method === "POST" && url === "/api/screen/result") {
       const b = await readBody(req).catch(() => ({}));
@@ -1710,7 +1826,8 @@ const server = http.createServer(async (req, res) => {
       }
       if (url === "/api/actions/cancel" && req.method === "POST") return sendJson(res, 200, localTools.cancel((await readBody(req)).id));
       if (url === "/api/actions/always" && req.method === "DELETE") return sendJson(res, 200, localTools.revokeAlways(String((await readBody(req)).key || "")));
-      if (url === "/api/actions/pick-folder" && req.method === "POST") return sendJson(res, 200, await pickFolder("", "Dossier que Jarvis peut ouvrir"));
+      if (url === "/api/actions/files-undo" && req.method === "POST") { const r = await localTools.undoFiles("clic"); return sendJson(res, r.error ? 400 : 200, r); }
+      if (url === "/api/actions/pick-folder" && req.method === "POST") { const b = await readBody(req).catch(() => ({})); return sendJson(res, 200, await pickFolder("", b.kind === "files" ? "Dossier où Jarvis peut gérer les fichiers" : "Dossier que Jarvis peut ouvrir")); }
       return sendJson(res, 404, { error: "Introuvable." });
     }
 
@@ -1957,6 +2074,16 @@ ${tr ? "\nTRANSCRIPTION :\n" + tr : ""}`;
     if (req.method === "GET" && url === "/api/sessions-search") {
       const q = new URL(req.url, "http://x").searchParams.get("q") || "";
       return sendJson(res, 200, historySearch.search(SESSIONS_DIR, q.slice(0, 200), { limit: 30 }));
+    }
+    {
+      const t = url.match(/^\/api\/sessions\/([^/]+)\/tags$/);
+      if (t && req.method === "PUT") {
+        const id = decodeURIComponent(t[1]);
+        if (!ID_RE.test(id)) return sendJson(res, 400, { error: "Session invalide." });
+        const { tags } = await readBody(req);
+        const saved = writeTags(id, tags);
+        return saved ? sendJson(res, 200, { tags: saved }) : sendJson(res, 404, { error: "Session introuvable." });
+      }
     }
     const m = url.match(/^\/api\/sessions\/([^/]+)$/);
     if (m) {

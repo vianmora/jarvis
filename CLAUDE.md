@@ -38,6 +38,7 @@ Gemini (fournisseur par défaut) est parfois surchargé (503) : mesure avant d'a
 
 - Textes affichés et messages d'erreur en **français** ; chaque nouvelle chaîne visible va dans `public/i18n.js` (anglais, et motifs regex pour les phrases variables) **et** dans les 8 fichiers `public/i18n-*.js`.
 - Commentaires du code en anglais, courts, qui expliquent le pourquoi.
+- Scripts de `public/` : jamais de bloc nu `{ ... }` au niveau global (ses `function` fuient sur `window` en mode non strict et écrasent celles d'un autre script, #249) ; envelopper dans `(() => { ... })();`. `test/page-globals.js` le vérifie.
 - Pas de dépendance npm : Node seul, `fetch` natif. Tout appel réseau a un délai limite (`AbortSignal.timeout`).
 - Nouveau fichier `.js` serveur à la racine : l'ajouter à la liste de `installer/Setup.cs` **et** à celle de `installer/build-installer.ps1` (CRLF), sinon il manque dans l'installeur Windows (la CI ne vérifie que `public/`).
 - Fichiers souvent touchés en même temps, à donner à une seule session : `transcribe.js` + `meetings.js` + `public/notes.js` (réunions) ; `server.js` + `stt.js` (appels Gemini).
