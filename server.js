@@ -48,6 +48,8 @@ const PUBLIC_DIR = fs.existsSync(path.join(ROOT, "public")) ? path.join(ROOT, "p
 const SESSIONS_DIR = path.join(DATA_DIR, "sessions");
 const KEYS_FILE = path.join(DATA_DIR, "MES_CLES.txt");
 const states = chain.statesFor(DATA_DIR);
+const usageCount = require("./usage-counter").createUsage({ dataDir: DATA_DIR });
+chain.setUsageHook((item, tokens) => usageCount.record(item, tokens));   // bars of Settings > AI (#286)
 const ALLOWED_HOSTS = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
 agenda.init(DATA_DIR);
 dictionary.init({ dataDir: DATA_DIR });
@@ -125,6 +127,23 @@ const providerUrlsOf = (s) => {
   return { custom: cleanUrl(u.custom) || (s.provider === "custom" ? cleanUrl(s.baseUrl) : ""), ollama: cleanUrl(u.ollama) || (s.provider === "ollama" ? cleanUrl(s.baseUrl) : "") };
 };
 
+// Every address of "custom" and "ollama" (#284): the saved ones, the legacy single one and those the model lists point to.
+const INSTANCE_IDS = ["custom", "ollama"];
+const endpointsOf = (s, chains) => {
+  const e = s.endpoints && typeof s.endpoints === "object" ? s.endpoints : {};
+  const urls = providerUrlsOf(s);
+  const out = {};
+  for (const id of INSTANCE_IDS) {
+    const list = [];
+    const add = (u) => { u = cleanUrl(u); if (u && !list.includes(u)) list.push(u); };
+    (Array.isArray(e[id]) ? e[id] : []).forEach(add);
+    add(urls[id]);
+    for (const u of chain.USAGES) for (const i of (chains && chains[u]) || []) if (i.provider === id) add(i.baseUrl);
+    out[id] = list;
+  }
+  return out;
+};
+
 // The three model lists (chain.js), and the single-engine fields that other parts of Jarvis and the older forms
 // still read, taken from the head of each list. Those are never written.
 function aiSettings(s) {
@@ -135,6 +154,7 @@ function aiSettings(s) {
   return {
     chains,
     providerUrls: providerUrlsOf(s),
+    endpoints: endpointsOf(s, chains),
     localModel: MODEL_RE.test(String(s.localModel || "")) ? s.localModel : "",
     // Addresses the old engines form saved TRANSCRIPTION_API_KEY / DICTATION_API_KEY for.
     legacyUrls: { transcription: cleanUrl(s.transcriptionBaseUrl), dictation: cleanUrl(s.dictationBaseUrl) },
@@ -191,6 +211,7 @@ function saveSettings(patch) {
     ...profileSourceSettings(s),
     localModel: MODEL_RE.test(String(s.localModel || "")) ? s.localModel : "",
     providerUrls: providerUrlsOf({ providerUrls: s.providerUrls }),
+    endpoints: endpointsOf({ endpoints: s.endpoints, providerUrls: s.providerUrls }),
     chains,
   };
   for (const k of LEGACY_FIELDS) if (k in raw) clean[k] = raw[k];
@@ -476,7 +497,7 @@ async function geminiItem(item, keys, history, extra, deadline, o = {}) {
   }
   const raw = (data.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("").trim();
   const u = data.usageMetadata || {};
-  return { ok: true, raw, model, usage: { prompt: u.promptTokenCount || 0, cached: u.cachedContentTokenCount || 0 } };
+  return { ok: true, raw, model, usage: { prompt: u.promptTokenCount || 0, cached: u.cachedContentTokenCount || 0, out: u.candidatesTokenCount || 0 } };
 }
 
 const ALL_PAUSED = "Toutes tes IA sont en pause pour le moment (limite atteinte ou service surchargé). Réessaie un peu plus tard, ou ajoute une IA dans les réglages (Intelligence artificielle).";
@@ -1157,11 +1178,12 @@ async function catalog(id, usage, baseUrl, key) {
 }
 
 // Ollama counts as added when it answers on this PC.
-let ollamaSeen = { at: 0, up: false, base: "" };
+const ollamaSeen = new Map();
 async function ollamaDetected(base) {
-  if (ollamaSeen.base === base && Date.now() - ollamaSeen.at < 30000) return ollamaSeen.up;
+  const seen = ollamaSeen.get(base);
+  if (seen && Date.now() - seen.at < 30000) return seen.up;
   const up = await fetch(base + "/models", { signal: AbortSignal.timeout(1500) }).then((r) => !!r.ok, () => false);
-  ollamaSeen = { at: Date.now(), up, base };
+  ollamaSeen.set(base, { at: Date.now(), up });
   return up;
 }
 
@@ -1179,17 +1201,28 @@ async function aiState() {
   const keys = readKeys();
   const local = stt.local.status();
   const urlOf = (id) => (id === "custom" || id === "ollama" ? st.providerUrls[id] || (id === "ollama" ? providers.PROVIDERS.ollama.base : "") : providers.PROVIDERS[id].base || "");
-  const ollamaUp = await ollamaDetected(urlOf("ollama"));
-  const inLists = (id) => chain.USAGES.some((u) => st.chains[u].some((i) => i.provider === id));
+  const OLLAMA_BASE = providers.PROVIDERS.ollama.base;
   const printOf = (usage, item) => chain.fingerprint(chain.keyFor(usage, item, keys, st));
-  const refused = (id) => chain.USAGES.some((u) => st.chains[u].some((i) => i.provider === id && states.get(i, printOf(u, i)).reason === "key"));
+  // an Ollama item without address is the default one
+  const refused = (id, url) => chain.USAGES.some((u) => st.chains[u].some((i) => i.provider === id && (!url || (i.baseUrl || (id === "ollama" ? OLLAMA_BASE : "")) === url) && states.get(i, printOf(u, i)).reason === "key"));
+  // One entry per saved address of "custom" and "ollama", each with its own key state (#284).
+  const ollamaUrls = [...st.endpoints.ollama];
+  if (st.chains.chat.concat(st.chains.transcription, st.chains.dictation).some((i) => i.provider === "ollama" && !i.baseUrl) && !ollamaUrls.includes(OLLAMA_BASE)) ollamaUrls.push(OLLAMA_BASE);
+  const ollamaUp = new Map(await Promise.all([...new Set([...ollamaUrls, OLLAMA_BASE])].map(async (u) => [u, await ollamaDetected(u)])));
+  if (ollamaUp.get(OLLAMA_BASE) && !ollamaUrls.includes(OLLAMA_BASE)) ollamaUrls.push(OLLAMA_BASE);
+  const instancesOf = (id) => (id === "ollama" ? ollamaUrls : st.endpoints.custom).map((baseUrl) => {
+    const hasKey = Boolean(chain.keyFor("chat", { provider: id, model: "", baseUrl: id === "ollama" && baseUrl === OLLAMA_BASE ? "" : baseUrl }, keys, st) || (id === "ollama" && keys.OLLAMA_API_KEY));
+    return { baseUrl, host: chain.hostOf({ provider: id, model: "", baseUrl }), hasKey, usage: usageCount.today(id, id === "ollama" && baseUrl === OLLAMA_BASE ? "" : baseUrl), detected: id === "ollama" && !!ollamaUp.get(baseUrl), keyState: refused(id, baseUrl) ? "refused" : hasKey ? "ok" : "none" };
+  });
 
   const list = [];
   for (const [id, p] of Object.entries(providers.PROVIDERS)) {
-    const hasKey = Boolean(keys[p.keyName]);
-    const detected = id === "ollama" && ollamaUp;
-    const configured = hasKey || detected || (id === "custom" && Boolean(st.providerUrls.custom || inLists("custom")));
+    const instances = INSTANCE_IDS.includes(id) ? instancesOf(id) : null;
+    const hasKey = instances ? instances.some((x) => x.hasKey) : Boolean(keys[p.keyName]);
+    const detected = id === "ollama" && instances.some((x) => x.detected);
+    const configured = instances ? instances.length > 0 : hasKey;
     list.push({
+      ...(instances ? { instances } : { usage: usageCount.today(id, "") }),
       id, name: p.name, short: p.short || "", keyHelp: p.keyHelp || "", keyOptional: !!p.keyOptional, needsUrl: !!p.needsUrl, free: !!p.free,
       defaultUrl: p.base || "", baseUrl: urlOf(id), host: chain.hostOf({ provider: id, model: "", baseUrl: urlOf(id) }),
       local: id === "ollama", hasKey, detected, configured,
@@ -1213,17 +1246,23 @@ async function aiState() {
     for (const u of prov.usages) {
       if (prov.id === "chrome" || prov.id === "local") { compatible[u].push({ provider: prov.id, model: "", label: chain.labelOf({ provider: prov.id, model: "" }) }); continue; }
       const p = providers.PROVIDERS[prov.id];
-      const baseUrl = prov.id === "custom" || prov.id === "ollama" ? prov.baseUrl : "";
-      jobs.push(catalog(prov.id, u, baseUrl, keys[p.keyName] || "").then((models) => {
-        for (const model of models) {
-          const item = { provider: prov.id, model, ...(baseUrl ? { baseUrl } : {}) };
-          compatible[u].push({ ...item, label: chain.labelOf(item), paid: states.paid(item, printOf(u, item)) });
-        }
-      }));
+      // one catalogue per saved address, so several services keep their own models (#284)
+      for (const inst of prov.instances || [{ baseUrl: "" }]) {
+        const baseUrl = inst.baseUrl;
+        const itemUrl = prov.id === "ollama" && baseUrl === OLLAMA_BASE ? "" : baseUrl;
+        const key = prov.id === "custom" ? chain.keyFor("chat", { provider: "custom", model: "", baseUrl }, keys, st) : keys[p.keyName] || "";
+        jobs.push(catalog(prov.id, u, baseUrl, key).then((models) => {
+          for (const model of models) {
+            const item = { provider: prov.id, model, ...(itemUrl ? { baseUrl: itemUrl } : {}) };
+            compatible[u].push({ ...item, label: chain.labelOf(item), paid: states.paid(item, printOf(u, item)) });
+          }
+        }));
+      }
     }
   }
   await Promise.all(jobs);
   const order = ["chrome", ...list.map((p) => p.id).filter((id) => id !== "chrome")];
+  // a stable sort keeps each address's models together, in the order the addresses were added
   for (const u of chain.USAGES) compatible[u].sort((a, b) => order.indexOf(a.provider) - order.indexOf(b.provider));
   return { providers: list, chains, compatible, local };
 }
@@ -1280,10 +1319,13 @@ async function addProvider(body) {
   if (key && !KEY_RE.test(key)) return { error: "Cette clé ne ressemble pas à une clé d'API (copie-la en entier, sans espace)." };
   if (body.baseUrl && !cleanUrl(body.baseUrl)) return { error: "Cette adresse n'est pas valide." };
   const withUrl = id === "custom" || id === "ollama";
-  let baseUrl = withUrl ? cleanUrl(body.baseUrl) || st.providerUrls[id] || "" : "";
+  // an address is asked for each time: a second service never reuses the first one's (#284)
+  let baseUrl = withUrl ? cleanUrl(body.baseUrl) || (id === "ollama" ? providers.PROVIDERS.ollama.base : "") : "";
   if (id === "ollama" && baseUrl) baseUrl = providers.normalizeLocalUrl(baseUrl);   // local inferers answer under /v1 (#279)
   if (id === "custom" && !baseUrl) return { error: "Indique l'adresse du service (elle commence par http:// ou https://, souvent terminée par /v1)." };
-  const useKey = key || readKeys()[p.keyName] || "";
+  if (id === "custom") migrateCustomKey(st);
+  const keyName = id === "custom" ? chain.customKeyName(baseUrl) : p.keyName;
+  const useKey = key || (id === "custom" ? chain.keyFor("chat", { provider: id, model: "", baseUrl }, readKeys(), st) : readKeys()[p.keyName]) || "";
   if (!useKey && !p.keyOptional) return { error: `Colle ta clé ${p.name}.` };
   if (id === "gemini") {
     const err = await testGeminiKey(useKey);
@@ -1292,10 +1334,12 @@ async function addProvider(body) {
     try { await providers.listModels(id, { baseUrl }, useKey, { timeout: 10000 }); }
     catch (e) { return { error: e.message || `Impossible de joindre ${providers.displayName(id, { baseUrl })}.` }; }
   }
-  if (key) saveKey(key, p.keyName);
+  if (key) saveKey(key, keyName);
   states.clearProvider(id);
   resetCaches();
-  const item = (model) => ({ provider: id, model, ...(withUrl && baseUrl ? { baseUrl } : {}) });
+  // the default Ollama address stays implicit, as before
+  const itemUrl = withUrl && baseUrl && !(id === "ollama" && baseUrl === providers.PROVIDERS.ollama.base) ? baseUrl : "";
+  const item = (model) => ({ provider: id, model, ...(itemUrl ? { baseUrl: itemUrl } : {}) });
   const settings = { baseUrl };
   const chatModels = chain.CHAT_DEFAULTS[id] || (await autoModels(id, settings, useKey).catch(() => []));
   let audio = chain.STT_DEFAULTS[id] || [];
@@ -1306,17 +1350,43 @@ async function addProvider(body) {
     chains.transcription = chain.withItems(lists.transcription, chain.normalizeList("transcription", audio.map(item)));
     chains.dictation = chain.withItems(lists.dictation, chain.normalizeList("dictation", [item(audio[0])]));
   }
-  saveSettings({ chains, providerUrls: { ...st.providerUrls, ...(withUrl ? { [id]: baseUrl } : {}) } });
+  const endpoints = withUrl ? { ...st.endpoints, [id]: [...st.endpoints[id].filter((u) => u !== baseUrl), baseUrl] } : st.endpoints;
+  saveSettings({ chains, endpoints, providerUrls: { ...st.providerUrls, ...(withUrl ? { [id]: baseUrl } : {}) } });
   return { ok: true, ...(await aiState()) };
 }
 
+// The single CUSTOM_API_KEY of older versions belongs to the address saved with it: move it under that address' own name.
+function migrateCustomKey(st) {
+  const keys = readKeys();
+  const url = st.providerUrls.custom;
+  if (!keys.CUSTOM_API_KEY || !url) return;
+  if (!keys[chain.customKeyName(url)]) saveKey(keys.CUSTOM_API_KEY, chain.customKeyName(url));
+  removeKey("CUSTOM_API_KEY");
+}
+
 // Forgets the key and takes the provider's models out of every list.
-async function removeProvider(id) {
+// With an address, only that service of "custom" / "ollama" goes (#284); without, every one of them.
+async function removeProvider(id, baseUrl = "") {
   const p = providers.PROVIDERS[id];
   if (!p && id !== "local") return { error: "Fournisseur inconnu." };
-  if (p) removeKey(p.keyName);
   const st = readSettings();
-  saveSettings({ chains: chain.withoutProvider(st.chains, id), ...(id === "custom" || id === "ollama" ? { providerUrls: { ...st.providerUrls, [id]: "" } } : {}) });
+  baseUrl = cleanUrl(baseUrl);
+  if (baseUrl && INSTANCE_IDS.includes(id)) {
+    if (id === "custom") { migrateCustomKey(st); removeKey(chain.customKeyName(baseUrl)); }
+    const left = st.endpoints[id].filter((u) => u !== baseUrl);
+    saveSettings({
+      chains: chain.withoutInstance(st.chains, id, baseUrl, id === "ollama" ? providers.PROVIDERS.ollama.base : ""),
+      endpoints: { ...st.endpoints, [id]: left },
+      providerUrls: { ...st.providerUrls, [id]: st.providerUrls[id] === baseUrl ? left[left.length - 1] || "" : st.providerUrls[id] },
+    });
+    states.clearProvider(id);
+    resetCaches();
+    return { ok: true, ...(await aiState()) };
+  }
+  usageCount.clear(id);
+  if (id === "custom") for (const u of st.endpoints.custom) removeKey(chain.customKeyName(u));
+  if (p) removeKey(p.keyName);
+  saveSettings({ chains: chain.withoutProvider(st.chains, id), ...(INSTANCE_IDS.includes(id) ? { endpoints: { ...st.endpoints, [id]: [] }, providerUrls: { ...st.providerUrls, [id]: "" } } : {}) });
   states.clearProvider(id);
   resetCaches();
   return { ok: true, ...(await aiState()) };
@@ -1586,7 +1656,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "POST" && url === "/api/ai/providers") { const r = await addProvider(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
     if (req.method === "POST" && url === "/api/ai/plan") { const r = await checkPaidPlan(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
     const ap = url.match(/^\/api\/ai\/providers\/([a-z]{2,20})$/);
-    if (req.method === "DELETE" && ap) { const r = await removeProvider(ap[1]); return sendJson(res, r.error ? 400 : 200, r); }
+    if (req.method === "DELETE" && ap) { const r = await removeProvider(ap[1], new URL(req.url, "http://x").searchParams.get("baseUrl") || ""); return sendJson(res, r.error ? 400 : 200, r); }
 
     if (url === "/api/chain") {
       if (req.method === "GET") return sendJson(res, 200, chainState());

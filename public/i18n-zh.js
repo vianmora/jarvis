@@ -2043,3 +2043,14 @@ Object.assign(I18N_PACKS.zh.strings, {
 Object.assign(I18N_PACKS.zh.rules, {
     "^Impossible de joindre (.+)\\. Vérifie qu'il est lancé et que son serveur local est démarré\\.$": "无法连接 $1。请确认它已运行且其本地服务器已启动。",
 });
+Object.assign(I18N_PACKS.zh.strings, {
+    "Aujourd'hui, offre gratuite": "今日免费额度",
+    "Requêtes :": "请求：",
+    "Jetons :": "令牌：",
+    "Cette minute :": "这一分钟：",
+    "requêtes": "次请求",
+    "jetons": "个令牌",
+    "Jetons du jour": "今日令牌",
+    "Requêtes du jour": "今日请求",
+    "Compté par Jarvis seulement : les requêtes faites ailleurs avec la même clé ne sont pas vues.": "仅由 Jarvis 统计：用同一密钥在别处发出的请求不会计入。",
+});

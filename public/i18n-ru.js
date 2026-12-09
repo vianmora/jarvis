@@ -2043,3 +2043,14 @@ Object.assign(I18N_PACKS.ru.strings, {
 Object.assign(I18N_PACKS.ru.rules, {
     "^Impossible de joindre (.+)\\. Vérifie qu'il est lancé et que son serveur local est démarré\\.$": "Не удалось связаться с $1. Проверьте, что программа запущена и её локальный сервер включён.",
 });
+Object.assign(I18N_PACKS.ru.strings, {
+    "Aujourd'hui, offre gratuite": "Сегодня, бесплатный тариф",
+    "Requêtes :": "Запросы:",
+    "Jetons :": "Токены:",
+    "Cette minute :": "Эта минута:",
+    "requêtes": "запросов",
+    "jetons": "токенов",
+    "Jetons du jour": "Токены за сегодня",
+    "Requêtes du jour": "Запросы за сегодня",
+    "Compté par Jarvis seulement : les requêtes faites ailleurs avec la même clé ne sont pas vues.": "Считает только Jarvis: запросы, сделанные в другом месте с тем же ключом, не видны.",
+});

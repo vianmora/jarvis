@@ -2043,3 +2043,14 @@ Object.assign(I18N_PACKS.hi.strings, {
 Object.assign(I18N_PACKS.hi.rules, {
     "^Impossible de joindre (.+)\\. Vérifie qu'il est lancé et que son serveur local est démarré\\.$": "$1 तक नहीं पहुँचा जा सका। जाँचें कि वह चल रहा है और उसका लोकल सर्वर शुरू है।",
 });
+Object.assign(I18N_PACKS.hi.strings, {
+    "Aujourd'hui, offre gratuite": "आज, मुफ़्त योजना",
+    "Requêtes :": "अनुरोध:",
+    "Jetons :": "टोकन:",
+    "Cette minute :": "इस मिनट:",
+    "requêtes": "अनुरोध",
+    "jetons": "टोकन",
+    "Jetons du jour": "आज के टोकन",
+    "Requêtes du jour": "आज के अनुरोध",
+    "Compté par Jarvis seulement : les requêtes faites ailleurs avec la même clé ne sont pas vues.": "केवल Jarvis गिनता है: उसी कुंजी से कहीं और किए गए अनुरोध नहीं दिखते।",
+});

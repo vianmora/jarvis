@@ -1683,3 +1683,11 @@ html[data-view="home"] .stage, html[data-view="home"] #new-session-btn, html[dat
 .ex-item .ex-card { padding-inline-end: 64px; }
 .ex-item .ex-remix { position: absolute; top: var(--espace-6); inset-inline-end: var(--espace-6); }
 .ex-blank-bar { position: sticky; bottom: calc(-1 * var(--espace-20)); margin: var(--espace-8) calc(-1 * var(--espace-24)) calc(-1 * var(--espace-20)); padding: var(--espace-12) var(--espace-24); background: var(--fond-surface); border-top: 1px solid var(--line); display: flex; justify-content: center; z-index: 1; }
+
+/* #286 */
+.ai-usage { display: flex; align-items: center; gap: var(--espace-8); margin-top: var(--espace-4); }
+.ai-usage-track { flex: 1; height: 4px; border-radius: var(--arrondi-4); background: var(--line); overflow: hidden; }
+.ai-usage-track span { display: block; height: 100%; background: var(--grad); }
+.ai-usage.warn .ai-usage-track span { background: var(--couleur-orange-500); }
+.ai-usage.full .ai-usage-track span { background: var(--couleur-rose-500); }
+.ai-usage-text { font-size: .75rem; color: var(--couleur-gris-600); white-space: nowrap; }

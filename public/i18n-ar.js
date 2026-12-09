@@ -2043,3 +2043,14 @@ Object.assign(I18N_PACKS.ar.strings, {
 Object.assign(I18N_PACKS.ar.rules, {
     "^Impossible de joindre (.+)\\. Vérifie qu'il est lancé et que son serveur local est démarré\\.$": "تعذّر الاتصال بـ $1. تحقق من أنه يعمل وأن خادمه المحلي قد بدأ.",
 });
+Object.assign(I18N_PACKS.ar.strings, {
+    "Aujourd'hui, offre gratuite": "اليوم، الخطة المجانية",
+    "Requêtes :": "الطلبات:",
+    "Jetons :": "الرموز:",
+    "Cette minute :": "هذه الدقيقة:",
+    "requêtes": "طلبات",
+    "jetons": "رموز",
+    "Jetons du jour": "رموز اليوم",
+    "Requêtes du jour": "طلبات اليوم",
+    "Compté par Jarvis seulement : les requêtes faites ailleurs avec la même clé ne sont pas vues.": "يحسبها Jarvis فقط: لا يرى الطلبات المرسلة من مكان آخر بالمفتاح نفسه.",
+});
