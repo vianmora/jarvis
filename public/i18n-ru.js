@@ -121,6 +121,7 @@ I18N_PACKS.ru = {
     "Partir d'un exemple": "Начать с примера",
     "Des agents pensés pour ton ordinateur : ta fenêtre, ton presse-papiers, tes dossiers, tes réunions et tes notes. Tout reste modifiable avant d'enregistrer.": "Агенты для вашего компьютера: ваше окно, буфер обмена, папки, встречи и заметки. Всё можно изменить перед сохранением.",
     "Page blanche": "Чистый лист",
+    "Partir d'une page blanche": "Начать с чистого листа",
     "Image invalide ou trop lourde.": "Недопустимое или слишком большое изображение.",
     "Personnalité trop longue (1000 caractères au plus).": "Слишком длинное описание характера (не более 1000 символов).",
     "Le découpage d'une tâche en étapes, le minuteur et le bilan du mode focus.": "Разбиение задачи на шаги, таймер и итоги режима фокуса.",
@@ -2041,4 +2042,15 @@ Object.assign(I18N_PACKS.ru.strings, {
 });
 Object.assign(I18N_PACKS.ru.rules, {
     "^Impossible de joindre (.+)\\. Vérifie qu'il est lancé et que son serveur local est démarré\\.$": "Не удалось связаться с $1. Проверьте, что программа запущена и её локальный сервер включён.",
+});
+Object.assign(I18N_PACKS.ru.strings, {
+    "Aujourd'hui, offre gratuite": "Сегодня, бесплатный тариф",
+    "Requêtes :": "Запросы:",
+    "Jetons :": "Токены:",
+    "Cette minute :": "Эта минута:",
+    "requêtes": "запросов",
+    "jetons": "токенов",
+    "Jetons du jour": "Токены за сегодня",
+    "Requêtes du jour": "Запросы за сегодня",
+    "Compté par Jarvis seulement : les requêtes faites ailleurs avec la même clé ne sont pas vues.": "Считает только Jarvis: запросы, сделанные в другом месте с тем же ключом, не видны.",
 });

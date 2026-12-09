@@ -158,5 +158,16 @@
     return (p.approx ? "≈ " : "") + s;
   }
 
-  window.AiCatalog = { UPDATED, info, priceOf, priceText, isFree, money };
+  // Free-tier limits that are known as numbers (#286), per model: requests and tokens, per day and per minute.
+  // Only where the services' pages give them: Groq's "Free Plan Limits" table and OpenRouter's ":free" models (see the sources above).
+  // Gemini's are "viewed in Google AI Studio" and differ per model and account: no number, so no bar.
+  function limitsOf(entry) {
+    if (entry.paid || !isFree(entry)) return null;
+    const m = entry.model || "";
+    if (entry.provider === "groq") return /whisper/.test(m) ? { requestsDay: 2000, requestsMinute: 20 } : { requestsDay: 1000, tokensDay: 200000, requestsMinute: 30, tokensMinute: 8000 };
+    if (entry.provider === "openrouter") return { requestsDay: 50, requestsMinute: 20 };
+    return null;
+  }
+
+  window.AiCatalog = { UPDATED, info, priceOf, priceText, isFree, limitsOf, money };
 })();

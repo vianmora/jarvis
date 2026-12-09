@@ -75,6 +75,7 @@ $res = @(
   "/resource:$root\focus.js,focus.js",
   "/resource:$root\notes-perso.js,notes-perso.js",
   "/resource:$root\stats.js,stats.js",
+  "/resource:$root\usage-counter.js,usage-counter.js",
   "/resource:$root\feedback.js,feedback.js",
   "/resource:$root\profile-source.js,profile-source.js",
   "/resource:$root\prompts.js,prompts.js",

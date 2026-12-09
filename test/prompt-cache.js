@@ -23,7 +23,7 @@ const providers = require("../providers");
     { type: "text", text: "STABLE", cache_control: { type: "ephemeral" } },
     { type: "text", text: "VARIABLE" },
   ]);
-  assert.deepStrictEqual(r.usage, { prompt: 950, cached: 900 });
+  assert.deepStrictEqual(r.usage, { prompt: 950, cached: 900, out: 0 });
   // an empty variable part is not sent (the API refuses empty text blocks)
   await providers.chat("anthropic", {}, "k", "claude-haiku-4-5", ["STABLE", ""], history);
   assert.strictEqual(sent.body.system.length, 1);
@@ -33,6 +33,6 @@ const providers = require("../providers");
 
   r = await providers.chat("groq", {}, "k", "openai/gpt-oss-120b", ["STABLE", "VARIABLE"], history);
   assert.deepStrictEqual(sent.body.messages[0], { role: "system", content: "STABLEVARIABLE" });
-  assert.deepStrictEqual(r.usage, { prompt: 950, cached: 768 });
+  assert.deepStrictEqual(r.usage, { prompt: 950, cached: 768, out: 0 });
   console.log("prompt-cache: ok");
 })().catch((e) => { console.error(e); process.exit(1); });

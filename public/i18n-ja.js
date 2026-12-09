@@ -121,6 +121,7 @@ I18N_PACKS.ja = {
     "Partir d'un exemple": "例から始める",
     "Des agents pensés pour ton ordinateur : ta fenêtre, ton presse-papiers, tes dossiers, tes réunions et tes notes. Tout reste modifiable avant d'enregistrer.": "パソコン向けのエージェント：ウィンドウ、クリップボード、フォルダー、会議、メモ。保存前にすべて変更できます。",
     "Page blanche": "白紙",
+    "Partir d'une page blanche": "白紙から始める",
     "Image invalide ou trop lourde.": "画像が無効か、大きすぎます。",
     "Personnalité trop longue (1000 caractères au plus).": "性格が長すぎます（1000 文字まで）。",
     "Le découpage d'une tâche en étapes, le minuteur et le bilan du mode focus.": "タスクのステップ分け、タイマー、フォーカスモードの振り返り。",
@@ -2041,4 +2042,15 @@ Object.assign(I18N_PACKS.ja.strings, {
 });
 Object.assign(I18N_PACKS.ja.rules, {
     "^Impossible de joindre (.+)\\. Vérifie qu'il est lancé et que son serveur local est démarré\\.$": "$1 に接続できません。起動していて、ローカルサーバーが開始されているか確認してください。",
+});
+Object.assign(I18N_PACKS.ja.strings, {
+    "Aujourd'hui, offre gratuite": "今日の無料枠",
+    "Requêtes :": "リクエスト：",
+    "Jetons :": "トークン：",
+    "Cette minute :": "この1分間：",
+    "requêtes": "リクエスト",
+    "jetons": "トークン",
+    "Jetons du jour": "今日のトークン",
+    "Requêtes du jour": "今日のリクエスト",
+    "Compté par Jarvis seulement : les requêtes faites ailleurs avec la même clé ne sont pas vues.": "Jarvisが数えた分だけです。同じキーで他の場所から送ったリクエストは含まれません。",
 });

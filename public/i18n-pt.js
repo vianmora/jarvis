@@ -121,6 +121,7 @@ I18N_PACKS.pt = {
     "Partir d'un exemple": "Começar com um exemplo",
     "Des agents pensés pour ton ordinateur : ta fenêtre, ton presse-papiers, tes dossiers, tes réunions et tes notes. Tout reste modifiable avant d'enregistrer.": "Agentes pensados para o seu computador: sua janela, sua área de transferência, suas pastas, suas reuniões e suas notas. Tudo pode ser alterado antes de salvar.",
     "Page blanche": "Página em branco",
+    "Partir d'une page blanche": "Começar com uma página em branco",
     "Image invalide ou trop lourde.": "Imagem inválida ou pesada demais.",
     "Personnalité trop longue (1000 caractères au plus).": "Personalidade longa demais (no máximo 1000 caracteres).",
     "Le découpage d'une tâche en étapes, le minuteur et le bilan du mode focus.": "A divisão de uma tarefa em etapas, o cronômetro e o balanço do modo foco.",
@@ -2041,4 +2042,15 @@ Object.assign(I18N_PACKS.pt.strings, {
 });
 Object.assign(I18N_PACKS.pt.rules, {
     "^Impossible de joindre (.+)\\. Vérifie qu'il est lancé et que son serveur local est démarré\\.$": "Não foi possível contactar $1. Verifique se está aberto e se o servidor local foi iniciado.",
+});
+Object.assign(I18N_PACKS.pt.strings, {
+    "Aujourd'hui, offre gratuite": "Hoje, plano gratuito",
+    "Requêtes :": "Pedidos:",
+    "Jetons :": "Tokens:",
+    "Cette minute :": "Este minuto:",
+    "requêtes": "pedidos",
+    "jetons": "tokens",
+    "Jetons du jour": "Tokens de hoje",
+    "Requêtes du jour": "Pedidos de hoje",
+    "Compté par Jarvis seulement : les requêtes faites ailleurs avec la même clé ne sont pas vues.": "Contado apenas pelo Jarvis: os pedidos feitos noutro lado com a mesma chave não são vistos.",
 });

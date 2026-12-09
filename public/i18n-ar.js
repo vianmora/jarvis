@@ -121,6 +121,7 @@ I18N_PACKS.ar = {
     "Partir d'un exemple": "البدء من مثال",
     "Des agents pensés pour ton ordinateur : ta fenêtre, ton presse-papiers, tes dossiers, tes réunions et tes notes. Tout reste modifiable avant d'enregistrer.": "وكلاء مصممون لحاسوبك: نافذتك، وحافظتك، ومجلداتك، واجتماعاتك، وملاحظاتك. يمكن تعديل كل شيء قبل الحفظ.",
     "Page blanche": "صفحة فارغة",
+    "Partir d'une page blanche": "ابدأ من صفحة فارغة",
     "Image invalide ou trop lourde.": "الصورة غير صالحة أو كبيرة جدًا.",
     "Personnalité trop longue (1000 caractères au plus).": "الشخصية طويلة جدًا (1000 حرف على الأكثر).",
     "Le découpage d'une tâche en étapes, le minuteur et le bilan du mode focus.": "تقسيم المهمة إلى خطوات، والمؤقت، وحصيلة وضع التركيز.",
@@ -2041,4 +2042,15 @@ Object.assign(I18N_PACKS.ar.strings, {
 });
 Object.assign(I18N_PACKS.ar.rules, {
     "^Impossible de joindre (.+)\\. Vérifie qu'il est lancé et que son serveur local est démarré\\.$": "تعذّر الاتصال بـ $1. تحقق من أنه يعمل وأن خادمه المحلي قد بدأ.",
+});
+Object.assign(I18N_PACKS.ar.strings, {
+    "Aujourd'hui, offre gratuite": "اليوم، الخطة المجانية",
+    "Requêtes :": "الطلبات:",
+    "Jetons :": "الرموز:",
+    "Cette minute :": "هذه الدقيقة:",
+    "requêtes": "طلبات",
+    "jetons": "رموز",
+    "Jetons du jour": "رموز اليوم",
+    "Requêtes du jour": "طلبات اليوم",
+    "Compté par Jarvis seulement : les requêtes faites ailleurs avec la même clé ne sont pas vues.": "يحسبها Jarvis فقط: لا يرى الطلبات المرسلة من مكان آخر بالمفتاح نفسه.",
 });

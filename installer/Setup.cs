@@ -12,11 +12,11 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Jarvis Setup")]
 [assembly: AssemblyProduct("Jarvis")]
-[assembly: AssemblyVersion("1.39.0.0")]
+[assembly: AssemblyVersion("1.40.0.0")]
 
 static class JarvisSetup
 {
-    public const string Version = "1.39.0";
+    public const string Version = "1.40.0";
     static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     public static readonly string Dest = Path.Combine(Local, "Programs", "Jarvis");
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Jarvis";
@@ -48,6 +48,7 @@ static class JarvisSetup
         { "focus.js", "focus.js" },
         { "notes-perso.js", "notes-perso.js" },
         { "stats.js", "stats.js" },
+        { "usage-counter.js", "usage-counter.js" },
         { "feedback.js", "feedback.js" },
         { "profile-source.js", "profile-source.js" },
         { "prompts.js", "prompts.js" },

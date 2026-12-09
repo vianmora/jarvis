@@ -121,6 +121,7 @@ I18N_PACKS.zh = {
     "Partir d'un exemple": "从示例开始",
     "Des agents pensés pour ton ordinateur : ta fenêtre, ton presse-papiers, tes dossiers, tes réunions et tes notes. Tout reste modifiable avant d'enregistrer.": "为你的电脑设计的助手：你的窗口、剪贴板、文件夹、会议和笔记。保存前都可以修改。",
     "Page blanche": "空白页",
+    "Partir d'une page blanche": "从空白页开始",
     "Image invalide ou trop lourde.": "图片无效或太大。",
     "Personnalité trop longue (1000 caractères au plus).": "个性描述太长（最多 1000 个字符）。",
     "Le découpage d'une tâche en étapes, le minuteur et le bilan du mode focus.": "把任务拆成步骤、计时器和专注模式的总结。",
@@ -2041,4 +2042,15 @@ Object.assign(I18N_PACKS.zh.strings, {
 });
 Object.assign(I18N_PACKS.zh.rules, {
     "^Impossible de joindre (.+)\\. Vérifie qu'il est lancé et que son serveur local est démarré\\.$": "无法连接 $1。请确认它已运行且其本地服务器已启动。",
+});
+Object.assign(I18N_PACKS.zh.strings, {
+    "Aujourd'hui, offre gratuite": "今日免费额度",
+    "Requêtes :": "请求：",
+    "Jetons :": "令牌：",
+    "Cette minute :": "这一分钟：",
+    "requêtes": "次请求",
+    "jetons": "个令牌",
+    "Jetons du jour": "今日令牌",
+    "Requêtes du jour": "今日请求",
+    "Compté par Jarvis seulement : les requêtes faites ailleurs avec la même clé ne sont pas vues.": "仅由 Jarvis 统计：用同一密钥在别处发出的请求不会计入。",
 });
