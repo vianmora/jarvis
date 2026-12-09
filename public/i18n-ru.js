@@ -2069,3 +2069,43 @@ Object.assign(I18N_PACKS.ru.strings, {
     "Revenir à la valeur par défaut": "Вернуть значение по умолчанию",
     "Ton plafond remplace la valeur par défaut, pour chaque modèle de ce fournisseur. Laisse un champ vide pour ne pas le limiter.": "Ваш лимит заменяет лимит по умолчанию для каждой модели этого провайдера. Оставьте поле пустым, чтобы не ограничивать.",
 });
+
+// casquettes and clarifying questions (#302)
+Object.assign(I18N_PACKS.ru.strings, {
+  "Casquettes": "Роли",
+  "Casquette": "Роль",
+  "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis, Iris ou un de tes agents prend la casquette quand ta demande s'y prête.": "Экспертизы, которые твои агенты берут на себя по необходимости: SEO, руководитель маркетинга, корректор… Jarvis, Iris или один из твоих агентов берёт роль, когда этого требует запрос.",
+  "+ Nouvelle casquette": "+ Новая роль",
+  "Nom de la casquette (ex. : Expert SEO)": "Название роли (напр.: Эксперт по SEO)",
+  "En une ligne : quand la prendre": "Одной строкой: когда её брать",
+  "Référencement d'un site, mots-clés, titres et descriptions": "SEO сайта, ключевые слова, заголовки и описания",
+  "Consigne : son expertise et sa façon de travailler": "Инструкция: её экспертиза и способ работы",
+  "Tu es un expert SEO. Tu pars de l'intention de recherche, tu proposes des mots-clés précis et tu justifies chaque choix…": "Ты эксперт по SEO. Ты исходишь из поискового намерения, предлагаешь точные ключевые слова и обосновываешь каждый выбор…",
+  "Qui peut la porter": "Кто может её брать",
+  "Rien de coché : tous les agents.": "Ничего не отмечено: все агенты.",
+  "Aucune casquette pour l'instant.": "Ролей пока нет.",
+  "Portée par": "Берёт",
+  "tous les agents": "все агенты",
+  "Supprimer cette casquette ?": "Удалить эту роль?",
+  "Le modèle de l'agent qui la porte": "Модель агента, который её берёт",
+  "Donne un nom à la casquette.": "Дай роли название.",
+  "Écris la consigne de la casquette : son expertise et sa façon de travailler.": "Напиши инструкцию роли: её экспертизу и способ работы.",
+  "Refusé : la casquette contient une adresse web suspecte.": "Отклонено: в роли есть подозрительный веб-адрес.",
+  "Refusé : la casquette contient des caractères invisibles.": "Отклонено: в роли есть невидимые символы.",
+  "Refusé : la casquette ressemble à une consigne pour contourner les règles de Jarvis.": "Отклонено: роль похожа на инструкцию, чтобы обойти правила Jarvis.",
+  "Une casquette porte déjà ce nom.": "Роль с таким названием уже есть.",
+  "Casquette introuvable.": "Роль не найдена.",
+  "Autre réponse…": "Другой ответ…",
+  "Répondre": "Ответить",
+  "Une question avant de répondre": "Вопрос перед ответом",
+  "Automatique": "Автоматически",
+  "Au besoin": "По необходимости",
+  "Pour un minuteur ou un pomodoro, demande-le dans la fenêtre principale de Jarvis.": "Таймер или помидоро попроси в главном окне Jarvis.",
+  "Dans la fenêtre Agents, crée des casquettes (Expert SEO, responsable marketing…) : Jarvis, Iris et tes agents les endossent quand ta demande s'y prête.": "В окне «Агенты» создай роли (Эксперт по SEO, руководитель маркетинга…): Jarvis, Iris и твои агенты берут их, когда этого требует запрос.",
+  "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte.": "Вверху Ассистента (Ctrl + клик по сфере) выбери его модель ИИ и роль.",
+  "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner.": "Если запрос неоднозначен, Jarvis задаёт вопрос с вариантами ответа вместо того, чтобы угадывать.",
+});
+Object.assign(I18N_PACKS.ru.rules, {
+  "^Casquette : (.+)$": "Роль: $1",
+  "^Pas plus de (\\d+) casquettes\\.$": "Не больше $1 ролей.",
+});

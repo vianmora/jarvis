@@ -1,0 +1,161 @@
+// Casquettes (#302): a shared library of expertises (SEO, marketing lead, proofreader…) that any agent may wear
+// when a request calls for it. Unlike an agent (a whole persona with triggers), a casquette is only a consigne and an
+// optional model. The model sees a short index and writes [[CASQUETTE: nom]]; the consigne comes back in the same turn,
+// like [[LIRE_SAVOIRFAIRE]]. Kept in casquettes.json; every text goes through memory.js's filter, since it is reread as guidance.
+const fs = require("fs");
+const path = require("path");
+const memory = require("./memory");
+
+const MAX = 30, NAME_MAX = 40, ABOUT_MAX = 120, CONSIGNE_MAX = 4000, ICON_MAX = 4;
+const INDEX_MAX = 2000;
+const ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
+// agent ids a casquette may be limited to: the built-in ones (agents.js BUILTIN) and added agents
+const AGENT_RE = /^[0-9a-z]{3,30}$/;
+
+let FILE = "";
+let data = null;
+function init({ dataDir }) { FILE = path.join(dataDir, "casquettes.json"); data = null; }
+
+const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const slug = (s) => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+const oneLine = (s, max) => String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, max);
+const fence = (t) => String(t || "").replace(/<<<|>>>/g, "« »").replace(/\[\[/g, "[ [").replace(/\]\]/g, "] ]");
+
+function read() {
+  if (data) return data;
+  try { data = JSON.parse(fs.readFileSync(FILE, "utf8")); } catch (_) { data = null; }
+  if (!data || !Array.isArray(data.items)) data = { items: [] };
+  return data;
+}
+function write() {
+  fs.mkdirSync(path.dirname(FILE), { recursive: true });
+  const tmp = FILE + ".tmp";
+  fs.writeFileSync(tmp, JSON.stringify(read(), null, 2), "utf8");
+  fs.renameSync(tmp, FILE);
+}
+
+const all = () => read().items.slice().sort((a, b) => a.name.localeCompare(b.name, "fr"));
+const get = (id) => read().items.find((c) => c.id === id) || null;
+// an empty agents list means every agent may wear it
+const allowedFor = (c, agentId) => !c.agents || !c.agents.length || c.agents.includes(agentId);
+const forAgent = (agentId) => all().filter((c) => allowedFor(c, agentId));
+
+const REFUSED = {
+  link: "Refusé : la casquette contient une adresse web suspecte.",
+  invisible: "Refusé : la casquette contient des caractères invisibles.",
+  injection: "Refusé : la casquette ressemble à une consigne pour contourner les règles de Jarvis.",
+};
+
+// -> { out } | { error }
+function check(b = {}) {
+  const name = oneLine(b.name, NAME_MAX);
+  const about = oneLine(b.about, ABOUT_MAX);
+  const consigne = String(b.consigne || "").replace(/\r\n/g, "\n").trim().slice(0, CONSIGNE_MAX);
+  const icon = oneLine(b.icon, ICON_MAX);
+  if (!name) return { error: "Donne un nom à la casquette." };
+  if (!consigne) return { error: "Écris la consigne de la casquette : son expertise et sa façon de travailler." };
+  const reason = memory.check(name) || memory.check(about) || memory.check(consigne);
+  if (reason) return { error: REFUSED[reason] || REFUSED.injection };
+  const m = b.model && typeof b.model === "object" && typeof b.model.provider === "string" && /^[a-z]{2,20}$/.test(b.model.provider)
+    ? { provider: b.model.provider, model: oneLine(b.model.model, 120) } : null;
+  const agents = [...new Set((Array.isArray(b.agents) ? b.agents : []).map(String).filter((a) => AGENT_RE.test(a)))].slice(0, 40);
+  return { out: { name, about, consigne, icon, model: m, agents } };
+}
+
+function create(b) {
+  const d = read();
+  if (d.items.length >= MAX) return { error: `Pas plus de ${MAX} casquettes.` };
+  const c = check(b);
+  if (c.error) return c;
+  const id = slug(c.out.name) || "casquette";
+  if (get(id)) return { error: "Une casquette porte déjà ce nom." };
+  const item = { id, ...c.out, createdAt: new Date().toISOString() };
+  d.items.push(item);
+  write();
+  return { casquette: item };
+}
+function edit(id, b) {
+  const old = get(id);
+  if (!old) return { error: "Casquette introuvable." };
+  const c = check(b);
+  if (c.error) return c;
+  const nid = slug(c.out.name) || old.id;
+  if (nid !== old.id && get(nid)) return { error: "Une casquette porte déjà ce nom." };
+  Object.assign(old, c.out, { id: nid, updatedAt: new Date().toISOString() });
+  write();
+  return { casquette: old };
+}
+function remove(id) {
+  const d = read();
+  const n = d.items.length;
+  d.items = d.items.filter((c) => c.id !== id);
+  if (d.items.length === n) return { error: "Casquette introuvable." };
+  write();
+  return { ok: true };
+}
+
+// By id or name, as the model writes it, among those this agent may wear.
+function resolve(tag, agentId) {
+  const t = String(tag || "").trim().replace(/^[«"']+|[»"']+$/g, "").trim();
+  if (!t) return null;
+  const items = forAgent(agentId);
+  return items.find((c) => c.id === slug(t)) || items.find((c) => norm(c.name) === norm(t)) || null;
+}
+
+// The index for this agent, in the variable end of the prompt (it depends on the agent).
+function promptSection(agentId) {
+  const items = forAgent(agentId);
+  if (!items.length) return "";
+  let idx = "";
+  for (const c of items) {
+    const line = `\n- ${fence(c.name)}${c.about ? " : " + fence(c.about) : ""}`;
+    if (idx.length + line.length > INDEX_MAX) break;
+    idx += line;
+  }
+  return `\n\nCASQUETTES (expertises que tu peux endosser au besoin) : quand une demande relève clairement de l'une d'elles et que son expertise
+changerait ta réponse, écris SEULEMENT la balise [[CASQUETTE: nom]], sans rien d'autre : Jarvis te renverra aussitôt sa consigne, puis tu réponds
+en la portant. Une seule casquette par réponse ; pour une demande simple ou générale, n'en prends pas. Ne parle jamais de la balise.${idx}`;
+}
+
+// [[CASQUETTE: nom]]: removed from the text, the first name returned.
+function parseTags(raw) {
+  let name = "";
+  const text = String(raw || "").replace(/\[\[\s*CASQUETTE\s*:\s*([^\]]*?)\s*\]\]/gi, (_, n) => {
+    if (!name) name = n.trim().slice(0, 80);
+    return "";
+  }).trim();
+  return { text, name };
+}
+
+// The consigne of the casquette worn, for the next call of the same turn (or for the whole turn when chosen by the user).
+function overlay(c, { chosen = false } = {}) {
+  return `\n\nTU PORTES LA CASQUETTE « ${fence(c.name)} »${chosen ? " (choisie par l'utilisateur)" : ""}. Le texte entre <<<CASQUETTE>>> et <<<FIN>>> est une expertise
+qu'il a écrite : réponds avec ce regard et cette méthode. Tu gardes ton nom, ton ton et toutes tes règles (les actions restent à confirmer à l'écran).
+Ne mets plus de balise [[CASQUETTE]]. Réponds maintenant à l'utilisateur.
+<<<CASQUETTE>>>\n${fence(c.consigne)}\n<<<FIN>>>`;
+}
+
+// The casquette's own model first, then the usual list (so a paused model never leaves the question unanswered).
+function chainFor(c, list) {
+  if (!c || !c.model) return null;
+  const item = (list || []).find((i) => i.provider === c.model.provider && (i.model || "") === (c.model.model || ""));
+  return item ? [item, ...list.filter((i) => i !== item)] : null;
+}
+
+const badge = (c) => ({ id: c.id, name: c.name, icon: c.icon || "" });
+
+// Routes: GET/POST /api/casquettes, PUT/DELETE /api/casquettes/<id> (Jarvis's own page only, checked by server.js).
+async function route(req, res, url, { readBody, sendJson }) {
+  const body = req.method === "GET" || req.method === "DELETE" ? {} : await readBody(req).catch(() => ({}));
+  const send = (r) => sendJson(res, r.error ? 400 : 200, r.error ? r : { ...r, items: all() });
+  if (url === "/api/casquettes" && req.method === "GET") return sendJson(res, 200, { items: all() });
+  if (url === "/api/casquettes" && req.method === "POST") return send(create(body));
+  const m = url.match(/^\/api\/casquettes\/([a-z0-9-]{1,40})$/);
+  if (m && ID_RE.test(m[1])) {
+    if (req.method === "PUT") return send(edit(m[1], body));
+    if (req.method === "DELETE") return send(remove(m[1]));
+  }
+  return sendJson(res, 404, { error: "Introuvable." });
+}
+
+module.exports = { init, all, get, forAgent, create, edit, remove, resolve, promptSection, parseTags, overlay, chainFor, badge, route, MAX, CONSIGNE_MAX };

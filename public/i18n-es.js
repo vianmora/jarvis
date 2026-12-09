@@ -2069,3 +2069,43 @@ Object.assign(I18N_PACKS.es.strings, {
     "Revenir à la valeur par défaut": "Volver al valor predeterminado",
     "Ton plafond remplace la valeur par défaut, pour chaque modèle de ce fournisseur. Laisse un champ vide pour ne pas le limiter.": "Tu límite sustituye al predeterminado, para cada modelo de este proveedor. Deja un campo vacío para no limitarlo.",
 });
+
+// casquettes and clarifying questions (#302)
+Object.assign(I18N_PACKS.es.strings, {
+  "Casquettes": "Gorras",
+  "Casquette": "Gorra",
+  "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis, Iris ou un de tes agents prend la casquette quand ta demande s'y prête.": "Especialidades que tus agentes se ponen cuando hace falta: SEO, responsable de marketing, corrector… Jarvis, Iris o uno de tus agentes se pone la gorra cuando tu petición lo pide.",
+  "+ Nouvelle casquette": "+ Nueva gorra",
+  "Nom de la casquette (ex. : Expert SEO)": "Nombre de la gorra (p. ej.: Experto SEO)",
+  "En une ligne : quand la prendre": "En una línea: cuándo ponérsela",
+  "Référencement d'un site, mots-clés, titres et descriptions": "Posicionamiento de un sitio, palabras clave, títulos y descripciones",
+  "Consigne : son expertise et sa façon de travailler": "Consigna: su especialidad y su forma de trabajar",
+  "Tu es un expert SEO. Tu pars de l'intention de recherche, tu proposes des mots-clés précis et tu justifies chaque choix…": "Eres un experto en SEO. Partes de la intención de búsqueda, propones palabras clave precisas y justificas cada elección…",
+  "Qui peut la porter": "Quién puede llevarla",
+  "Rien de coché : tous les agents.": "Nada marcado: todos los agentes.",
+  "Aucune casquette pour l'instant.": "Todavía no hay gorras.",
+  "Portée par": "La lleva",
+  "tous les agents": "todos los agentes",
+  "Supprimer cette casquette ?": "¿Eliminar esta gorra?",
+  "Le modèle de l'agent qui la porte": "El modelo del agente que la lleva",
+  "Donne un nom à la casquette.": "Ponle un nombre a la gorra.",
+  "Écris la consigne de la casquette : son expertise et sa façon de travailler.": "Escribe la consigna de la gorra: su especialidad y su forma de trabajar.",
+  "Refusé : la casquette contient une adresse web suspecte.": "Rechazado: la gorra contiene una dirección web sospechosa.",
+  "Refusé : la casquette contient des caractères invisibles.": "Rechazado: la gorra contiene caracteres invisibles.",
+  "Refusé : la casquette ressemble à une consigne pour contourner les règles de Jarvis.": "Rechazado: la gorra parece una consigna para saltarse las reglas de Jarvis.",
+  "Une casquette porte déjà ce nom.": "Ya hay una gorra con este nombre.",
+  "Casquette introuvable.": "Gorra no encontrada.",
+  "Autre réponse…": "Otra respuesta…",
+  "Répondre": "Responder",
+  "Une question avant de répondre": "Una pregunta antes de responder",
+  "Automatique": "Automático",
+  "Au besoin": "Cuando haga falta",
+  "Pour un minuteur ou un pomodoro, demande-le dans la fenêtre principale de Jarvis.": "Para un temporizador o un pomodoro, pídelo en la ventana principal de Jarvis.",
+  "Dans la fenêtre Agents, crée des casquettes (Expert SEO, responsable marketing…) : Jarvis, Iris et tes agents les endossent quand ta demande s'y prête.": "En la ventana Agentes, crea gorras (Experto SEO, responsable de marketing…): Jarvis, Iris y tus agentes se las ponen cuando tu petición lo pide.",
+  "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte.": "Arriba en el Asistente (Ctrl + clic en la esfera), elige su modelo de IA y la gorra que lleva.",
+  "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner.": "Cuando tu petición es ambigua, Jarvis te hace una pregunta con respuestas para pulsar, en lugar de adivinar.",
+});
+Object.assign(I18N_PACKS.es.rules, {
+  "^Casquette : (.+)$": "Gorra: $1",
+  "^Pas plus de (\\d+) casquettes\\.$": "No más de $1 gorras.",
+});

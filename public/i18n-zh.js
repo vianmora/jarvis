@@ -2069,3 +2069,43 @@ Object.assign(I18N_PACKS.zh.strings, {
     "Revenir à la valeur par défaut": "恢复默认值",
     "Ton plafond remplace la valeur par défaut, pour chaque modèle de ce fournisseur. Laisse un champ vide pour ne pas le limiter.": "你的上限会替代默认值，适用于该服务商的每个模型。留空表示不限制。",
 });
+
+// casquettes and clarifying questions (#302)
+Object.assign(I18N_PACKS.zh.strings, {
+  "Casquettes": "角色",
+  "Casquette": "角色",
+  "Des expertises que tes agents endossent au besoin : SEO, responsable marketing, relecteur… Jarvis, Iris ou un de tes agents prend la casquette quand ta demande s'y prête.": "你的智能体在需要时戴上的专业身份：SEO、市场负责人、校对……当你的请求需要时，Jarvis、Iris 或你的某个智能体会戴上这顶帽子。",
+  "+ Nouvelle casquette": "+ 新建角色",
+  "Nom de la casquette (ex. : Expert SEO)": "角色名称（例如：SEO 专家）",
+  "En une ligne : quand la prendre": "一句话说明：何时使用",
+  "Référencement d'un site, mots-clés, titres et descriptions": "网站 SEO、关键词、标题和描述",
+  "Consigne : son expertise et sa façon de travailler": "指令：它的专业领域和工作方式",
+  "Tu es un expert SEO. Tu pars de l'intention de recherche, tu proposes des mots-clés précis et tu justifies chaque choix…": "你是一名 SEO 专家。你从搜索意图出发，提出精确的关键词，并说明每个选择的理由……",
+  "Qui peut la porter": "谁可以使用",
+  "Rien de coché : tous les agents.": "未勾选：所有智能体。",
+  "Aucune casquette pour l'instant.": "还没有角色。",
+  "Portée par": "使用者",
+  "tous les agents": "所有智能体",
+  "Supprimer cette casquette ?": "删除这个角色？",
+  "Le modèle de l'agent qui la porte": "使用它的智能体的模型",
+  "Donne un nom à la casquette.": "给角色起个名字。",
+  "Écris la consigne de la casquette : son expertise et sa façon de travailler.": "写下角色的指令：它的专业领域和工作方式。",
+  "Refusé : la casquette contient une adresse web suspecte.": "已拒绝：角色包含可疑的网址。",
+  "Refusé : la casquette contient des caractères invisibles.": "已拒绝：角色包含不可见字符。",
+  "Refusé : la casquette ressemble à une consigne pour contourner les règles de Jarvis.": "已拒绝：角色看起来像是绕过 Jarvis 规则的指令。",
+  "Une casquette porte déjà ce nom.": "已有同名角色。",
+  "Casquette introuvable.": "找不到角色。",
+  "Autre réponse…": "其他回答……",
+  "Répondre": "回答",
+  "Une question avant de répondre": "回答前先问一个问题",
+  "Automatique": "自动",
+  "Au besoin": "按需",
+  "Pour un minuteur ou un pomodoro, demande-le dans la fenêtre principale de Jarvis.": "计时器或番茄钟请在 Jarvis 主窗口中提出。",
+  "Dans la fenêtre Agents, crée des casquettes (Expert SEO, responsable marketing…) : Jarvis, Iris et tes agents les endossent quand ta demande s'y prête.": "在“智能体”窗口中创建角色（SEO 专家、市场负责人……）：当你的请求需要时，Jarvis、Iris 和你的智能体会使用它们。",
+  "En haut de l'Assistant (Ctrl + clic sur la sphère), choisis son modèle d'IA et la casquette qu'il porte.": "在助手顶部（按住 Ctrl 点击小球），选择它的 AI 模型和所用角色。",
+  "Quand ta demande est ambiguë, Jarvis te pose une question avec des réponses à cliquer, plutôt que de deviner.": "当你的请求不明确时，Jarvis 会提出一个带可点击答案的问题，而不是瞎猜。",
+});
+Object.assign(I18N_PACKS.zh.rules, {
+  "^Casquette : (.+)$": "角色：$1",
+  "^Pas plus de (\\d+) casquettes\\.$": "角色最多 $1 个。",
+});

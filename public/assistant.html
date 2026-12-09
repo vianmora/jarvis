@@ -37,6 +37,11 @@
     .asst-bar .icon-btn.on { border-color: var(--accent); color: var(--accent); }
     .asst-dots { align-self: flex-start; color: var(--muted); font-size: var(--taille-13); }
     .asst-zoom { position: fixed; inset: 0; background: var(--couleur-encre-voile-25); display: flex; align-items: flex-start; justify-content: center; overflow: auto; padding: var(--espace-16); z-index: 5; cursor: zoom-out; }
+    .asst-opts { display: flex; gap: var(--espace-12); padding: var(--espace-6) var(--espace-16); border-bottom: var(--trait-1) solid var(--line); background: var(--fond-surface); font-size: var(--taille-12); color: var(--muted); }
+    .asst-opts label { display: flex; align-items: center; gap: var(--espace-6); min-width: 0; flex: 1; }
+    .asst-opts select { min-width: 0; flex: 1; font: inherit; font-size: var(--taille-12); padding: var(--espace-4) var(--espace-6); border: var(--trait-1) solid var(--line); border-radius: var(--arrondi-8); background: var(--fond-surface); color: var(--ink); }
+    .asst-log .msg.memo { align-self: flex-start; max-width: 92%; }
+    .asst-log .ask-card, .asst-log .tool-card { max-width: 100%; }
     .asst-zoom img { max-width: 100%; border-radius: var(--arrondi-8); box-shadow: var(--shadow); }
   </style>
 </head>
@@ -46,6 +51,10 @@
     <div class="asst-who"><b id="asst-name" data-noi18n>Iris</b><small>Assistant de fenêtre</small></div>
     <button type="button" id="asst-forget" class="link-btn" title="Oublier la capture de cette fenêtre">Oublier</button>
   </header>
+  <div class="asst-opts">
+    <label><span>Modèle</span><select id="asst-model" data-noi18n></select></label>
+    <label><span>Casquette</span><select id="asst-casq"></select></label>
+  </div>
   <section class="asst-ctx" id="asst-ctx">
     <img id="asst-thumb" alt="" hidden />
     <div class="asst-ctx-text">
@@ -71,6 +80,7 @@
   <script src="/i18n.js"></script>
   <script src="/platform.js"></script>
   <script src="/identity.js"></script>
+  <script src="/ask-card.js"></script>
   <script src="/assistant-ui.js"></script>
 </body>
 </html>
