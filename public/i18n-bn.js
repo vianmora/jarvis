@@ -2043,3 +2043,14 @@ Object.assign(I18N_PACKS.bn.strings, {
 Object.assign(I18N_PACKS.bn.rules, {
     "^Impossible de joindre (.+)\\. Vérifie qu'il est lancé et que son serveur local est démarré\\.$": "$1-এ পৌঁছানো যাচ্ছে না। এটি চালু আছে এবং এর লোকাল সার্ভার শুরু হয়েছে কি না দেখুন।",
 });
+Object.assign(I18N_PACKS.bn.strings, {
+    "Aujourd'hui, offre gratuite": "আজ, বিনামূল্যের প্ল্যান",
+    "Requêtes :": "অনুরোধ:",
+    "Jetons :": "টোকেন:",
+    "Cette minute :": "এই মিনিটে:",
+    "requêtes": "অনুরোধ",
+    "jetons": "টোকেন",
+    "Jetons du jour": "আজকের টোকেন",
+    "Requêtes du jour": "আজকের অনুরোধ",
+    "Compté par Jarvis seulement : les requêtes faites ailleurs avec la même clé ne sont pas vues.": "শুধু Jarvis গণনা করে: একই কী দিয়ে অন্য কোথাও করা অনুরোধ দেখা যায় না।",
+});

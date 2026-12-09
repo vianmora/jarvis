@@ -2043,3 +2043,14 @@ Object.assign(I18N_PACKS.es.strings, {
 Object.assign(I18N_PACKS.es.rules, {
     "^Impossible de joindre (.+)\\. Vérifie qu'il est lancé et que son serveur local est démarré\\.$": "No se puede contactar con $1. Comprueba que está abierto y que su servidor local está iniciado.",
 });
+Object.assign(I18N_PACKS.es.strings, {
+    "Aujourd'hui, offre gratuite": "Hoy, plan gratuito",
+    "Requêtes :": "Solicitudes:",
+    "Jetons :": "Tokens:",
+    "Cette minute :": "Este minuto:",
+    "requêtes": "solicitudes",
+    "jetons": "tokens",
+    "Jetons du jour": "Tokens de hoy",
+    "Requêtes du jour": "Solicitudes de hoy",
+    "Compté par Jarvis seulement : les requêtes faites ailleurs avec la même clé ne sont pas vues.": "Contado solo por Jarvis: no ve las solicitudes hechas en otro sitio con la misma clave.",
+});

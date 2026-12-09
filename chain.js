@@ -446,6 +446,10 @@ function statesFor(dataDir) {
 // switchAll: any failure moves on (transcription and dictation); otherwise only the kinds in SWITCH do.
 // Returns { ok: true, item, ... }, the first real failure, or { paused: true, until } when every model is paused,
 // or { empty: true } when the list is empty.
+// Called once per real request with the item and the tokens the service reported (usage-counter.js, #286).
+let usageHook = null;
+const setUsageHook = (fn) => { usageHook = fn; };
+
 async function run(items, attempt, { states = null, keyPrint = () => "", deadline = Infinity, minLeft = 4000, now = Date.now, switchAll = false } = {}) {
   if (!items.length) return { empty: true };
   let first = null, firstMissing = null, until = null;
@@ -457,6 +461,7 @@ async function run(items, attempt, { states = null, keyPrint = () => "", deadlin
       continue;
     }
     const r = (await attempt(item)) || { status: 0 };
+    if (usageHook && (r.ok || r.status) && !r.missing) { try { usageHook(item, r.usage ? (r.usage.prompt || 0) + (r.usage.out || 0) : 0); } catch (_) {} }
     if (r.ok) { if (states) states.success(item, r.headers, keyPrint(item)); return { ...r, item }; }
     const c = classify(item, r, now());
     if (states) states.failure(item, c, keyPrint(item));
@@ -472,5 +477,5 @@ module.exports = {
   compatible, normalizeItem, normalizeList, listsOf, migrate, legacyChat, legacyTranscription, legacyDictation,
   withItems, withoutProvider, withoutInstance, customKeyName, withHead, toOldChain, fromOldEntries, engineOf, namedProvider,
   baseOf, hostOf, isLocal, labelOf, nameOf, itemKey, sameItem, keyFor, fingerprint,
-  parseReset, exhausted, nextPacificMidnight, classify, noAccess, paidOnly, createStates, statesFor, run, SWITCH,
+  parseReset, exhausted, nextPacificMidnight, classify, noAccess, paidOnly, createStates, statesFor, run, setUsageHook, SWITCH,
 };

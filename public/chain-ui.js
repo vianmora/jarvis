@@ -29,8 +29,11 @@
         keyHelp: p.keyHelp || "",
         baseUrl: p.baseUrl || "",
         credit: p.credit || null,
+        // one entry per saved address of "custom" and "ollama" (#284)
+        instances: Array.isArray(p.instances) ? p.instances.map((x) => ({ baseUrl: String(x.baseUrl || ""), keyState: x.keyState || (x.hasKey ? "ok" : "none"), detected: !!x.detected, usage: Array.isArray(x.usage) ? x.usage : [] })) : null,
+        usage: Array.isArray(p.usage) ? p.usage : [],
       })),
-      chains: {}, compatible: {}, states: {},
+      chains: {}, compatible: {}, states: {}, stateItems: [],
       local: r.local || {},
     };
     // each item carries its own state; older drafts sent a separate map keyed "provider:model"
@@ -43,7 +46,10 @@
     for (const u of USES) {
       ai.chains[u] = (chains[u] || []).map(entry);
       ai.compatible[u] = ((r.compatible || {})[u] || []).map(entry);
-      for (const e of chains[u] || []) { const x = stateOf(e.state); if (x) ai.states[String(e.provider) + ":" + String(e.model || "")] = x; }
+      for (const e of chains[u] || []) {
+        const x = stateOf(e.state);
+        if (x) { ai.states[String(e.provider) + ":" + String(e.model || "")] = x; ai.stateItems.push({ provider: String(e.provider), baseUrl: String(e.baseUrl || ""), state: x }); }
+      }
     }
     return ai;
   }
@@ -161,18 +167,23 @@
 
   // Price of a model in a list row: "Gratuit" inside a free tier, else the catalog's price; the details on hover.
   const UNIT = { tokens: "par million de jetons (envoyés / écrits)", min: "par minute d'audio", hour: "par heure d'audio" };
-  function costEl(e) {
+  // { price, free, info } of a model: the short price, whether it is free, and the details for a tooltip.
+  function costOf(e) {
     if (!window.AiCatalog) return null;
     const p = AiCatalog.priceOf(e.provider, e.model);
     const paid = p && (p.in || p.out || p.min || p.hour) ? AiCatalog.priceText(p) + " " + t(UNIT[p.min != null ? "min" : p.hour != null ? "hour" : "tokens"]) : "";
     const more = (p && p.approx ? " " + t("Prix du modèle le plus récent de cette famille.") : "") + (p && p.from2027 ? " " + t("Prix doublé à partir du 1er janvier 2027.") : "");
     if (AiCatalog.isFree(e)) {
-      const title = t(e.provider === "chrome" || e.provider === "local" || e.provider === "ollama" ? "Gratuit : tourne sur ton ordinateur ou dans Chrome." : "Gratuit dans les limites de l'offre gratuite.")
+      const info = t(e.provider === "chrome" || e.provider === "local" || e.provider === "ollama" ? "Gratuit : tourne sur ton ordinateur ou dans Chrome." : "Gratuit dans les limites de l'offre gratuite.")
         + (paid ? " " + t("Avec un compte payant :") + " " + paid + "." + more : "");
-      return el("span", { className: "ai-cost free", textContent: "Gratuit", title });
+      return { price: "Gratuit", free: true, info };
     }
-    if (!paid) return null;
-    return el("span", { className: "ai-cost", textContent: AiCatalog.priceText(p), title: paid + "." + more, dataset: { noi18n: "" } });
+    return paid ? { price: AiCatalog.priceText(p), free: false, info: paid + "." + more } : null;
+  }
+  function costEl(e) {
+    const c = costOf(e);
+    if (!c) return null;
+    return el("span", { className: "ai-cost" + (c.free ? " free" : ""), textContent: c.price, title: c.info, ...(c.free ? {} : { dataset: { noi18n: "" } }) });
   }
 
   function modelLabel(e) {
@@ -193,7 +204,7 @@
   const isQuota = (s) => !!s && s.state === "paused" && QUOTA.has(s.reason) && s.until > Date.now();
 
   function mount(root, { welcome = false, onChange } = {}) {
-    let ai = null, tab = "dictation", adding = null, menuOpen = false, dragging = false, trMode = "chunks";
+    let ai = null, tab = "dictation", adding = null, addingUrl = "", menuOpen = false, dragging = false, trMode = "chunks";
     let saving = Promise.resolve();
     const box = el("div", { className: "ai-flow" + (welcome ? " ai-welcome" : "") });
     const live = el("p", { className: "sr-only", "aria-live": "polite" });
@@ -274,45 +285,85 @@
     // ---------- 1. the AIs added ----------
     function renderAdded() {
       const list = el("div", { className: "ai-cards" });
-      for (const p of ai.providers.filter((x) => x.added && AiSetup.AIS[x.id])) list.append(renderCard(p));
+      for (const p of ai.providers.filter((x) => x.added && AiSetup.AIS[x.id])) {
+        if (p.instances) for (const inst of p.instances) list.append(renderCard(p, inst));
+        else list.append(renderCard(p));
+      }
       if (ai.local.installed && !welcome) {
         list.append(withInfo(el("div", { className: "ai-card" }, logo("local"),
           el("div", { className: "ai-card-text" }, el("span", { className: "ai-card-name" }, el("strong", { textContent: "Ce PC (whisper.cpp)" }), capsEl("local")), el("span", { className: "ai-card-state ok", textContent: "Reconnu sur ce PC · aucune clé nécessaire" }))), "local"));
       }
       return list;
     }
-    function renderCard(p) {
+    // States of the models of one provider, or of one of its addresses (an Ollama item without address is the default one)
+    const mineOf = (p, inst) => ai.stateItems.filter((x) => x.provider === p.id && (!inst || (x.baseUrl || (p.id === "ollama" ? OLLAMA_URL : "")) === inst.baseUrl));
+    // Small bar under a card (#286): today's requests or tokens against the busiest known free-tier limit; none when no limit is known.
+    function usageEl(p, inst) {
+      if (!window.AiCatalog || !AiCatalog.limitsOf) return null;
+      const used = (inst || p).usage || [];
+      const url = inst ? inst.baseUrl : "";
+      const models = new Set(used.map((u) => u.model));
+      for (const u of USES) for (const e of ai.chains[u]) if (e.provider === p.id && (!inst || (e.baseUrl || (p.id === "ollama" ? OLLAMA_URL : "")) === url)) models.add(e.model);
+      let best = null;
+      for (const model of models) {
+        const lim = AiCatalog.limitsOf({ provider: p.id, model, paid: (ai.chains.chat.concat(ai.chains.transcription, ai.chains.dictation).find((e) => e.provider === p.id && e.model === model) || {}).paid });
+        if (!lim) continue;
+        const u = used.find((x) => x.model === model) || { requests: 0, tokens: 0, minuteRequests: 0, minuteTokens: 0 };
+        const parts = [["requests", "requestsDay"], ["tokens", "tokensDay"]].filter(([, l]) => lim[l]).map(([k, l]) => ({ kind: k, used: u[k] || 0, max: lim[l] }));
+        const top = parts.reduce((a, b) => (b.used / b.max > a.used / a.max ? b : a));
+        if (!best || top.used / top.max > best.top.used / best.top.max) best = { model, lim, u, top };
+      }
+      if (!best) return null;
+      const { model, lim, u, top } = best;
+      const pct = Math.min(100, Math.round((top.used / top.max) * 100));
+      const nf = (n) => Number(n).toLocaleString(LOCALE);
+      const lines = [t("Aujourd'hui, offre gratuite") + " (" + model + ")",
+        t("Requêtes :") + " " + nf(u.requests) + " / " + nf(lim.requestsDay),
+        ...(lim.tokensDay ? [t("Jetons :") + " " + nf(u.tokens) + " / " + nf(lim.tokensDay)] : []),
+        ...(lim.requestsMinute ? [t("Cette minute :") + " " + nf(u.minuteRequests) + " / " + nf(lim.requestsMinute) + " " + t("requêtes")] : []),
+        t("Compté par Jarvis seulement : les requêtes faites ailleurs avec la même clé ne sont pas vues.")];
+      const bar = el("div", { className: "ai-usage" + (pct >= 100 ? " full" : pct >= 80 ? " warn" : ""), title: lines.join("\n"), role: "meter", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(pct), "aria-label": t(top.kind === "tokens" ? "Jetons du jour" : "Requêtes du jour") },
+        el("div", { className: "ai-usage-track" }, el("span", { style: "width:" + pct + "%" })),
+        el("span", { className: "ai-usage-text", textContent: nf(top.used) + " / " + nf(top.max) + " " + t(top.kind === "tokens" ? "jetons" : "requêtes"), dataset: { noi18n: "" } }));
+      return bar;
+    }
+    function renderCard(p, inst) {
       const meta = AiSetup.metaOf(p.id);
-      const name = p.id === "custom" && p.baseUrl ? el("strong", { textContent: AiSetup.placeOf({ provider: "custom", baseUrl: p.baseUrl }).name, dataset: { noi18n: "" } })
-        : p.id === "ollama" && p.baseUrl ? el("strong", {}, el("span", { textContent: meta.name }), " · ", el("span", { textContent: localName(p.baseUrl), dataset: { noi18n: "" } }))
+      const url = inst ? inst.baseUrl : p.baseUrl;
+      const name = p.id === "custom" && url ? el("strong", { textContent: AiSetup.placeOf({ provider: "custom", baseUrl: url }).name, dataset: { noi18n: "" } })
+        : p.id === "ollama" && url ? el("strong", {}, el("span", { textContent: meta.name }), " · ", el("span", { textContent: localName(url), dataset: { noi18n: "" } }))
         : el("strong", { textContent: meta.name });
       // most severe state of this provider's models (#262): a blocked key, then any other pause (overload...)
-      const mine = Object.entries(ai.states).filter(([k]) => k.startsWith(p.id + ":")).map(([, s]) => s);
+      const mine = mineOf(p, inst).map((x) => x.state);
+      const keyState = inst ? inst.keyState : p.keyState;
+      const detected = inst ? inst.detected : p.detected;
       const keyBlocked = mine.some((s) => s.state === "key");
       const pausedUntil = mine.reduce((m, s) => (s.state === "paused" && !isQuota(s) && s.until > Date.now() ? Math.max(m, s.until) : m), 0);
-      const state = p.keyState === "refused" ? el("span", { className: "ai-card-state bad", textContent: "Clé refusée" })
+      const state = keyState === "refused" ? el("span", { className: "ai-card-state bad", textContent: "Clé refusée" })
         : keyBlocked ? el("span", { className: "ai-card-state bad", textContent: "Clé bloquée : Jarvis passe aux autres IA" })
         : pausedUntil ? el("span", { className: "ai-card-state wait" }, el("span", { textContent: "En pause jusqu'à" }), " ", el("span", { textContent: untilText(pausedUntil), dataset: { noi18n: "" } }))
-        : p.detected || p.id === "ollama" ? el("span", { className: "ai-card-state ok", textContent: "Reconnu sur ce PC · aucune clé nécessaire" })
+        : detected || p.id === "ollama" ? el("span", { className: "ai-card-state ok", textContent: "Reconnu sur ce PC · aucune clé nécessaire" })
         : el("span", { className: "ai-card-state ok", textContent: "Clé enregistrée ✓" });
       const text = el("div", { className: "ai-card-text" }, el("span", { className: "ai-card-name" }, name, capsEl(p.id)), state);
       const c = p.credit;
       if (c && c.remaining != null) text.append(el("span", { className: "ai-card-state" }, el("span", { textContent: "Crédit restant :" }), " ", el("span", { textContent: "$" + Number(c.remaining).toLocaleString(LOCALE, { maximumFractionDigits: 2 }), dataset: { noi18n: "" } })));
       else if (c && c.freeRequestsLeft != null) text.append(el("span", { className: "ai-card-state" }, el("span", { textContent: "Requêtes gratuites restantes aujourd'hui :" }), " ", el("span", { textContent: String(c.freeRequestsLeft), dataset: { noi18n: "" } })));
       // latest end of a quota pause among this provider's models
-      const until = Object.entries(ai.states).reduce((m, [k, s]) => (k.startsWith(p.id + ":") && isQuota(s) ? Math.max(m, s.until) : m), 0);
+      const until = mine.reduce((m, s) => (isQuota(s) ? Math.max(m, s.until) : m), 0);
       if (until) text.append(el("span", { className: "ai-card-state wait" }, el("span", { textContent: "Quota atteint : Jarvis passe aux autres IA jusqu'à" }), " ", el("span", { textContent: untilText(until), dataset: { noi18n: "" } })));
+      const usageBar = usageEl(p, inst);
+      if (usageBar) text.append(usageBar);
       const card = withInfo(el("div", { className: "ai-card" }, logo(p.id), text), p.id);
-      if (p.keyState === "refused" || keyBlocked) {
-        const change = el("button", { type: "button", className: "link-btn", textContent: "Changer la clé", dataset: { focus: "change-" + p.id } });
-        change.addEventListener("click", () => openAdd(p.id));
+      if (keyState === "refused" || keyBlocked) {
+        const change = el("button", { type: "button", className: "link-btn", textContent: "Changer la clé", dataset: { focus: "change-" + p.id + (inst ? "-" + inst.baseUrl : "") } });
+        change.addEventListener("click", () => openAdd(p.id, inst ? inst.baseUrl : ""));
         card.append(change);
       }
-      const remove = el("button", { type: "button", className: "pill-btn ai-remove", textContent: "Retirer", dataset: { focus: "remove-" + p.id } });
+      const remove = el("button", { type: "button", className: "pill-btn ai-remove", textContent: "Retirer", dataset: { focus: "remove-" + p.id + (inst ? "-" + inst.baseUrl : "") } });
       remove.addEventListener("click", async () => {
         if (remove.dataset.armed !== "1") { remove.dataset.armed = "1"; remove.textContent = "Confirmer"; return; }
         remove.disabled = true;
-        const r = await api("DELETE", "/api/ai/providers/" + encodeURIComponent(p.id));
+        const r = await api("DELETE", "/api/ai/providers/" + encodeURIComponent(p.id) + (inst ? "?baseUrl=" + encodeURIComponent(inst.baseUrl) : ""));
         if (r.error || !r.providers) return say(r.error || NO_SERVER);
         ai = normalize(r);
         say("", "muted");
@@ -334,8 +385,8 @@
     }
     // "Whisper (installer en local)" (#145): Settings only (the first-launch guide picks an AI that can chat), until installed.
     const whisperOffered = () => !welcome && !ai.local.installed && providerOf("local").installable !== false && !!AiSetup.WHISPER;
-    // "IA locale" stays in the menu once added: a second local inferer can be connected (#279)
-    const menuIds = () => [...Object.keys(AiSetup.AIS).filter((id) => id === "ollama" || !providerOf(id).added), ...(whisperOffered() ? ["whisper"] : [])];
+    // "IA locale" and "Autre service" stay in the menu once added: a second local inferer or API service can be connected (#279, #284)
+    const menuIds = () => [...Object.keys(AiSetup.AIS).filter((id) => id === "ollama" || id === "custom" || !providerOf(id).added), ...(whisperOffered() ? ["whisper"] : [])];
     const menuMeta = (id) => (id === "whisper" ? AiSetup.WHISPER : AiSetup.AIS[id]);
     const menuLogo = (id) => (id === "whisper" ? logo("local") : logo(id));
 
@@ -363,8 +414,8 @@
     }
     document.addEventListener("click", (e) => { if (menuOpen && !e.target.closest(".ai-add-wrap")) { menuOpen = false; render(); } });
 
-    function openAdd(id) {
-      adding = id; menuOpen = false;
+    function openAdd(id, url = "") {
+      adding = id; addingUrl = url; menuOpen = false;
       say("", "muted");
       render();
       const f = box.querySelector(".ai-add select, .ai-add input");
@@ -384,10 +435,10 @@
       if (info) form.append(el("p", { className: "muted small" }, el("b", { textContent: "Offre gratuite" }), " · ", el("span", { textContent: info.free })));
       if (id === "ollama") {
         // one entry for every local inferer (#279): the picker fills the address, which stays editable
-        const start = AiSetup.localInfererOf(p.baseUrl);
+        const start = AiSetup.localInfererOf(addingUrl || OLLAMA_URL);
         const pick = el("select", { name: "inferer", "aria-label": "Logiciel d'IA locale" });
         for (const i of AiSetup.LOCAL_INFERERS) pick.append(el("option", { value: i.id, textContent: i.name, selected: i.id === start.id }));
-        const urlInput = el("input", { type: "text", name: "url", value: p.baseUrl || OLLAMA_URL, placeholder: "Adresse du serveur local, par exemple http://localhost:1234/v1", "aria-label": "Adresse de l'IA locale", spellcheck: false });
+        const urlInput = el("input", { type: "text", name: "url", value: addingUrl || OLLAMA_URL, placeholder: "Adresse du serveur local, par exemple http://localhost:1234/v1", "aria-label": "Adresse de l'IA locale", spellcheck: false });
         const note = el("p", { className: "muted small" });
         const help = el("p", { className: "muted small" });
         const refresh = (i) => {
@@ -407,7 +458,7 @@
       } else {
         const url = p.keyHelp || KEY_URL[id];
         if (url) form.append(el("p", { className: "small" }, el("a", { href: url, target: "_blank", rel: "noopener", textContent: "Obtenir une clé" }), " ", el("span", { className: "muted", textContent: "Elle reste sur ton PC (fichier privé)." })));
-        if (id === "custom") form.append(el("div", { className: "row" }, el("input", { type: "text", name: "url", value: p.baseUrl || "", placeholder: "Adresse du service, par exemple https://…/v1" })));
+        if (id === "custom") form.append(el("div", { className: "row" }, el("input", { type: "text", name: "url", value: addingUrl, placeholder: "Adresse du service, par exemple https://…/v1" })));
         form.append(el("div", { className: "row" }, el("input", { type: "password", name: "key", spellcheck: false, placeholder: id === "custom" ? "Clé d'API (si le service en demande une)" : "Colle ta clé ici", "aria-label": "Clé d'API" })));
       }
       const cancel = el("button", { type: "button", className: "link-btn", textContent: "Annuler" });
@@ -666,13 +717,18 @@
       handle.addEventListener("pointerdown", (ev) => startDrag(ev, use, li));
 
       // Only models this use can run; one no longer offered (its AI was removed) stays visible until changed.
-      const sel = el("select", { className: "ai-model", "aria-label": TABS[use] + " " + (i + 1), dataset: { native: "", focus: `model-${use}-${i}` } });
+      const sel = el("select", { className: "ai-model", "aria-label": TABS[use] + " " + (i + 1), dataset: { focus: `model-${use}-${i}` } });
       const group = el("optgroup", { label: t(COMPATIBLE[use]) });
       const offered = ai.compatible[use].filter((c) => sameEntry(c, e) || !list.some((x) => sameEntry(x, c)));
       if (!offered.some((c) => sameEntry(c, e))) offered.unshift(e);
       offered.forEach((c, k) => {
-        const price = window.AiCatalog ? AiCatalog.priceText(AiCatalog.priceOf(c.provider, c.model)) : "";
-        const o = new Option(modelLabel(c) + (price ? " · " + price : "") + (c.paid ? " · " + t("Payant") : ""), String(k));
+        const cost = costOf(c);
+        const o = new Option(modelLabel(c) + (c.paid ? " · " + t("Payant") : ""), String(k));
+        if (cost) {
+          o.dataset.price = t(cost.price);
+          if (cost.free) o.dataset.free = "";
+          o.dataset.info = cost.info;
+        }
         o.selected = sameEntry(c, e);
         o.disabled = c.paid && !o.selected;
         group.append(o);

@@ -180,7 +180,7 @@ async function chat(id, settings, key, model, system, history, { maxTokens = 819
       const text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
       const u = data.usage || {};
       const cached = u.cache_read_input_tokens || 0;
-      return { status: 200, text, headers: rateHeaders(res), usage: { prompt: (u.input_tokens || 0) + cached + (u.cache_creation_input_tokens || 0), cached } };
+      return { status: 200, text, headers: rateHeaders(res), usage: { prompt: (u.input_tokens || 0) + cached + (u.cache_creation_input_tokens || 0), cached, out: u.output_tokens || 0 } };
     }
     res = await fetch(`${base}/chat/completions`, {
       method: "POST",
@@ -204,7 +204,7 @@ async function chat(id, settings, key, model, system, history, { maxTokens = 819
     const c = data.choices && data.choices[0] && data.choices[0].message;
     const text = String((c && c.content) || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
     const u = data.usage || {};
-    return { status: 200, text, headers: rateHeaders(res), usage: { prompt: u.prompt_tokens || 0, cached: (u.prompt_tokens_details && u.prompt_tokens_details.cached_tokens) || 0 } };
+    return { status: 200, text, headers: rateHeaders(res), usage: { prompt: u.prompt_tokens || 0, out: u.completion_tokens || 0, cached: (u.prompt_tokens_details && u.prompt_tokens_details.cached_tokens) || 0 } };
   } catch (e) {
     return { status: 0, timedOut: e.name === "TimeoutError", error: friendly(0, e.name === "TimeoutError" ? "(délai dépassé)" : e.message, shownName) };
   }

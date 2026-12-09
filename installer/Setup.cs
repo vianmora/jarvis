@@ -48,6 +48,7 @@ static class JarvisSetup
         { "focus.js", "focus.js" },
         { "notes-perso.js", "notes-perso.js" },
         { "stats.js", "stats.js" },
+        { "usage-counter.js", "usage-counter.js" },
         { "feedback.js", "feedback.js" },
         { "profile-source.js", "profile-source.js" },
         { "prompts.js", "prompts.js" },

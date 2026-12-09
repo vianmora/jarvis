@@ -48,6 +48,8 @@ const PUBLIC_DIR = fs.existsSync(path.join(ROOT, "public")) ? path.join(ROOT, "p
 const SESSIONS_DIR = path.join(DATA_DIR, "sessions");
 const KEYS_FILE = path.join(DATA_DIR, "MES_CLES.txt");
 const states = chain.statesFor(DATA_DIR);
+const usageCount = require("./usage-counter").createUsage({ dataDir: DATA_DIR });
+chain.setUsageHook((item, tokens) => usageCount.record(item, tokens));   // bars of Settings > AI (#286)
 const ALLOWED_HOSTS = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
 agenda.init(DATA_DIR);
 dictionary.init({ dataDir: DATA_DIR });
@@ -495,7 +497,7 @@ async function geminiItem(item, keys, history, extra, deadline, o = {}) {
   }
   const raw = (data.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("").trim();
   const u = data.usageMetadata || {};
-  return { ok: true, raw, model, usage: { prompt: u.promptTokenCount || 0, cached: u.cachedContentTokenCount || 0 } };
+  return { ok: true, raw, model, usage: { prompt: u.promptTokenCount || 0, cached: u.cachedContentTokenCount || 0, out: u.candidatesTokenCount || 0 } };
 }
 
 const ALL_PAUSED = "Toutes tes IA sont en pause pour le moment (limite atteinte ou service surchargé). Réessaie un peu plus tard, ou ajoute une IA dans les réglages (Intelligence artificielle).";
@@ -1210,7 +1212,7 @@ async function aiState() {
   if (ollamaUp.get(OLLAMA_BASE) && !ollamaUrls.includes(OLLAMA_BASE)) ollamaUrls.push(OLLAMA_BASE);
   const instancesOf = (id) => (id === "ollama" ? ollamaUrls : st.endpoints.custom).map((baseUrl) => {
     const hasKey = Boolean(chain.keyFor("chat", { provider: id, model: "", baseUrl: id === "ollama" && baseUrl === OLLAMA_BASE ? "" : baseUrl }, keys, st) || (id === "ollama" && keys.OLLAMA_API_KEY));
-    return { baseUrl, host: chain.hostOf({ provider: id, model: "", baseUrl }), hasKey, detected: id === "ollama" && !!ollamaUp.get(baseUrl), keyState: refused(id, baseUrl) ? "refused" : hasKey ? "ok" : "none" };
+    return { baseUrl, host: chain.hostOf({ provider: id, model: "", baseUrl }), hasKey, usage: usageCount.today(id, id === "ollama" && baseUrl === OLLAMA_BASE ? "" : baseUrl), detected: id === "ollama" && !!ollamaUp.get(baseUrl), keyState: refused(id, baseUrl) ? "refused" : hasKey ? "ok" : "none" };
   });
 
   const list = [];
@@ -1220,7 +1222,7 @@ async function aiState() {
     const detected = id === "ollama" && instances.some((x) => x.detected);
     const configured = instances ? instances.length > 0 : hasKey;
     list.push({
-      ...(instances ? { instances } : {}),
+      ...(instances ? { instances } : { usage: usageCount.today(id, "") }),
       id, name: p.name, short: p.short || "", keyHelp: p.keyHelp || "", keyOptional: !!p.keyOptional, needsUrl: !!p.needsUrl, free: !!p.free,
       defaultUrl: p.base || "", baseUrl: urlOf(id), host: chain.hostOf({ provider: id, model: "", baseUrl: urlOf(id) }),
       local: id === "ollama", hasKey, detected, configured,
@@ -1381,6 +1383,7 @@ async function removeProvider(id, baseUrl = "") {
     resetCaches();
     return { ok: true, ...(await aiState()) };
   }
+  usageCount.clear(id);
   if (id === "custom") for (const u of st.endpoints.custom) removeKey(chain.customKeyName(u));
   if (p) removeKey(p.keyName);
   saveSettings({ chains: chain.withoutProvider(st.chains, id), ...(INSTANCE_IDS.includes(id) ? { endpoints: { ...st.endpoints, [id]: [] }, providerUrls: { ...st.providerUrls, [id]: "" } } : {}) });

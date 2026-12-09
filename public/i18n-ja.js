@@ -2043,3 +2043,14 @@ Object.assign(I18N_PACKS.ja.strings, {
 Object.assign(I18N_PACKS.ja.rules, {
     "^Impossible de joindre (.+)\\. Vérifie qu'il est lancé et que son serveur local est démarré\\.$": "$1 に接続できません。起動していて、ローカルサーバーが開始されているか確認してください。",
 });
+Object.assign(I18N_PACKS.ja.strings, {
+    "Aujourd'hui, offre gratuite": "今日の無料枠",
+    "Requêtes :": "リクエスト：",
+    "Jetons :": "トークン：",
+    "Cette minute :": "この1分間：",
+    "requêtes": "リクエスト",
+    "jetons": "トークン",
+    "Jetons du jour": "今日のトークン",
+    "Requêtes du jour": "今日のリクエスト",
+    "Compté par Jarvis seulement : les requêtes faites ailleurs avec la même clé ne sont pas vues.": "Jarvisが数えた分だけです。同じキーで他の場所から送ったリクエストは含まれません。",
+});
