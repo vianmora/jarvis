@@ -282,7 +282,13 @@
     function renderCard(p) {
       const meta = AiSetup.metaOf(p.id);
       const name = p.id === "custom" && p.baseUrl ? el("strong", { textContent: AiSetup.placeOf({ provider: "custom", baseUrl: p.baseUrl }).name, dataset: { noi18n: "" } }) : el("strong", { textContent: meta.name });
+      // most severe state of this provider's models (#262): a blocked key, then any other pause (overload...)
+      const mine = Object.entries(ai.states).filter(([k]) => k.startsWith(p.id + ":")).map(([, s]) => s);
+      const keyBlocked = mine.some((s) => s.state === "key");
+      const pausedUntil = mine.reduce((m, s) => (s.state === "paused" && !isQuota(s) && s.until > Date.now() ? Math.max(m, s.until) : m), 0);
       const state = p.keyState === "refused" ? el("span", { className: "ai-card-state bad", textContent: "Clé refusée" })
+        : keyBlocked ? el("span", { className: "ai-card-state bad", textContent: "Clé bloquée : Jarvis passe aux autres IA" })
+        : pausedUntil ? el("span", { className: "ai-card-state wait" }, el("span", { textContent: "En pause jusqu'à" }), " ", el("span", { textContent: untilText(pausedUntil), dataset: { noi18n: "" } }))
         : p.detected || p.id === "ollama" ? el("span", { className: "ai-card-state ok", textContent: "Reconnu sur ce PC · aucune clé nécessaire" })
         : el("span", { className: "ai-card-state ok", textContent: "Clé enregistrée ✓" });
       const text = el("div", { className: "ai-card-text" }, el("span", { className: "ai-card-name" }, name, capsEl(p.id)), state);
@@ -293,7 +299,7 @@
       const until = Object.entries(ai.states).reduce((m, [k, s]) => (k.startsWith(p.id + ":") && isQuota(s) ? Math.max(m, s.until) : m), 0);
       if (until) text.append(el("span", { className: "ai-card-state wait" }, el("span", { textContent: "Quota atteint : Jarvis passe aux autres IA jusqu'à" }), " ", el("span", { textContent: untilText(until), dataset: { noi18n: "" } })));
       const card = withInfo(el("div", { className: "ai-card" }, logo(p.id), text), p.id);
-      if (p.keyState === "refused") {
+      if (p.keyState === "refused" || keyBlocked) {
         const change = el("button", { type: "button", className: "link-btn", textContent: "Changer la clé", dataset: { focus: "change-" + p.id } });
         change.addEventListener("click", () => openAdd(p.id));
         card.append(change);

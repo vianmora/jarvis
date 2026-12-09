@@ -96,10 +96,25 @@
     scroll();
   }
 
+  // A refusal that points at Réglages > Contrôle de l'ordinateur gets a button that opens that section (#263).
+  function sayError(msg) {
+    const d = say("error", T(msg));
+    if (!/Contrôle de l'ordinateur/.test(msg) || !window.openSetup) return d;
+    const b = el("button", "btn-ghost small", T("Ouvrir les réglages"));
+    b.type = "button";
+    b.addEventListener("click", () => {
+      window.openSetup("", "pc");
+      const nav = document.querySelector('#set-nav [data-sec="pc"]');
+      if (nav) nav.click();   // actions.js fills the section when its tab is clicked
+    });
+    d.append(" ", b);
+    return d;
+  }
+
   async function proposeType(text) {
     if (!text.trim()) return;
     const card = await post("/api/assistant/type", { text });
-    if (card.error || !card.id) return say("error", T(card.error || "L'action a échoué."));
+    if (card.error || !card.id) return sayError(card.error || "L'action a échoué.");
     pendingCard = card.id;
     $("asst-card-text").textContent = T("Écrire ce brouillon dans la fenêtre") + " « " + (state.title || state.app || "") + " » ?";
     $("asst-card").hidden = false;

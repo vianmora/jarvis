@@ -40,7 +40,7 @@ const agents = require("./agents");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
-const VERSION = "1.36.0";
+const VERSION = "1.37.0";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -896,7 +896,7 @@ function openFolder(dir) {
   execFile(cmd, [dir], { windowsHide: true }, () => {});   // explorer.exe exits with code 1 even when it worked
 }
 // ---- new version available? (issue #20) ----
-// Asks GitHub for the latest release at startup, then every 12 hours at most. Nothing about the user is sent
+// Asks GitHub for the latest release at startup, then every 6 hours at most. Nothing about the user is sent
 // (a plain anonymous request), the answer is cached in mise-a-jour.json, and any failure (offline…) is silent.
 const updater = require("./updater");
 const { RELEASES_PAGE, ASSET_PREFIX, parseVersion, newerThan } = updater;
@@ -916,7 +916,7 @@ const whatsNew = updater.createWhatsNew({
   readSaved: () => { try { return JSON.parse(fs.readFileSync(WHATSNEW_FILE, "utf8")); } catch (_) { return {}; } },
   writeSaved: (o) => { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(WHATSNEW_FILE, JSON.stringify(o), "utf8"); },
 });
-const checkForUpdate = (force) => updateChecker.check(force);
+const checkForUpdate = (force, maxAgeMs) => updateChecker.check(force, maxAgeMs);
 // one-click update: only for the installed Windows app (Jarvis.exe next to server.js) and the official installer
 const canSelfUpdate = () => process.platform === "win32" && fs.existsSync(EXE);
 function updateState(cache) {
@@ -2208,7 +2208,7 @@ server.listen(PORT, "127.0.0.1", () => {
   console.log("==============================================");
   agenda.refresh(true).catch(() => {});
   setInterval(() => agenda.refresh().catch(() => {}), 5 * 60 * 1000).unref();
-  // new version? a few seconds after startup, then the 12-hour cache decides (checked every hour)
-  setTimeout(() => checkForUpdate(false).catch(() => {}), 15 * 1000).unref();
+  // new version? really ask GitHub a few seconds after startup (cache age 0, setting respected), then the 6-hour cache decides (checked every hour)
+  setTimeout(() => checkForUpdate(false, 0).catch(() => {}), 15 * 1000).unref();
   setInterval(() => checkForUpdate(false).catch(() => {}), 60 * 60 * 1000).unref();
 });

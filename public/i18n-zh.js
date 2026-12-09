@@ -1,6 +1,10 @@
 // 中文（简体） (zh) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.zh = {
   strings: {
+    "Remix": "改编",
+    "(remix)": "（改编）",
+    "Ouvrir les réglages": "打开设置",
+    "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Contrôle de l'ordinateur.": "要在窗口中输入，请在 设置 > 电脑控制 中勾选“在允许的应用中使用键盘和点击”。",
     // tags of the conversations and left rail (#250, #252: app.js, index.html, tips.js)
     "Navigation": "导航",
     "Filtrer par tag": "按标签筛选",
@@ -1658,6 +1662,7 @@ I18N_PACKS.zh = {
     "L'ordre des modèles et les autres IA se règlent ensuite dans Réglages > Intelligence artificielle.": "模型顺序和其他 AI 之后可在 设置 > 人工智能 中调整。",
     "Reconnu sur ce PC · aucune clé nécessaire": "已在本机找到 · 无需密钥",
     "Clé refusée": "密钥被拒绝",
+    "Clé bloquée : Jarvis passe aux autres IA": "密钥被封锁：Jarvis 改用其他 AI",
     "Clé enregistrée ✓": "密钥已保存 ✓",
     "Changer la clé": "更换密钥",
     "Jarvis cherche Ollama sur ce PC. Il n'a pas besoin de clé.": "Jarvis 正在本机查找 Ollama，无需密钥。",

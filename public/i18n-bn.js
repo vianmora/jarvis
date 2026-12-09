@@ -1,6 +1,10 @@
 // বাংলা (bn) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.bn = {
   strings: {
+    "Remix": "রিমিক্স",
+    "(remix)": "(রিমিক্স)",
+    "Ouvrir les réglages": "সেটিংস খুলুন",
+    "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Contrôle de l'ordinateur.": "একটি উইন্ডোতে লিখতে সেটিংস > কম্পিউটার নিয়ন্ত্রণে «অনুমোদিত অ্যাপে কিবোর্ড ও ক্লিক» চালু করুন।",
     // tags of the conversations and left rail (#250, #252: app.js, index.html, tips.js)
     "Navigation": "নেভিগেশন",
     "Filtrer par tag": "ট্যাগ দিয়ে ছাঁকুন",
@@ -1658,6 +1662,7 @@ I18N_PACKS.bn = {
     "L'ordre des modèles et les autres IA se règlent ensuite dans Réglages > Intelligence artificielle.": "মডেলের ক্রম আর অন্য AI পরে সেটিংস > কৃত্রিম বুদ্ধিমত্তা-তে ঠিক করা যায়।",
     "Reconnu sur ce PC · aucune clé nécessaire": "এই PC-তে পাওয়া গেছে · কোনো কী লাগবে না",
     "Clé refusée": "কী প্রত্যাখ্যাত",
+    "Clé bloquée : Jarvis passe aux autres IA": "কী ব্লক করা: Jarvis অন্য AI ব্যবহার করছে",
     "Clé enregistrée ✓": "কী সংরক্ষিত ✓",
     "Changer la clé": "কী বদলাও",
     "Jarvis cherche Ollama sur ce PC. Il n'a pas besoin de clé.": "Jarvis এই PC-তে Ollama খোঁজে। এর কোনো কী লাগে না।",

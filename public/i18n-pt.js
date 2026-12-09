@@ -1,6 +1,10 @@
 // Português (pt) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.pt = {
   strings: {
+    "Remix": "Remix",
+    "(remix)": "(remix)",
+    "Ouvrir les réglages": "Abrir os ajustes",
+    "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Contrôle de l'ordinateur.": "Para escrever numa janela, marque «Teclado e cliques nos apps autorizados» em Ajustes > Controle do computador.",
     // tags of the conversations and left rail (#250, #252: app.js, index.html, tips.js)
     "Navigation": "Navegação",
     "Filtrer par tag": "Filtrar por etiqueta",
@@ -1658,6 +1662,7 @@ I18N_PACKS.pt = {
     "L'ordre des modèles et les autres IA se règlent ensuite dans Réglages > Intelligence artificielle.": "A ordem dos modelos e as outras IAs se ajustam depois em Configurações > Inteligência artificial.",
     "Reconnu sur ce PC · aucune clé nécessaire": "Detectado neste PC · nenhuma chave necessária",
     "Clé refusée": "Chave recusada",
+    "Clé bloquée : Jarvis passe aux autres IA": "Chave bloqueada: o Jarvis passa para as outras IA",
     "Clé enregistrée ✓": "Chave salva ✓",
     "Changer la clé": "Trocar a chave",
     "Jarvis cherche Ollama sur ce PC. Il n'a pas besoin de clé.": "O Jarvis procura o Ollama neste PC. Não precisa de chave.",

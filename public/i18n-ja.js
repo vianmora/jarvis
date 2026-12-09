@@ -1,6 +1,10 @@
 // 日本語 (ja) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ja = {
   strings: {
+    "Remix": "リミックス",
+    "(remix)": "(リミックス)",
+    "Ouvrir les réglages": "設定を開く",
+    "Pour écrire dans une fenêtre, coche « Clavier et clics dans les applis autorisées » dans Réglages > Contrôle de l'ordinateur.": "ウィンドウに書き込むには、設定 > コンピューター操作で「許可したアプリでのキーボードとクリック」をオンにしてください。",
     // tags of the conversations and left rail (#250, #252: app.js, index.html, tips.js)
     "Navigation": "ナビゲーション",
     "Filtrer par tag": "タグで絞り込む",
@@ -1658,6 +1662,7 @@ I18N_PACKS.ja = {
     "L'ordre des modèles et les autres IA se règlent ensuite dans Réglages > Intelligence artificielle.": "モデルの順番やほかの AI は、あとで 設定 > 人工知能 で設定できます。",
     "Reconnu sur ce PC · aucune clé nécessaire": "この PC で検出 · キー不要",
     "Clé refusée": "キーが拒否されました",
+    "Clé bloquée : Jarvis passe aux autres IA": "キーがブロックされました：Jarvis は他の AI に切り替えます",
     "Clé enregistrée ✓": "キーを保存しました ✓",
     "Changer la clé": "キーを変更",
     "Jarvis cherche Ollama sur ce PC. Il n'a pas besoin de clé.": "Jarvis がこの PC で Ollama を探します。キーは不要です。",
