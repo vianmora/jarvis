@@ -8,8 +8,9 @@
     { id: "dialogue", tab: "view-dialog", view: "dialog", text: "Parle à Jarvis ou écris-lui : il répond, rappelle et agit pour toi." },
     { id: "notes", tab: "view-perso", view: "perso", text: "Écris ou dicte tes notes personnelles, rangées au même endroit." },
     { id: "focus", tab: "focus-btn", text: "Découpe une tâche en étapes et reste concentré, minuteur compris." },
+    { id: "assistant", tab: "home-btn", text: "Ctrl + clic sur la petite sphère : il regarde ta fenêtre et rédige un brouillon pour toi." },
   ];
-  const ROLES = { reunion: "Réunions", dialogue: "Dialogue", notes: "Notes", focus: "Focus" };
+  const ROLES = { reunion: "Réunions", dialogue: "Dialogue", notes: "Notes", focus: "Focus", assistant: "Assistant" };
   const PENCIL = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
   const sec = document.createElement("section");
   sec.id = "home";
@@ -67,7 +68,7 @@
       grid.appendChild(card({
         face: I ? I.avatarEl(it, 48) : tabIcon(c.tab), name: it.name, role: ROLES[c.id], text: c.text,
         // Focus is a window, not a view: it opens over the home page as it does over any tab
-        open: () => (c.view ? window.showView(c.view) : window.openFocus && window.openFocus()),
+        open: () => (c.view ? window.showView(c.view) : c.id === "assistant" ? window.openAssistant() : window.openFocus && window.openFocus()),
         edit: I ? () => I.edit(c.id) : null, editLabel: T("Personnaliser l'agent"),
       }));
     }
@@ -86,6 +87,14 @@
     add.addEventListener("click", () => window.openAgentExamples && window.openAgentExamples());
     grid.appendChild(add);
   }
+  // The Assistant (#251): on Windows, Jarvis.exe captures the window used before Jarvis and opens the Assistant's window;
+  // elsewhere a popup, where the user captures the screen. question: words said after its name (#247).
+  window.openAssistant = async (question) => {
+    const pop = window.JARVIS_OS !== "win" ? window.open("/assistant.html", "jarvis-assistant", "popup,width=440,height=640") : null;
+    const r = await fetch("/api/assistant/open", { method: "POST", headers: { "Content-Type": "application/json", "X-Jarvis": "1" }, body: JSON.stringify({ question: question || "" }) }).then((x) => x.json()).catch(() => ({}));
+    if (r.error) alert(r.error);
+    else if (pop) pop.focus();
+  };
   render();
   if (window.Identity) window.Identity.onChange(render);
   $("notes").parentNode.insertBefore(sec, $("notes"));

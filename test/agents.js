@@ -51,10 +51,10 @@ const base = { name: "Compta", persona: "Tu es mon assistant comptable. Tu répo
 
 (async () => {
   // built-in agents describe what exists
-  assert.deepStrictEqual(agents.state().builtin.map((b) => b.id), ["dialogue", "notes", "reunion", "focus"]);
+  assert.deepStrictEqual(agents.state().builtin.map((b) => b.id), ["dialogue", "notes", "reunion", "focus", "assistant"]);
 
   // identities of the built-in agents: defaults, save, checks, reset
-  assert.deepStrictEqual(agents.state().builtin.map((b) => b.name), ["Jarvis", "Notes", "Nora", "Timo"]);
+  assert.deepStrictEqual(agents.state().builtin.map((b) => b.name), ["Jarvis", "Notes", "Nora", "Timo", "Iris"]);
   assert.strictEqual(agents.identityPrompt("dialogue"), "", "nothing added while Jarvis keeps its defaults");
   assert.ok(agents.setIdentity("dialogue", { name: "Alfred", avatar: "g:robot", personality: "Pince-sans-rire, phrases courtes.", voice: "Microsoft Henri" }).ok);
   let idt = agents.identityOf("dialogue");

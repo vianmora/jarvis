@@ -74,6 +74,53 @@ static class Actions
         cancelled = true;
         ReleaseModifiers();
     }
+    // Read by the Assistant's scrolling capture (Assistant.cs): Ctrl + Alt + Esc stops it too.
+    public static bool Stopped { get { return cancelled; } }
+
+    // ---- the Assistant's window (#251): type its draft in the window captured by Ctrl + click on the sphere ----
+    // Text only: a line break is Shift + Enter, so a chat app never sends the message; the user sends it.
+    static void TypeInWindow(Dictionary<string, object> msg, Dictionary<string, object> d)
+    {
+        long v;
+        IntPtr h = long.TryParse(Str(msg, "hwnd"), out v) ? new IntPtr(v) : IntPtr.Zero;
+        string proc = Str(msg, "app").ToLowerInvariant(), text = Str(msg, "text");
+        if (h == IntPtr.Zero || !Win.IsWindow(h)) { d["error"] = JarvisLauncher.L("La fenêtre capturée n'est plus ouverte : refais Ctrl + clic sur la sphère.", "The captured window is no longer open: Ctrl + click the sphere again."); return; }
+        if (proc != "" && ProcessOf(h) != proc) { d["error"] = JarvisLauncher.L("La fenêtre a changé : refais Ctrl + clic sur la sphère.", "The window changed: Ctrl + click the sphere again."); return; }
+        string blocked = Blocked(h);
+        if (blocked != null) { d["error"] = blocked; return; }
+        if (text.Length > 5000) text = text.Substring(0, 5000);
+        Win.Activate(h);
+        Thread.Sleep(300);
+        IntPtr fg = Win.GetForegroundWindow();
+        if (fg != h && Win.WindowPid(fg) != Win.WindowPid(h)) { d["error"] = JarvisLauncher.L("La fenêtre capturée n'a pas pu passer au premier plan : action annulée.", "The captured window couldn't come to the front: action cancelled."); return; }
+        if (FocusIsPassword()) { d["error"] = JarvisLauncher.L("Refusé : Jarvis n'écrit jamais dans un champ de mot de passe.", "Refused: Jarvis never types into a password field."); return; }
+        var list = new List<INPUT>();
+        foreach (char ch in text)
+        {
+            if (ch == '\r') continue;
+            if (ch == '\n')
+            {
+                list.Add(KeyInput(0x10, false)); list.Add(KeyInput(0x0D, false)); list.Add(KeyInput(0x0D, true)); list.Add(KeyInput(0x10, true));
+                continue;
+            }
+            var down = new INPUT { type = 1 };
+            down.u.ki = new KEYBDINPUT { wScan = ch, dwFlags = 4 /*UNICODE*/, dwExtraInfo = Win.Marker };
+            var up = new INPUT { type = 1 };
+            up.u.ki = new KEYBDINPUT { wScan = ch, dwFlags = 4 | 2 /*UNICODE | KEYUP*/, dwExtraInfo = Win.Marker };
+            list.Add(down); list.Add(up);
+        }
+        int size = Marshal.SizeOf(typeof(INPUT));
+        for (int i = 0; i < list.Count; i += 100)
+        {
+            if (cancelled) { ReleaseModifiers(); d["error"] = JarvisLauncher.L("Action arrêtée.", "Action stopped."); return; }
+            if (Win.GetForegroundWindow() != fg) { ReleaseModifiers(); d["error"] = JarvisLauncher.L("La fenêtre a changé pendant l'écriture : arrêt.", "The window changed while typing: stopped."); return; }
+            var batch = list.GetRange(i, Math.Min(100, list.Count - i)).ToArray();
+            SendInput((uint)batch.Length, batch, size);
+            Thread.Sleep(5);
+        }
+        d["ok"] = true;
+        d["message"] = JarvisLauncher.L("Brouillon écrit dans la fenêtre : relis-le avant de l'envoyer.", "Draft typed in the window: read it before sending.");
+    }
 
     public static void Handle(string cmd, Dictionary<string, object> msg)
     {
@@ -94,6 +141,7 @@ static class Actions
             else if (cmd == "act-read") ReadWindow(d);
             else if (cmd == "act-clipboard") ReadClipboard(d);
             else if (cmd == "act-input") Input(msg, d);
+            else if (cmd == "act-window") TypeInWindow(msg, d);   // the Assistant's window (#251)
             else d["error"] = JarvisLauncher.L("Action inconnue.", "Unknown action.");
         }
         catch (Exception e) { d["error"] = JarvisLauncher.L("L'action a échoué (", "The action failed (") + e.Message + ")."; }
@@ -152,13 +200,13 @@ static class Actions
     }
 
     // ---- read-only: window text through UI Automation, and the clipboard ----
-    static string ProcessOf(IntPtr h)
+    public static string ProcessOf(IntPtr h)
     {
         try { using (var p = Process.GetProcessById((int)Win.WindowPid(h))) return p.ProcessName.ToLowerInvariant(); }
         catch { return ""; }
     }
 
-    static string Blocked(IntPtr h)
+    public static string Blocked(IntPtr h)
     {
         string proc = ProcessOf(h), title = (Win.WindowTitle(h) ?? "").ToLowerInvariant();
         if (BlockedProcesses.Contains(proc)) return JarvisLauncher.L("Refusé : Jarvis ne lit ni n'écrit dans cette fenêtre (application sensible).", "Refused: Jarvis never reads or types in this window (sensitive app).");
