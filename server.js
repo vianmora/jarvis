@@ -40,7 +40,7 @@ const agents = require("./agents");
 const { execFile } = require("child_process");
 
 // keep in step with package.json ("npm run check" verifies it): the Windows app ships without package.json
-const VERSION = "1.40.0";
+const VERSION = "1.41.0";
 const PORT = +process.env.JARVIS_PORT || 47821; // Uncommon port, to avoid clashing with other local software. JARVIS_PORT is for tests only.
 const ROOT = __dirname;
 const DATA_DIR = process.env.JARVIS_DATA || ROOT;
@@ -48,7 +48,8 @@ const PUBLIC_DIR = fs.existsSync(path.join(ROOT, "public")) ? path.join(ROOT, "p
 const SESSIONS_DIR = path.join(DATA_DIR, "sessions");
 const KEYS_FILE = path.join(DATA_DIR, "MES_CLES.txt");
 const states = chain.statesFor(DATA_DIR);
-const usageCount = require("./usage-counter").createUsage({ dataDir: DATA_DIR });
+const usageLib = require("./usage-counter");
+const usageCount = usageLib.createUsage({ dataDir: DATA_DIR });
 chain.setUsageHook((item, tokens) => usageCount.record(item, tokens));   // bars of Settings > AI (#286)
 const ALLOWED_HOSTS = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
 agenda.init(DATA_DIR);
@@ -153,6 +154,7 @@ function aiSettings(s) {
   const d = chain.engineOf(chains.dictation[0]);
   return {
     chains,
+    aiLimits: usageLib.cleanAllLimits(s.aiLimits),
     providerUrls: providerUrlsOf(s),
     endpoints: endpointsOf(s, chains),
     localModel: MODEL_RE.test(String(s.localModel || "")) ? s.localModel : "",
@@ -213,6 +215,7 @@ function saveSettings(patch) {
     providerUrls: providerUrlsOf({ providerUrls: s.providerUrls }),
     endpoints: endpointsOf({ endpoints: s.endpoints, providerUrls: s.providerUrls }),
     chains,
+    aiLimits: usageLib.cleanAllLimits(s.aiLimits),
   };
   for (const k of LEGACY_FIELDS) if (k in raw) clean[k] = raw[k];
   if (raw.agentIdentities) clean.agentIdentities = raw.agentIdentities;   // written only by agents.js (#242)
@@ -1212,7 +1215,8 @@ async function aiState() {
   if (ollamaUp.get(OLLAMA_BASE) && !ollamaUrls.includes(OLLAMA_BASE)) ollamaUrls.push(OLLAMA_BASE);
   const instancesOf = (id) => (id === "ollama" ? ollamaUrls : st.endpoints.custom).map((baseUrl) => {
     const hasKey = Boolean(chain.keyFor("chat", { provider: id, model: "", baseUrl: id === "ollama" && baseUrl === OLLAMA_BASE ? "" : baseUrl }, keys, st) || (id === "ollama" && keys.OLLAMA_API_KEY));
-    return { baseUrl, host: chain.hostOf({ provider: id, model: "", baseUrl }), hasKey, usage: usageCount.today(id, id === "ollama" && baseUrl === OLLAMA_BASE ? "" : baseUrl), detected: id === "ollama" && !!ollamaUp.get(baseUrl), keyState: refused(id, baseUrl) ? "refused" : hasKey ? "ok" : "none" };
+    const itemUrl = id === "ollama" && baseUrl === OLLAMA_BASE ? "" : baseUrl;
+    return { baseUrl, host: chain.hostOf({ provider: id, model: "", baseUrl }), hasKey, usage: usageCount.today(id, itemUrl), limits: st.aiLimits[usageLib.limitKey(id, itemUrl)] || null, detected: id === "ollama" && !!ollamaUp.get(baseUrl), keyState: refused(id, baseUrl) ? "refused" : hasKey ? "ok" : "none" };
   });
 
   const list = [];
@@ -1222,7 +1226,7 @@ async function aiState() {
     const detected = id === "ollama" && instances.some((x) => x.detected);
     const configured = instances ? instances.length > 0 : hasKey;
     list.push({
-      ...(instances ? { instances } : { usage: usageCount.today(id, "") }),
+      ...(instances ? { instances } : { usage: usageCount.today(id, ""), limits: st.aiLimits[usageLib.limitKey(id, "")] || null }),
       id, name: p.name, short: p.short || "", keyHelp: p.keyHelp || "", keyOptional: !!p.keyOptional, needsUrl: !!p.needsUrl, free: !!p.free,
       defaultUrl: p.base || "", baseUrl: urlOf(id), host: chain.hostOf({ provider: id, model: "", baseUrl: urlOf(id) }),
       local: id === "ollama", hasKey, detected, configured,
@@ -1389,6 +1393,18 @@ async function removeProvider(id, baseUrl = "") {
   saveSettings({ chains: chain.withoutProvider(st.chains, id), ...(INSTANCE_IDS.includes(id) ? { endpoints: { ...st.endpoints, [id]: [] }, providerUrls: { ...st.providerUrls, [id]: "" } } : {}) });
   states.clearProvider(id);
   resetCaches();
+  return { ok: true, ...(await aiState()) };
+}
+
+// The user's "plafond" of one card (#294): no number left = the default limit applies again.
+async function saveLimits(body) {
+  const id = String((body && body.provider) || "");
+  if (!providers.PROVIDERS[id]) return { error: "Fournisseur inconnu." };
+  const url = id === "ollama" && cleanUrl(body.baseUrl) === providers.PROVIDERS.ollama.base ? "" : cleanUrl(body.baseUrl);
+  const aiLimits = { ...readSettings().aiLimits };
+  const limits = usageLib.cleanLimits(body);
+  if (limits) aiLimits[usageLib.limitKey(id, url)] = limits; else delete aiLimits[usageLib.limitKey(id, url)];
+  saveSettings({ aiLimits });
   return { ok: true, ...(await aiState()) };
 }
 
@@ -1653,6 +1669,7 @@ const server = http.createServer(async (req, res) => {
     // Settings > AI: the contract is described in CONTRIBUTING.md ("AI settings API").
     if (req.method === "GET" && url === "/api/ai") return sendJson(res, 200, await aiState());
     if (req.method === "PUT" && url === "/api/ai/chains") { const r = await saveChains(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
+    if (req.method === "PUT" && url === "/api/ai/limits") { const r = await saveLimits(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
     if (req.method === "POST" && url === "/api/ai/providers") { const r = await addProvider(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
     if (req.method === "POST" && url === "/api/ai/plan") { const r = await checkPaidPlan(await readBody(req)); return sendJson(res, r.error ? 400 : 200, r); }
     const ap = url.match(/^\/api\/ai\/providers\/([a-z]{2,20})$/);
