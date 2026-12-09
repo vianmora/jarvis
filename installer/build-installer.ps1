@@ -45,7 +45,7 @@ Write-Host '3/4 Jarvis.exe...'
 & $csc /nologo /target:winexe /optimize+ "/win32icon:$ico" `
   /r:System.Windows.Forms.dll /r:System.Management.dll /r:System.Web.Extensions.dll `
   "/lib:$(Split-Path $csc)\WPF" /r:UIAutomationClient.dll /r:UIAutomationTypes.dll /r:WindowsBase.dll `
-  "/out:$build\Jarvis.exe" (Join-Path $PSScriptRoot 'Launcher.cs') (Join-Path $PSScriptRoot 'Actions.cs') (Join-Path $PSScriptRoot 'Theme.cs')
+  "/out:$build\Jarvis.exe" (Join-Path $PSScriptRoot 'Launcher.cs') (Join-Path $PSScriptRoot 'Actions.cs') (Join-Path $PSScriptRoot 'Assistant.cs') (Join-Path $PSScriptRoot 'Theme.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Compiling Jarvis.exe failed.' }
 
 Write-Host '4/4 Jarvis-Setup.exe...'
@@ -134,6 +134,9 @@ $res = @(
   "/resource:$root\public\chain-ui.js,chain-ui.js",
   "/resource:$root\shortcuts.js,shortcuts.js",
   "/resource:$root\assistant.js,assistant.js",
+  "/resource:$root\window-context.js,window-context.js",
+  "/resource:$root\public\assistant.html,assistant.html",
+  "/resource:$root\public\assistant-ui.js,assistant-ui.js",
   "/resource:$root\attachments.js,attachments.js",
   "/resource:$root\public\attach-ui.js,attach-ui.js",
   "/resource:$root\public\shortcuts-ui.js,shortcuts-ui.js",

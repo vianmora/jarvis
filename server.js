@@ -23,6 +23,7 @@ const focus = require("./focus");
 const notesPerso = require("./notes-perso");
 const shortcuts = require("./shortcuts");
 const assistant = require("./assistant");
+const windowContext = require("./window-context");
 const attachments = require("./attachments");
 const { createStats } = require("./stats");
 const { createFeedback } = require("./feedback");
@@ -445,6 +446,7 @@ function windowsOnly(what) {
 
 const screenWaits = new Map();
 const assistantShots = assistant.createShotStore();
+const assistantWin = windowContext.createStore();   // the Assistant's window (#251)
 function captureScreen() {
   return new Promise((resolve) => {
     const unavailable = windowsOnly("screen");
@@ -1428,6 +1430,64 @@ const server = http.createServer(async (req, res) => {
       const b = await readBody(req);
       stats.addDictation(b.words, b.seconds);
       return sendJson(res, 200, { ok: true });
+    }
+    // ---- the Assistant (#251): Ctrl + click on the sphere, window-context.js ----
+    // Jarvis.exe posts the capture without an Origin; everything else comes from Jarvis's own page (exact Origin + header).
+    if (url.startsWith("/api/assistant/")) {
+      const fromPage = req.headers.origin && ALLOWED_HOSTS.some((h) => req.headers.origin === "http://" + h) && req.headers["x-jarvis"] === "1";
+      if (req.method === "POST" && url === "/api/assistant/context") {
+        if (req.headers.origin) return sendJson(res, 403, { error: "Refusé." });
+        let b = {};
+        try { b = JSON.parse((await readRaw(req, 16_000_000)).toString("utf8") || "{}"); } catch (_) {}
+        const r = windowContext.fromLauncher(b);
+        if (r.error) { assistantWin.fail(r.error); localTools.setWindowTarget(null); wakeLog("Assistant : capture refusée ou en échec"); }
+        else { assistantWin.put(r.ctx); localTools.setWindowTarget(r.ctx); wakeLog(windowContext.logLine(r.ctx)); }
+        return sendJson(res, 200, { ok: true });
+      }
+      if (req.method === "GET" && url === "/api/assistant/state") {
+        if (req.headers["x-jarvis"] !== "1") return sendJson(res, 403, { error: "Refusé." });
+        return sendJson(res, 200, { ...assistantWin.state(), windows: process.platform === "win32" });
+      }
+      if (!fromPage || req.method !== "POST") return sendJson(res, 403, { error: "Refusé." });
+      const b = await readBody(req).catch(() => ({}));
+      if (url === "/api/assistant/open") {
+        // From the home card or the Assistant's name (#247): Windows captures the window used before Jarvis and opens the chat.
+        if (typeof b.question === "string" && b.question.trim()) assistantWin.ask(b.question);
+        if (process.platform !== "win32") return sendJson(res, 200, { ok: true, popup: true });
+        if (!meetings.publicState().recorderReady) return sendJson(res, 200, { error: "Jarvis.exe (l'icône près de l'horloge) doit être lancé pour cette action. Relance Jarvis depuis le menu Démarrer." });
+        meetings.sendRecorder({ cmd: "assistant" });
+        wakeLog("Assistant : ouvert depuis la page");
+        return sendJson(res, 200, { ok: true });
+      }
+      if (url === "/api/assistant/capture") {
+        // macOS and Linux: the whole screen, after the delay the page shows
+        const shot = await windowContext.captureDesktop();
+        const r = shot.error ? shot : windowContext.fromLauncher(shot);
+        if (r.error) { assistantWin.fail(r.error); return sendJson(res, 200, { error: r.error }); }
+        assistantWin.put(r.ctx);
+        wakeLog(windowContext.logLine(r.ctx));
+        return sendJson(res, 200, assistantWin.state());
+      }
+      if (url === "/api/assistant/chat") {
+        const ctx = assistantWin.get();
+        const h = windowContext.turn(b.history, ctx);
+        if (!h) return sendJson(res, 400, { error: "Message vide." });
+        const extra = ctx ? windowContext.prompt(ctx, agents.identityPrompt("assistant", { name: "always" }))
+          : "\n\nAucune fenêtre n'est capturée pour l'instant : réponds avec ce que l'utilisateur écrit, et rappelle-lui qu'un Ctrl + clic sur la petite sphère te montre sa fenêtre." + agents.identityPrompt("assistant", { name: "always" });
+        const t0 = Date.now();
+        const r = await completeChat(h, { extra, images: !!(ctx && (ctx.image || ctx.frames.length)) });
+        if (r.error) { wakeLog(`Assistant : échec de la réponse (${Date.now() - t0} ms)`); return sendJson(res, 200, { error: r.error }); }
+        const out = windowContext.parseDraft(r.raw);
+        wakeLog(`Assistant : réponse en ${Date.now() - t0} ms, ${r.via}${out.draft ? `, brouillon de ${out.draft.length} caractères` : ""}`);
+        return sendJson(res, 200, { ...out, via: r.via });
+      }
+      if (url === "/api/assistant/type") {
+        // goes through computer control (local-tools.js): a card the user confirms, then Jarvis.exe types (Actions.cs)
+        const card = localTools.propose("pc-fenetre", { texte: typeof b.text === "string" ? b.text : "" });
+        return sendJson(res, 200, card);
+      }
+      if (url === "/api/assistant/forget") { assistantWin.clear(); localTools.setWindowTarget(null); wakeLog("Assistant : capture oubliée"); return sendJson(res, 200, { ok: true }); }
+      return sendJson(res, 404, { error: "Introuvable." });
     }
     if (req.method === "POST" && url === "/api/screen/result") {
       const b = await readBody(req).catch(() => ({}));
