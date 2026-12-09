@@ -1479,6 +1479,10 @@ html.welcoming .tip-banner, html.tutorial .tip-banner { display: none; }
 .rich-select-item[aria-selected="true"] .rich-select-item-name { color: var(--deep); }
 .rich-select-item[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
 .rich-select-item-status { display: flex; align-items: center; gap: var(--espace-8); flex-shrink: 0; }
+.rich-select-item-price { flex-shrink: 0; margin-inline-start: auto; font-size: 0.78rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; text-align: end; }
+.rich-select-item-price.free { color: var(--etat-succes); }
+.rich-select-bubble { position: fixed; z-index: 61; box-sizing: border-box; width: min(300px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: hidden; padding: var(--espace-12); border: 1px solid var(--line); border-radius: var(--arrondi-12); background: var(--fond-surface); box-shadow: 0 8px 28px var(--couleur-encre-ombre-forte); font-size: 0.82rem; line-height: 1.4; color: var(--ink); white-space: pre-line; pointer-events: none; }
+.rich-select-bubble[hidden] { display: none; }
 .rich-select-check { width: 1em; color: var(--deep); font-weight: 700; }
 /* text on top, the two buttons below it: on one line the banner grew tall and covered the page on narrow windows */
 .tr-health { margin: var(--espace-6) var(--espace-12) 0; padding: 10px 14px; background: var(--etat-avertissement-fond); border: 1px solid var(--etat-erreur-bordure); border-radius: var(--arrondi-12); display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--espace-8) var(--espace-12); font-size: 0.88rem; color: var(--etat-avertissement); }
