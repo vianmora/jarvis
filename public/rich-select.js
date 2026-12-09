@@ -4,6 +4,8 @@
 // The native <select> stays the source of truth (value, options, change event); the button + listbox mirror it.
 // Descriptions are plain French text: i18n.js translates them as they appear in the page.
 // Text always goes through textContent, never innerHTML (names can come from user-defined services).
+// Optional per-<option> data: data-price (short text kept on the right of the row; data-free marks "Gratuit"),
+// data-info (details shown in a bubble beside the open menu, on the right, or on the left when there is no room; #285).
 
 (function () {
   const NS = "http://www.w3.org/2000/svg";
@@ -58,6 +60,30 @@
 
   const fold = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   let uid = 0;
+
+  // One bubble for the page: fixed, so it is never clipped, and beside the menu (not over it) so the other options stay readable.
+  let bubble = null;
+  function hideBubble() { if (bubble) bubble.hidden = true; }
+  function showBubble(menu, item, text) {
+    if (!text) { hideBubble(); return; }
+    if (!bubble) { bubble = el("div", "rich-select-bubble"); bubble.setAttribute("aria-hidden", "true"); document.body.appendChild(bubble); }
+    bubble.textContent = text;
+    bubble.hidden = false;
+    const m = menu.getBoundingClientRect(), r = item.getBoundingClientRect(), w = bubble.offsetWidth, h = bubble.offsetHeight;
+    const vw = window.innerWidth, vh = window.innerHeight, gap = 8;
+    const rtl = document.documentElement.dir === "rtl";
+    const right = m.right + gap, leftSide = m.left - gap - w;
+    const fitsRight = right + w <= vw - 8, fitsLeft = leftSide >= 8;
+    // right first (left in rtl); the other side when it does not fit; else the side with more room, squeezed
+    let x;
+    if (rtl ? fitsLeft : fitsRight) x = rtl ? leftSide : right;
+    else if (rtl ? fitsRight : fitsLeft) x = rtl ? right : leftSide;
+    else x = Math.max(8, Math.min(vw - w - 8, vw - m.right >= m.left ? right : leftSide));
+    // an item scrolled out of the menu is clamped to the menu's visible edge
+    const y = Math.min(Math.max(r.top, m.top), m.bottom - 1);
+    bubble.style.left = x + "px";
+    bubble.style.top = Math.max(8, Math.min(y, vh - h - 8)) + "px";
+  }
 
   // Accessible name from the wrapping/for label, without the text of the <option>s that a wrapping <label> also contains.
   function labelOf(select) {
@@ -148,6 +174,7 @@
         text.appendChild(el("span", "rich-select-item-name", o.text));
         const d = descOf(o.value);
         if (d) text.appendChild(el("span", "rich-select-item-desc", d));
+        if (o.dataset.info) it.dataset.info = o.dataset.info;
         const status = el("span", "rich-select-item-status");
         if (isConfigured(o.value)) {
           const dot = el("span", "rich-select-dot");
@@ -158,7 +185,13 @@
         check.setAttribute("aria-hidden", "true");
         status.appendChild(check);
         if (brand) it.append(logo(o.value, o.text, brand));
-        it.append(text, status);
+        it.append(text);
+        if (o.dataset.price) {
+          const price = el("span", "rich-select-item-price" + ("free" in o.dataset ? " free" : ""), o.dataset.price);
+          price.setAttribute("data-noi18n", "");
+          it.append(price);
+        }
+        it.append(status);
         list.appendChild(it);
       }
       if (isOpen()) setActive(Math.min(Math.max(active, 0), items().length - 1), false);
@@ -173,7 +206,8 @@
       if (all[i]) {
         list.setAttribute("aria-activedescendant", all[i].id);
         if (scroll) all[i].scrollIntoView({ block: "nearest" });
-      } else list.removeAttribute("aria-activedescendant");
+        if (isOpen()) showBubble(list, all[i], all[i].dataset.info);
+      } else { list.removeAttribute("aria-activedescendant"); hideBubble(); }
     }
 
     function move(from, step) {
@@ -192,6 +226,8 @@
       list.style.maxHeight = room + "px";
       if (up) { list.style.top = "auto"; list.style.bottom = window.innerHeight - r.top + 4 + "px"; }
       else { list.style.bottom = "auto"; list.style.top = r.bottom + 4 + "px"; }
+      const cur = items()[active];
+      if (cur) showBubble(list, cur, cur.dataset.info);
     }
 
     function open(focusLast) {
@@ -217,6 +253,7 @@
     function close(refocus) {
       if (!isOpen()) return;
       list.hidden = true;
+      hideBubble();
       box.appendChild(list);
       btn.setAttribute("aria-expanded", "false");
       window.removeEventListener("resize", position);
