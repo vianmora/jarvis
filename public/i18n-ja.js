@@ -2067,5 +2067,8 @@ Object.assign(I18N_PACKS.ja.strings, {
     "Jetons par minute": "1分あたりのトークン数",
     "Enregistrer le plafond": "上限を保存",
     "Revenir à la valeur par défaut": "既定値に戻す",
-    "Ton plafond remplace la valeur par défaut, pour chaque modèle de ce fournisseur. Laisse un champ vide pour ne pas le limiter.": "設定した上限は、このプロバイダーのすべてのモデルで既定値の代わりに使われます。空欄は上限なしです。",
+    "Choisis un modèle pour lui fixer son propre plafond ; sinon, la valeur de la carte remplace la valeur par défaut de chacun. Laisse un champ vide pour ne pas le limiter.": "モデルを選ぶとそのモデル専用の上限を設定できます。選ばない場合は、カードの値が各モデルの既定値の代わりになります。空欄は上限なしです。",
+    "Ton plafond remplace la valeur par défaut. Laisse un champ vide pour ne pas le limiter.": "設定した上限が既定値の代わりになります。空欄は上限なしです。",
+    "Plafond pour": "上限の対象",
+    "Tous les modèles (valeur de la carte)": "すべてのモデル（カードの値）",
 });

@@ -2067,5 +2067,8 @@ Object.assign(I18N_PACKS.ar.strings, {
     "Jetons par minute": "الرموز في الدقيقة",
     "Enregistrer le plafond": "حفظ الحد",
     "Revenir à la valeur par défaut": "العودة إلى القيمة الافتراضية",
-    "Ton plafond remplace la valeur par défaut, pour chaque modèle de ce fournisseur. Laisse un champ vide pour ne pas le limiter.": "يحل حدّك محل الحد الافتراضي لكل نموذج من هذا المزوّد. اترك الحقل فارغًا لعدم التحديد.",
+    "Choisis un modèle pour lui fixer son propre plafond ; sinon, la valeur de la carte remplace la valeur par défaut de chacun. Laisse un champ vide pour ne pas le limiter.": "اختر نموذجًا لتحدد له حدًّا خاصًا به؛ وإلا فإن قيمة البطاقة تحل محل الحد الافتراضي لكل نموذج. اترك الحقل فارغًا لعدم التقييد.",
+    "Ton plafond remplace la valeur par défaut. Laisse un champ vide pour ne pas le limiter.": "يحل حدّك محل الحد الافتراضي. اترك الحقل فارغًا لعدم التقييد.",
+    "Plafond pour": "الحد لـ",
+    "Tous les modèles (valeur de la carte)": "كل النماذج (قيمة البطاقة)",
 });
