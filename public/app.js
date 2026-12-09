@@ -878,6 +878,10 @@ function routeAgentName(w, via) {
     if (window.prefillFocus) window.prefillFocus(window.WakeWords.splitFocus(w.rest));
     return again();
   }
+  if (w.id === "assistant") {   // the Assistant (#251): its own window on the window used before Jarvis
+    if (window.openAssistant) window.openAssistant(w.rest);
+    return again();
+  }
   if (w.id === "notes") {
     // with words after the name, they start the note; with none, dictation starts in it (it ends hands-free mode)
     if (window.newPersoNote) window.newPersoNote({ listen: !w.rest, text: w.rest }).then((ok) => { if (!ok || w.rest) again(); });

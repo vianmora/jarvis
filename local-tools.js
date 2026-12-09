@@ -533,6 +533,7 @@ function planRaw(tool, args, s, depth) {
   if (!s.enabled) return { error: OFF };
   if (!s.families[t.family]) return { error: "Ce type d'action (« " + t.name + " ») est désactivé dans Réglages > Contrôle de l'ordinateur." };
   const str = (...ks) => { for (const k of ks) if (typeof args[k] === "string" && args[k].trim()) return args[k].trim(); return ""; };
+  if (t.assistant) return planWindow(args, depth);   // the Assistant's window (#251), see the end of this file
 
   if (tool === "pc-ouvrir") {
     const target = str("cible", "target", "url", "chemin", "app", "dossier", "fichier");
@@ -830,7 +831,7 @@ const readSource = (reads) => reads.filter((r) => !r.error).map((r) => r.url || 
 function promptSection() {
   const s = read();
   if (!s.enabled) return "";
-  const ids = Object.keys(TOOLS).filter((id) => s.families[TOOLS[id].family] && (IS_WIN || !["print", "screen", "input"].includes(TOOLS[id].family)) && (id !== "pc-navigateur" || browser));
+  const ids = Object.keys(TOOLS).filter((id) => s.families[TOOLS[id].family] && (IS_WIN || !["print", "screen", "input"].includes(TOOLS[id].family)) && (id !== "pc-navigateur" || browser) && !TOOLS[id].assistant);
   if (!ids.length) return "";
   let p = `\n\nCONTRÔLE DE L'ORDINATEUR : l'utilisateur t'autorise à PROPOSER des actions sur son PC avec les outils ci-dessous, avec la même balise [[OUTIL: identifiant | {"champ": "valeur"}]] à la fin de ta réponse.
 Propose une action seulement si l'utilisateur la demande dans son message. L'utilisateur confirme chaque action à l'écran ou à la voix : ne dis jamais que c'est fait.
@@ -852,3 +853,26 @@ module.exports = {
   // exported for test/actions.js
   _test: { checkUrl, isPrivateIp, isInside, resolvePath, safeFileName, hostAllowed, cleanFolders, cleanApps, cleanNever, neverKey, suggestions, PENDING_TTL, downloadsDir, guardedLookup, downloadFile, docExt },
 };
+
+// ---- the Assistant's window (#251) ----
+// Ctrl + click on the sphere captures a window; the Assistant may type its draft there. The target comes from
+// Jarvis.exe's capture (server.js calls setWindowTarget), never from the model. Same rules as pc-clavier:
+// "input" family on, confirmed each time, never "always allowed", text only (no key, so nothing is sent).
+const WINDOW_TEXT_MAX = 5000;
+let windowTarget = null;   // { hwnd, title, app }
+function setWindowTarget(t) {
+  windowTarget = t && /^\d{1,20}$/.test(String(t.hwnd || "")) ? { hwnd: String(t.hwnd), title: clip(t.title, 200), app: clip(t.app, 60).toLowerCase() } : null;
+}
+TOOLS["pc-fenetre"] = { family: "input", assistant: true, name: "Écrire dans la fenêtre de l'Assistant", fields: "texte" };
+function planWindow(args, depth) {
+  if (depth) return { error: "Cette action ne peut pas faire partie d'une séquence." };
+  if (!IS_WIN) return { error: NOT_YET };
+  const w = windowTarget;
+  if (!w) return { error: "Aucune fenêtre capturée : fais Ctrl + clic sur la petite sphère depuis la fenêtre voulue." };
+  const text = typeof args.texte === "string" ? args.texte : typeof args.text === "string" ? args.text : "";
+  if (!text.trim() || text.length > WINDOW_TEXT_MAX) return { error: "Le texte à écrire est vide ou trop long (5 000 caractères au plus)." };
+  const label = w.title || w.app || "fenêtre";
+  return { summary: "Écrire dans « " + label + " » : « " + text + " »", target: (w.app || "fenêtre") + " · texte (" + text.length + " caractères)", sensitive: true, key: null,
+    exec: () => callLauncher("act-window", { hwnd: w.hwnd, app: w.app, text }) };
+}
+Object.assign(module.exports, { setWindowTarget, WINDOW_TEXT_MAX });
