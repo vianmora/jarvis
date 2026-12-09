@@ -1658,6 +1658,7 @@ I18N_PACKS.bn = {
     "L'ordre des modèles et les autres IA se règlent ensuite dans Réglages > Intelligence artificielle.": "মডেলের ক্রম আর অন্য AI পরে সেটিংস > কৃত্রিম বুদ্ধিমত্তা-তে ঠিক করা যায়।",
     "Reconnu sur ce PC · aucune clé nécessaire": "এই PC-তে পাওয়া গেছে · কোনো কী লাগবে না",
     "Clé refusée": "কী প্রত্যাখ্যাত",
+    "Clé bloquée : Jarvis passe aux autres IA": "কী ব্লক করা: Jarvis অন্য AI ব্যবহার করছে",
     "Clé enregistrée ✓": "কী সংরক্ষিত ✓",
     "Changer la clé": "কী বদলাও",
     "Jarvis cherche Ollama sur ce PC. Il n'a pas besoin de clé.": "Jarvis এই PC-তে Ollama খোঁজে। এর কোনো কী লাগে না।",

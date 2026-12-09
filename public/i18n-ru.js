@@ -1658,6 +1658,7 @@ I18N_PACKS.ru = {
     "L'ordre des modèles et les autres IA se règlent ensuite dans Réglages > Intelligence artificielle.": "Порядок моделей и другие ИИ настраиваются потом в Настройки > Искусственный интеллект.",
     "Reconnu sur ce PC · aucune clé nécessaire": "Найден на этом ПК · ключ не нужен",
     "Clé refusée": "Ключ отклонён",
+    "Clé bloquée : Jarvis passe aux autres IA": "Ключ заблокирован: Jarvis переключается на другие ИИ",
     "Clé enregistrée ✓": "Ключ сохранён ✓",
     "Changer la clé": "Сменить ключ",
     "Jarvis cherche Ollama sur ce PC. Il n'a pas besoin de clé.": "Jarvis ищет Ollama на этом ПК. Ключ не нужен.",

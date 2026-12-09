@@ -1658,6 +1658,7 @@ I18N_PACKS.hi = {
     "L'ordre des modèles et les autres IA se règlent ensuite dans Réglages > Intelligence artificielle.": "मॉडलों का क्रम और दूसरे AI बाद में सेटिंग्स > आर्टिफ़िशियल इंटेलिजेंस में सेट होते हैं।",
     "Reconnu sur ce PC · aucune clé nécessaire": "इस PC पर मिला · कुंजी की ज़रूरत नहीं",
     "Clé refusée": "कुंजी अस्वीकृत",
+    "Clé bloquée : Jarvis passe aux autres IA": "कुंजी अवरुद्ध: Jarvis अन्य AI पर जाता है",
     "Clé enregistrée ✓": "कुंजी सहेजी गई ✓",
     "Changer la clé": "कुंजी बदलें",
     "Jarvis cherche Ollama sur ce PC. Il n'a pas besoin de clé.": "Jarvis इस PC पर Ollama ढूँढता है। इसे कुंजी की ज़रूरत नहीं।",

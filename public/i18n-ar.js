@@ -1658,6 +1658,7 @@ I18N_PACKS.ar = {
     "L'ordre des modèles et les autres IA se règlent ensuite dans Réglages > Intelligence artificielle.": "يُضبط ترتيب النماذج وأنظمة الذكاء الاصطناعي الأخرى لاحقًا في الإعدادات > الذكاء الاصطناعي.",
     "Reconnu sur ce PC · aucune clé nécessaire": "موجود على هذا الحاسوب · لا حاجة إلى مفتاح",
     "Clé refusée": "المفتاح مرفوض",
+    "Clé bloquée : Jarvis passe aux autres IA": "المفتاح محظور: ينتقل Jarvis إلى الذكاءات الأخرى",
     "Clé enregistrée ✓": "تم حفظ المفتاح ✓",
     "Changer la clé": "تغيير المفتاح",
     "Jarvis cherche Ollama sur ce PC. Il n'a pas besoin de clé.": "يبحث Jarvis عن Ollama على هذا الحاسوب. لا يحتاج إلى مفتاح.",

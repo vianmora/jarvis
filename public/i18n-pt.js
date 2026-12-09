@@ -1658,6 +1658,7 @@ I18N_PACKS.pt = {
     "L'ordre des modèles et les autres IA se règlent ensuite dans Réglages > Intelligence artificielle.": "A ordem dos modelos e as outras IAs se ajustam depois em Configurações > Inteligência artificial.",
     "Reconnu sur ce PC · aucune clé nécessaire": "Detectado neste PC · nenhuma chave necessária",
     "Clé refusée": "Chave recusada",
+    "Clé bloquée : Jarvis passe aux autres IA": "Chave bloqueada: o Jarvis passa para as outras IA",
     "Clé enregistrée ✓": "Chave salva ✓",
     "Changer la clé": "Trocar a chave",
     "Jarvis cherche Ollama sur ce PC. Il n'a pas besoin de clé.": "O Jarvis procura o Ollama neste PC. Não precisa de chave.",
