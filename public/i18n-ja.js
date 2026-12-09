@@ -121,6 +121,7 @@ I18N_PACKS.ja = {
     "Partir d'un exemple": "例から始める",
     "Des agents pensés pour ton ordinateur : ta fenêtre, ton presse-papiers, tes dossiers, tes réunions et tes notes. Tout reste modifiable avant d'enregistrer.": "パソコン向けのエージェント：ウィンドウ、クリップボード、フォルダー、会議、メモ。保存前にすべて変更できます。",
     "Page blanche": "白紙",
+    "Partir d'une page blanche": "白紙から始める",
     "Image invalide ou trop lourde.": "画像が無効か、大きすぎます。",
     "Personnalité trop longue (1000 caractères au plus).": "性格が長すぎます（1000 文字まで）。",
     "Le découpage d'une tâche en étapes, le minuteur et le bilan du mode focus.": "タスクのステップ分け、タイマー、フォーカスモードの振り返り。",

@@ -121,6 +121,7 @@ I18N_PACKS.pt = {
     "Partir d'un exemple": "Começar com um exemplo",
     "Des agents pensés pour ton ordinateur : ta fenêtre, ton presse-papiers, tes dossiers, tes réunions et tes notes. Tout reste modifiable avant d'enregistrer.": "Agentes pensados para o seu computador: sua janela, sua área de transferência, suas pastas, suas reuniões e suas notas. Tudo pode ser alterado antes de salvar.",
     "Page blanche": "Página em branco",
+    "Partir d'une page blanche": "Começar com uma página em branco",
     "Image invalide ou trop lourde.": "Imagem inválida ou pesada demais.",
     "Personnalité trop longue (1000 caractères au plus).": "Personalidade longa demais (no máximo 1000 caracteres).",
     "Le découpage d'une tâche en étapes, le minuteur et le bilan du mode focus.": "A divisão de uma tarefa em etapas, o cronômetro e o balanço do modo foco.",

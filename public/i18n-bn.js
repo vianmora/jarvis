@@ -121,6 +121,7 @@ I18N_PACKS.bn = {
     "Partir d'un exemple": "একটি উদাহরণ থেকে শুরু করুন",
     "Des agents pensés pour ton ordinateur : ta fenêtre, ton presse-papiers, tes dossiers, tes réunions et tes notes. Tout reste modifiable avant d'enregistrer.": "আপনার কম্পিউটারের জন্য তৈরি এজেন্ট: আপনার উইন্ডো, ক্লিপবোর্ড, ফোল্ডার, মিটিং ও নোট। সংরক্ষণের আগে সবকিছু বদলানো যায়।",
     "Page blanche": "ফাঁকা পাতা",
+    "Partir d'une page blanche": "ফাঁকা পাতা থেকে শুরু করুন",
     "Image invalide ou trop lourde.": "ছবিটি অবৈধ বা খুব বড়।",
     "Personnalité trop longue (1000 caractères au plus).": "ব্যক্তিত্ব খুব দীর্ঘ (সর্বোচ্চ ১০০০ অক্ষর)।",
     "Le découpage d'une tâche en étapes, le minuteur et le bilan du mode focus.": "কাজকে ধাপে ভাগ করা, টাইমার এবং ফোকাস মোডের সারসংক্ষেপ।",

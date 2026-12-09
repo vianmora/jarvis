@@ -121,6 +121,7 @@ I18N_PACKS.hi = {
     "Partir d'un exemple": "किसी उदाहरण से शुरू करें",
     "Des agents pensés pour ton ordinateur : ta fenêtre, ton presse-papiers, tes dossiers, tes réunions et tes notes. Tout reste modifiable avant d'enregistrer.": "आपके कंप्यूटर के लिए बने एजेंट: आपकी विंडो, क्लिपबोर्ड, फ़ोल्डर, मीटिंग और नोट्स। सहेजने से पहले सब कुछ बदला जा सकता है।",
     "Page blanche": "खाली पेज",
+    "Partir d'une page blanche": "खाली पेज से शुरू करें",
     "Image invalide ou trop lourde.": "छवि अमान्य है या बहुत बड़ी है।",
     "Personnalité trop longue (1000 caractères au plus).": "व्यक्तित्व बहुत लंबा है (अधिकतम 1000 अक्षर)।",
     "Le découpage d'une tâche en étapes, le minuteur et le bilan du mode focus.": "किसी काम को चरणों में बाँटना, टाइमर और फ़ोकस मोड का सारांश।",

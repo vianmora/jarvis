@@ -142,6 +142,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "Partir d'un exemple": "Start from an example",
     "Des agents pensés pour ton ordinateur : ta fenêtre, ton presse-papiers, tes dossiers, tes réunions et tes notes. Tout reste modifiable avant d'enregistrer.": "Agents made for your computer: your window, your clipboard, your folders, your meetings and your notes. Everything can be changed before saving.",
     "Page blanche": "Blank page",
+    "Partir d'une page blanche": "Start from a blank page",
     "Image invalide ou trop lourde.": "Invalid or too large image.",
     "Personnalité trop longue (1000 caractères au plus).": "Personality too long (1000 characters at most).",
     "Le découpage d'une tâche en étapes, le minuteur et le bilan du mode focus.": "Breaking a task into steps, the timer and the review of focus mode.",
