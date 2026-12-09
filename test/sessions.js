@@ -52,6 +52,25 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "jarvis-sess-"));
     assert.ok(!("agent" in s.messages[2]));
     list = (await call("GET", "/api/sessions")).body;
     assert.strictEqual(list.length, 3);
+    assert.deepStrictEqual(list.find((x) => x.id === "new-bbbb1").agents, ["ag-compta"], "agents offered as tags");
+
+    // tags (#250): cleaned, kept when the page rewrites the messages, the date untouched
+    const t = await call("PUT", "/api/sessions/old-aaaa1/tags", { tags: [" Travail ", "travail", "perso<b>", "", 3, "x".repeat(50)] });
+    assert.deepStrictEqual(t.body.tags, ["Travail", "persob", "x".repeat(30)]);
+    let f = JSON.parse(fs.readFileSync(path.join(dir, "old-aaaa1.json"), "utf8"));
+    assert.strictEqual(f.updatedAt, "2026-11-01T10:00:00.000Z", "tagging does not move the conversation up");
+    assert.strictEqual(f.messages.length, 2);
+    await call("PUT", "/api/sessions/old-aaaa1", { messages: [...f.messages, { role: "user", text: "Et ensuite ?", at }] });
+    f = JSON.parse(fs.readFileSync(path.join(dir, "old-aaaa1.json"), "utf8"));
+    assert.deepStrictEqual(f.tags, ["Travail", "persob", "x".repeat(30)], "tags kept after the session is rewritten");
+    assert.strictEqual(f.messages.length, 3);
+    list = (await call("GET", "/api/sessions")).body;
+    assert.deepStrictEqual(list.find((x) => x.id === "old-aaaa1").tags, ["Travail", "persob", "x".repeat(30)]);
+    assert.deepStrictEqual(list.find((x) => x.id === "old-aaaa2").tags, []);
+    assert.deepStrictEqual((await call("PUT", "/api/sessions/old-aaaa1/tags", { tags: [] })).body.tags, []);
+    assert.ok(!("tags" in JSON.parse(fs.readFileSync(path.join(dir, "old-aaaa1.json"), "utf8"))), "no empty tags field");
+    assert.strictEqual((await call("PUT", "/api/sessions/nope-00001/tags", { tags: ["a"] })).status, 404);
+    assert.strictEqual((await call("PUT", "/api/sessions/..%2Fx/tags", { tags: ["a"] })).status, 400);
     console.log("sessions: ok");
   } catch (e) {
     console.error(out.slice(-3000));

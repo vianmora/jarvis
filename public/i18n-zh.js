@@ -1,6 +1,15 @@
 // 中文（简体） (zh) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.zh = {
   strings: {
+    // tags of the conversations and left rail (#250, #252: app.js, index.html, tips.js)
+    "Navigation": "导航",
+    "Filtrer par tag": "按标签筛选",
+    "Ajouter un tag": "添加标签",
+    "Ajouter un tag…": "添加标签…",
+    "Retirer ce tag": "移除此标签",
+    "Tag proposé : l'agent qui a répondu": "建议的标签：回答的智能体",
+    "Aucune conversation avec ces tags.": "没有带这些标签的对话。",
+    "Dans l'historique (☰), le bouton # met des tags à une conversation ; un clic sur un tag en haut de la liste ne garde que celles qui le portent.": "在历史记录（☰）中，用 # 按钮给对话加标签；点击列表顶部的标签，只显示带有该标签的对话。",
     // the Assistant on the window, Ctrl + click on the sphere (assistant.html, window-context.js, #251)
     "Assistant de fenêtre": "窗口助手",
     "Oublier": "忘记",
