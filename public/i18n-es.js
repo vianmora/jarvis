@@ -2067,5 +2067,8 @@ Object.assign(I18N_PACKS.es.strings, {
     "Jetons par minute": "Tokens por minuto",
     "Enregistrer le plafond": "Guardar el límite",
     "Revenir à la valeur par défaut": "Volver al valor predeterminado",
-    "Ton plafond remplace la valeur par défaut, pour chaque modèle de ce fournisseur. Laisse un champ vide pour ne pas le limiter.": "Tu límite sustituye al predeterminado, para cada modelo de este proveedor. Deja un campo vacío para no limitarlo.",
+    "Choisis un modèle pour lui fixer son propre plafond ; sinon, la valeur de la carte remplace la valeur par défaut de chacun. Laisse un champ vide pour ne pas le limiter.": "Elige un modelo para darle su propio límite; si no, el valor de la tarjeta sustituye al predeterminado de cada uno. Deja un campo vacío para no limitarlo.",
+    "Ton plafond remplace la valeur par défaut. Laisse un champ vide pour ne pas le limiter.": "Tu límite sustituye al predeterminado. Deja un campo vacío para no limitarlo.",
+    "Plafond pour": "Límite para",
+    "Tous les modèles (valeur de la carte)": "Todos los modelos (valor de la tarjeta)",
 });

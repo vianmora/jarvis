@@ -2067,5 +2067,8 @@ Object.assign(I18N_PACKS.ru.strings, {
     "Jetons par minute": "Токенов в минуту",
     "Enregistrer le plafond": "Сохранить лимит",
     "Revenir à la valeur par défaut": "Вернуть значение по умолчанию",
-    "Ton plafond remplace la valeur par défaut, pour chaque modèle de ce fournisseur. Laisse un champ vide pour ne pas le limiter.": "Ваш лимит заменяет лимит по умолчанию для каждой модели этого провайдера. Оставьте поле пустым, чтобы не ограничивать.",
+    "Choisis un modèle pour lui fixer son propre plafond ; sinon, la valeur de la carte remplace la valeur par défaut de chacun. Laisse un champ vide pour ne pas le limiter.": "Выбери модель, чтобы задать ей собственный лимит; иначе значение карточки заменяет лимит по умолчанию у каждой. Оставь поле пустым, чтобы не ограничивать.",
+    "Ton plafond remplace la valeur par défaut. Laisse un champ vide pour ne pas le limiter.": "Твой лимит заменяет лимит по умолчанию. Оставь поле пустым, чтобы не ограничивать.",
+    "Plafond pour": "Лимит для",
+    "Tous les modèles (valeur de la carte)": "Все модели (значение карточки)",
 });

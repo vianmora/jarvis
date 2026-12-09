@@ -30,9 +30,10 @@
         baseUrl: p.baseUrl || "",
         credit: p.credit || null,
         // one entry per saved address of "custom" and "ollama" (#284)
-        instances: Array.isArray(p.instances) ? p.instances.map((x) => ({ baseUrl: String(x.baseUrl || ""), keyState: x.keyState || (x.hasKey ? "ok" : "none"), detected: !!x.detected, usage: Array.isArray(x.usage) ? x.usage : [], limits: x.limits || null })) : null,
+        instances: Array.isArray(p.instances) ? p.instances.map((x) => ({ baseUrl: String(x.baseUrl || ""), keyState: x.keyState || (x.hasKey ? "ok" : "none"), detected: !!x.detected, usage: Array.isArray(x.usage) ? x.usage : [], limits: x.limits || null, modelLimits: x.modelLimits || {} })) : null,
         usage: Array.isArray(p.usage) ? p.usage : [],
         limits: p.limits || null,
+        modelLimits: p.modelLimits || {},
       })),
       chains: {}, compatible: {}, states: {}, stateItems: [],
       local: r.local || {},
@@ -200,7 +201,7 @@
   const isQuota = (s) => !!s && s.state === "paused" && QUOTA.has(s.reason) && s.until > Date.now();
 
   function mount(root, { welcome = false, onChange } = {}) {
-    let ai = null, editingLimits = "", tab = "dictation", adding = null, addingUrl = "", menuOpen = false, dragging = false, trMode = "chunks";
+    let ai = null, editingLimits = "", editingModel = "", tab = "dictation", adding = null, addingUrl = "", menuOpen = false, dragging = false, trMode = "chunks";
     let saving = Promise.resolve();
     const box = el("div", { className: "ai-flow" + (welcome ? " ai-welcome" : "") });
     const live = el("p", { className: "sr-only", "aria-live": "polite" });
@@ -293,28 +294,31 @@
     }
     // States of the models of one provider, or of one of its addresses (an Ollama item without address is the default one)
     const mineOf = (p, inst) => ai.stateItems.filter((x) => x.provider === p.id && (!inst || (x.baseUrl || (p.id === "ollama" ? OLLAMA_URL : "")) === inst.baseUrl));
-    // Small bar under a card (#286, #294): the busiest of today's requests / tokens (or this minute's requests when only a per-minute
-    // limit is known) against the limit of each model: the user's own plafond of the card, else the default of ai-catalog.js; none when no limit is known.
-    function usageEl(p, inst) {
-      if (!window.AiCatalog || !AiCatalog.limitsOf) return null;
-      const used = (inst || p).usage || [];
+    // The models of a card present in the user's chains or already counted today (#298)
+    function modelsOf(p, inst) {
       const url = inst ? inst.baseUrl : "";
-      const own = (inst || p).limits || null;
-      const models = new Set(used.map((u) => u.model));
+      const models = new Set(((inst || p).usage || []).map((u) => u.model));
       for (const u of USES) for (const e of ai.chains[u]) if (e.provider === p.id && (!inst || (e.baseUrl || (p.id === "ollama" ? OLLAMA_URL : "")) === url)) models.add(e.model);
-      let best = null;
-      for (const model of models) {
-        const lim = AiCatalog.limitsOf({ provider: p.id, model, paid: (ai.chains.chat.concat(ai.chains.transcription, ai.chains.dictation).find((e) => e.provider === p.id && e.model === model) || {}).paid }, own);
-        if (!lim) continue;
-        const u = used.find((x) => x.model === model) || { requests: 0, tokens: 0, minuteRequests: 0, minuteTokens: 0 };
-        const daily = [["requests", "requestsDay"], ["tokens", "tokensDay"]].filter(([, l]) => lim[l]).map(([k, l]) => ({ kind: k, per: "day", used: u[k] || 0, max: lim[l] }));
-        const parts = daily.length ? daily : [["requests", "requestsMinute", "minuteRequests"], ["tokens", "tokensMinute", "minuteTokens"]].filter(([, l]) => lim[l]).map(([k, l, f]) => ({ kind: k, per: "minute", used: u[f] || 0, max: lim[l] }));
-        if (!parts.length) continue;
-        const top = parts.reduce((a, b) => (b.used / b.max > a.used / a.max ? b : a));
-        if (!best || top.used / top.max > best.top.used / best.top.max) best = { model, lim, u, top };
-      }
-      if (!best) return null;
-      const { model, lim, u, top } = best;
+      models.delete("");
+      return [...models];
+    }
+    // Limits of one model: its own plafond, else the card's, else the default of ai-catalog.js
+    function limitsFor(p, inst, model) {
+      const holder = inst || p;
+      const own = (holder.modelLimits && holder.modelLimits[model]) || holder.limits || null;
+      const paid = (ai.chains.chat.concat(ai.chains.transcription, ai.chains.dictation).find((e) => e.provider === p.id && e.model === model) || {}).paid;
+      return AiCatalog.limitsOf({ provider: p.id, model, paid }, own);
+    }
+    // Small bar of one model (#286, #294, #298): the busiest of today's requests / tokens (or this minute's requests when only a per-minute
+    // limit is known) against its limit; null when no limit is known.
+    function barEl(p, inst, model, showName) {
+      const lim = limitsFor(p, inst, model);
+      if (!lim) return null;
+      const u = ((inst || p).usage || []).find((x) => x.model === model) || { requests: 0, tokens: 0, minuteRequests: 0, minuteTokens: 0 };
+      const daily = [["requests", "requestsDay"], ["tokens", "tokensDay"]].filter(([, l]) => lim[l]).map(([k, l]) => ({ kind: k, per: "day", used: u[k] || 0, max: lim[l] }));
+      const parts = daily.length ? daily : [["requests", "requestsMinute", "minuteRequests"], ["tokens", "tokensMinute", "minuteTokens"]].filter(([, l]) => lim[l]).map(([k, l, f]) => ({ kind: k, per: "minute", used: u[f] || 0, max: lim[l] }));
+      if (!parts.length) return null;
+      const top = parts.reduce((a, b) => (b.used / b.max > a.used / a.max ? b : a));
       const pct = Math.min(100, Math.round((top.used / top.max) * 100));
       const nf = (n) => Number(n).toLocaleString(LOCALE);
       const head = lim.source === "user" ? "Aujourd'hui, plafond choisi par toi" : lim.source === "paid" ? "Aujourd'hui, palier de base" : "Aujourd'hui, offre gratuite";
@@ -325,36 +329,55 @@
         ...(lim.tokensMinute ? [t("Cette minute :") + " " + nf(u.minuteTokens) + " / " + nf(lim.tokensMinute) + " " + t("jetons")] : []),
         t("Compté par Jarvis seulement : les requêtes faites ailleurs avec la même clé ne sont pas vues.")];
       const label = top.per === "minute" ? (top.kind === "tokens" ? "Jetons de la minute" : "Requêtes de la minute") : top.kind === "tokens" ? "Jetons du jour" : "Requêtes du jour";
-      return el("div", { className: "ai-usage" + (pct >= 100 ? " full" : pct >= 80 ? " warn" : ""), title: lines.join("\n"), role: "meter", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(pct), "aria-label": t(label) },
+      return el("div", { className: "ai-usage" + (pct >= 100 ? " full" : pct >= 80 ? " warn" : ""), title: lines.join("\n"), role: "meter", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(pct), "aria-label": t(label) + " (" + model + ")" },
+        ...(showName ? [el("span", { className: "ai-usage-model", textContent: model, dataset: { noi18n: "" } })] : []),
         el("div", { className: "ai-usage-track" }, el("span", { style: "width:" + pct + "%" })),
         el("span", { className: "ai-usage-text" }, el("span", { textContent: nf(top.used) + " / " + nf(top.max), dataset: { noi18n: "" } }), " ",
           el("span", { textContent: top.per === "minute" ? (top.kind === "tokens" ? "jetons par minute" : "requêtes par minute") : top.kind === "tokens" ? "jetons" : "requêtes" })));
     }
-    // The editable "plafond" of a card (#294): replaces the default limit; emptying every field brings the default back. Local inferers have none.
+    // One bar per model of the card that has a limit; a single one when only one model has (#298)
+    function usageEl(p, inst) {
+      if (!window.AiCatalog || !AiCatalog.limitsOf) return null;
+      const models = modelsOf(p, inst);
+      const bars = models.map((m) => [m, limitsFor(p, inst, m)]).filter(([, l]) => l && Object.keys(l).some((k) => k !== "source")).map(([m]) => m);
+      const els = bars.map((m) => barEl(p, inst, m, bars.length > 1)).filter(Boolean);
+      if (!els.length) return null;
+      return els.length === 1 ? els[0] : el("div", { className: "ai-usage-list" }, ...els);
+    }
+    // The editable "plafond" of a card (#294), or of one of its models (#298): replaces the default limit; emptying every field brings the default back.
+    // Local inferers have none.
     function limitsEl(p, inst) {
       if (p.id === "ollama" || p.id === "chrome" || p.id === "local") return null;
       const key = p.id + "|" + (inst ? inst.baseUrl : "");
-      const own = (inst || p).limits || null;
-      const toggle = el("button", { type: "button", className: "link-btn ai-limit-toggle", textContent: own ? "Plafond choisi : modifier" : "Fixer un plafond", "aria-expanded": String(editingLimits === key), dataset: { focus: "limit-" + key } });
-      toggle.addEventListener("click", () => { editingLimits = editingLimits === key ? "" : key; render(); });
+      const holder = inst || p;
+      const toggle = el("button", { type: "button", className: "link-btn ai-limit-toggle", textContent: holder.limits || Object.keys(holder.modelLimits || {}).length ? "Plafond choisi : modifier" : "Fixer un plafond", "aria-expanded": String(editingLimits === key), dataset: { focus: "limit-" + key } });
+      toggle.addEventListener("click", () => { editingLimits = editingLimits === key ? "" : key; editingModel = ""; render(); });
       if (editingLimits !== key) return toggle;
+      const models = modelsOf(p, inst);
+      if (!models.includes(editingModel)) editingModel = "";
+      const own = (editingModel ? holder.modelLimits && holder.modelLimits[editingModel] : holder.limits) || null;
+      const scope = models.length > 1 ? el("select", { className: "ai-limit-scope", "aria-label": t("Plafond pour") },
+        el("option", { value: "", textContent: "Tous les modèles (valeur de la carte)" }), ...models.map((m) => el("option", { value: m, textContent: m, selected: m === editingModel, dataset: { noi18n: "" } }))) : null;
+      if (scope) scope.addEventListener("change", () => { editingModel = scope.value; render(); });
       const fields = [["requestsDay", "Requêtes par jour"], ["tokensDay", "Jetons par jour"], ["requestsMinute", "Requêtes par minute"], ["tokensMinute", "Jetons par minute"]];
       const inputs = fields.map(([k, label]) => el("label", { className: "ai-limit-field" }, el("span", { textContent: label }),
         el("input", { type: "number", min: "1", step: "1", inputMode: "numeric", value: own && own[k] ? String(own[k]) : "", dataset: { limit: k, focus: "limit-" + key + "-" + k } })));
       const save = el("button", { type: "button", className: "pill-btn", textContent: "Enregistrer le plafond" });
       const reset = el("button", { type: "button", className: "link-btn", textContent: "Revenir à la valeur par défaut" });
       const send = async (body) => {
-        const r = await api("PUT", "/api/ai/limits", { provider: p.id, ...(inst ? { baseUrl: inst.baseUrl } : {}), ...body });
+        const r = await api("PUT", "/api/ai/limits", { provider: p.id, ...(inst ? { baseUrl: inst.baseUrl } : {}), ...(editingModel ? { model: editingModel } : {}), ...body });
         if (r.error || !r.providers) return say(r.error || NO_SERVER);
         ai = normalize(r);
         editingLimits = "";
+        editingModel = "";
         say("", "muted");
         render();
       };
       save.addEventListener("click", () => send(Object.fromEntries(inputs.map((l) => { const i = l.querySelector("input"); return [i.dataset.limit, i.value]; }))));
       reset.addEventListener("click", () => send({}));
       return el("div", { className: "ai-limit-form" }, toggle,
-        el("p", { className: "small muted", textContent: "Ton plafond remplace la valeur par défaut, pour chaque modèle de ce fournisseur. Laisse un champ vide pour ne pas le limiter." }),
+        el("p", { className: "small muted", textContent: scope ? "Choisis un modèle pour lui fixer son propre plafond ; sinon, la valeur de la carte remplace la valeur par défaut de chacun. Laisse un champ vide pour ne pas le limiter." : "Ton plafond remplace la valeur par défaut. Laisse un champ vide pour ne pas le limiter." }),
+        ...(scope ? [scope] : []),
         el("div", { className: "ai-limit-fields" }, ...inputs), el("div", { className: "ai-limit-actions" }, save, reset));
     }
     function renderCard(p, inst) {

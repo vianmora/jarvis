@@ -7,8 +7,15 @@ const num = (n) => (Number.isFinite(+n) && +n > 0 ? Math.round(+n) : 0);
 const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 // The user's own "plafond" of a provider card (#294), saved in reglages.json as aiLimits["provider|address"]; it replaces the default one.
+// A model of the card can have its own (#298): aiLimits["provider|address|model"], which wins over the card's.
 const LIMIT_FIELDS = ["requestsDay", "tokensDay", "requestsMinute", "tokensMinute"];
-const limitKey = (provider, baseUrl = "") => String(provider) + "|" + String(baseUrl || "");
+const limitKey = (provider, baseUrl = "", model = "") => String(provider) + "|" + String(baseUrl || "") + (model ? "|" + String(model).slice(0, 200) : "");
+// The per-model plafonds of one card: { model: limits }
+function modelLimits(all, provider, baseUrl = "") {
+  const prefix = limitKey(provider, baseUrl) + "|", out = {};
+  for (const [k, v] of Object.entries(all || {})) if (k.startsWith(prefix) && k.length > prefix.length) out[k.slice(prefix.length)] = v;
+  return out;
+}
 // Only whole positive numbers are kept; null when nothing is left (the default applies again).
 function cleanLimits(raw) {
   const out = {};
@@ -74,4 +81,4 @@ function createUsage({ dataDir, now = Date.now }) {
   return { record, today, clear };
 }
 
-module.exports = { createUsage, cleanLimits, cleanAllLimits, limitKey, LIMIT_FIELDS };
+module.exports = { createUsage, cleanLimits, cleanAllLimits, limitKey, modelLimits, LIMIT_FIELDS };

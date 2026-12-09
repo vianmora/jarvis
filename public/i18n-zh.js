@@ -2067,5 +2067,8 @@ Object.assign(I18N_PACKS.zh.strings, {
     "Jetons par minute": "每分钟令牌数",
     "Enregistrer le plafond": "保存上限",
     "Revenir à la valeur par défaut": "恢复默认值",
-    "Ton plafond remplace la valeur par défaut, pour chaque modèle de ce fournisseur. Laisse un champ vide pour ne pas le limiter.": "你的上限会替代默认值，适用于该服务商的每个模型。留空表示不限制。",
+    "Choisis un modèle pour lui fixer son propre plafond ; sinon, la valeur de la carte remplace la valeur par défaut de chacun. Laisse un champ vide pour ne pas le limiter.": "选择一个模型为其设置单独的上限；否则卡片的值会替代每个模型的默认值。留空则不设限。",
+    "Ton plafond remplace la valeur par défaut. Laisse un champ vide pour ne pas le limiter.": "你的上限会替代默认值。留空则不设限。",
+    "Plafond pour": "上限适用于",
+    "Tous les modèles (valeur de la carte)": "所有模型（卡片的值）",
 });

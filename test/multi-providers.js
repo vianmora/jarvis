@@ -8,7 +8,7 @@ const path = require("path");
 const http = require("http");
 const { spawn } = require("child_process");
 const vm = require("vm");
-const { createUsage, cleanLimits } = require("./../usage-counter");
+const { createUsage, cleanLimits, limitKey, modelLimits } = require("./../usage-counter");
 
 // counters: per model, per day, reset at midnight UTC
 {
@@ -54,6 +54,10 @@ const { createUsage, cleanLimits } = require("./../usage-counter");
   assert.strictEqual(lim({ provider: "local", model: "" }, { requestsDay: 10 }), null);
   assert.deepStrictEqual(cleanLimits({ requestsDay: "250", tokensDay: "", requestsMinute: -3, tokensMinute: "abc" }), { requestsDay: 250 });
   assert.strictEqual(cleanLimits({ requestsDay: "" }), null);
+  // per-model plafond keys (#298)
+  assert.strictEqual(limitKey("groq", "", "m/x"), "groq||m/x");
+  assert.strictEqual(limitKey("custom", "http://h"), "custom|http://h");
+  assert.deepStrictEqual(modelLimits({ "groq|": { requestsDay: 1 }, "groq||a": { requestsDay: 2 }, "groq||b": { tokensDay: 3 }, "custom|http://h|a": { requestsDay: 4 } }, "groq"), { a: { requestsDay: 2 }, b: { tokensDay: 3 } });
 }
 
 function fake(name, log) {
@@ -143,6 +147,19 @@ function fake(name, log) {
     assert.strictEqual(x.body.providers.find((p) => p.id === "gemini").limits, null, "empty = default again");
     x = await call("PUT", "/api/ai/limits", { provider: "custom", baseUrl: B.url });
     assert.strictEqual(inst(x, "custom").find((i) => i.baseUrl === B.url).limits, null);
+    // A model has its own plafond next to the card's (#298).
+    x = await call("PUT", "/api/ai/limits", { provider: "gemini", requestsDay: 9 });
+    x = await call("PUT", "/api/ai/limits", { provider: "gemini", model: "gemini-x", tokensDay: 77 });
+    const gem = () => x.body.providers.find((p) => p.id === "gemini");
+    assert.deepStrictEqual([gem().limits, gem().modelLimits], [{ requestsDay: 9 }, { "gemini-x": { tokensDay: 77 } }]);
+    assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(data, "reglages.json"), "utf8")).aiLimits["gemini||gemini-x"], { tokensDay: 77 });
+    x = await call("PUT", "/api/ai/limits", { provider: "custom", baseUrl: B.url, model: "infomaniak-model-a", requestsDay: 3 });
+    assert.deepStrictEqual(inst(x, "custom").find((i) => i.baseUrl === B.url).modelLimits, { "infomaniak-model-a": { requestsDay: 3 } });
+    assert.deepStrictEqual(inst(x, "custom").find((i) => i.baseUrl === A.url).modelLimits, {});
+    x = await call("PUT", "/api/ai/limits", { provider: "gemini", model: "gemini-x" });
+    assert.deepStrictEqual([gem().limits, gem().modelLimits], [{ requestsDay: 9 }, {}], "model removed, card kept");
+    await call("PUT", "/api/ai/limits", { provider: "gemini" });
+    await call("PUT", "/api/ai/limits", { provider: "custom", baseUrl: B.url, model: "infomaniak-model-a" });
 
     // Removing one service keeps the others, with their models and keys.
     x = await call("DELETE", "/api/ai/providers/custom?baseUrl=" + encodeURIComponent(A.url));
