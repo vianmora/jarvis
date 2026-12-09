@@ -733,6 +733,18 @@ function writeSession(id, messages) {
   return true;
 }
 
+// The Assistant's exchanges (#251) also go into the Dialogue history, answered by "assistant": the list shows its
+// name as a badge. Only the question and the answer are kept, never the window's text or captures.
+function logAssistantTurn(id, question, answer, via) {
+  if (typeof id !== "string" || !ID_RE.test(id) || !question || !answer) return;
+  try {
+    const old = readSession(id);
+    const at = new Date().toISOString();
+    const messages = [...((old && old.messages) || []), { role: "user", text: question, at }, { role: "assistant", text: answer, at, via, agent: "assistant" }];
+    writeSession(id, messages);
+  } catch (e) { console.error("[Jarvis] Assistant : historique non enregistré", e.message); }
+}
+
 const eventClients = new Set();
 let pendingHotkey = null; // A window that is still opening misses the event, so it gets the last hotkey replayed.
 // "dictate-note" precedes dictate-start / continuous-dictation-on when the text goes into the open note, not into another app.
@@ -1479,6 +1491,7 @@ const server = http.createServer(async (req, res) => {
         if (r.error) { wakeLog(`Assistant : échec de la réponse (${Date.now() - t0} ms)`); return sendJson(res, 200, { error: r.error }); }
         const out = windowContext.parseDraft(r.raw);
         wakeLog(`Assistant : réponse en ${Date.now() - t0} ms, ${r.via}${out.draft ? `, brouillon de ${out.draft.length} caractères` : ""}`);
+        logAssistantTurn(b.session, h[h.length - 1].text, [out.text, out.draft].filter(Boolean).join("\n\n"), r.via);
         return sendJson(res, 200, { ...out, via: r.via });
       }
       if (url === "/api/assistant/type") {
