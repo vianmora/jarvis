@@ -1,6 +1,15 @@
 // العربية (ar) interface strings. Keys are the French text of the page (see i18n.js); a missing key falls back to English.
 I18N_PACKS.ar = {
   strings: {
+    // tags of the conversations and left rail (#250, #252: app.js, index.html, tips.js)
+    "Navigation": "التنقل",
+    "Filtrer par tag": "تصفية حسب الوسم",
+    "Ajouter un tag": "إضافة وسم",
+    "Ajouter un tag…": "إضافة وسم…",
+    "Retirer ce tag": "إزالة هذا الوسم",
+    "Tag proposé : l'agent qui a répondu": "وسم مقترح: الوكيل الذي أجاب",
+    "Aucune conversation avec ces tags.": "لا توجد محادثة بهذه الوسوم.",
+    "Dans l'historique (☰), le bouton # met des tags à une conversation ; un clic sur un tag en haut de la liste ne garde que celles qui le portent.": "في السجل (☰)، يضيف الزر # وسومًا إلى المحادثة؛ والنقر على وسم أعلى القائمة يُبقي فقط المحادثات التي تحمله.",
     // the Assistant on the window, Ctrl + click on the sphere (assistant.html, window-context.js, #251)
     "Assistant de fenêtre": "مساعد النافذة",
     "Oublier": "انسَ",
