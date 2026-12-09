@@ -1447,6 +1447,7 @@ if (LANG !== "fr" && LANG !== "en") document.write('<script src="/i18n-' + LANG 
     "L'ordre des modèles et les autres IA se règlent ensuite dans Réglages > Intelligence artificielle.": "The order of the models and other AIs are set later in Settings > Artificial intelligence.",
     "Reconnu sur ce PC · aucune clé nécessaire": "Found on this PC · no key needed",
     "Clé refusée": "Key refused",
+    "Clé bloquée : Jarvis passe aux autres IA": "Key blocked: Jarvis switches to the other AIs",
     "Clé enregistrée ✓": "Key saved ✓",
     "Changer la clé": "Change the key",
     "Jarvis cherche Ollama sur ce PC. Il n'a pas besoin de clé.": "Jarvis looks for Ollama on this PC. It needs no key.",
