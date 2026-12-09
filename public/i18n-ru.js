@@ -121,6 +121,7 @@ I18N_PACKS.ru = {
     "Partir d'un exemple": "Начать с примера",
     "Des agents pensés pour ton ordinateur : ta fenêtre, ton presse-papiers, tes dossiers, tes réunions et tes notes. Tout reste modifiable avant d'enregistrer.": "Агенты для вашего компьютера: ваше окно, буфер обмена, папки, встречи и заметки. Всё можно изменить перед сохранением.",
     "Page blanche": "Чистый лист",
+    "Partir d'une page blanche": "Начать с чистого листа",
     "Image invalide ou trop lourde.": "Недопустимое или слишком большое изображение.",
     "Personnalité trop longue (1000 caractères au plus).": "Слишком длинное описание характера (не более 1000 символов).",
     "Le découpage d'une tâche en étapes, le minuteur et le bilan du mode focus.": "Разбиение задачи на шаги, таймер и итоги режима фокуса.",

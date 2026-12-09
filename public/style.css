@@ -1673,3 +1673,9 @@ html[data-view="home"] .stage, html[data-view="home"] #new-session-btn, html[dat
 .ex-item .ex-card { width: 100%; box-sizing: border-box; flex: 1; }
 .ex-text { display: flex; flex-direction: column; gap: var(--espace-2); min-width: 0; }
 .home-card .home-card-text { font-size: 0.92rem; color: var(--muted); line-height: 1.4; }
+
+/* #287 */
+.ex-item { position: relative; }
+.ex-item .ex-card { padding-inline-end: 64px; }
+.ex-item .ex-remix { position: absolute; top: var(--espace-6); inset-inline-end: var(--espace-6); }
+.ex-blank-bar { position: sticky; bottom: calc(-1 * var(--espace-20)); margin: var(--espace-8) calc(-1 * var(--espace-24)) calc(-1 * var(--espace-20)); padding: var(--espace-12) var(--espace-24); background: var(--fond-surface); border-top: 1px solid var(--line); display: flex; justify-content: center; z-index: 1; }

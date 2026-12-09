@@ -118,12 +118,13 @@
       const remix = btn("btn-ghost small", T("Remix"));
       remix.addEventListener("click", () => fromExample(x.name + " " + T("(remix)")));
       const item = el("div", "ex-item");
+      remix.classList.add("ex-remix");
       item.append(b, remix);
       grid.append(item);
     }
   }
   $("agents-blank").addEventListener("click", () => showForm(null));
-  $("agents-ex-back").addEventListener("click", showList);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("agents").hidden) $("agents").hidden = true; });
   $("agents-x").addEventListener("click", () => { $("agents").hidden = true; });
   $("agents").addEventListener("click", (e) => { if (e.target === $("agents")) $("agents").hidden = true; });
 
