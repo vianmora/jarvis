@@ -2021,3 +2021,24 @@ Object.assign(I18N_PACKS.ru.strings, {
   "Demande « qu'est-ce qu'on s'était dit avec Paul ? » : Jarvis retrouve la bonne note de réunion et te répond.": "Спроси «о чём мы договорились с Полем?»: Jarvis найдёт нужную заметку о встрече и ответит.",
   "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement.": "Во «Встрече» у сегодняшних встреч есть кнопка «Начать»: она открывает заметку и запускает запись.",
 });
+
+// local AI: one menu entry for Ollama, LM Studio, llama.cpp, Jan... (#279)
+Object.assign(I18N_PACKS.ru.strings, {
+    "IA locale": "Локальный ИИ",
+    "Ollama, LM Studio, llama.cpp, Jan… sur votre ordinateur": "Ollama, LM Studio, llama.cpp, Jan… на вашем компьютере",
+    "Logiciel d'IA locale": "Программа локального ИИ",
+    "Autre (URL compatible OpenAI)": "Другое (URL, совместимый с OpenAI)",
+    "Adresse du serveur local, par exemple http://localhost:1234/v1": "Адрес локального сервера, например http://localhost:1234/v1",
+    "Jarvis se connecte au serveur local de ce logiciel. Il n'a pas besoin de clé.": "Jarvis подключается к локальному серверу этой программы. Ключ не нужен.",
+    "Dans LM Studio, charge un modèle puis démarre le serveur local (onglet Développeur).": "В LM Studio загрузите модель и запустите локальный сервер (вкладка Developer).",
+    "Lance « llama-server -m ton-modele.gguf » : il écoute sur le port 8080.": "Запустите «llama-server -m ваша-модель.gguf»: он слушает порт 8080.",
+    "Dans Jan, active le serveur d'API local (Réglages > Serveur local).": "В Jan включите локальный API-сервер (Настройки > Локальный сервер).",
+    "Indique l'adresse du serveur compatible OpenAI de Strata.": "Укажите адрес сервера Strata, совместимого с OpenAI.",
+    "Entre l'adresse d'un serveur compatible OpenAI de ton PC ou de ton réseau (souvent terminée par /v1).": "Введите адрес OpenAI-совместимого сервера на вашем ПК или в сети (часто заканчивается на /v1).",
+    "Adresse de l'IA locale": "Адрес локального ИИ",
+    "✓ Prêt. Tes conversations restent sur ton réseau.": "✓ Готово. Ваши разговоры остаются в вашей сети.",
+    "Serveur local": "Локальный сервер",
+});
+Object.assign(I18N_PACKS.ru.rules, {
+    "^Impossible de joindre (.+)\\. Vérifie qu'il est lancé et que son serveur local est démarré\\.$": "Не удалось связаться с $1. Проверьте, что программа запущена и её локальный сервер включён.",
+});

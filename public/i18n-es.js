@@ -2021,3 +2021,24 @@ Object.assign(I18N_PACKS.es.strings, {
   "Demande « qu'est-ce qu'on s'était dit avec Paul ? » : Jarvis retrouve la bonne note de réunion et te répond.": "Pregunta «¿qué habíamos dicho con Paul?»: Jarvis encuentra la nota de reunión correcta y te responde.",
   "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement.": "En Reunión, tus citas de hoy tienen un botón «Iniciar»: abre la nota y empieza a grabar.",
 });
+
+// local AI: one menu entry for Ollama, LM Studio, llama.cpp, Jan... (#279)
+Object.assign(I18N_PACKS.es.strings, {
+    "IA locale": "IA local",
+    "Ollama, LM Studio, llama.cpp, Jan… sur votre ordinateur": "Ollama, LM Studio, llama.cpp, Jan… en tu ordenador",
+    "Logiciel d'IA locale": "Software de IA local",
+    "Autre (URL compatible OpenAI)": "Otro (URL compatible con OpenAI)",
+    "Adresse du serveur local, par exemple http://localhost:1234/v1": "Dirección del servidor local, por ejemplo http://localhost:1234/v1",
+    "Jarvis se connecte au serveur local de ce logiciel. Il n'a pas besoin de clé.": "Jarvis se conecta al servidor local de este software. No necesita clave.",
+    "Dans LM Studio, charge un modèle puis démarre le serveur local (onglet Développeur).": "En LM Studio, carga un modelo y arranca el servidor local (pestaña Desarrollador).",
+    "Lance « llama-server -m ton-modele.gguf » : il écoute sur le port 8080.": "Ejecuta «llama-server -m tu-modelo.gguf»: escucha en el puerto 8080.",
+    "Dans Jan, active le serveur d'API local (Réglages > Serveur local).": "En Jan, activa el servidor de API local (Ajustes > Servidor local).",
+    "Indique l'adresse du serveur compatible OpenAI de Strata.": "Indica la dirección del servidor compatible con OpenAI de Strata.",
+    "Entre l'adresse d'un serveur compatible OpenAI de ton PC ou de ton réseau (souvent terminée par /v1).": "Introduce la dirección de un servidor compatible con OpenAI de tu PC o de tu red (suele terminar en /v1).",
+    "Adresse de l'IA locale": "Dirección de la IA local",
+    "✓ Prêt. Tes conversations restent sur ton réseau.": "✓ Listo. Tus conversaciones se quedan en tu red.",
+    "Serveur local": "Servidor local",
+});
+Object.assign(I18N_PACKS.es.rules, {
+    "^Impossible de joindre (.+)\\. Vérifie qu'il est lancé et que son serveur local est démarré\\.$": "No se puede contactar con $1. Comprueba que está abierto y que su servidor local está iniciado.",
+});

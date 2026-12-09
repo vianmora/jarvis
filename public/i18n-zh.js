@@ -2021,3 +2021,24 @@ Object.assign(I18N_PACKS.zh.strings, {
   "Demande « qu'est-ce qu'on s'était dit avec Paul ? » : Jarvis retrouve la bonne note de réunion et te répond.": "问一句“我们和 Paul 说了什么？”：Jarvis 会找到对应的会议笔记并回答你。",
   "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement.": "在“会议”中，今天的日程有“开始”按钮：点击即可打开笔记并开始录音。",
 });
+
+// local AI: one menu entry for Ollama, LM Studio, llama.cpp, Jan... (#279)
+Object.assign(I18N_PACKS.zh.strings, {
+    "IA locale": "本地 AI",
+    "Ollama, LM Studio, llama.cpp, Jan… sur votre ordinateur": "Ollama、LM Studio、llama.cpp、Jan……运行在你的电脑上",
+    "Logiciel d'IA locale": "本地 AI 软件",
+    "Autre (URL compatible OpenAI)": "其他（兼容 OpenAI 的 URL）",
+    "Adresse du serveur local, par exemple http://localhost:1234/v1": "本地服务器地址，例如 http://localhost:1234/v1",
+    "Jarvis se connecte au serveur local de ce logiciel. Il n'a pas besoin de clé.": "Jarvis 会连接此软件的本地服务器，不需要密钥。",
+    "Dans LM Studio, charge un modèle puis démarre le serveur local (onglet Développeur).": "在 LM Studio 中加载模型，然后启动本地服务器（“开发者”标签页）。",
+    "Lance « llama-server -m ton-modele.gguf » : il écoute sur le port 8080.": "运行“llama-server -m 你的模型.gguf”：它监听 8080 端口。",
+    "Dans Jan, active le serveur d'API local (Réglages > Serveur local).": "在 Jan 中启用本地 API 服务器（设置 > 本地服务器）。",
+    "Indique l'adresse du serveur compatible OpenAI de Strata.": "填写 Strata 的 OpenAI 兼容服务器地址。",
+    "Entre l'adresse d'un serveur compatible OpenAI de ton PC ou de ton réseau (souvent terminée par /v1).": "填写你电脑或网络上兼容 OpenAI 的服务器地址（通常以 /v1 结尾）。",
+    "Adresse de l'IA locale": "本地 AI 地址",
+    "✓ Prêt. Tes conversations restent sur ton réseau.": "✓ 已就绪。你的对话保留在你的网络内。",
+    "Serveur local": "本地服务器",
+});
+Object.assign(I18N_PACKS.zh.rules, {
+    "^Impossible de joindre (.+)\\. Vérifie qu'il est lancé et que son serveur local est démarré\\.$": "无法连接 $1。请确认它已运行且其本地服务器已启动。",
+});

@@ -2021,3 +2021,24 @@ Object.assign(I18N_PACKS.ja.strings, {
   "Demande « qu'est-ce qu'on s'était dit avec Paul ? » : Jarvis retrouve la bonne note de réunion et te répond.": "「Paul と何を話したっけ？」と聞いてみて。Jarvis が該当する会議メモを見つけて答えます。",
   "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement.": "「会議」では、今日の予定に「開始」ボタンがあり、ノートを開いて録音を始めます。",
 });
+
+// local AI: one menu entry for Ollama, LM Studio, llama.cpp, Jan... (#279)
+Object.assign(I18N_PACKS.ja.strings, {
+    "IA locale": "ローカルAI",
+    "Ollama, LM Studio, llama.cpp, Jan… sur votre ordinateur": "Ollama、LM Studio、llama.cpp、Jan… あなたのパソコンで動作",
+    "Logiciel d'IA locale": "ローカルAIソフト",
+    "Autre (URL compatible OpenAI)": "その他（OpenAI互換URL）",
+    "Adresse du serveur local, par exemple http://localhost:1234/v1": "ローカルサーバーのアドレス（例：http://localhost:1234/v1）",
+    "Jarvis se connecte au serveur local de ce logiciel. Il n'a pas besoin de clé.": "Jarvis はこのソフトのローカルサーバーに接続します。キーは不要です。",
+    "Dans LM Studio, charge un modèle puis démarre le serveur local (onglet Développeur).": "LM Studio でモデルを読み込み、ローカルサーバーを起動してください（Developer タブ）。",
+    "Lance « llama-server -m ton-modele.gguf » : il écoute sur le port 8080.": "「llama-server -m あなたのモデル.gguf」を実行してください。ポート 8080 で待ち受けます。",
+    "Dans Jan, active le serveur d'API local (Réglages > Serveur local).": "Jan でローカル API サーバーを有効にしてください（設定 > ローカルサーバー）。",
+    "Indique l'adresse du serveur compatible OpenAI de Strata.": "Strata の OpenAI 互換サーバーのアドレスを入力してください。",
+    "Entre l'adresse d'un serveur compatible OpenAI de ton PC ou de ton réseau (souvent terminée par /v1).": "お使いのPCまたはネットワーク上の OpenAI 互換サーバーのアドレスを入力してください（多くは /v1 で終わります）。",
+    "Adresse de l'IA locale": "ローカルAIのアドレス",
+    "✓ Prêt. Tes conversations restent sur ton réseau.": "✓ 準備完了。会話はあなたのネットワーク内にとどまります。",
+    "Serveur local": "ローカルサーバー",
+});
+Object.assign(I18N_PACKS.ja.rules, {
+    "^Impossible de joindre (.+)\\. Vérifie qu'il est lancé et que son serveur local est démarré\\.$": "$1 に接続できません。起動していて、ローカルサーバーが開始されているか確認してください。",
+});

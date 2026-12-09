@@ -2021,3 +2021,24 @@ Object.assign(I18N_PACKS.hi.strings, {
   "Demande « qu'est-ce qu'on s'était dit avec Paul ? » : Jarvis retrouve la bonne note de réunion et te répond.": "पूछें “Paul के साथ हमने क्या तय किया था?”: Jarvis सही मीटिंग नोट ढूँढकर जवाब देता है।",
   "Dans Réunion, tes rendez-vous du jour ont un bouton « Démarrer » : il ouvre la note et lance l'enregistrement.": "मीटिंग में आज की अपॉइंटमेंट्स पर “शुरू करें” बटन होता है: यह नोट खोलकर रिकॉर्डिंग शुरू कर देता है।",
 });
+
+// local AI: one menu entry for Ollama, LM Studio, llama.cpp, Jan... (#279)
+Object.assign(I18N_PACKS.hi.strings, {
+    "IA locale": "लोकल AI",
+    "Ollama, LM Studio, llama.cpp, Jan… sur votre ordinateur": "Ollama, LM Studio, llama.cpp, Jan… आपके कंप्यूटर पर",
+    "Logiciel d'IA locale": "लोकल AI सॉफ़्टवेयर",
+    "Autre (URL compatible OpenAI)": "अन्य (OpenAI-संगत URL)",
+    "Adresse du serveur local, par exemple http://localhost:1234/v1": "लोकल सर्वर का पता, जैसे http://localhost:1234/v1",
+    "Jarvis se connecte au serveur local de ce logiciel. Il n'a pas besoin de clé.": "Jarvis इस सॉफ़्टवेयर के लोकल सर्वर से जुड़ता है। कुंजी की ज़रूरत नहीं।",
+    "Dans LM Studio, charge un modèle puis démarre le serveur local (onglet Développeur).": "LM Studio में मॉडल लोड करें, फिर लोकल सर्वर शुरू करें (Developer टैब)।",
+    "Lance « llama-server -m ton-modele.gguf » : il écoute sur le port 8080.": "«llama-server -m आपका-मॉडल.gguf» चलाएँ: यह पोर्ट 8080 पर सुनता है।",
+    "Dans Jan, active le serveur d'API local (Réglages > Serveur local).": "Jan में लोकल API सर्वर चालू करें (सेटिंग > लोकल सर्वर)।",
+    "Indique l'adresse du serveur compatible OpenAI de Strata.": "Strata के OpenAI-संगत सर्वर का पता दर्ज करें।",
+    "Entre l'adresse d'un serveur compatible OpenAI de ton PC ou de ton réseau (souvent terminée par /v1).": "अपने PC या नेटवर्क पर किसी OpenAI-संगत सर्वर का पता दर्ज करें (अक्सर /v1 पर खत्म होता है)।",
+    "Adresse de l'IA locale": "लोकल AI का पता",
+    "✓ Prêt. Tes conversations restent sur ton réseau.": "✓ तैयार। आपकी बातचीत आपके नेटवर्क पर ही रहती है।",
+    "Serveur local": "लोकल सर्वर",
+});
+Object.assign(I18N_PACKS.hi.rules, {
+    "^Impossible de joindre (.+)\\. Vérifie qu'il est lancé et que son serveur local est démarré\\.$": "$1 तक नहीं पहुँचा जा सका। जाँचें कि वह चल रहा है और उसका लोकल सर्वर शुरू है।",
+});
