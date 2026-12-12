@@ -584,7 +584,8 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
   const parseAsks = (raw) => {
     const a = meetingCtx.parseReadTags(agent ? agent.strip(raw) : raw); const h = historySearch.parseTags(a.text);
     const k = skills.parseReadTags(h.text); const d = mcp.parseDescribeTags(k.text); const c = casquettes.parseTags(d.text);
-    return { text: c.text, ids: a.ids, queries: h.queries, skills: k.names, tools: d.ids, casquette: c.name };
+    const n = mcp.parseConnectTag(c.text);
+    return { text: n.text, ids: a.ids, queries: h.queries, skills: k.names, tools: d.ids, casquette: c.name, connect: n.name };
   };
   // a page or a transcript must not be able to write Jarvis's memory nor its savoir-faire
   const noLearning = (t) => t.replace(/\[\[\s*(MEMOIRE|OUBLIER|SAVOIR[_ -]?FAIRE)\s*:[\s\S]*?\]\]/gi, "");
@@ -684,11 +685,13 @@ async function askGemini(history, extra = "", images = false, meetingsRead = [],
   if (memorized.length) console.log("[Jarvis] Retenu :", memorized.join(" | "));
   const q = clarify.parse(text);
   if (q.ask) console.log(`[Jarvis] Question de clarification posée (${q.ask.options.length} choix)`);
+  const connect = asked.connect ? mcp.connectCard(asked.connect) : null;
+  if (connect) console.log(`[Jarvis] Carte « Connecter le MCP » proposée : ${connect.name}`);
   return {
     text: q.text || (proposals.length || actions.length ? "C'est noté." : "Je n'ai pas de réponse à ça, désolé."),
     memorized, forgotten, memoryRefused: refused, proposals, actions, learn, learned,
     reads: reads.map((x) => ({ label: x.label, error: x.error || "" })),
-    ask: q.ask, casquette: worn ? casquettes.badge(worn) : null,
+    ask: q.ask, casquette: worn ? casquettes.badge(worn) : null, connect,
     via: r.via,
   };
 }
